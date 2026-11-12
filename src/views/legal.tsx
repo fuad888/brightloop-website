@@ -127,7 +127,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
 
         <h2>Xidmət göstərən</h2>
         <p>BrightLoop<br />Veb saytlar, AI chatbotlar və biznes avtomatlaşdırması</p>
-        <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Bənəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />VÖEN: 1605499562</p>
+        <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Binəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />VÖEN: 1605499562</p>
 
         <h2>Əlaqə</h2>
         <p>Email: <Mail /><br />Telefon / WhatsApp: <Tel /><br />Sayt: <a href={home}>brightloop.live</a></p>
@@ -154,7 +154,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
 
         <h2>Anbieter</h2>
         <p>BrightLoop<br />Websites, KI-Chatbots und Geschäftsautomatisierung</p>
-        <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Bənəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />Steuernummer (VÖEN): 1605499562</p>
+        <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Binəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />Steuernummer (VÖEN): 1605499562</p>
 
         <h2>Kontakt</h2>
         <p>E-Mail: <Mail /><br />Telefon / WhatsApp: <Tel /><br />Website: <a href={home}>brightloop.live</a></p>
@@ -180,7 +180,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
 
       <h2>Provider</h2>
       <p>BrightLoop<br />Websites, AI chatbots, and business automation</p>
-      <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Bənəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />Tax ID (VÖEN): 1605499562</p>
+      <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Binəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />Tax ID (VÖEN): 1605499562</p>
 
       <h2>Contact</h2>
       <p>Email: <Mail /><br />Phone / WhatsApp: <Tel /><br />Website: <a href={home}>brightloop.live</a></p>
