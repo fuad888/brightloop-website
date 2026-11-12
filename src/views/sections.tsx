@@ -5,6 +5,41 @@ import { t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
 import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
 import { linesOf, paragraphs } from "../lib/validate";
+import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
+
+// Short industry names reuse the approved band labels from the home page.
+const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
+  hospitality: "band.i2",
+  "real-estate": "band.i3",
+  clinics: "band.i4",
+  retail: "band.i1",
+  "e-commerce": "band.i5",
+};
+export const industryLabel = (slug: IndustrySlug, lang: Lang) => t(lang, INDUSTRY_LABEL[slug]);
+
+/** Industries whose approved copy links to the given service. */
+export function industriesForService(serviceSlug: string): IndustrySlug[] {
+  return INDUSTRY_SLUGS.filter((s) => INDUSTRIES[s].en.links.some((l) => l.path === `/services/${serviceSlug}`));
+}
+
+export function Industries({ lang }: { lang: Lang }) {
+  return (
+    <section class="industries" id="industries">
+      <div class="container">
+        <h2 class="section-title reveal">{t(lang, "industries.title")}</h2>
+        <div class="industry-grid">
+          {INDUSTRY_SLUGS.map((slug) => (
+            <a href={`/${lang}/industries/${slug}`} class="glass-card mini-card industry-card reveal">
+              <h4>{industryLabel(slug, lang)}</h4>
+              <p>{INDUSTRIES[slug][lang].h1}</p>
+              <span class="text-link">{t(lang, "services.more")}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function Rods() {
   return (

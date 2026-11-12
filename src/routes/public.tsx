@@ -5,13 +5,14 @@ import type { AppEnv } from "../env";
 import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
 import { loadContent, quickItems, type Content, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
+import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects } from "../models/projects";
 import { Layout, orgId, type PageMeta } from "../views/layout";
 import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
 import {
   ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
-  ProjectsPage, ServiceDetailPage, ServicesPage,
+  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage,
 } from "../views/pages";
 import type { Child } from "hono/jsx";
 
@@ -134,6 +135,23 @@ page("/services/:slug", async (c, lang) => {
   );
 });
 
+page("/industries/:slug", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  const slug = c.req.param("slug") ?? "";
+  if (!(INDUSTRY_SLUGS as readonly string[]).includes(slug)) return notFound(c, lang, content);
+  const copy = INDUSTRIES[slug as IndustrySlug][lang];
+  const faq = {
+    "@type": "FAQPage",
+    inLanguage: lang,
+    mainEntity: copy.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+  return render(
+    c, lang, content,
+    { path: `/industries/${slug}`, title: copy.h1, description: copy.meta, nav: "services", jsonLd: [faq] },
+    <IndustryPage lang={lang} c={content} slug={slug as IndustrySlug} />,
+  );
+});
+
 page("/process", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   return render(c, lang, content, { path: "/process", title: siteTitle(lang, t(lang, "nav.process")), description: t(lang, "process.title"), nav: "process" }, <ProcessPage lang={lang} />);
@@ -224,6 +242,7 @@ misc.get("/sitemap.xml", async (c) => {
   const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true)]);
   const paths = [
     "", "/services", ...content.services.map((s) => `/services/${s.slug}`), "/process", "/pricing",
+    ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
     // The projects list is only listed once something is published (it is noindex while empty).
     ...(projects.length ? ["/projects"] : []), ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",
   ];

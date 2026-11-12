@@ -4,7 +4,9 @@ import { tr } from "../models/db";
 import type { Content, Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import { linesOf } from "../lib/validate";
-import { Band, Contact, Cta, FaqSection, Hero, Metrics, PageHero, Paragraphs, Pricing, Process, Services, Why } from "./sections";
+import { Band, Contact, Cta, FaqSection, Hero, Industries, Metrics, PageHero, Paragraphs, Pricing, Process, Services, Why, industriesForService, industryLabel } from "./sections";
+import { INDUSTRIES, type IndustrySlug } from "../content/industries";
+import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
 
 export function HomePage({ lang, c }: { lang: Lang; c: Content }) {
@@ -14,6 +16,7 @@ export function HomePage({ lang, c }: { lang: Lang; c: Content }) {
       <Band lang={lang} />
       <Metrics lang={lang} />
       <Services lang={lang} services={c.services} />
+      <Industries lang={lang} />
       <Why lang={lang} />
       <Process lang={lang} />
       <Pricing lang={lang} prices={c.prices} onHome />
@@ -58,6 +61,16 @@ export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: S
           {body ? <div class="prose reveal"><Paragraphs text={body} /></div> : null}
         </div>
         <div class="container">
+          {industriesForService(s.slug).length ? (
+            <div class="related-links reveal">
+              <h3>{t(lang, "industries.title")}</h3>
+              <ul>
+                {industriesForService(s.slug).map((slug) => (
+                  <li><a href={`/${lang}/industries/${slug}`} class="text-link">{industryLabel(slug, lang)} →</a></li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <p class="back-link"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.back")}</a></p>
         </div>
       </section>
@@ -254,6 +267,31 @@ export function NotFoundPage({ lang }: { lang: Lang }) {
           <a href={`/${lang}`} class="btn btn-primary">{t(lang, "notfound.btn")}</a>
         </div>
       </PageHero>
+    </main>
+  );
+}
+
+export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: IndustrySlug }) {
+  const copy = INDUSTRIES[slug][lang];
+  // FaqSection renders D1 FAQ rows; the industry FAQ is shaped the same way.
+  const faqs = copy.faq.map((f, i) => ({ id: i, sort: i, active: 1, [`question_${lang}`]: f.q, [`answer_${lang}`]: f.a })) as unknown as Faq[];
+  return (
+    <main id="top">
+      <PageHero title={copy.h1} />
+      <section class="service-detail">
+        <div class="container service-detail-inner">
+          <div class="prose reveal">{copy.body.map((p) => <p>{p}</p>)}</div>
+          <article class="glass-card service-detail-card reveal">
+            <h2>{t(lang, "nav.services")}</h2>
+            <ul class="related-list">
+              {copy.links.map((l) => <li><a href={`/${lang}${l.path}`} class="text-link">{l.label} →</a></li>)}
+            </ul>
+          </article>
+        </div>
+      </section>
+      <FaqSection lang={lang} faqs={faqs} />
+      <Pricing lang={lang} prices={c.prices} onHome={false} />
+      <Cta lang={lang} contactHref={`/${lang}/contact`} />
     </main>
   );
 }
