@@ -36,7 +36,7 @@
     "SITE_URL": "https://brightloop.live",
     // Exact workers.dev host of this Worker (e.g. "brightloop.<your-subdomain>.workers.dev").
     // Added to the chat origin allow-list. Leave empty to allow only brightloop.live and www.
-    "PREVIEW_HOST": ""
+    "PREVIEW_HOST": "brightloop.fuad-888.workers.dev"
   }
 
   // Secrets (set with `npx wrangler secret put NAME`, never committed):
