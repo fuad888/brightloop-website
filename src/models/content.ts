@@ -105,7 +105,7 @@ const PROMPT_FACTS = `- Timelines: most websites launch in 1-2 weeks; chatbots a
 - Process: Discover, Design & Build, Launch, Grow & Support.
 - Payments: milestones, typically 50% upfront and 50% on delivery. Two rounds of revisions per stage. The client owns the site, code, domain, and content after final payment.
 - Running costs: a domain (about $10-20 a year) and hosting, free or low-cost for most sites; chatbots have a usage fee based on message volume, estimated with the client upfront.
-- Contact: WhatsApp +994 50 442 22 24, email office@brightloop.live, Instagram @brightloop, or the contact form on this page. The team replies within 24 hours.`;
+- Contact: WhatsApp +994 50 442 22 24, email office@brightloop.live, Instagram @brightloop.live, or the contact form on this page. The team replies within 24 hours.`;
 
 const PROMPT_RULES = `How to answer:
 - Reply in the language the visitor writes in (Azerbaijani, English, Russian, Turkish, or other).

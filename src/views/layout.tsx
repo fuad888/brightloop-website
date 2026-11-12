@@ -125,7 +125,7 @@ export function Layout(props: PageMeta & { children: Child }) {
             <div class="footer-links">
               <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>
               <a href={L("/impressum")}>{t(lang, "footer.impressum")}</a>
-              <a href="https://instagram.com/brightloop" target="_blank" rel="noopener">Instagram</a>
+              <a href="https://instagram.com/brightloop.live" target="_blank" rel="noopener">Instagram</a>
               <a href="mailto:office@brightloop.live">Email</a>
             </div>
           </div>

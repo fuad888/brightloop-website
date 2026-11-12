@@ -270,7 +270,7 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
           </div>
           <div class="contact-links">
             <a href="mailto:office@brightloop.live" class="contact-link">✉️ office@brightloop.live</a>
-            <a href="https://instagram.com/brightloop" target="_blank" rel="noopener" class="contact-link">📷 @brightloop</a>
+            <a href="https://instagram.com/brightloop.live" target="_blank" rel="noopener" class="contact-link">📷 @brightloop.live</a>
           </div>
         </div>
 

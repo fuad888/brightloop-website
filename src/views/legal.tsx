@@ -40,9 +40,9 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
 
         <h2>Hansı məlumatları və nə üçün toplayırıq</h2>
         <ul>
-          <li><strong>Əlaqə formu:</strong> adınız, email ünvanınız, maraqlandığınız xidmət və mesajınız. Bunlardan yalnız sizə cavab vermək və layihənizi müzakirə etmək üçün istifadə edirik. Form bizə FormSubmit (formsubmit.co) xidməti vasitəsilə çatdırılır.</li>
+          <li><strong>Əlaqə formu:</strong> adınız, email ünvanınız, maraqlandığınız xidmət və mesajınız. Bunlardan yalnız sizə cavab vermək və layihənizi müzakirə etmək üçün istifadə edirik. Mesajınız Cloudflare-dəki verilənlər bazamızda (Cloudflare D1) saxlanılır və onu yalnız komandamız oxuya bilər.</li>
           <li><strong>AI chat köməkçisi:</strong> yazdığınız mesajlar cavab yaratmaq üçün Anthropic şirkətinin Claude API xidmətinə göndərilir. Zəhmət olmasa chatda həssas şəxsi məlumat paylaşmayın.</li>
-          <li><strong>Ziyarət statistikası:</strong> Vercel Web Analytics istifadə edirik. O, cookie olmadan və sizi şəxsən tanımadan səhifə baxışlarını sayır.</li>
+          <li><strong>Hostinq:</strong> sayt Cloudflare Workers üzərində işləyir. Əlaqə formu mesajları Cloudflare D1-də, saytdakı şəkillər Cloudflare R2-də saxlanılır. Ziyarət statistikası və ya analitika alətlərindən istifadə etmirik.</li>
           <li><strong>WhatsApp, iMessage, email və Instagram linkləri</strong> həmin xidmətləri açır və onların öz gizlilik siyasətləri tətbiq olunur.</li>
         </ul>
 
@@ -50,7 +50,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
         <p>Məlumatlarınızı satmırıq, reklam izləyicilərindən istifadə etmirik və icazəniz olmadan sizi poçt siyahılarına əlavə etmirik.</p>
 
         <h2>Nə qədər saxlayırıq</h2>
-        <p>Müraciət məktublarını sorğunuzu və ondan sonrakı layihəni icra etmək üçün lazım olduğu müddətdə saxlayırıq. İstənilən vaxt mesajlarınızın silinməsini istəyə bilərsiniz.</p>
+        <p>Müraciətləri sorğunuzu və ondan sonrakı layihəni icra etmək üçün lazım olduğu müddətdə saxlayırıq. İstənilən vaxt mesajlarınızın silinməsini istəyə bilərsiniz.</p>
 
         <h2>Hüquqlarınız</h2>
         <p>Haqqınızda hansı məlumatı saxladığımızı soruşa, onun düzəldilməsini və ya silinməsini istəyə bilərsiniz. <Mail /> ünvanına yazın.</p>
@@ -68,9 +68,9 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
 
         <h2>Was wir erheben und warum</h2>
         <ul>
-          <li><strong>Kontaktformular:</strong> Ihr Name, Ihre E-Mail-Adresse, die Leistung, für die Sie sich interessieren, und Ihre Nachricht. Wir verwenden diese Angaben nur, um Ihnen zu antworten und Ihr Projekt zu besprechen. Das Formular wird über FormSubmit (formsubmit.co) an unser Postfach zugestellt.</li>
+          <li><strong>Kontaktformular:</strong> Ihr Name, Ihre E-Mail-Adresse, die Leistung, für die Sie sich interessieren, und Ihre Nachricht. Wir verwenden diese Angaben nur, um Ihnen zu antworten und Ihr Projekt zu besprechen. Ihre Nachricht wird in unserer Datenbank bei Cloudflare (Cloudflare D1) gespeichert, auf die nur unser Team zugreifen kann.</li>
           <li><strong>KI-Chat-Assistent:</strong> Die Nachrichten, die Sie eingeben, werden an die Claude API von Anthropic gesendet, um Antworten zu erzeugen. Bitte teilen Sie im Chat keine sensiblen personenbezogenen Daten.</li>
-          <li><strong>Besucherstatistik:</strong> Wir nutzen Vercel Web Analytics, das Seitenaufrufe ohne Cookies und ohne Sie persönlich zu identifizieren zählt.</li>
+          <li><strong>Hosting:</strong> Diese Website läuft auf Cloudflare Workers. Nachrichten aus dem Kontaktformular werden in Cloudflare D1 gespeichert, Bilder der Website in Cloudflare R2. Wir verwenden keine Besucherstatistik- oder Analyse-Tools.</li>
           <li><strong>Links zu WhatsApp, iMessage, E-Mail und Instagram</strong> öffnen diese Dienste; dort gelten deren eigene Datenschutzrichtlinien.</li>
         </ul>
 
@@ -78,7 +78,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
         <p>Wir verkaufen Ihre Daten nicht, wir verwenden keine Werbe-Tracker und wir nehmen Sie nicht ohne Ihre Zustimmung in Mailinglisten auf.</p>
 
         <h2>Wie lange wir Daten speichern</h2>
-        <p>Wir bewahren Anfrage-E-Mails so lange auf, wie es für die Bearbeitung Ihrer Anfrage und eines sich daraus ergebenden Projekts nötig ist. Bitten Sie uns jederzeit, Ihre Nachrichten zu löschen, und wir tun es.</p>
+        <p>Wir bewahren Anfragen so lange auf, wie es für die Bearbeitung Ihrer Anfrage und eines sich daraus ergebenden Projekts nötig ist. Bitten Sie uns jederzeit, Ihre Nachrichten zu löschen, und wir tun es.</p>
 
         <h2>Ihre Rechte</h2>
         <p>Sie können erfragen, welche Informationen wir über Sie gespeichert haben, und deren Berichtigung oder Löschung verlangen. Schreiben Sie an <Mail />.</p>
@@ -95,9 +95,9 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
 
       <h2>What we collect and why</h2>
       <ul>
-        <li><strong>Contact form:</strong> your name, email, the service you're interested in, and your message. We use them only to reply to you and discuss your project. The form is delivered to our inbox through FormSubmit (formsubmit.co).</li>
+        <li><strong>Contact form:</strong> your name, email, the service you're interested in, and your message. We use them only to reply to you and discuss your project. Your message is stored in our database on Cloudflare (Cloudflare D1), where only our team can read it.</li>
         <li><strong>AI chat assistant:</strong> the messages you type are sent to Anthropic's Claude API to generate replies. Please don't share sensitive personal information in the chat.</li>
-        <li><strong>Visitor statistics:</strong> we use Vercel Web Analytics, which counts page views without cookies and without identifying you personally.</li>
+        <li><strong>Hosting:</strong> this website runs on Cloudflare Workers. Contact form messages are stored in Cloudflare D1 and images on the site in Cloudflare R2. We don't use visitor statistics or analytics tools.</li>
         <li><strong>WhatsApp, iMessage, email, and Instagram links</strong> open those services, and their own privacy policies apply.</li>
       </ul>
 
@@ -105,7 +105,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
       <p>We don't sell your data, we don't use advertising trackers, and we don't add you to mailing lists without asking.</p>
 
       <h2>How long we keep it</h2>
-      <p>We keep inquiry emails for as long as needed to handle your request and any project that follows. Ask us at any time to delete your messages and we will.</p>
+      <p>We keep inquiries for as long as needed to handle your request and any project that follows. Ask us at any time to delete your messages and we will.</p>
 
       <h2>Your rights</h2>
       <p>You can ask what information we hold about you, ask us to correct it, or ask us to delete it. Write to <Mail />.</p>

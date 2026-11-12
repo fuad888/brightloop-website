@@ -3,13 +3,13 @@
 INSERT INTO services (slug, icon, sort, active, title_en, title_de, title_az, short_title_en, short_title_de, short_title_az, summary_en, summary_de, summary_az, features_en, features_de, features_az) VALUES ('web-development', '🌐', 1, 1, 'Web Development', 'Webentwicklung', 'Veb saytların hazırlanması', 'Website', 'Website', 'Veb sayt', 'Custom, fast, SEO-ready websites and landing pages built to turn visitors into paying customers, for local and international audiences.', 'Individuelle, schnelle, SEO-fertige Websites und Landingpages, die Besucher in zahlende Kunden verwandeln, für lokale und internationale Zielgruppen.', 'Ziyarətçiləri ödəniş edən müştərilərə çevirmək üçün sürətli, SEO-ya hazır fərdi saytlar və landing səhifələr. Yerli və beynəlxalq auditoriya üçün.', 'Responsive, mobile-first design
 SEO & performance optimized
 E-commerce & booking ready
-Multilingual (EN/AZ) support', 'Responsives Mobile-first-Design
+Multilingual (EN/DE/AZ) support', 'Responsives Mobile-first-Design
 SEO- & Performance-optimiert
 Bereit für E-Commerce & Buchungen
-Mehrsprachige Unterstützung (EN/AZ)', 'Responsiv, mobil-öncəlikli dizayn
+Mehrsprachige Unterstützung (EN/DE/AZ)', 'Responsiv, mobil-öncəlikli dizayn
 SEO və sürət optimallaşdırması
 E-ticarət və onlayn rezervasiyaya hazır
-Çoxdilli (AZ/EN) dəstək');
+Çoxdilli (AZ/EN/DE) dəstək');
 INSERT INTO services (slug, icon, sort, active, title_en, title_de, title_az, short_title_en, short_title_de, short_title_az, summary_en, summary_de, summary_az, features_en, features_de, features_az) VALUES ('ai-chatbots', '🤖', 2, 1, 'AI Chatbots', 'KI-Chatbots', 'AI chatbotlar', 'AI Chatbot', 'KI-Chatbot', 'AI chatbot', 'Smart chatbots for your website, Instagram, and WhatsApp, handling support and sales 24/7 in any language.', 'Intelligente Chatbots für Ihre Website, Instagram und WhatsApp, die Support und Vertrieb rund um die Uhr in jeder Sprache übernehmen.', 'Saytınız, Instagram və WhatsApp üçün ağıllı chatbotlar: dəstək və satışı 24/7, istənilən dildə aparır.', 'Website widget, WhatsApp & Instagram DM
 Answers from your prices, menu, or FAQ
 Hands over to a human when needed

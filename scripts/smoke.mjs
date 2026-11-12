@@ -92,7 +92,7 @@ async function main() {
   const home = await anon.get("/en");
   check("home prices from DB", home.text.includes("$450") && home.text.includes("$1,350"));
   check("home keeps hero", home.text.includes("rod rod--5") && home.text.includes("float-card--3") && home.text.includes("cta-rays"));
-  check("privacy EN exact text", (await anon.get("/en/privacy")).text.includes("The form is delivered to our inbox through FormSubmit (formsubmit.co)."));
+  check("privacy EN exact text", (await anon.get("/en/privacy")).text.includes("Your message is stored in our database on Cloudflare (Cloudflare D1), where only our team can read it."));
   check("404 status", (await anon.get("/en/does-not-exist")).status === 404);
   check("root redirect by Accept-Language", (await anon.get("/", { headers: { "Accept-Language": "az,en;q=0.5" } })).location.endsWith("/az"));
   check("root redirect DE", (await anon.get("/", { headers: { "Accept-Language": "de-AT,de;q=0.9" } })).location.endsWith("/de"));
