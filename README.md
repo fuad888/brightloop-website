@@ -82,6 +82,29 @@ Two plain settings in `wrangler.jsonc` → `vars`:
 * `PREVIEW_HOST` – the exact workers.dev host of the Worker (for example `brightloop.yourname.workers.dev`).
   It is added to the chat's origin allow-list so the assistant also works on the preview. Leave it empty after the move to brightloop.live if you like.
 
+### Turnstile (CAPTCHA for the contact form and the chat)
+
+Turnstile switches on only when **both** keys below exist. Until then the form and the chat work as before.
+
+1. Cloudflare dashboard → **Turnstile** → **Add widget**.
+   * Hostnames: `brightloop.fuad-888.workers.dev`, `brightloop.live`, `www.brightloop.live`
+   * Widget mode: **Managed**
+2. Copy the **Site key** and the **Secret key**.
+3. Worker `brightloop` → **Settings → Variables and Secrets** → **Add**, type **Secret**, once for each:
+   * `TURNSTILE_SITE_KEY` = the site key
+   * `TURNSTILE_SECRET_KEY` = the secret key
+
+   Use the type **Secret**, not Text: plain-text variables added in the dashboard are replaced by `wrangler.jsonc` on the next deploy, but secrets stay.
+
+How it behaves:
+* The Turnstile script is loaded only when it is needed (first form submit, first chat message), and the widget
+  stays invisible unless Cloudflare wants the visitor to click.
+* Contact form: every submission is verified on the server (action `contact`).
+* Chat: the first message of a conversation is verified (action `chat`); the server then returns a signed pass
+  (HMAC, valid 1 hour) so later messages are not checked again. The IP rate limit still applies.
+* Verification fails closed: if Cloudflare can't be reached, the message is not accepted.
+* CSP allows `https://challenges.cloudflare.com` for scripts and frames only.
+
 ## 5. Deploy
 
 ```bash

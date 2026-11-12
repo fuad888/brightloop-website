@@ -158,6 +158,7 @@ function ChatWidget({ lang }: { lang: Lang }) {
         </header>
         <div class="chat-log" id="chatLog" aria-live="polite"></div>
         <div class="chat-quick" id="chatQuick"></div>
+        <div class="turnstile-box turnstile-box--chat" id="chatTurnstile"></div>
         <form class="chat-form" id="chatForm">
           <input type="text" id="chatInput" maxlength={500} autocomplete="off" placeholder={t(lang, "chat.placeholder")} aria-label={t(lang, "chat.message")} />
           <button type="submit" class="chat-send" aria-label={t(lang, "chat.send")}>

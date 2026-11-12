@@ -4,6 +4,7 @@ import { getCookie } from "hono/cookie";
 import type { AppEnv } from "../env";
 import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
 import { loadContent, quickItems, type Content } from "../models/content";
+import { turnstileSiteKey } from "../lib/turnstile";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects } from "../models/projects";
 import { Layout, type PageMeta } from "../views/layout";
@@ -54,7 +55,7 @@ export function pickLang(c: Context<AppEnv>): Lang {
 function clientData(c: Context<AppEnv>, lang: Lang, content: Content) {
   const strings: Record<string, string> = {};
   for (const k of CLIENT_KEYS) strings[k] = t(lang, k);
-  return { lang, strings, quick: quickItems(content, lang), chat: Boolean(c.env.ANTHROPIC_API_KEY) };
+  return { lang, strings, quick: quickItems(content, lang), chat: Boolean(c.env.ANTHROPIC_API_KEY), turnstile: turnstileSiteKey(c.env) };
 }
 
 type Meta = Omit<PageMeta, "lang" | "siteUrl" | "data">;

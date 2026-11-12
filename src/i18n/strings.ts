@@ -138,6 +138,7 @@ const en: Dict = {
   "form.sending": "Sending…",
   "form.sent": "Thanks! Your message was sent. We'll reply within 24 hours.",
   "form.failed": "Couldn't send right now. Please message us on WhatsApp or by email.",
+  "form.captcha": "The security check didn't work. Please try again, or message us on WhatsApp.",
   "chat.greeting": "Hi! I'm BrightLoop's AI assistant, a live example of the chatbots we build. Ask me about our services, prices, or timelines.",
   "chat.error": "Sorry, I can't answer right now. Message us on WhatsApp: +994 50 442 22 24.",
   "chat.busy": "You're sending messages quickly. Please wait a moment and try again.",
@@ -266,6 +267,7 @@ const az: Dict = {
   "form.sending": "Göndərilir…",
   "form.sent": "Təşəkkürlər! Mesajınız göndərildi. 24 saat ərzində cavab verəcəyik.",
   "form.failed": "Hazırda göndərmək alınmadı. Zəhmət olmasa WhatsApp və ya email ilə yazın.",
+  "form.captcha": "Təhlükəsizlik yoxlaması alınmadı. Yenidən cəhd edin və ya WhatsApp-da yazın.",
   "chat.greeting": "Salam! Mən BrightLoop-un AI köməkçisiyəm, qurduğumuz chatbotların canlı nümunəsi. Xidmətlərimiz, qiymətlər və ya müddətlər haqqında soruşun.",
   "chat.error": "Bağışlayın, hazırda cavab verə bilmirəm. WhatsApp-da yazın: +994 50 442 22 24.",
   "chat.busy": "Mesajları çox tez göndərirsiniz. Bir az gözləyib yenidən cəhd edin.",
@@ -394,6 +396,7 @@ const de: Dict = {
   "form.sending": "Wird gesendet…",
   "form.sent": "Danke! Ihre Nachricht wurde gesendet. Wir antworten innerhalb von 24 Stunden.",
   "form.failed": "Senden ist gerade nicht möglich. Bitte schreiben Sie uns per WhatsApp oder E-Mail.",
+  "form.captcha": "Die Sicherheitsprüfung hat nicht funktioniert. Bitte versuchen Sie es erneut oder schreiben Sie uns auf WhatsApp.",
   "chat.greeting": "Hallo! Ich bin der KI-Assistent von BrightLoop, ein Live-Beispiel für die Chatbots, die wir bauen. Fragen Sie mich zu unseren Leistungen, Preisen oder Zeitplänen.",
   "chat.error": "Entschuldigung, ich kann gerade nicht antworten. Schreiben Sie uns auf WhatsApp: +994 50 442 22 24.",
   "chat.busy": "Sie senden sehr schnell Nachrichten. Bitte warten Sie kurz und versuchen Sie es erneut.",
@@ -407,6 +410,6 @@ export function t(lang: Lang, key: string): string {
 
 /** Strings the browser scripts need (passed in the JSON data block). */
 export const CLIENT_KEYS = [
-  "form.invalid", "form.sending", "form.sent", "form.failed",
+  "form.invalid", "form.sending", "form.sent", "form.failed", "form.captcha",
   "chat.greeting", "chat.error", "chat.busy",
 ] as const;

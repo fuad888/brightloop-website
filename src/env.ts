@@ -9,6 +9,8 @@ export interface Env {
   PREVIEW_HOST?: string;
   ANTHROPIC_API_KEY?: string;
   SETUP_TOKEN?: string;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 export type Vars = {

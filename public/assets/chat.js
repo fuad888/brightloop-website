@@ -16,6 +16,9 @@
 
   var history = [];
   var busy = false;
+  // Signed pass from the server after the first Turnstile check (valid for this conversation).
+  var chatPass = null;
+  var tsBox = document.getElementById("chatTurnstile");
 
   openers.forEach(function (el) { el.hidden = true; });
 
@@ -91,33 +94,46 @@
     var typing = addBubble("bot", "…");
     typing.classList.add("chat-msg--typing");
 
-    fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: history.slice(-MAX_HISTORY), lang: BL.lang() })
-    })
-      .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body }; });
+    var needsCheck = BL.data && BL.data.turnstile && !chatPass;
+    var getToken = function (cb) {
+      if (!needsCheck) return cb(null);
+      BL.turnstileToken(tsBox, "chat", cb);
+    };
+
+    getToken(function (token) {
+      var body = { messages: history.slice(-MAX_HISTORY), lang: BL.lang() };
+      if (chatPass) body.pass = chatPass;
+      if (token) body.turnstile = token;
+      fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
       })
-      .then(function (r) {
-        typing.remove();
-        if (r.status === 200 && r.body.reply) {
-          history.push({ role: "assistant", content: r.body.reply });
-          addBubble("bot", r.body.reply);
-        } else {
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body }; });
+        })
+        .then(function (r) {
+          typing.remove();
+          if (r.body.pass) chatPass = r.body.pass;
+          if (r.status === 403 && r.body.error === "captcha") chatPass = null;
+          if (r.status === 200 && r.body.reply) {
+            history.push({ role: "assistant", content: r.body.reply });
+            addBubble("bot", r.body.reply);
+          } else {
+            history.pop();
+            addBubble("bot", BL.t(r.status === 429 ? "chat.busy" : "chat.error"));
+          }
+        })
+        .catch(function () {
+          typing.remove();
           history.pop();
-          addBubble("bot", BL.t(r.status === 429 ? "chat.busy" : "chat.error"));
-        }
-      })
-      .catch(function () {
-        typing.remove();
-        history.pop();
-        addBubble("bot", BL.t("chat.error"));
-      })
-      .finally(function () {
-        busy = false;
-        input.focus();
-      });
+          addBubble("bot", BL.t("chat.error"));
+        })
+        .finally(function () {
+          busy = false;
+          input.focus();
+        });
+    });
   });
 
   // The server says in the data block whether the assistant is configured, so no extra request is needed.

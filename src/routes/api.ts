@@ -9,6 +9,7 @@ import { cacheKey, cachedReply, storeReply } from "../models/chat";
 import { buildSystemPrompt, loadContent, serviceOptions } from "../models/content";
 import { createLead } from "../models/leads";
 import { hit } from "../models/ratelimit";
+import { checkChatPass, issueChatPass, turnstileSiteKey, verifyTurnstile } from "../lib/turnstile";
 
 const MODEL = "claude-opus-5-5";
 const MAX_MESSAGES = 10;
@@ -80,13 +81,21 @@ api.post("/chat", async (c) => {
   const count = await hit(c.env.DB, "chat", clientIp(c.req.raw), RATE_WINDOW_MS);
   if (count > RATE_LIMIT) return c.json({ error: "rate_limited" }, 429);
 
-  const body = (await readJson(c)) as { messages?: unknown } | null;
+  const body = (await readJson(c)) as { messages?: unknown; turnstile?: unknown; pass?: unknown } | null;
   const messages = cleanMessages(body && body.messages);
   if (!messages) return c.json({ error: "invalid_messages" }, 400);
 
+  // Turnstile: checked once per conversation; afterwards the signed pass is enough.
+  let pass: string | undefined;
+  if (turnstileSiteKey(c.env) && !(await checkChatPass(c.env, body?.pass))) {
+    if (!(await verifyTurnstile(c.env, body?.turnstile, clientIp(c.req.raw), "chat"))) return c.json({ error: "captcha" }, 403);
+    pass = await issueChatPass(c.env);
+  }
+  const json = (data: Record<string, unknown>, status: 200 | 429 | 500 | 502 = 200) => c.json(pass ? { ...data, pass } : data, status);
+
   const key = cacheKey(messages);
   const cached = await cachedReply(c.env.DB, key);
-  if (cached) return c.json({ reply: cached, cached: true });
+  if (cached) return json({ reply: cached, cached: true });
 
   const content = await loadContent(c.env.DB);
   const client = new Anthropic({ apiKey: c.env.ANTHROPIC_API_KEY, timeout: 60_000, maxRetries: 1 });
@@ -103,7 +112,7 @@ api.post("/chat", async (c) => {
     });
 
     if (response.stop_reason === "refusal") {
-      return c.json({ reply: "I can't help with that here. For anything about BrightLoop's services, message us on WhatsApp: +994 50 442 22 24." });
+      return json({ reply: "I can't help with that here. For anything about BrightLoop's services, message us on WhatsApp: +994 50 442 22 24." });
     }
 
     // The widget shows replies as plain text, so markdown the model adds anyway
@@ -118,17 +127,17 @@ api.post("/chat", async (c) => {
       .replace(/`([^`\n]+)`/g, "$1")
       .trim();
 
-    if (!reply) return c.json({ error: "empty_reply" }, 502);
+    if (!reply) return json({ error: "empty_reply" }, 502);
     if (response.stop_reason === "end_turn") c.executionCtx.waitUntil(storeReply(c.env.DB, key, reply));
-    return c.json({ reply });
+    return json({ reply });
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) return c.json({ error: "rate_limited" }, 429);
+    if (error instanceof Anthropic.RateLimitError) return json({ error: "rate_limited" }, 429);
     if (error instanceof Anthropic.APIError) {
       console.error("Anthropic API error", error.status, error.message);
-      return c.json({ error: "upstream_error" }, 502);
+      return json({ error: "upstream_error" }, 502);
     }
     console.error("Chat handler error", error);
-    return c.json({ error: "server_error" }, 500);
+    return json({ error: "server_error" }, 500);
   }
 });
 
@@ -163,6 +172,11 @@ api.post("/contact", async (c) => {
   const message = str(data.message, 3000);
   const serviceKey = oneLine(data.service, 80);
   if (!name || !isEmail(email) || !message) return fail(400, "invalid", "form.invalid");
+
+  // Turnstile (when configured). The JS form sends the token as `turnstile`.
+  if (turnstileSiteKey(c.env) && !(await verifyTurnstile(c.env, data.turnstile ?? data["cf-turnstile-response"], clientIp(c.req.raw), "contact"))) {
+    return fail(403, "captcha", "form.captcha");
+  }
 
   const content = await loadContent(c.env.DB);
   const option = serviceOptions(content, "en", "Something else").find((o) => o.value === serviceKey);

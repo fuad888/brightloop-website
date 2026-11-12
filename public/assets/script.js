@@ -129,22 +129,39 @@
       submitBtn.disabled = true;
       setNote(BL.t("form.sending"));
 
-      fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(payload)
-      })
-        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { ok: res.ok, body: body }; }); })
-        .then(function (r) {
-          if (r.ok && r.body.ok === true) {
-            form.reset();
-            setNote(BL.t("form.sent"), "success");
-          } else {
-            setNote(BL.t(r.body.error === "invalid" ? "form.invalid" : "form.failed"), "error");
-          }
+      var send = function (token) {
+        if (token) payload.turnstile = token;
+        fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload)
         })
-        .catch(function () { setNote(BL.t("form.failed"), "error"); })
-        .finally(function () { submitBtn.disabled = false; });
+          .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { ok: res.ok, body: body }; }); })
+          .then(function (r) {
+            if (r.ok && r.body.ok === true) {
+              form.reset();
+              setNote(BL.t("form.sent"), "success");
+            } else {
+              var key = r.body.error === "invalid" ? "form.invalid" : r.body.error === "captcha" ? "form.captcha" : "form.failed";
+              setNote(BL.t(key), "error");
+            }
+          })
+          .catch(function () { setNote(BL.t("form.failed"), "error"); })
+          .finally(function () { submitBtn.disabled = false; });
+      };
+
+      if (BL.data && BL.data.turnstile) {
+        BL.turnstileToken(document.getElementById("contactTurnstile"), "contact", function (token) {
+          if (!token) {
+            setNote(BL.t("form.captcha"), "error");
+            submitBtn.disabled = false;
+            return;
+          }
+          send(token);
+        });
+      } else {
+        send(null);
+      }
     });
 
     form.addEventListener("input", function (e) {

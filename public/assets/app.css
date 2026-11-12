@@ -148,3 +148,8 @@ a.text-link { display: inline-block; }
   .timeline-item::before { left: -30px; }
 }
 .service-detail-inner--single { grid-template-columns: 1fr; max-width: 760px; }
+
+/* ---------- Cloudflare Turnstile (invisible unless Cloudflare asks for a click) ---------- */
+.turnstile-box:empty { display: none; }
+.turnstile-box iframe { max-width: 100%; }
+.turnstile-box--chat { padding: 8px 14px 0; }

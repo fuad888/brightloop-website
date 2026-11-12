@@ -294,6 +294,7 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
             <span>{t(lang, "form.message")}</span>
             <textarea name="message" rows={4} maxlength={3000} required></textarea>
           </label>
+          <div class="turnstile-box" id="contactTurnstile"></div>
           <input type="text" name="_honey" class="hp" tabindex={-1} autocomplete="off" aria-hidden="true" />
           <button type="submit" class="btn btn-primary" id="formSubmit">{t(lang, "form.submit")}</button>
           <p class={sent ? "form-note success" : "form-note"} id="formNote" role="status">
