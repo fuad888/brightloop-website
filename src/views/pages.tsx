@@ -1,0 +1,259 @@
+/** @jsxImportSource hono/jsx */
+import { t, type Lang } from "../i18n/strings";
+import { tr } from "../models/db";
+import type { Content, Service } from "../models/content";
+import type { Project, ProjectDetail, ImageRef } from "../models/projects";
+import { linesOf } from "../lib/validate";
+import { Band, Contact, Cta, FaqSection, Hero, Metrics, PageHero, Paragraphs, Pricing, Process, Services, Why } from "./sections";
+import { ImpressumBody, PrivacyBody } from "./legal";
+
+export function HomePage({ lang, c }: { lang: Lang; c: Content }) {
+  return (
+    <main id="top">
+      <Hero lang={lang} contactHref="#contact" />
+      <Band lang={lang} />
+      <Metrics lang={lang} />
+      <Services lang={lang} services={c.services} />
+      <Why lang={lang} />
+      <Process lang={lang} />
+      <Pricing lang={lang} prices={c.prices} onHome />
+      <FaqSection lang={lang} faqs={c.faqs} />
+      <Cta lang={lang} contactHref="#contact" />
+      <Contact lang={lang} content={c} />
+    </main>
+  );
+}
+
+const contactOf = (lang: Lang) => `/${lang}/contact`;
+
+export function ServicesPage({ lang, c }: { lang: Lang; c: Content }) {
+  return (
+    <main id="top">
+      <PageHero title={t(lang, "nav.services")} sub={t(lang, "services.title")} />
+      <Services lang={lang} services={c.services} more withTitle={false} />
+      <Why lang={lang} />
+      <Cta lang={lang} contactHref={contactOf(lang)} />
+    </main>
+  );
+}
+
+export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: Service }) {
+  const body = tr(s, "body", lang);
+  return (
+    <main id="top">
+      <PageHero title={tr(s, "title", lang)} sub={tr(s, "summary", lang)}>
+        <div class="page-hero-icon icon-tile icon-tile--strong" aria-hidden="true">{s.icon}</div>
+      </PageHero>
+      <section class="service-detail">
+        <div class={body ? "container service-detail-inner" : "container service-detail-inner service-detail-inner--single"}>
+          <article class="glass-card service-detail-card reveal">
+            <h2>{t(lang, "services.included")}</h2>
+            <ul class="check-list">
+              {linesOf(tr(s, "features", lang)).map((f) => <li>{f}</li>)}
+            </ul>
+            {s.slug === "ai-chatbots" ? (
+              <button type="button" class="text-link" data-open-chat>{t(lang, "services.bot.try")}</button>
+            ) : null}
+          </article>
+          {body ? <div class="prose reveal"><Paragraphs text={body} /></div> : null}
+        </div>
+        <div class="container">
+          <p class="back-link"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.back")}</a></p>
+        </div>
+      </section>
+      <Process lang={lang} />
+      <Pricing lang={lang} prices={c.prices} onHome={false} />
+      <Cta lang={lang} contactHref={contactOf(lang)} />
+    </main>
+  );
+}
+
+export function ProcessPage({ lang }: { lang: Lang }) {
+  return (
+    <main id="top">
+      <PageHero title={t(lang, "nav.process")} sub={t(lang, "process.title")} />
+      <Process lang={lang} withTitle={false} />
+      <Why lang={lang} />
+      <Cta lang={lang} contactHref={contactOf(lang)} />
+    </main>
+  );
+}
+
+export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
+  return (
+    <main id="top">
+      <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")} />
+      <Pricing lang={lang} prices={c.prices} onHome={false} withTitle={false} />
+      <FaqSection lang={lang} faqs={c.faqs} />
+      <Cta lang={lang} contactHref={contactOf(lang)} />
+    </main>
+  );
+}
+
+export function FaqPage({ lang, c }: { lang: Lang; c: Content }) {
+  return (
+    <main id="top">
+      <PageHero title={t(lang, "faq.title")} />
+      <FaqSection lang={lang} faqs={c.faqs} withTitle={false} />
+      <Cta lang={lang} contactHref={contactOf(lang)} />
+    </main>
+  );
+}
+
+export function ContactPage({ lang, c, sent, plan }: { lang: Lang; c: Content; sent: boolean; plan?: string }) {
+  return (
+    <main id="top">
+      <PageHero title={t(lang, "contact.title")} sub={t(lang, "contact.sub")} />
+      <Contact lang={lang} content={c} withTitle={false} sent={sent} plan={plan} />
+    </main>
+  );
+}
+
+function StatusBadge({ lang, status }: { lang: Lang; status: string }) {
+  return <span class={`status-badge status-badge--${status}`}>{t(lang, `status.${status}`)}</span>;
+}
+
+function ProgressBar({ lang, value }: { lang: Lang; value: number }) {
+  return (
+    <div class="progress-row">
+      <span class="progress-label">{t(lang, "projects.progress")}</span>
+      <progress class="progress" max={100} value={value} aria-label={t(lang, "projects.progress")}>{value}%</progress>
+      <span class="progress-num">{value}%</span>
+    </div>
+  );
+}
+
+function Img({ img, lang, cls }: { img: ImageRef | { key: string } & Record<string, unknown>; lang: Lang; cls?: string }) {
+  return <img src={`/media/${img.key}`} alt={tr(img as Record<string, unknown>, "alt", lang)} loading="lazy" decoding="async" class={cls} />;
+}
+
+export function ProjectsPage({ lang, projects }: { lang: Lang; projects: Project[] }) {
+  return (
+    <main id="top">
+      <PageHero title={t(lang, "projects.title")} sub={t(lang, "projects.sub")} />
+      <section class="projects">
+        <div class="container">
+          {projects.length === 0 ? (
+            <p class="empty-note reveal">{t(lang, "projects.empty")}</p>
+          ) : (
+            <div class="project-grid">
+              {projects.map((p) => (
+                <a href={`/${lang}/projects/${p.slug}`} class="glass-card project-card reveal">
+                  <div class="project-cover">
+                    {p.cover_key ? (
+                      <img src={`/media/${p.cover_key}`} alt={tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang)} loading="lazy" decoding="async" />
+                    ) : (
+                      <span class="project-cover-empty" aria-hidden="true"></span>
+                    )}
+                  </div>
+                  <div class="project-body">
+                    <StatusBadge lang={lang} status={p.status} />
+                    <h3>{tr(p, "title", lang)}</h3>
+                    <p>{tr(p, "summary", lang)}</p>
+                    <ProgressBar lang={lang} value={p.progress} />
+                    <span class="text-link">{t(lang, "projects.view")}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+      <Cta lang={lang} contactHref={contactOf(lang)} />
+    </main>
+  );
+}
+
+function formatDate(iso: string, lang: Lang): string {
+  const d = new Date(iso + "T00:00:00Z");
+  const locale = lang === "de" ? "de-DE" : lang === "az" ? "az-Latn-AZ" : "en-GB";
+  try {
+    return d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  } catch {
+    return iso;
+  }
+}
+
+export function ProjectDetailPage({ lang, d }: { lang: Lang; d: ProjectDetail }) {
+  const p = d.project;
+  return (
+    <main id="top">
+      <PageHero title={tr(p, "title", lang)} sub={tr(p, "summary", lang)}>
+        <div class="project-meta">
+          <StatusBadge lang={lang} status={p.status} />
+          <ProgressBar lang={lang} value={p.progress} />
+        </div>
+      </PageHero>
+      <section class="project-detail">
+        <div class="container project-detail-inner">
+          {p.cover_key ? (
+            <figure class="glass-card project-hero-img reveal">
+              <img src={`/media/${p.cover_key}`} alt={tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang)} decoding="async" />
+            </figure>
+          ) : null}
+          {tr(p, "body", lang) ? <div class="prose reveal"><Paragraphs text={tr(p, "body", lang)} /></div> : null}
+
+          {d.gallery.length ? (
+            <>
+              <h2 class="section-title section-title--left reveal">{t(lang, "projects.gallery")}</h2>
+              <div class="gallery">
+                {d.gallery.map((g) => (
+                  <a href={`/media/${g.key}`} class="gallery-item reveal" target="_blank" rel="noopener">
+                    <Img img={g} lang={lang} />
+                  </a>
+                ))}
+              </div>
+            </>
+          ) : null}
+
+          {d.updates.length ? (
+            <>
+              <h2 class="section-title section-title--left reveal">{t(lang, "projects.updates")}</h2>
+              <ol class="timeline">
+                {d.updates.map((u) => (
+                  <li class="glass-card timeline-item reveal">
+                    <time datetime={u.published_on}>{formatDate(u.published_on, lang)}</time>
+                    <h3>{tr(u, "title", lang)}</h3>
+                    <Paragraphs text={tr(u, "body", lang)} />
+                    {u.images.length ? (
+                      <div class="timeline-images">
+                        {u.images.map((im) => (
+                          <a href={`/media/${im.key}`} target="_blank" rel="noopener"><Img img={im} lang={lang} /></a>
+                        ))}
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+
+          <p class="back-link"><a href={`/${lang}/projects`} class="text-link">{t(lang, "projects.back")}</a></p>
+        </div>
+      </section>
+      <Cta lang={lang} contactHref={contactOf(lang)} />
+    </main>
+  );
+}
+
+export function LegalPage({ lang, kind }: { lang: Lang; kind: "privacy" | "impressum" }) {
+  return (
+    <main class="legal" id="top">
+      <div class="container">
+        {kind === "privacy" ? <PrivacyBody lang={lang} base="" /> : <ImpressumBody lang={lang} base="" />}
+      </div>
+    </main>
+  );
+}
+
+export function NotFoundPage({ lang }: { lang: Lang }) {
+  return (
+    <main id="top">
+      <PageHero title={t(lang, "notfound.title")} sub={t(lang, "notfound.text")}>
+        <div class="hero-actions page-hero-actions">
+          <a href={`/${lang}`} class="btn btn-primary">{t(lang, "notfound.btn")}</a>
+        </div>
+      </PageHero>
+    </main>
+  );
+}

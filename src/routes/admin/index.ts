@@ -1,0 +1,25 @@
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import type { AppEnv } from "../../env";
+import { sameOrigin } from "../../lib/security";
+import { auth, requireAuth } from "./auth";
+import { content } from "./content";
+import { manage } from "./manage";
+
+export const admin = new Hono<AppEnv>();
+
+admin.use("*", async (c, next) => {
+  // Every admin POST must come from this origin (on top of SameSite=Strict cookies and CSRF tokens).
+  if (c.req.method !== "GET" && c.req.method !== "HEAD" && !sameOrigin(c.req.raw)) return c.text("Cross-site request blocked.", 403);
+  await next();
+  c.header("Cache-Control", "no-store");
+  c.header("X-Robots-Tag", "noindex, nofollow");
+});
+
+// Uploads are limited to 5 MB per image; the whole request may be slightly larger.
+admin.use("*", bodyLimit({ maxSize: 6 * 1024 * 1024, onError: (c) => c.text("Request is too large (max 5 MB per image).", 413) }));
+
+admin.route("/", auth);
+admin.use("*", requireAuth);
+admin.route("/", manage);
+admin.route("/", content);

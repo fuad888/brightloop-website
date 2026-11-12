@@ -11,8 +11,8 @@
   var input = document.getElementById("chatInput");
   var quick = document.getElementById("chatQuick");
   var openers = document.querySelectorAll("[data-open-chat]");
-  // Common questions answered from ready-made text in i18n.js, without calling the API.
-  var QUICK_TOPICS = ["price", "time", "bot", "contact"];
+  // Common questions answered from ready-made text (managed in the admin), without calling the API.
+  var QUICK = (BL.data && BL.data.quick) || [];
 
   var history = [];
   var busy = false;
@@ -36,20 +36,20 @@
 
   function renderQuick() {
     quick.innerHTML = "";
-    QUICK_TOPICS.forEach(function (topic) {
+    QUICK.forEach(function (item) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "chat-chip";
-      btn.textContent = BL.t("chat.q." + topic);
-      btn.addEventListener("click", function () { askQuick(topic); });
+      btn.textContent = item.q;
+      btn.addEventListener("click", function () { askQuick(item); });
       quick.appendChild(btn);
     });
   }
 
-  function askQuick(topic) {
+  function askQuick(item) {
     if (busy) return;
-    var question = BL.t("chat.q." + topic);
-    var answer = BL.t("chat.a." + topic);
+    var question = item.q;
+    var answer = item.a;
     addBubble("user", question);
     addBubble("bot", answer);
     history.push({ role: "user", content: question }, { role: "assistant", content: answer });
@@ -76,10 +76,6 @@
   openers.forEach(function (el) { el.addEventListener("click", function () { setOpen(true); }); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !panel.hidden) setOpen(false);
-  });
-  document.addEventListener("bl:langchange", function () {
-    renderGreeting();
-    renderQuick();
   });
   renderQuick();
 
@@ -124,9 +120,7 @@
       });
   });
 
+  // The server says in the data block whether the assistant is configured, so no extra request is needed.
   var preview = /[?&]chat=preview\b/.test(location.search);
-  fetch(API, { method: "GET" })
-    .then(function (res) { return res.ok ? res.json() : { ready: false }; })
-    .then(function (body) { if (body.ready || preview) enable(); })
-    .catch(function () { if (preview) enable(); });
+  if ((BL.data && BL.data.chat) || preview) enable();
 })();

@@ -1,0 +1,412 @@
+// UI strings. EN comes from the original index.html, AZ from the original assets/i18n.js,
+// DE is a translation of the EN text. Content that the admin edits (services, prices, FAQ,
+// chat quick answers, projects) lives in D1, not here.
+
+export const LANGS = ["en", "de", "az"] as const;
+export type Lang = (typeof LANGS)[number];
+
+export function isLang(v: string | undefined): v is Lang {
+  return v === "en" || v === "de" || v === "az";
+}
+
+export const LANG_NAMES: Record<Lang, string> = { en: "English", de: "Deutsch", az: "Azərbaycanca" };
+export const OG_LOCALE: Record<Lang, string> = { en: "en_US", de: "de_DE", az: "az_AZ" };
+
+type Dict = Record<string, string>;
+
+const en: Dict = {
+  "meta.title": "BrightLoop — Digital Experiences, AI Chatbots & Automation",
+  "meta.desc": "BrightLoop designs modern digital experiences, builds intelligent AI chatbots, and automates business workflows for companies, local and global.",
+  "og.title": "BrightLoop — We Build AI-Powered Growth",
+  "og.desc": "Modern websites, intelligent chatbots, and automation systems that save time and grow revenue.",
+
+  "nav.services": "Services",
+  "nav.process": "Process",
+  "nav.pricing": "Pricing",
+  "nav.projects": "Projects",
+  "nav.faq": "FAQ",
+  "nav.cta": "Get in touch",
+  "nav.home": "BrightLoop home",
+  "lang.switch": "Switch language",
+
+  "hero.line1": "We Build",
+  "hero.line2": "AI-Powered",
+  "hero.line3": "Growth.",
+  "hero.sub": "We design modern digital experiences, build intelligent chatbots, and automate the busywork for ambitious companies, local and global.",
+  "hero.cta1": "Start a Project",
+  "hero.cta2": "See our services",
+  "hero.card1.t": "🌐 Web Development",
+  "hero.card1.d": "Fast, SEO-ready sites built to convert",
+  "hero.card2.t": "🤖 AI Chatbots",
+  "hero.card2.d": "24/7 support & sales, any language",
+  "hero.card3.t": "⚙️ Automation",
+  "hero.card3.d": "Workflows that run themselves",
+
+  "band.label": "Built for local and international businesses",
+  "band.i1": "Retail",
+  "band.i2": "Hospitality",
+  "band.i3": "Real Estate",
+  "band.i4": "Clinics",
+  "band.i5": "E-commerce",
+
+  "metrics.title": "One partner. Three services. Zero agency overhead.",
+  "metrics.l1": "Automated support & chatbots",
+  "metrics.l2": "Markets served, local & global",
+  "metrics.n3": "1–2 wk",
+  "metrics.l3": "Typical time to launch",
+
+  "services.title": "Three ways we grow your business",
+  "services.bot.try": "Try our demo bot →",
+  "services.more": "Learn more →",
+  "services.back": "← All services",
+  "services.included": "What's included",
+
+  "why.title": "Built for businesses that want to move fast",
+  "why.1.t": "Fast delivery",
+  "why.1.d": "Launch-ready in days, not months.",
+  "why.2.t": "Modern stack",
+  "why.2.d": "Clean, maintainable, scalable code.",
+  "why.3.t": "Global-ready",
+  "why.3.d": "Multilingual sites & bots from day one.",
+  "why.4.t": "Ongoing support",
+  "why.4.d": "We don't disappear after launch.",
+
+  "process.title": "A simple, four-step process",
+  "process.1.t": "Discover",
+  "process.1.d": "We learn your goals, audience, and must-have features.",
+  "process.2.t": "Design & Build",
+  "process.2.d": "We design and build fast, polished, on-brand experiences.",
+  "process.3.t": "Launch",
+  "process.3.d": "We test, deploy, and go live, usually within days.",
+  "process.4.t": "Grow & Support",
+  "process.4.d": "We monitor, support, and keep improving after launch.",
+
+  "pricing.title": "Simple, transparent pricing",
+  "pricing.sub": "Fixed-price projects. No hidden fees.",
+  "pricing.once": "one-time project",
+  "pricing.popular": "Most popular",
+
+  "faq.title": "Questions, answered",
+
+  "cta.title": "Ready to grow your business online?",
+  "cta.sub": "Tell us what you need. We'll reply within 24 hours.",
+  "cta.btn": "Let's talk",
+
+  "contact.title": "Let's build something together",
+  "contact.sub": "Share a few details about your project and we'll get back to you shortly.",
+  "form.name": "Name",
+  "form.email": "Email",
+  "form.service": "What do you need?",
+  "form.opt.other": "Something else",
+  "form.message": "Message",
+  "form.submit": "Send message",
+  "form.note.before": "Your message goes straight to our team. See our ",
+  "form.note.link": "privacy policy",
+  "form.note.after": ".",
+
+  "footer.rights": "All rights reserved.",
+  "footer.privacy": "Privacy",
+  "footer.impressum": "Impressum",
+
+  "chat.launcher": "Chat with our AI",
+  "chat.title": "BrightLoop assistant",
+  "chat.subtitle": "AI demo · replies in seconds",
+  "chat.placeholder": "Type your question…",
+  "chat.note": "AI can make mistakes. Our team confirms quotes and details.",
+  "chat.close": "Close chat",
+  "chat.send": "Send",
+  "chat.message": "Message",
+
+  "projects.title": "Projects",
+  "projects.sub": "Websites, chatbots and automations we are building and have launched.",
+  "projects.empty": "New projects will appear here soon.",
+  "projects.back": "← All projects",
+  "projects.progress": "Progress",
+  "projects.gallery": "Gallery",
+  "projects.updates": "Updates",
+  "projects.view": "View project →",
+  "status.planned": "Planned",
+  "status.in_progress": "In progress",
+  "status.done": "Done",
+
+  "notfound.title": "Page not found",
+  "notfound.text": "The page you are looking for doesn't exist or has moved.",
+  "notfound.btn": "Back to home",
+
+  // Strings used only from JavaScript.
+  "form.invalid": "Please fill in your name, a valid email, and a message.",
+  "form.sending": "Sending…",
+  "form.sent": "Thanks! Your message was sent. We'll reply within 24 hours.",
+  "form.failed": "Couldn't send right now. Please message us on WhatsApp or by email.",
+  "chat.greeting": "Hi! I'm BrightLoop's AI assistant, a live example of the chatbots we build. Ask me about our services, prices, or timelines.",
+  "chat.error": "Sorry, I can't answer right now. Message us on WhatsApp: +994 50 442 22 24.",
+  "chat.busy": "You're sending messages quickly. Please wait a moment and try again.",
+};
+
+const az: Dict = {
+  "meta.title": "BrightLoop — Veb saytlar, AI chatbotlar və avtomatlaşdırma",
+  "meta.desc": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
+  "og.title": "BrightLoop — Biznesinizi AI ilə böyüdürük",
+  "og.desc": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
+
+  "nav.services": "Xidmətlər",
+  "nav.process": "Proses",
+  "nav.pricing": "Qiymətlər",
+  "nav.projects": "Layihələr",
+  "nav.faq": "Suallar",
+  "nav.cta": "Əlaqə",
+  "nav.home": "BrightLoop ana səhifə",
+  "lang.switch": "Dili dəyiş",
+
+  "hero.line1": "Biznesinizi",
+  "hero.line2": "AI ilə",
+  "hero.line3": "böyüdürük.",
+  "hero.sub": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
+  "hero.cta1": "Layihəyə başla",
+  "hero.cta2": "Xidmətlərə bax",
+  "hero.card1.t": "🌐 Veb saytlar",
+  "hero.card1.d": "Sürətli, SEO-ya hazır, müştəri gətirən saytlar",
+  "hero.card2.t": "🤖 AI chatbotlar",
+  "hero.card2.d": "24/7 dəstək və satış, istənilən dildə",
+  "hero.card3.t": "⚙️ Avtomatlaşdırma",
+  "hero.card3.d": "Özü-özünə işləyən proseslər",
+
+  "band.label": "Yerli və beynəlxalq bizneslər üçün",
+  "band.i1": "Pərakəndə",
+  "band.i2": "Restoran və otel",
+  "band.i3": "Daşınmaz əmlak",
+  "band.i4": "Klinikalar",
+  "band.i5": "E-ticarət",
+
+  "metrics.title": "Bir tərəfdaş. Üç xidmət. Artıq agentlik xərci yoxdur.",
+  "metrics.l1": "Avtomatik dəstək və chatbotlar",
+  "metrics.l2": "Bazar: yerli və qlobal",
+  "metrics.n3": "1–2 həftə",
+  "metrics.l3": "Orta hesabla işə düşmə müddəti",
+
+  "services.title": "Biznesinizi böyütməyin üç yolu",
+  "services.bot.try": "Demo botumuzu sınayın →",
+  "services.more": "Ətraflı →",
+  "services.back": "← Bütün xidmətlər",
+  "services.included": "Nələr daxildir",
+
+  "why.title": "Sürətlə irəliləmək istəyən bizneslər üçün",
+  "why.1.t": "Sürətli təhvil",
+  "why.1.d": "Aylarla yox, günlərlə hazır.",
+  "why.2.t": "Müasir texnologiya",
+  "why.2.d": "Təmiz, dayanıqlı, genişlənə bilən kod.",
+  "why.3.t": "Qlobala hazır",
+  "why.3.d": "İlk gündən çoxdilli sayt və botlar.",
+  "why.4.t": "Davamlı dəstək",
+  "why.4.d": "İşə düşdükdən sonra yox olmuruq.",
+
+  "process.title": "Sadə, dörd addımlı proses",
+  "process.1.t": "Tanışlıq",
+  "process.1.d": "Məqsədlərinizi, auditoriyanızı və vacib funksiyaları öyrənirik.",
+  "process.2.t": "Dizayn və hazırlıq",
+  "process.2.d": "Sürətli, səliqəli və brendinizə uyğun həll hazırlayırıq.",
+  "process.3.t": "İşə salma",
+  "process.3.d": "Test edir, yerləşdirir və adətən bir neçə gün ərzində canlıya çıxarırıq.",
+  "process.4.t": "Böyümə və dəstək",
+  "process.4.d": "İşə düşdükdən sonra izləyir, dəstək verir və təkmilləşdiririk.",
+
+  "pricing.title": "Sadə və şəffaf qiymətlər",
+  "pricing.sub": "Sabit qiymətli layihələr. Gizli ödəniş yoxdur.",
+  "pricing.once": "birdəfəlik layihə",
+  "pricing.popular": "Ən populyar",
+
+  "faq.title": "Suallar və cavablar",
+
+  "cta.title": "Biznesinizi onlayn böyütməyə hazırsınız?",
+  "cta.sub": "Nəyə ehtiyacınız olduğunu yazın. 24 saat ərzində cavab veririk.",
+  "cta.btn": "Danışaq",
+
+  "contact.title": "Gəlin birlikdə yaradaq",
+  "contact.sub": "Layihəniz haqqında bir neçə detal yazın, tezliklə sizinlə əlaqə saxlayaq.",
+  "form.name": "Adınız",
+  "form.email": "Email",
+  "form.service": "Nəyə ehtiyacınız var?",
+  "form.opt.other": "Başqa bir şey",
+  "form.message": "Mesaj",
+  "form.submit": "Mesajı göndər",
+  "form.note.before": "Mesajınız birbaşa komandamıza çatır. ",
+  "form.note.link": "Gizlilik siyasəti",
+  "form.note.after": ".",
+
+  "footer.rights": "Bütün hüquqlar qorunur.",
+  "footer.privacy": "Gizlilik",
+  "footer.impressum": "Hüquqi məlumat",
+
+  "chat.launcher": "AI ilə danış",
+  "chat.title": "BrightLoop köməkçisi",
+  "chat.subtitle": "AI demo · saniyələr içində cavab",
+  "chat.placeholder": "Sualınızı yazın…",
+  "chat.note": "AI səhv edə bilər. Qiymət və detalları komandamız təsdiqləyir.",
+  "chat.close": "Söhbəti bağla",
+  "chat.send": "Göndər",
+  "chat.message": "Mesaj",
+
+  "projects.title": "Layihələr",
+  "projects.sub": "Hazırladığımız və işə saldığımız saytlar, chatbotlar və avtomatlaşdırmalar.",
+  "projects.empty": "Yeni layihələr tezliklə burada görünəcək.",
+  "projects.back": "← Bütün layihələr",
+  "projects.progress": "İrəliləyiş",
+  "projects.gallery": "Qalereya",
+  "projects.updates": "Yeniliklər",
+  "projects.view": "Layihəyə bax →",
+  "status.planned": "Planlaşdırılıb",
+  "status.in_progress": "Davam edir",
+  "status.done": "Tamamlanıb",
+
+  "notfound.title": "Səhifə tapılmadı",
+  "notfound.text": "Axtardığınız səhifə mövcud deyil və ya köçürülüb.",
+  "notfound.btn": "Ana səhifəyə qayıt",
+
+  "form.invalid": "Zəhmət olmasa adınızı, düzgün email ünvanınızı və mesajınızı yazın.",
+  "form.sending": "Göndərilir…",
+  "form.sent": "Təşəkkürlər! Mesajınız göndərildi. 24 saat ərzində cavab verəcəyik.",
+  "form.failed": "Hazırda göndərmək alınmadı. Zəhmət olmasa WhatsApp və ya email ilə yazın.",
+  "chat.greeting": "Salam! Mən BrightLoop-un AI köməkçisiyəm, qurduğumuz chatbotların canlı nümunəsi. Xidmətlərimiz, qiymətlər və ya müddətlər haqqında soruşun.",
+  "chat.error": "Bağışlayın, hazırda cavab verə bilmirəm. WhatsApp-da yazın: +994 50 442 22 24.",
+  "chat.busy": "Mesajları çox tez göndərirsiniz. Bir az gözləyib yenidən cəhd edin.",
+};
+
+const de: Dict = {
+  "meta.title": "BrightLoop — Digitale Erlebnisse, KI-Chatbots & Automatisierung",
+  "meta.desc": "BrightLoop gestaltet moderne digitale Erlebnisse, entwickelt intelligente KI-Chatbots und automatisiert Geschäftsprozesse für Unternehmen, lokal und international.",
+  "og.title": "BrightLoop — Wir schaffen KI-gestütztes Wachstum",
+  "og.desc": "Moderne Websites, intelligente Chatbots und Automatisierungen, die Zeit sparen und den Umsatz steigern.",
+
+  "nav.services": "Leistungen",
+  "nav.process": "Ablauf",
+  "nav.pricing": "Preise",
+  "nav.projects": "Projekte",
+  "nav.faq": "FAQ",
+  "nav.cta": "Kontakt aufnehmen",
+  "nav.home": "BrightLoop Startseite",
+  "lang.switch": "Sprache wechseln",
+
+  "hero.line1": "Wir schaffen",
+  "hero.line2": "KI-gestütztes",
+  "hero.line3": "Wachstum.",
+  "hero.sub": "Wir gestalten moderne digitale Erlebnisse, entwickeln intelligente Chatbots und automatisieren Routinearbeit für ambitionierte Unternehmen, lokal und international.",
+  "hero.cta1": "Projekt starten",
+  "hero.cta2": "Unsere Leistungen",
+  "hero.card1.t": "🌐 Webentwicklung",
+  "hero.card1.d": "Schnelle, SEO-fertige Websites, die verkaufen",
+  "hero.card2.t": "🤖 KI-Chatbots",
+  "hero.card2.d": "Support & Vertrieb rund um die Uhr, in jeder Sprache",
+  "hero.card3.t": "⚙️ Automatisierung",
+  "hero.card3.d": "Abläufe, die von selbst laufen",
+
+  "band.label": "Für lokale und internationale Unternehmen",
+  "band.i1": "Einzelhandel",
+  "band.i2": "Gastgewerbe",
+  "band.i3": "Immobilien",
+  "band.i4": "Kliniken",
+  "band.i5": "E-Commerce",
+
+  "metrics.title": "Ein Partner. Drei Leistungen. Kein Agentur-Overhead.",
+  "metrics.l1": "Automatisierter Support & Chatbots",
+  "metrics.l2": "Märkte: lokal & international",
+  "metrics.n3": "1–2 Wo.",
+  "metrics.l3": "Übliche Zeit bis zum Launch",
+
+  "services.title": "Drei Wege, wie wir Ihr Geschäft voranbringen",
+  "services.bot.try": "Unseren Demo-Bot testen →",
+  "services.more": "Mehr erfahren →",
+  "services.back": "← Alle Leistungen",
+  "services.included": "Was enthalten ist",
+
+  "why.title": "Für Unternehmen, die schnell vorankommen wollen",
+  "why.1.t": "Schnelle Umsetzung",
+  "why.1.d": "Startklar in Tagen, nicht Monaten.",
+  "why.2.t": "Moderne Technik",
+  "why.2.d": "Sauberer, wartbarer, skalierbarer Code.",
+  "why.3.t": "International bereit",
+  "why.3.d": "Mehrsprachige Websites & Bots ab dem ersten Tag.",
+  "why.4.t": "Laufende Betreuung",
+  "why.4.d": "Nach dem Launch sind wir weiter für Sie da.",
+
+  "process.title": "Ein einfacher Ablauf in vier Schritten",
+  "process.1.t": "Kennenlernen",
+  "process.1.d": "Wir lernen Ihre Ziele, Ihre Zielgruppe und die wichtigsten Funktionen kennen.",
+  "process.2.t": "Design & Entwicklung",
+  "process.2.d": "Wir gestalten und entwickeln schnelle, ausgefeilte Lösungen passend zu Ihrer Marke.",
+  "process.3.t": "Launch",
+  "process.3.d": "Wir testen, veröffentlichen und gehen live, meist innerhalb weniger Tage.",
+  "process.4.t": "Wachstum & Betreuung",
+  "process.4.d": "Nach dem Launch überwachen, betreuen und verbessern wir laufend.",
+
+  "pricing.title": "Einfache, transparente Preise",
+  "pricing.sub": "Projekte zum Festpreis. Keine versteckten Kosten.",
+  "pricing.once": "einmaliges Projekt",
+  "pricing.popular": "Am beliebtesten",
+
+  "faq.title": "Fragen und Antworten",
+
+  "cta.title": "Bereit, Ihr Geschäft online wachsen zu lassen?",
+  "cta.sub": "Sagen Sie uns, was Sie brauchen. Wir antworten innerhalb von 24 Stunden.",
+  "cta.btn": "Lassen Sie uns sprechen",
+
+  "contact.title": "Lassen Sie uns gemeinsam etwas aufbauen",
+  "contact.sub": "Erzählen Sie uns kurz von Ihrem Projekt, wir melden uns zeitnah bei Ihnen.",
+  "form.name": "Name",
+  "form.email": "E-Mail",
+  "form.service": "Was brauchen Sie?",
+  "form.opt.other": "Etwas anderes",
+  "form.message": "Nachricht",
+  "form.submit": "Nachricht senden",
+  "form.note.before": "Ihre Nachricht geht direkt an unser Team. Siehe unsere ",
+  "form.note.link": "Datenschutzerklärung",
+  "form.note.after": ".",
+
+  "footer.rights": "Alle Rechte vorbehalten.",
+  "footer.privacy": "Datenschutz",
+  "footer.impressum": "Impressum",
+
+  "chat.launcher": "Mit unserer KI chatten",
+  "chat.title": "BrightLoop-Assistent",
+  "chat.subtitle": "KI-Demo · Antwort in Sekunden",
+  "chat.placeholder": "Ihre Frage eingeben…",
+  "chat.note": "KI kann Fehler machen. Angebote und Details bestätigt unser Team.",
+  "chat.close": "Chat schließen",
+  "chat.send": "Senden",
+  "chat.message": "Nachricht",
+
+  "projects.title": "Projekte",
+  "projects.sub": "Websites, Chatbots und Automatisierungen, die wir entwickeln und bereits gestartet haben.",
+  "projects.empty": "Neue Projekte erscheinen hier in Kürze.",
+  "projects.back": "← Alle Projekte",
+  "projects.progress": "Fortschritt",
+  "projects.gallery": "Galerie",
+  "projects.updates": "Neuigkeiten",
+  "projects.view": "Projekt ansehen →",
+  "status.planned": "Geplant",
+  "status.in_progress": "In Arbeit",
+  "status.done": "Abgeschlossen",
+
+  "notfound.title": "Seite nicht gefunden",
+  "notfound.text": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+  "notfound.btn": "Zur Startseite",
+
+  "form.invalid": "Bitte geben Sie Ihren Namen, eine gültige E-Mail-Adresse und eine Nachricht ein.",
+  "form.sending": "Wird gesendet…",
+  "form.sent": "Danke! Ihre Nachricht wurde gesendet. Wir antworten innerhalb von 24 Stunden.",
+  "form.failed": "Senden ist gerade nicht möglich. Bitte schreiben Sie uns per WhatsApp oder E-Mail.",
+  "chat.greeting": "Hallo! Ich bin der KI-Assistent von BrightLoop, ein Live-Beispiel für die Chatbots, die wir bauen. Fragen Sie mich zu unseren Leistungen, Preisen oder Zeitplänen.",
+  "chat.error": "Entschuldigung, ich kann gerade nicht antworten. Schreiben Sie uns auf WhatsApp: +994 50 442 22 24.",
+  "chat.busy": "Sie senden sehr schnell Nachrichten. Bitte warten Sie kurz und versuchen Sie es erneut.",
+};
+
+const DICTS: Record<Lang, Dict> = { en, de, az };
+
+export function t(lang: Lang, key: string): string {
+  return DICTS[lang][key] ?? en[key] ?? key;
+}
+
+/** Strings the browser scripts need (passed in the JSON data block). */
+export const CLIENT_KEYS = [
+  "form.invalid", "form.sending", "form.sent", "form.failed",
+  "chat.greeting", "chat.error", "chat.busy",
+] as const;

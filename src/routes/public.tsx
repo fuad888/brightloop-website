@@ -1,0 +1,216 @@
+/** @jsxImportSource hono/jsx */
+import { Hono, type Context, type MiddlewareHandler } from "hono";
+import { getCookie } from "hono/cookie";
+import type { AppEnv } from "../env";
+import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
+import { loadContent, quickItems, type Content } from "../models/content";
+import { tr } from "../models/db";
+import { getPublishedProject, listProjects } from "../models/projects";
+import { Layout, type PageMeta } from "../views/layout";
+import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
+import {
+  ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
+  ProjectsPage, ServiceDetailPage, ServicesPage,
+} from "../views/pages";
+import type { Child } from "hono/jsx";
+
+const EDGE_TTL = 60; // seconds public HTML stays in the edge cache
+const CACHEABLE_PARAMS = new Set(["plan", "sent"]);
+
+/** Caches public GET responses at the edge for a short time, so most page views cost no D1 reads or rendering. */
+export const edgeCache: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const url = new URL(c.req.url);
+  const cacheable = c.req.method === "GET" && [...url.searchParams.keys()].every((k) => CACHEABLE_PARAMS.has(k));
+  if (!cacheable) return next();
+  const cache = (caches as unknown as { default: Cache }).default;
+  const key = new Request(url.toString(), { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, hit);
+  await next();
+  if (c.res.status === 200 && !c.res.headers.has("Set-Cookie")) {
+    c.res.headers.set("Cache-Control", `public, max-age=${EDGE_TTL}`);
+    c.executionCtx.waitUntil(cache.put(key, c.res.clone()));
+  }
+};
+
+/** Picks a language from the bl_lang cookie (set by i18n.js), then Accept-Language, then English. */
+export function pickLang(c: Context<AppEnv>): Lang {
+  const cookie = getCookie(c, "bl_lang");
+  if (isLang(cookie)) return cookie;
+  const header = c.req.header("Accept-Language") || "";
+  const ranked = header
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.trim().toLowerCase().split(";");
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      return { lang: tag.split("-")[0], q: q ? Number(q.slice(2)) || 0 : 1 };
+    })
+    .filter((x) => x.q > 0)
+    .sort((a, b) => b.q - a.q);
+  for (const r of ranked) if (isLang(r.lang)) return r.lang;
+  return "en";
+}
+
+function clientData(c: Context<AppEnv>, lang: Lang, content: Content) {
+  const strings: Record<string, string> = {};
+  for (const k of CLIENT_KEYS) strings[k] = t(lang, k);
+  return { lang, strings, quick: quickItems(content, lang), chat: Boolean(c.env.ANTHROPIC_API_KEY) };
+}
+
+type Meta = Omit<PageMeta, "lang" | "siteUrl" | "data">;
+
+async function render(c: Context<AppEnv>, lang: Lang, content: Content, meta: Meta, body: Child, status = 200) {
+  const html = (
+    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} data={clientData(c, lang, content)}>
+      {body}
+    </Layout>
+  );
+  return c.html("<!doctype html>" + html.toString(), status as 200);
+}
+
+const siteTitle = (lang: Lang, title: string) => `${title} — BrightLoop`;
+
+export function notFound(c: Context<AppEnv>, lang: Lang, content: Content) {
+  return render(
+    c, lang, content,
+    { path: "", title: siteTitle(lang, t(lang, "notfound.title")), description: t(lang, "notfound.text"), nav: "none", noindex: true, alternates: false },
+    <NotFoundPage lang={lang} />,
+    404,
+  );
+}
+
+export const site = new Hono<AppEnv>();
+
+/** Registers a GET route under /en, /de and /az. */
+function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Promise<Response>) {
+  for (const l of LANGS) site.get(`/${l}${path}`, (c) => h(c, l));
+}
+
+page("", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home" }, <HomePage lang={lang} c={content} />);
+});
+
+page("/services", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services" }, <ServicesPage lang={lang} c={content} />);
+});
+
+page("/services/:slug", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  const s = content.services.find((x) => x.slug === (c.req.param("slug") ?? ""));
+  if (!s) return notFound(c, lang, content);
+  return render(
+    c, lang, content,
+    { path: `/services/${s.slug}`, title: siteTitle(lang, tr(s, "title", lang)), description: tr(s, "summary", lang), nav: "services" },
+    <ServiceDetailPage lang={lang} c={content} s={s} />,
+  );
+});
+
+page("/process", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  return render(c, lang, content, { path: "/process", title: siteTitle(lang, t(lang, "nav.process")), description: t(lang, "process.title"), nav: "process" }, <ProcessPage lang={lang} />);
+});
+
+page("/pricing", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "nav.pricing")), description: t(lang, "pricing.sub"), nav: "pricing" }, <PricingPage lang={lang} c={content} />);
+});
+
+page("/faq", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  return render(c, lang, content, { path: "/faq", title: siteTitle(lang, t(lang, "faq.title")), description: t(lang, "meta.desc"), nav: "faq" }, <FaqPage lang={lang} c={content} />);
+});
+
+page("/contact", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  const planParam = c.req.query("plan");
+  const plan = planParam && content.prices.some((p) => p.slug === planParam) ? planParam : undefined;
+  return render(
+    c, lang, content,
+    { path: "/contact", title: siteTitle(lang, t(lang, "nav.cta")), description: t(lang, "contact.sub"), nav: "contact" },
+    <ContactPage lang={lang} c={content} sent={c.req.query("sent") === "1"} plan={plan} />,
+  );
+});
+
+page("/projects", async (c, lang) => {
+  const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true)]);
+  return render(c, lang, content, { path: "/projects", title: siteTitle(lang, t(lang, "projects.title")), description: t(lang, "projects.sub"), nav: "projects" }, <ProjectsPage lang={lang} projects={projects} />);
+});
+
+page("/projects/:slug", async (c, lang) => {
+  const [content, d] = await Promise.all([loadContent(c.env.DB), getPublishedProject(c.env.DB, (c.req.param("slug") ?? ""))]);
+  if (!d) return notFound(c, lang, content);
+  const p = d.project;
+  return render(
+    c, lang, content,
+    {
+      path: `/projects/${p.slug}`, title: siteTitle(lang, tr(p, "title", lang)), description: tr(p, "summary", lang) || t(lang, "projects.sub"),
+      nav: "projects", ogImage: p.cover_key ? `${c.env.SITE_URL}/media/${p.cover_key}` : undefined,
+    },
+    <ProjectDetailPage lang={lang} d={d} />,
+  );
+});
+
+page("/privacy", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  // The original privacy page was noindex; that is kept.
+  return render(c, lang, content, { path: "/privacy", title: siteTitle(lang, PRIVACY_TITLE[lang]), description: PRIVACY_DESC[lang], nav: "legal", noindex: true, solidHeader: true }, <LegalPage lang={lang} kind="privacy" />);
+});
+
+page("/impressum", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  return render(c, lang, content, { path: "/impressum", title: siteTitle(lang, IMPRESSUM_TITLE[lang]), description: IMPRESSUM_DESC[lang], nav: "legal", solidHeader: true }, <LegalPage lang={lang} kind="impressum" />);
+});
+
+// ---------- Redirects, robots, sitemap ----------
+
+export const misc = new Hono<AppEnv>();
+
+misc.get("/", (c) => {
+  c.header("Vary", "Accept-Language, Cookie");
+  c.header("Cache-Control", "private, no-store");
+  return c.redirect(`/${pickLang(c)}`, 302);
+});
+
+// Old static URLs keep working.
+for (const [from, to] of [["/index.html", ""], ["/privacy", "/privacy"], ["/privacy.html", "/privacy"], ["/impressum", "/impressum"], ["/impressum.html", "/impressum"]] as const) {
+  misc.get(from, (c) => {
+    c.header("Cache-Control", "private, no-store");
+    return c.redirect(`/${pickLang(c)}${to}`, 301);
+  });
+}
+
+function isCanonicalHost(c: Context<AppEnv>) {
+  return new URL(c.req.url).host === new URL(c.env.SITE_URL).host;
+}
+
+misc.get("/robots.txt", (c) => {
+  const body = isCanonicalHost(c)
+    ? `User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${c.env.SITE_URL}/sitemap.xml\n`
+    : "User-agent: *\nDisallow: /\n";
+  c.header("Cache-Control", "public, max-age=3600");
+  return c.text(body);
+});
+
+misc.get("/sitemap.xml", async (c) => {
+  const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true)]);
+  const paths = [
+    "", "/services", ...content.services.map((s) => `/services/${s.slug}`), "/process", "/pricing",
+    "/projects", ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",
+  ];
+  const base = c.env.SITE_URL;
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const urls = paths.flatMap((p) =>
+    LANGS.map(
+      (l) =>
+        `  <url>\n    <loc>${esc(`${base}/${l}${p}`)}</loc>\n` +
+        LANGS.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${esc(`${base}/${a}${p}`)}"/>\n`).join("") +
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(`${base}/en${p}`)}"/>\n  </url>`,
+    ),
+  );
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
+  c.header("Content-Type", "application/xml; charset=utf-8");
+  c.header("Cache-Control", "public, max-age=3600");
+  return c.body(xml);
+});

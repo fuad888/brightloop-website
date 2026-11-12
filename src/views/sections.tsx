@@ -1,0 +1,312 @@
+/** @jsxImportSource hono/jsx */
+// Page sections. Markup and class names follow the original index.html so style.css applies 1:1.
+import type { Child } from "hono/jsx";
+import { t, type Lang } from "../i18n/strings";
+import { tr } from "../models/db";
+import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
+import { linesOf, paragraphs } from "../lib/validate";
+
+export function Rods() {
+  return (
+    <div class="hero-bg" aria-hidden="true">
+      <span class="rod rod--1"></span><span class="rod rod--2"></span><span class="rod rod--3"></span>
+      <span class="rod rod--4"></span><span class="rod rod--5"></span>
+    </div>
+  );
+}
+
+export function Hero({ lang, contactHref }: { lang: Lang; contactHref: string }) {
+  return (
+    <section class="hero">
+      <Rods />
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1 class="hero-title">
+            <span class="line">{t(lang, "hero.line1")}</span>
+            <span class="line line--accent">{t(lang, "hero.line2")}</span>
+            <span class="line">{t(lang, "hero.line3")}</span>
+          </h1>
+          <p class="hero-sub">{t(lang, "hero.sub")}</p>
+          <div class="hero-actions">
+            <a href={contactHref} class="btn btn-primary">{t(lang, "hero.cta1")}</a>
+            <a href={`/${lang}/services`} class="btn btn-glass">{t(lang, "hero.cta2")}</a>
+          </div>
+        </div>
+
+        <div class="hero-cards" aria-hidden="true">
+          <div class="float-card float-card--1">
+            <strong>{t(lang, "hero.card1.t")}</strong>
+            <span>{t(lang, "hero.card1.d")}</span>
+          </div>
+          <div class="float-card float-card--2 float-card--accent">
+            <strong>{t(lang, "hero.card2.t")}</strong>
+            <span>{t(lang, "hero.card2.d")}</span>
+          </div>
+          <div class="float-card float-card--3">
+            <strong>{t(lang, "hero.card3.t")}</strong>
+            <span>{t(lang, "hero.card3.d")}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Compact hero for inner pages: same background and rods, no floating cards. */
+export function PageHero({ title, sub, children }: { title: string; sub?: string; children?: Child }) {
+  return (
+    <section class="hero page-hero">
+      <Rods />
+      <div class="container page-hero-inner">
+        <h1 class="page-title">{title}</h1>
+        {sub ? <p class="hero-sub">{sub}</p> : null}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function Band({ lang }: { lang: Lang }) {
+  return (
+    <section class="band">
+      <div class="container">
+        <p class="band-label">{t(lang, "band.label")}</p>
+        <ul class="band-list">
+          {[1, 2, 3, 4, 5].map((i) => <li>{t(lang, `band.i${i}`)}</li>)}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function Metrics({ lang }: { lang: Lang }) {
+  return (
+    <section class="metrics reveal">
+      <div class="container">
+        <h2 class="section-title">{t(lang, "metrics.title")}</h2>
+        <div class="metrics-grid">
+          <div class="metric"><span class="metric-num metric-num--purple">24/7</span><span class="metric-label">{t(lang, "metrics.l1")}</span></div>
+          <div class="metric"><span class="metric-num metric-num--cyan">2</span><span class="metric-label">{t(lang, "metrics.l2")}</span></div>
+          <div class="metric"><span class="metric-num metric-num--white">{t(lang, "metrics.n3")}</span><span class="metric-label">{t(lang, "metrics.l3")}</span></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const CHATBOT_SLUG = "ai-chatbots";
+
+function ServiceCard({ s, i, lang, more }: { s: Service; i: number; lang: Lang; more: boolean }) {
+  const main = i === 0;
+  const accent = i === 1;
+  const cls = main ? "glass-card bento-main tilt reveal" : `glass-card${accent ? " glass-card--accent" : ""} bento-side tilt reveal`;
+  const tile = main ? "icon-tile icon-tile--purple" : accent ? "icon-tile icon-tile--strong" : "icon-tile icon-tile--cyan";
+  return (
+    <article class={cls}>
+      <div class={tile}>{s.icon}</div>
+      <h3>{tr(s, "title", lang)}</h3>
+      <p>{tr(s, "summary", lang)}</p>
+      <ul class={main ? "check-list" : "check-list check-list--compact"}>
+        {linesOf(tr(s, "features", lang)).map((f) => <li>{f}</li>)}
+      </ul>
+      {s.slug === CHATBOT_SLUG ? (
+        <button type="button" class="text-link" data-open-chat>{t(lang, "services.bot.try")}</button>
+      ) : null}
+      {more ? (
+        <a href={`/${lang}/services/${s.slug}`} class="text-link service-more">{t(lang, "services.more")}</a>
+      ) : null}
+    </article>
+  );
+}
+
+export function Services({ lang, services, more = false, withTitle = true }: { lang: Lang; services: Service[]; more?: boolean; withTitle?: boolean }) {
+  return (
+    <section class="services" id="services">
+      <div class="container">
+        {withTitle ? <h2 class="section-title reveal">{t(lang, "services.title")}</h2> : null}
+        <div class="bento">
+          {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Why({ lang }: { lang: Lang }) {
+  const icons = ["⚡", "🧩", "🌍", "🤝"];
+  return (
+    <section class="why" id="why">
+      <div class="container">
+        <h2 class="section-title reveal">{t(lang, "why.title")}</h2>
+        <div class="tilted-grid">
+          {icons.map((ic, i) => (
+            <div class="glass-card mini-card reveal">
+              <span class="mini-icon">{ic}</span>
+              <h4>{t(lang, `why.${i + 1}.t`)}</h4>
+              <p>{t(lang, `why.${i + 1}.d`)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Process({ lang, withTitle = true }: { lang: Lang; withTitle?: boolean }) {
+  return (
+    <section class="process" id="process">
+      <div class="container">
+        {withTitle ? <h2 class="section-title reveal">{t(lang, "process.title")}</h2> : null}
+        <ol class="tilted-grid steps">
+          {[1, 2, 3, 4].map((i) => (
+            <li class="glass-card mini-card reveal">
+              <span class={`step-num step-num--${i % 2 ? "purple" : "cyan"}`}>0{i}</span>
+              <h4>{t(lang, `process.${i}.t`)}</h4>
+              <p>{t(lang, `process.${i}.d`)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function PriceCard({ p, pos, lang, onHome }: { p: Price; pos: "left" | "right" | "featured"; lang: Lang; onHome: boolean }) {
+  const featured = pos === "featured";
+  const cls = featured ? "glass-card glass-card--accent price-card price-card--featured reveal" : `glass-card price-card price-card--${pos} reveal`;
+  const href = onHome ? "#contact" : `/${lang}/contact?plan=${encodeURIComponent(p.slug)}`;
+  return (
+    <article class={cls}>
+      <h3>
+        <span>{tr(p, "name", lang)}</span>
+        {featured ? <> <span class="price-tag">{t(lang, "pricing.popular")}</span></> : null}
+      </h3>
+      <p class="price">{priceText(p, lang)}</p>
+      <p class="price-note">{tr(p, "note", lang)}</p>
+      <ul class="check-list">
+        {linesOf(tr(p, "features", lang)).map((f) => <li>{f}</li>)}
+      </ul>
+      <a href={href} class={featured ? "btn btn-primary" : "btn btn-glass"} data-plan={`plan:${p.slug}`}>{tr(p, "cta", lang)}</a>
+    </article>
+  );
+}
+
+export function Pricing({ lang, prices, onHome, withTitle = true }: { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean }) {
+  const fi = prices.findIndex((p) => p.featured);
+  return (
+    <section class="pricing" id="pricing">
+      <div class="container">
+        {withTitle ? (
+          <>
+            <h2 class="section-title reveal">{t(lang, "pricing.title")}</h2>
+            <p class="section-sub reveal">{t(lang, "pricing.sub")}</p>
+          </>
+        ) : null}
+        <div class="price-grid">
+          {prices.map((p, i) => (
+            <PriceCard p={p} lang={lang} onHome={onHome} pos={i === fi ? "featured" : (fi < 0 ? i === 0 : i < fi) ? "left" : "right"} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function FaqSection({ lang, faqs, withTitle = true }: { lang: Lang; faqs: Faq[]; withTitle?: boolean }) {
+  return (
+    <section class="faq" id="faq">
+      <div class="container faq-inner">
+        {withTitle ? <h2 class="section-title reveal">{t(lang, "faq.title")}</h2> : null}
+        <div class="faq-list">
+          {faqs.map((f, i) => (
+            <details class="glass-card faq-item reveal" open={i === 0}>
+              <summary>{tr(f, "question", lang)}</summary>
+              <p>{tr(f, "answer", lang)}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Cta({ lang, contactHref }: { lang: Lang; contactHref: string }) {
+  return (
+    <section class="cta">
+      <div class="cta-rays" aria-hidden="true"></div>
+      <div class="container cta-inner reveal">
+        <h2>{t(lang, "cta.title")}</h2>
+        <p>{t(lang, "cta.sub")}</p>
+        <a href={contactHref} class="btn btn-primary btn-lg">{t(lang, "cta.btn")}</a>
+      </div>
+    </section>
+  );
+}
+
+const WA_TEXT = "Hi%20BrightLoop%2C%20I'd%20like%20to%20talk%20about%20a%20project.";
+
+export function Contact({ lang, content, withTitle = true, sent = false, plan }: { lang: Lang; content: Content; withTitle?: boolean; sent?: boolean; plan?: string }) {
+  const options = serviceOptions(content, lang, t(lang, "form.opt.other"));
+  const selected = plan ? `plan:${plan}` : undefined;
+  return (
+    <section class={withTitle ? "contact" : "contact contact--page"} id="contact">
+      <div class="container contact-inner">
+        <div class="contact-text reveal">
+          {withTitle ? (
+            <>
+              <h2 class="section-title section-title--left">{t(lang, "contact.title")}</h2>
+              <p>{t(lang, "contact.sub")}</p>
+            </>
+          ) : null}
+          <div class="chat-buttons">
+            <a href={`https://wa.me/994504422224?text=${WA_TEXT}`} target="_blank" rel="noopener" class="chat-btn chat-btn--wa">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><path d="M9 8.5c.2 2.9 2.6 5.3 5.5 5.5l1-1.3-1.8-.9-.8.8a4 4 0 0 1-2.5-2.5l.8-.8-.9-1.8z" fill="currentColor" /></svg>
+              <span><strong>WhatsApp</strong><small>+994 50 442 22 24</small></span>
+            </a>
+            <a href="sms:+994504422224" class="chat-btn chat-btn--im">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-5 0-9 3.3-9 7.4 0 2.4 1.3 4.5 3.4 5.8L5.6 20l3.6-1.9c.9.2 1.8.3 2.8.3 5 0 9-3.3 9-7.4S17 4 12 4z" fill="currentColor" /></svg>
+              <span><strong>iMessage</strong><small>+994 50 442 22 24</small></span>
+            </a>
+          </div>
+          <div class="contact-links">
+            <a href="mailto:office@brightloop.live" class="contact-link">✉️ office@brightloop.live</a>
+            <a href="https://instagram.com/brightloop" target="_blank" rel="noopener" class="contact-link">📷 @brightloop</a>
+          </div>
+        </div>
+
+        <form class="glass-card contact-form reveal" id="contactForm" method="post" action="/api/contact" novalidate>
+          <input type="hidden" name="language" value={lang} />
+          <label>
+            <span>{t(lang, "form.name")}</span>
+            <input type="text" name="name" autocomplete="name" maxlength={100} required />
+          </label>
+          <label>
+            <span>{t(lang, "form.email")}</span>
+            <input type="email" name="email" autocomplete="email" maxlength={150} required />
+          </label>
+          <label>
+            <span>{t(lang, "form.service")}</span>
+            <select name="service" id="serviceSelect">
+              {options.map((o) => <option value={o.value} selected={o.value === selected}>{o.label}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>{t(lang, "form.message")}</span>
+            <textarea name="message" rows={4} maxlength={3000} required></textarea>
+          </label>
+          <input type="text" name="_honey" class="hp" tabindex={-1} autocomplete="off" aria-hidden="true" />
+          <button type="submit" class="btn btn-primary" id="formSubmit">{t(lang, "form.submit")}</button>
+          <p class={sent ? "form-note success" : "form-note"} id="formNote" role="status">
+            {sent ? t(lang, "form.sent") : (
+              <>{t(lang, "form.note.before")}<a href={`/${lang}/privacy`}>{t(lang, "form.note.link")}</a>{t(lang, "form.note.after")}</>
+            )}
+          </p>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+export function Paragraphs({ text }: { text: string }) {
+  return <>{paragraphs(text).map((p) => <p>{p}</p>)}</>;
+}

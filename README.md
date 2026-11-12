@@ -1,0 +1,184 @@
+# BrightLoop website (Cloudflare Workers)
+
+The brightloop.live site as one Cloudflare Worker: server-rendered pages in EN/DE/AZ, a D1 database
+for content and leads, R2 for images, the AI chat assistant, and an admin panel at `/admin`.
+It fits the Cloudflare **free plan**.
+
+| Part | Where |
+| --- | --- |
+| Router + pages (Hono, hono/jsx) | `src/index.tsx`, `src/routes/`, `src/views/` |
+| Database models (typed, SQL only with bound parameters) | `src/models/` |
+| Database schema and seed content | `migrations/` |
+| Static files (design CSS/JS from the old site, unchanged `style.css`) | `public/assets/` |
+| Security headers for static files | `public/_headers` |
+| UI texts EN/DE/AZ | `src/i18n/strings.ts` |
+| Privacy policy / Impressum texts | `src/views/legal.tsx` |
+| End-to-end test | `scripts/smoke.mjs` |
+
+## Qısa (Azərbaycanca)
+
+1. Cloudflare-də D1 bazası və R2 bucket yaradılır (aşağıdakı 2-ci addım).
+2. `wrangler.jsonc`-də `database_id` yazılır.
+3. Miqrasiyalar tətbiq olunur, sirlər (`ANTHROPIC_API_KEY`, `SETUP_TOKEN`) özünüz daxil edirsiniz.
+4. Repo Cloudflare Workers Builds-ə qoşulur — hər push avtomatik deploy olur.
+5. `https://<worker>.workers.dev/admin/setup` açılır, `SETUP_TOKEN` ilə superadmin yaradılır, sonra token silinir.
+6. Önizləmə bəyənildikdən sonra domen Cloudflare-ə köçürülür (DNS bu PR-da dəyişdirilmir).
+
+Kompüterinizdə Node.js lazım deyil: aşağıdakı əmrləri Cloudflare dashboard-da və ya istənilən Node.js olan mühitdə (məsələn, bu cloud sessiyada) icra etmək olar.
+
+## 1. Requirements
+
+Node.js 20+ wherever you run the commands (a cloud session is fine; the owner's PC is not needed).
+All tools are pinned in `package.json`:
+
+```bash
+npm ci
+```
+
+```bash
+npx wrangler login
+```
+
+## 2. Create the database and the bucket (once)
+
+```bash
+npx wrangler d1 create brightloop
+```
+
+Copy the printed `database_id` into `wrangler.jsonc` (replace `00000000-0000-0000-0000-000000000000`) and commit it.
+The id is not a secret.
+
+```bash
+npx wrangler r2 bucket create brightloop-media
+```
+
+## 3. Apply the migrations
+
+`0001_schema.sql` creates the tables, `0002_seed.sql` fills in the current site content
+(services, prices, FAQ, chat quick answers in EN/AZ from the old `assets/i18n.js`, plus DE).
+
+```bash
+npx wrangler d1 migrations apply brightloop --remote
+```
+
+New migrations go in `migrations/` as `0003_...sql` and are applied with the same command.
+
+## 4. Secrets (entered by the owner, never committed)
+
+```bash
+npx wrangler secret put ANTHROPIC_API_KEY
+```
+
+```bash
+npx wrangler secret put SETUP_TOKEN
+```
+
+`SETUP_TOKEN` is any long random string you choose. It is only used once (step 7).
+Without `ANTHROPIC_API_KEY` the site works and the chat widget stays hidden.
+
+Two plain settings in `wrangler.jsonc` → `vars`:
+
+* `SITE_URL` – canonical address used in canonical/hreflang/OG links and the sitemap (`https://brightloop.live`).
+* `PREVIEW_HOST` – the exact workers.dev host of the Worker (for example `brightloop.yourname.workers.dev`).
+  It is added to the chat's origin allow-list so the assistant also works on the preview. Leave it empty after the move to brightloop.live if you like.
+
+## 5. Deploy
+
+```bash
+npx wrangler deploy
+```
+
+## 6. Connect the repository to Cloudflare Workers Builds (automatic deploys)
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository**
+   (or, for an existing Worker named `brightloop`: Worker → **Settings** → **Builds** → **Connect**).
+2. Choose GitHub, authorise the Cloudflare app for `fuad888/brightloop-website`, pick the repo.
+3. Settings:
+   * Production branch: `main`
+   * Build command: `npm ci` (nothing else is needed; Wrangler bundles the TypeScript)
+   * Deploy command: `npx wrangler deploy`
+   * Root directory: `/`
+4. Save. Every push to `main` now deploys. The Worker name comes from `wrangler.jsonc` (`brightloop`).
+5. Secrets set with `wrangler secret put` (or in the dashboard under **Settings → Variables and Secrets**) stay in place across deploys.
+
+Migrations are **not** run by the build; run step 3 whenever a new migration file is added.
+
+## 7. First admin login
+
+1. Open `https://<your workers.dev host>/admin/setup`.
+2. Enter the `SETUP_TOKEN`, a username, and a password (12+ characters). This creates the **superadmin**.
+3. The setup page disables itself as soon as one user exists. Then delete the token:
+
+```bash
+npx wrangler secret delete SETUP_TOKEN
+```
+
+4. Recommended: **My account → Set up 2FA** (any TOTP authenticator app).
+
+Roles: `superadmin` manages users, leads, the audit log and all content; `editor` manages content only
+(projects, services, prices, FAQ, chat quick answers).
+
+## 8. Moving the domain (later, after the preview is approved)
+
+Not part of this change. When ready: add `brightloop.live` to Cloudflare, change the nameservers at Namecheap,
+then Worker → **Settings → Domains & Routes** → add `brightloop.live` and `www.brightloop.live` as custom domains.
+
+## Local development
+
+```bash
+npx wrangler d1 migrations apply brightloop --local
+```
+
+Create `.dev.vars` (git-ignored) with test values, for example `SETUP_TOKEN=local-test-setup-token-123`, then:
+
+```bash
+npx wrangler dev
+```
+
+Type check and the end-to-end test (needs a fresh local database and `wrangler dev` running):
+
+```bash
+npm run typecheck
+```
+
+```bash
+node scripts/smoke.mjs
+```
+
+## How it works
+
+* **Languages:** every page exists under `/en`, `/de`, `/az`. `/` redirects using the `bl_lang` cookie
+  (set when a page is viewed) and then `Accept-Language`. Each page has canonical and hreflang links.
+  The language switcher is the same pill as before and opens a small menu with the three languages.
+* **Single source of truth:** prices, plans, services, FAQ and chat quick answers live in D1.
+  The chat system prompt's pricing line and its "ready answers" are built from the same rows, and quick
+  answers can contain `{{price:<plan-key>}}`, which is replaced with the current price. Saving prices or quick
+  answers in the admin clears the chat reply cache.
+* **Strict CSP:** no inline scripts. Strings the browser needs are passed in a `<script type="application/json">` block.
+* **Caching:** public HTML is cached at the edge for 60 seconds (Cache API), so admin edits show up within a minute.
+  Content queries are also memoised for 30 seconds per isolate. Images under `/media/*` are cached for a year
+  (keys are random and never reused). Static files are served without running the Worker.
+  Note: the Cache API is only active on a custom domain, not on `*.workers.dev`.
+* **Writes per request:** only chat (rate-limit counter + cached first answer), the contact form (rate limit + lead)
+  and admin actions write to D1.
+* **Images:** uploads up to 5 MB, type detected from the file's bytes (JPEG, PNG, WebP, GIF, AVIF; SVG is refused),
+  stored in R2 under a random key, served with `nosniff` and a sandboxing CSP.
+
+## Security notes
+
+* Passwords: PBKDF2-SHA256, 100,000 iterations (the maximum the Workers runtime allows), 16-byte per-user salt.
+  On the free plan's 10 ms CPU limit a login uses about 20 ms of CPU. Cloudflare allows occasional overruns
+  per isolate, so infrequent logins are fine; if logins ever fail with error 1102, the paid plan removes the limit.
+* Sessions: random 256-bit token in a `__Host-` cookie (HttpOnly, Secure, SameSite=Strict); only its SHA-256 is stored.
+  A new session is issued on every login and after the 2FA step; 8-hour lifetime.
+* CSRF: per-session token on every admin form, plus a same-origin check on every admin POST.
+  Login and setup use a double-submit `__Host-` cookie.
+* Lockout: 5 wrong passwords or 2FA codes lock an account for 15 minutes; 20 failures per IP per 15 minutes block that IP.
+  Unknown usernames take the same time as real ones.
+* 2FA: optional TOTP (RFC 6238, ±30 s, codes can't be reused). The TOTP secret is stored in D1.
+* Rate limits are stored in D1 keyed by a SHA-256 of `CF-Connecting-IP` (raw IPs are not stored):
+  chat 15 per 10 minutes, contact form 5 per hour.
+* `/admin` responses are `no-store` and `noindex`. Hosts other than `SITE_URL` (the workers.dev preview) send
+  `X-Robots-Tag: noindex` and a `Disallow: /` robots.txt.
+* The Anthropic spend cap on the account is still the real limit on chat cost: the origin check stops other
+  websites, not scripts.

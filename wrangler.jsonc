@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brightloop",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-10-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+
+  // Files in public/ are served directly (no Worker invocation, no CPU cost).
+  // Security headers for them come from public/_headers.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "brightloop",
+      // Replace with the id printed by `npx wrangler d1 create brightloop` (see README).
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "brightloop-media" }
+  ],
+
+  "vars": {
+    // Canonical public origin, used for canonical/hreflang/OG/sitemap URLs.
+    "SITE_URL": "https://brightloop.live",
+    // Exact workers.dev host of this Worker (e.g. "brightloop.<your-subdomain>.workers.dev").
+    // Added to the chat origin allow-list. Leave empty to allow only brightloop.live and www.
+    "PREVIEW_HOST": ""
+  }
+
+  // Secrets (set with `npx wrangler secret put NAME`, never committed):
+  //   ANTHROPIC_API_KEY  - enables the chat assistant
+  //   SETUP_TOKEN        - one-time token for /admin/setup (delete it after setup)
+}

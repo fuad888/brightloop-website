@@ -1,0 +1,195 @@
+/** @jsxImportSource hono/jsx */
+// Privacy policy and Impressum. The EN and AZ texts are copied word for word from the
+// original privacy.html / impressum.html (legally checked; do not edit them here without
+// the owner's approval). DE is a translation of the EN text.
+import type { Lang } from "../i18n/strings";
+
+const Mail = () => <a href="mailto:office@brightloop.live">office@brightloop.live</a>;
+const Tel = () => <a href="tel:+994504422224">+994 50 442 22 24</a>;
+
+export const PRIVACY_TITLE: Record<Lang, string> = {
+  en: "Privacy Policy",
+  de: "Datenschutzerklärung",
+  az: "Gizlilik siyasəti",
+};
+export const PRIVACY_DESC: Record<Lang, string> = {
+  en: "How BrightLoop handles the information you share through this website.",
+  de: "Wie BrightLoop mit den Informationen umgeht, die Sie über diese Website teilen.",
+  az: "BrightLoop bu sayt vasitəsilə paylaşdığınız məlumatlarla necə davranır.",
+};
+export const IMPRESSUM_TITLE: Record<Lang, string> = {
+  en: "Impressum",
+  de: "Impressum",
+  az: "Hüquqi məlumat",
+};
+export const IMPRESSUM_DESC: Record<Lang, string> = {
+  en: "Legal notice for BrightLoop: who runs this website and how to reach us.",
+  de: "Impressum von BrightLoop: wer diese Website betreibt und wie Sie uns erreichen.",
+  az: "BrightLoop üçün hüquqi məlumat: bu saytı kim idarə edir və bizimlə necə əlaqə saxlamaq olar.",
+};
+
+export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
+  if (lang === "az") {
+    return (
+      <>
+        <h1>Gizlilik siyasəti</h1>
+        <p class="updated">Son yenilənmə: 11 noyabr 2026</p>
+
+        <h2>Biz kimik</h2>
+        <p>BrightLoop veb saytlar, AI chatbotlar və biznes avtomatlaşdırması hazırlayır. Gizliliklə bağlı istənilən sual üçün <Mail /> ünvanına və ya WhatsApp-da +994 50 442 22 24 nömrəsinə yazın.</p>
+
+        <h2>Hansı məlumatları və nə üçün toplayırıq</h2>
+        <ul>
+          <li><strong>Əlaqə formu:</strong> adınız, email ünvanınız, maraqlandığınız xidmət və mesajınız. Bunlardan yalnız sizə cavab vermək və layihənizi müzakirə etmək üçün istifadə edirik. Form bizə FormSubmit (formsubmit.co) xidməti vasitəsilə çatdırılır.</li>
+          <li><strong>AI chat köməkçisi:</strong> yazdığınız mesajlar cavab yaratmaq üçün Anthropic şirkətinin Claude API xidmətinə göndərilir. Zəhmət olmasa chatda həssas şəxsi məlumat paylaşmayın.</li>
+          <li><strong>Ziyarət statistikası:</strong> Vercel Web Analytics istifadə edirik. O, cookie olmadan və sizi şəxsən tanımadan səhifə baxışlarını sayır.</li>
+          <li><strong>WhatsApp, iMessage, email və Instagram linkləri</strong> həmin xidmətləri açır və onların öz gizlilik siyasətləri tətbiq olunur.</li>
+        </ul>
+
+        <h2>Nə etmirik</h2>
+        <p>Məlumatlarınızı satmırıq, reklam izləyicilərindən istifadə etmirik və icazəniz olmadan sizi poçt siyahılarına əlavə etmirik.</p>
+
+        <h2>Nə qədər saxlayırıq</h2>
+        <p>Müraciət məktublarını sorğunuzu və ondan sonrakı layihəni icra etmək üçün lazım olduğu müddətdə saxlayırıq. İstənilən vaxt mesajlarınızın silinməsini istəyə bilərsiniz.</p>
+
+        <h2>Hüquqlarınız</h2>
+        <p>Haqqınızda hansı məlumatı saxladığımızı soruşa, onun düzəldilməsini və ya silinməsini istəyə bilərsiniz. <Mail /> ünvanına yazın.</p>
+      </>
+    );
+  }
+  if (lang === "de") {
+    return (
+      <>
+        <h1>Datenschutzerklärung</h1>
+        <p class="updated">Zuletzt aktualisiert: 11. November 2026</p>
+
+        <h2>Wer wir sind</h2>
+        <p>BrightLoop entwickelt Websites, KI-Chatbots und Geschäftsautomatisierung. Bei Fragen zum Datenschutz erreichen Sie uns unter <Mail /> oder per WhatsApp unter +994 50 442 22 24.</p>
+
+        <h2>Was wir erheben und warum</h2>
+        <ul>
+          <li><strong>Kontaktformular:</strong> Ihr Name, Ihre E-Mail-Adresse, die Leistung, für die Sie sich interessieren, und Ihre Nachricht. Wir verwenden diese Angaben nur, um Ihnen zu antworten und Ihr Projekt zu besprechen. Das Formular wird über FormSubmit (formsubmit.co) an unser Postfach zugestellt.</li>
+          <li><strong>KI-Chat-Assistent:</strong> Die Nachrichten, die Sie eingeben, werden an die Claude API von Anthropic gesendet, um Antworten zu erzeugen. Bitte teilen Sie im Chat keine sensiblen personenbezogenen Daten.</li>
+          <li><strong>Besucherstatistik:</strong> Wir nutzen Vercel Web Analytics, das Seitenaufrufe ohne Cookies und ohne Sie persönlich zu identifizieren zählt.</li>
+          <li><strong>Links zu WhatsApp, iMessage, E-Mail und Instagram</strong> öffnen diese Dienste; dort gelten deren eigene Datenschutzrichtlinien.</li>
+        </ul>
+
+        <h2>Was wir nicht tun</h2>
+        <p>Wir verkaufen Ihre Daten nicht, wir verwenden keine Werbe-Tracker und wir nehmen Sie nicht ohne Ihre Zustimmung in Mailinglisten auf.</p>
+
+        <h2>Wie lange wir Daten speichern</h2>
+        <p>Wir bewahren Anfrage-E-Mails so lange auf, wie es für die Bearbeitung Ihrer Anfrage und eines sich daraus ergebenden Projekts nötig ist. Bitten Sie uns jederzeit, Ihre Nachrichten zu löschen, und wir tun es.</p>
+
+        <h2>Ihre Rechte</h2>
+        <p>Sie können erfragen, welche Informationen wir über Sie gespeichert haben, und deren Berichtigung oder Löschung verlangen. Schreiben Sie an <Mail />.</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: 11 November 2026</p>
+
+      <h2>Who we are</h2>
+      <p>BrightLoop builds websites, AI chatbots, and business automation. For any privacy question, contact us at <Mail /> or on WhatsApp at +994 50 442 22 24.</p>
+
+      <h2>What we collect and why</h2>
+      <ul>
+        <li><strong>Contact form:</strong> your name, email, the service you're interested in, and your message. We use them only to reply to you and discuss your project. The form is delivered to our inbox through FormSubmit (formsubmit.co).</li>
+        <li><strong>AI chat assistant:</strong> the messages you type are sent to Anthropic's Claude API to generate replies. Please don't share sensitive personal information in the chat.</li>
+        <li><strong>Visitor statistics:</strong> we use Vercel Web Analytics, which counts page views without cookies and without identifying you personally.</li>
+        <li><strong>WhatsApp, iMessage, email, and Instagram links</strong> open those services, and their own privacy policies apply.</li>
+      </ul>
+
+      <h2>What we don't do</h2>
+      <p>We don't sell your data, we don't use advertising trackers, and we don't add you to mailing lists without asking.</p>
+
+      <h2>How long we keep it</h2>
+      <p>We keep inquiry emails for as long as needed to handle your request and any project that follows. Ask us at any time to delete your messages and we will.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask what information we hold about you, ask us to correct it, or ask us to delete it. Write to <Mail />.</p>
+    </>
+  );
+}
+
+export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
+  const home = `${base}/${lang}`;
+  const privacy = `${base}/${lang}/privacy`;
+  if (lang === "az") {
+    return (
+      <>
+        <h1>Hüquqi məlumat</h1>
+        <p class="updated">Son yenilənmə: 11 noyabr 2026</p>
+
+        <h2>Xidmət göstərən</h2>
+        <p>BrightLoop<br />Veb saytlar, AI chatbotlar və biznes avtomatlaşdırması</p>
+
+        <h2>Əlaqə</h2>
+        <p>Email: <Mail /><br />Telefon / WhatsApp: <Tel /><br />Sayt: <a href={home}>brightloop.live</a></p>
+
+        <h2>Məzmuna görə məsuliyyət</h2>
+        <p>Saytın məzmununu diqqətlə hazırlayırıq, lakin onun tam, düzgün və aktual olacağına zəmanət vermirik. Saytdakı qiymətlər və xidmət təsvirləri ümumi məlumatdır; layihə yalnız yazılı təkliflə razılaşdırılır.</p>
+
+        <h2>Linklərə görə məsuliyyət</h2>
+        <p>Sayt WhatsApp və Instagram kimi kənar saytlara linklər verir. Onların məzmununa nəzarət etmirik və ona görə məsuliyyət daşımırıq.</p>
+
+        <h2>Müəllif hüquqları</h2>
+        <p>Bu saytdakı mətnlər, dizayn və BrightLoop loqosu BrightLoop-a məxsusdur. Onlardan istifadə etməzdən əvvəl bizdən icazə alın.</p>
+
+        <h2>Gizlilik</h2>
+        <p>Məlumatlarınızla necə davrandığımız <a href={privacy}>gizlilik siyasətimizdə</a> izah olunub.</p>
+      </>
+    );
+  }
+  if (lang === "de") {
+    return (
+      <>
+        <h1>Impressum</h1>
+        <p class="updated">Rechtliche Hinweise · Zuletzt aktualisiert: 11. November 2026</p>
+
+        <h2>Anbieter</h2>
+        <p>BrightLoop<br />Websites, KI-Chatbots und Geschäftsautomatisierung</p>
+
+        <h2>Kontakt</h2>
+        <p>E-Mail: <Mail /><br />Telefon / WhatsApp: <Tel /><br />Website: <a href={home}>brightloop.live</a></p>
+
+        <h2>Haftung für Inhalte</h2>
+        <p>Wir erstellen die Inhalte dieser Website mit Sorgfalt, können aber nicht garantieren, dass sie vollständig, richtig und aktuell sind. Preise und Leistungsbeschreibungen auf dieser Website sind allgemeine Informationen; ein Projekt wird erst mit einem schriftlichen Angebot vereinbart.</p>
+
+        <h2>Haftung für Links</h2>
+        <p>Diese Website verlinkt auf externe Seiten wie WhatsApp und Instagram. Auf deren Inhalte haben wir keinen Einfluss und sind dafür nicht verantwortlich.</p>
+
+        <h2>Urheberrecht</h2>
+        <p>Die Texte, das Design und das BrightLoop-Logo auf dieser Website gehören BrightLoop. Bitte fragen Sie uns, bevor Sie sie weiterverwenden.</p>
+
+        <h2>Datenschutz</h2>
+        <p>Wie wir mit Ihren Daten umgehen, beschreibt unsere <a href={privacy}>Datenschutzerklärung</a>.</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h1>Impressum</h1>
+      <p class="updated">Legal notice · Last updated: 11 November 2026</p>
+
+      <h2>Provider</h2>
+      <p>BrightLoop<br />Websites, AI chatbots, and business automation</p>
+
+      <h2>Contact</h2>
+      <p>Email: <Mail /><br />Phone / WhatsApp: <Tel /><br />Website: <a href={home}>brightloop.live</a></p>
+
+      <h2>Liability for content</h2>
+      <p>We prepare the content of this website with care, but we can't guarantee that it is complete, correct, or up to date. Prices and service details on this site are general information; a project is agreed only in a written offer.</p>
+
+      <h2>Liability for links</h2>
+      <p>This website links to external sites such as WhatsApp and Instagram. We have no control over their content and are not responsible for it.</p>
+
+      <h2>Copyright</h2>
+      <p>The texts, design, and BrightLoop logo on this website belong to BrightLoop. Please ask us before reusing them.</p>
+
+      <h2>Privacy</h2>
+      <p>How we handle your data is described in our <a href={privacy}>privacy policy</a>.</p>
+    </>
+  );
+}

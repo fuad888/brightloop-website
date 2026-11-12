@@ -1,0 +1,135 @@
+// Site content edited in the admin: services, prices, FAQ and chat quick answers.
+// One batched D1 read loads all of it; the result is memoised per isolate for a short time.
+import type { Lang } from "../i18n/strings";
+import { tr, type I18nRow } from "./db";
+
+export interface Service extends I18nRow {
+  id: number;
+  slug: string;
+  icon: string;
+  sort: number;
+  active: number;
+}
+export interface Price extends I18nRow {
+  id: number;
+  slug: string;
+  sort: number;
+  active: number;
+  featured: number;
+  amount: number | null;
+  prompt_summary: string;
+}
+export interface Faq extends I18nRow {
+  id: number;
+  sort: number;
+  active: number;
+}
+export interface QuickAnswer extends I18nRow {
+  id: number;
+  topic: string;
+  sort: number;
+  active: number;
+}
+
+export interface Content {
+  services: Service[];
+  prices: Price[];
+  faqs: Faq[];
+  quick: QuickAnswer[];
+}
+
+const TTL_MS = 30_000;
+let memo: { at: number; data: Content } | null = null;
+
+export function invalidateContent() {
+  memo = null;
+}
+
+export async function loadContent(db: D1Database): Promise<Content> {
+  if (memo && Date.now() - memo.at < TTL_MS) return memo.data;
+  const [s, p, f, q] = await db.batch([
+    db.prepare("SELECT * FROM services WHERE active = 1 ORDER BY sort, id"),
+    db.prepare("SELECT * FROM prices WHERE active = 1 ORDER BY sort, id"),
+    db.prepare("SELECT * FROM faqs WHERE active = 1 ORDER BY sort, id"),
+    db.prepare("SELECT * FROM quick_answers WHERE active = 1 ORDER BY sort, id"),
+  ]);
+  const data: Content = {
+    services: s.results as Service[],
+    prices: p.results as Price[],
+    faqs: f.results as Faq[],
+    quick: q.results as QuickAnswer[],
+  };
+  memo = { at: Date.now(), data };
+  return data;
+}
+
+export function formatUsd(amount: number): string {
+  return "$" + amount.toLocaleString("en-US");
+}
+
+/** The price as shown on the site: "$1,350", or the plan's label (e.g. "Custom"). */
+export function priceText(p: Price, lang: Lang): string {
+  return p.amount == null ? tr(p, "price_label", lang) : formatUsd(p.amount);
+}
+
+/** Replaces {{price:<slug>}} tokens so quick answers always show the current price. */
+export function expandTokens(text: string, prices: Price[], lang: Lang): string {
+  return text.replace(/\{\{price:([a-z0-9-]+)\}\}/g, (m, slug: string) => {
+    const p = prices.find((x) => x.slug === slug);
+    return p ? priceText(p, lang) : m;
+  });
+}
+
+export function quickItems(c: Content, lang: Lang): { q: string; a: string }[] {
+  return c.quick.map((x) => ({ q: tr(x, "question", lang), a: expandTokens(tr(x, "answer", lang), c.prices, lang) }));
+}
+
+/** Options for the contact form "What do you need?" select. */
+export function serviceOptions(c: Content, lang: Lang, other: string): { value: string; label: string; en: string }[] {
+  return [
+    ...c.services.map((s) => ({ value: `service:${s.slug}`, label: tr(s, "short_title", lang), en: tr(s, "short_title", "en") })),
+    ...c.prices.map((p) => ({ value: `plan:${p.slug}`, label: tr(p, "form_label", lang), en: tr(p, "form_label", "en") })),
+    { value: "other", label: other, en: "Something else" },
+  ];
+}
+
+// ---------- Chat system prompt ----------
+// Same text as the old api/chat.js. The pricing line and the ready answers are built from the DB.
+
+const PROMPT_INTRO = `You are the website assistant for BrightLoop, a small agency that builds websites, AI chatbots, and business automation for local (Azerbaijan) and international clients. You are also a live demo of the chatbots BrightLoop builds, so be helpful, warm, and concise.
+
+Facts you can rely on:
+- Services: (1) Web development: custom, fast, SEO-ready websites and landing pages, mobile-first, e-commerce and booking ready, multilingual (EN/AZ). (2) AI chatbots for websites, WhatsApp, and Instagram DM that answer from the client's prices, menu, or FAQ, hand over to a human when needed, and capture leads and bookings, 24/7 in any language. (3) Business automation: connecting tools, e.g. new lead to a CRM or Google Sheets with an instant alert, automatic replies and follow-ups, scheduled invoices, reports, and reminders, custom API integrations.`;
+
+const PROMPT_FACTS = `- Timelines: most websites launch in 1-2 weeks; chatbots and automations usually take 1-3 weeks.
+- Process: Discover, Design & Build, Launch, Grow & Support.
+- Payments: milestones, typically 50% upfront and 50% on delivery. Two rounds of revisions per stage. The client owns the site, code, domain, and content after final payment.
+- Running costs: a domain (about $10-20 a year) and hosting, free or low-cost for most sites; chatbots have a usage fee based on message volume, estimated with the client upfront.
+- Contact: WhatsApp +994 50 442 22 24, email office@brightloop.live, Instagram @brightloop, or the contact form on this page. The team replies within 24 hours.`;
+
+const PROMPT_RULES = `How to answer:
+- Reply in the language the visitor writes in (Azerbaijani, English, Russian, Turkish, or other).
+- Keep replies short: 1-4 sentences, plain text, no markdown headings or tables.
+- Only state facts listed above. For anything else (exact quotes for custom work, availability, technical specifics you are unsure of), say the team will confirm and suggest WhatsApp or the contact form.
+- When a visitor shows interest in a project, ask one short question about their business or goal, then invite them to message on WhatsApp or use the contact form.
+- Stay on topic: BrightLoop, its services, and how they could help the visitor's business. Politely decline unrelated requests.`;
+
+export function pricingLine(prices: Price[]): string {
+  const parts = prices.map((p) => {
+    const name = tr(p, "name", "en");
+    const summary = p.prompt_summary ? ` (${p.prompt_summary})` : "";
+    if (p.amount == null) return `${name}: custom quote${summary}.`;
+    return `${name} ${formatUsd(p.amount)}${p.featured ? ", most popular" : ""}${summary}.`;
+  });
+  return `- Pricing (one-time projects, USD): ${parts.join(" ")}`;
+}
+
+export function buildSystemPrompt(c: Content): string {
+  const ready = c.quick.length
+    ? "\n- Ready answers this website shows for common questions (stay consistent with them):\n" +
+      c.quick
+        .map((x) => `  - "${tr(x, "question", "en")}": ${expandTokens(tr(x, "answer", "en"), c.prices, "en")}`)
+        .join("\n")
+    : "";
+  return `${PROMPT_INTRO}\n${pricingLine(c.prices)}\n${PROMPT_FACTS}${ready}\n\n${PROMPT_RULES}`;
+}

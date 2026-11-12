@@ -1,0 +1,171 @@
+/** @jsxImportSource hono/jsx */
+import { raw } from "hono/html";
+import type { Child } from "hono/jsx";
+import { LANGS, LANG_NAMES, OG_LOCALE, t, type Lang } from "../i18n/strings";
+import { scriptJson } from "../lib/security";
+
+export type NavKey = "home" | "services" | "process" | "pricing" | "projects" | "faq" | "contact" | "legal" | "none";
+
+export interface PageMeta {
+  lang: Lang;
+  /** Path without the language prefix, e.g. "" for home or "/services". */
+  path: string;
+  title: string;
+  description: string;
+  siteUrl: string;
+  nav: NavKey;
+  noindex?: boolean;
+  ogImage?: string;
+  /** Header starts solid (pages without a hero image area). */
+  solidHeader?: boolean;
+  /** Data for the browser scripts (strings, chat chips, flags). */
+  data: Record<string, unknown>;
+  /** Set to false for pages that only exist in one language (404). */
+  alternates?: boolean;
+}
+
+const LOGO = "/assets/logo.svg";
+
+function LangMenu({ lang, path }: { lang: Lang; path: string }) {
+  return (
+    <details class="lang-menu" id="langMenu">
+      <summary class="lang-toggle" aria-label={t(lang, "lang.switch")}>{lang.toUpperCase()}</summary>
+      <ul class="lang-list">
+        {LANGS.map((l) => (
+          <li>
+            <a href={`/${l}${path}`} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>
+              <span class="lang-code">{l.toUpperCase()}</span> {LANG_NAMES[l]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+export function Layout(props: PageMeta & { children: Child }) {
+  const { lang, path, siteUrl, nav } = props;
+  const L = (p: string) => `/${lang}${p}`;
+  const canonical = `${siteUrl}/${lang}${path}`;
+  const isHome = nav === "home";
+  const contactHref = isHome ? "#contact" : L("/contact");
+  const navLink = (key: NavKey, href: string, label: string) => (
+    <a href={href} aria-current={nav === key ? "page" : undefined}>{label}</a>
+  );
+  return (
+    <html lang={lang}>
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{props.title}</title>
+        <meta name="description" content={props.description} />
+        <meta name="theme-color" content="#0B1120" />
+        {props.noindex ? <meta name="robots" content="noindex" /> : null}
+        <link rel="canonical" href={canonical} />
+        {props.alternates !== false
+          ? [
+              ...LANGS.map((l) => <link rel="alternate" hreflang={l} href={`${siteUrl}/${l}${path}`} />),
+              <link rel="alternate" hreflang="x-default" href={`${siteUrl}/en${path}`} />,
+            ]
+          : null}
+        <meta property="og:title" content={isHome ? t(lang, "og.title") : props.title} />
+        <meta property="og:description" content={isHome ? t(lang, "og.desc") : props.description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:site_name" content="BrightLoop" />
+        <meta property="og:locale" content={OG_LOCALE[lang]} />
+        {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
+        {props.ogImage ? <meta property="og:image" content={props.ogImage} /> : null}
+        <meta name="twitter:card" content={props.ogImage ? "summary_large_image" : "summary"} />
+        <link rel="icon" type="image/svg+xml" href={LOGO} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="/assets/style.css" />
+        <link rel="stylesheet" href="/assets/app.css" />
+        <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
+        <script src="/assets/i18n.js"></script>
+      </head>
+      <body>
+        <header class={props.solidHeader ? "site-header scrolled" : "site-header"} id="siteHeader" data-solid={props.solidHeader ? "1" : undefined}>
+          <div class="container nav">
+            <a href={isHome ? "#top" : L("")} class="brand" aria-label={t(lang, "nav.home")}>
+              <img src={LOGO} alt="" width="34" height="34" class="brand-mark" />
+              <span class="brand-word">Bright<span>Loop</span></span>
+            </a>
+
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+              {navLink("services", L("/services"), t(lang, "nav.services"))}
+              {navLink("process", L("/process"), t(lang, "nav.process"))}
+              {navLink("pricing", L("/pricing"), t(lang, "nav.pricing"))}
+              {navLink("projects", L("/projects"), t(lang, "nav.projects"))}
+              {navLink("faq", L("/faq"), t(lang, "nav.faq"))}
+              <a href={contactHref} class="btn btn-primary btn-sm nav-cta-mobile">{t(lang, "nav.cta")}</a>
+            </nav>
+
+            <div class="nav-actions">
+              <LangMenu lang={lang} path={path} />
+              <a href={contactHref} class="btn btn-primary btn-sm nav-cta">{t(lang, "nav.cta")}</a>
+              <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+                <span></span><span></span><span></span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {props.children}
+
+        <footer class="site-footer">
+          <div class="container footer-inner">
+            <a href={isHome ? "#top" : L("")} class="brand brand--small" aria-label={t(lang, "nav.home")}>
+              <img src={LOGO} alt="" width="24" height="24" class="brand-mark" />
+              <span class="brand-word">Bright<span>Loop</span></span>
+            </a>
+            <span class="footer-copy">© <span id="year">{new Date().getFullYear()}</span> BrightLoop. <span>{t(lang, "footer.rights")}</span></span>
+            <div class="footer-links">
+              <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>
+              <a href={L("/impressum")}>{t(lang, "footer.impressum")}</a>
+              <a href="https://instagram.com/brightloop" target="_blank" rel="noopener">Instagram</a>
+              <a href="mailto:office@brightloop.live">Email</a>
+            </div>
+          </div>
+        </footer>
+
+        <ChatWidget lang={lang} />
+
+        <script src="/assets/script.js"></script>
+        <script src="/assets/chat.js"></script>
+      </body>
+    </html>
+  );
+}
+
+function ChatWidget({ lang }: { lang: Lang }) {
+  return (
+    <div class="chat-widget" id="chatWidget" hidden>
+      <button type="button" class="chat-launcher" id="chatLauncher" aria-expanded="false" aria-controls="chatPanel">
+        <img src={LOGO} alt="" width="26" height="26" />
+        <span>{t(lang, "chat.launcher")}</span>
+      </button>
+      <section class="chat-panel" id="chatPanel" role="dialog" aria-modal="false" aria-labelledby="chatTitle" hidden>
+        <header class="chat-head">
+          <img src={LOGO} alt="" width="30" height="30" />
+          <div>
+            <strong id="chatTitle">{t(lang, "chat.title")}</strong>
+            <small>{t(lang, "chat.subtitle")}</small>
+          </div>
+          <button type="button" class="chat-close" id="chatClose" aria-label={t(lang, "chat.close")}>×</button>
+        </header>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="chat-quick" id="chatQuick"></div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" id="chatInput" maxlength={500} autocomplete="off" placeholder={t(lang, "chat.placeholder")} aria-label={t(lang, "chat.message")} />
+          <button type="submit" class="chat-send" aria-label={t(lang, "chat.send")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor" /></svg>
+          </button>
+        </form>
+        <p class="chat-disclaimer">{t(lang, "chat.note")}</p>
+      </section>
+    </div>
+  );
+}
