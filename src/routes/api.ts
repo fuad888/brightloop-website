@@ -106,10 +106,16 @@ api.post("/chat", async (c) => {
       return c.json({ reply: "I can't help with that here. For anything about BrightLoop's services, message us on WhatsApp: +994 50 442 22 24." });
     }
 
+    // The widget shows replies as plain text, so markdown the model adds anyway
+    // (bold, headings, inline code) would appear as literal ** and # characters.
     const reply = response.content
       .filter((block): block is Anthropic.Beta.BetaTextBlock => block.type === "text")
       .map((block) => block.text)
       .join("\n")
+      .replace(/\*\*(.+?)\*\*/gs, "$1")
+      .replace(/__(.+?)__/gs, "$1")
+      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/`([^`\n]+)`/g, "$1")
       .trim();
 
     if (!reply) return c.json({ error: "empty_reply" }, 502);
