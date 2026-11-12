@@ -43,6 +43,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
           <li><strong>Əlaqə formu:</strong> adınız, email ünvanınız, maraqlandığınız xidmət və mesajınız. Bunlardan yalnız sizə cavab vermək və layihənizi müzakirə etmək üçün istifadə edirik. Mesajınız Cloudflare-dəki verilənlər bazamızda (Cloudflare D1) saxlanılır və onu yalnız komandamız oxuya bilər.</li>
           <li><strong>AI chat köməkçisi:</strong> yazdığınız mesajlar cavab yaratmaq üçün Anthropic şirkətinin Claude API xidmətinə göndərilir. Zəhmət olmasa chatda həssas şəxsi məlumat paylaşmayın.</li>
           <li><strong>Hostinq:</strong> sayt Cloudflare Workers üzərində işləyir. Əlaqə formu mesajları Cloudflare D1-də, saytdakı şəkillər Cloudflare R2-də saxlanılır. Ziyarət statistikası və ya analitika alətlərindən istifadə etmirik.</li>
+          <li><strong>Spam qorunması:</strong> əlaqə formu və AI chat insanları botlardan ayırmaq üçün Cloudflare Turnstile istifadə edir. O, brauzerinizin və cihazınızın texniki siqnallarını yoxlayır; bu məlumatları Cloudflare öz gizlilik siyasətinə uyğun emal edir.</li>
           <li><strong>WhatsApp, iMessage, email və Instagram linkləri</strong> həmin xidmətləri açır və onların öz gizlilik siyasətləri tətbiq olunur.</li>
         </ul>
 
@@ -71,6 +72,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
           <li><strong>Kontaktformular:</strong> Ihr Name, Ihre E-Mail-Adresse, die Leistung, für die Sie sich interessieren, und Ihre Nachricht. Wir verwenden diese Angaben nur, um Ihnen zu antworten und Ihr Projekt zu besprechen. Ihre Nachricht wird in unserer Datenbank bei Cloudflare (Cloudflare D1) gespeichert, auf die nur unser Team zugreifen kann.</li>
           <li><strong>KI-Chat-Assistent:</strong> Die Nachrichten, die Sie eingeben, werden an die Claude API von Anthropic gesendet, um Antworten zu erzeugen. Bitte teilen Sie im Chat keine sensiblen personenbezogenen Daten.</li>
           <li><strong>Hosting:</strong> Diese Website läuft auf Cloudflare Workers. Nachrichten aus dem Kontaktformular werden in Cloudflare D1 gespeichert, Bilder der Website in Cloudflare R2. Wir verwenden keine Besucherstatistik- oder Analyse-Tools.</li>
+          <li><strong>Spamschutz:</strong> Das Kontaktformular und der KI-Chat nutzen Cloudflare Turnstile, um Menschen von Bots zu unterscheiden. Dabei werden technische Signale Ihres Browsers und Geräts geprüft; Cloudflare verarbeitet diese Daten nach seiner eigenen Datenschutzrichtlinie.</li>
           <li><strong>Links zu WhatsApp, iMessage, E-Mail und Instagram</strong> öffnen diese Dienste; dort gelten deren eigene Datenschutzrichtlinien.</li>
         </ul>
 
@@ -98,6 +100,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
         <li><strong>Contact form:</strong> your name, email, the service you're interested in, and your message. We use them only to reply to you and discuss your project. Your message is stored in our database on Cloudflare (Cloudflare D1), where only our team can read it.</li>
         <li><strong>AI chat assistant:</strong> the messages you type are sent to Anthropic's Claude API to generate replies. Please don't share sensitive personal information in the chat.</li>
         <li><strong>Hosting:</strong> this website runs on Cloudflare Workers. Contact form messages are stored in Cloudflare D1 and images on the site in Cloudflare R2. We don't use visitor statistics or analytics tools.</li>
+        <li><strong>Spam protection:</strong> the contact form and the AI chat use Cloudflare Turnstile to tell people from bots. It checks technical signals from your browser and device; Cloudflare processes this data under its own privacy policy.</li>
         <li><strong>WhatsApp, iMessage, email, and Instagram links</strong> open those services, and their own privacy policies apply.</li>
       </ul>
 
@@ -124,6 +127,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
 
         <h2>Xidmət göstərən</h2>
         <p>BrightLoop<br />Veb saytlar, AI chatbotlar və biznes avtomatlaşdırması</p>
+        <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Bənəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />VÖEN: 1605499562</p>
 
         <h2>Əlaqə</h2>
         <p>Email: <Mail /><br />Telefon / WhatsApp: <Tel /><br />Sayt: <a href={home}>brightloop.live</a></p>
@@ -150,6 +154,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
 
         <h2>Anbieter</h2>
         <p>BrightLoop<br />Websites, KI-Chatbots und Geschäftsautomatisierung</p>
+        <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Bənəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />Steuernummer (VÖEN): 1605499562</p>
 
         <h2>Kontakt</h2>
         <p>E-Mail: <Mail /><br />Telefon / WhatsApp: <Tel /><br />Website: <a href={home}>brightloop.live</a></p>
@@ -175,6 +180,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
 
       <h2>Provider</h2>
       <p>BrightLoop<br />Websites, AI chatbots, and business automation</p>
+      <p>Fuad Tanırverdiyev<br />Azərbaycan, Bakı, Bənəqədi rayonu, Varovski qəsəbəsi, Sad Park 60<br />Tax ID (VÖEN): 1605499562</p>
 
       <h2>Contact</h2>
       <p>Email: <Mail /><br />Phone / WhatsApp: <Tel /><br />Website: <a href={home}>brightloop.live</a></p>
