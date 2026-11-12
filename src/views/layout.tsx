@@ -14,8 +14,10 @@ export interface PageMeta {
   description: string;
   siteUrl: string;
   nav: NavKey;
-  noindex?: boolean;
-  ogImage?: string;
+  /** true -> "noindex"; a string is used as the robots value (e.g. "noindex, follow"). */
+  noindex?: boolean | string;
+  /** Extra schema.org nodes for this page (Organization is always added). */
+  jsonLd?: Record<string, unknown>[];
   /** Header starts solid (pages without a hero image area). */
   solidHeader?: boolean;
   /** Data for the browser scripts (strings, chat chips, flags). */
@@ -25,6 +27,21 @@ export interface PageMeta {
 }
 
 const LOGO = "/assets/logo.svg";
+
+export const orgId = (siteUrl: string) => `${siteUrl}/#organization`;
+
+function organization(siteUrl: string) {
+  return {
+    "@type": "Organization",
+    "@id": orgId(siteUrl),
+    name: "BrightLoop",
+    url: siteUrl,
+    logo: `${siteUrl}${LOGO}`,
+    email: "office@brightloop.live",
+    telephone: "+994504422224",
+    sameAs: ["https://instagram.com/brightloop.live"],
+  };
+}
 
 function LangMenu({ lang, path }: { lang: Lang; path: string }) {
   return (
@@ -60,7 +77,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <title>{props.title}</title>
         <meta name="description" content={props.description} />
         <meta name="theme-color" content="#0B1120" />
-        {props.noindex ? <meta name="robots" content="noindex" /> : null}
+        {props.noindex ? <meta name="robots" content={typeof props.noindex === "string" ? props.noindex : "noindex"} /> : null}
         <link rel="canonical" href={canonical} />
         {props.alternates !== false
           ? [
@@ -75,8 +92,13 @@ export function Layout(props: PageMeta & { children: Child }) {
         <meta property="og:site_name" content="BrightLoop" />
         <meta property="og:locale" content={OG_LOCALE[lang]} />
         {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
-        {props.ogImage ? <meta property="og:image" content={props.ogImage} /> : null}
-        <meta name="twitter:card" content={props.ogImage ? "summary_large_image" : "summary"} />
+        <meta property="og:image" content={`${siteUrl}/assets/og-image.png`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={t(lang, "og.imageAlt")} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={`${siteUrl}/assets/og-image.png`} />
+        <meta name="twitter:image:alt" content={t(lang, "og.imageAlt")} />
         <link rel="icon" type="image/svg+xml" href={LOGO} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
@@ -84,6 +106,8 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link rel="stylesheet" href="/assets/style.css" />
         <link rel="stylesheet" href="/assets/app.css" />
         <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
+        {/* Structured data: a data block, never executed, so the strict CSP is unaffected. scriptJson escapes "<" so DB text can't close the tag. */}
+        <script type="application/ld+json">{raw(scriptJson({ "@context": "https://schema.org", "@graph": [organization(siteUrl), ...(props.jsonLd ?? [])] }))}</script>
         <script src="/assets/i18n.js"></script>
       </head>
       <body>
@@ -143,7 +167,7 @@ export function Layout(props: PageMeta & { children: Child }) {
 function ChatWidget({ lang }: { lang: Lang }) {
   return (
     <div class="chat-widget" id="chatWidget" hidden>
-      <button type="button" class="chat-launcher" id="chatLauncher" aria-expanded="false" aria-controls="chatPanel">
+      <button type="button" class="chat-launcher" id="chatLauncher" aria-expanded="false" aria-controls="chatPanel" aria-label={t(lang, "chat.launcher")}>
         <img src={LOGO} alt="" width="26" height="26" />
         <span>{t(lang, "chat.launcher")}</span>
       </button>

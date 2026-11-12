@@ -3,11 +3,11 @@ import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { getCookie } from "hono/cookie";
 import type { AppEnv } from "../env";
 import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
-import { loadContent, quickItems, type Content } from "../models/content";
+import { loadContent, quickItems, type Content, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects } from "../models/projects";
-import { Layout, type PageMeta } from "../views/layout";
+import { Layout, orgId, type PageMeta } from "../views/layout";
 import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
 import {
   ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
@@ -71,6 +71,32 @@ async function render(c: Context<AppEnv>, lang: Lang, content: Content, meta: Me
 
 const siteTitle = (lang: Lang, title: string) => `${title} — BrightLoop`;
 
+// ---------- schema.org structured data (built from the same D1 rows the page shows) ----------
+
+function faqSchema(content: Content, lang: Lang) {
+  return {
+    "@type": "FAQPage",
+    inLanguage: lang,
+    mainEntity: content.faqs.map((f) => ({
+      "@type": "Question",
+      name: tr(f, "question", lang),
+      acceptedAnswer: { "@type": "Answer", text: tr(f, "answer", lang) },
+    })),
+  };
+}
+
+function serviceSchema(c: Context<AppEnv>, s: Service, lang: Lang) {
+  return {
+    "@type": "Service",
+    name: tr(s, "title", lang),
+    serviceType: tr(s, "short_title", lang) || tr(s, "title", lang),
+    description: tr(s, "summary", lang),
+    url: `${c.env.SITE_URL}/${lang}/services/${s.slug}`,
+    inLanguage: lang,
+    provider: { "@id": orgId(c.env.SITE_URL) },
+  };
+}
+
 export function notFound(c: Context<AppEnv>, lang: Lang, content: Content) {
   return render(
     c, lang, content,
@@ -89,12 +115,12 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
 
 page("", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home" }, <HomePage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} />);
 });
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services" }, <ServicesPage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services", jsonLd: content.services.map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} />);
 });
 
 page("/services/:slug", async (c, lang) => {
@@ -103,7 +129,7 @@ page("/services/:slug", async (c, lang) => {
   if (!s) return notFound(c, lang, content);
   return render(
     c, lang, content,
-    { path: `/services/${s.slug}`, title: siteTitle(lang, tr(s, "title", lang)), description: tr(s, "summary", lang), nav: "services" },
+    { path: `/services/${s.slug}`, title: siteTitle(lang, tr(s, "title", lang)), description: tr(s, "summary", lang), nav: "services", jsonLd: [serviceSchema(c, s, lang)] },
     <ServiceDetailPage lang={lang} c={content} s={s} />,
   );
 });
@@ -120,7 +146,7 @@ page("/pricing", async (c, lang) => {
 
 page("/faq", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/faq", title: siteTitle(lang, t(lang, "faq.title")), description: t(lang, "meta.desc"), nav: "faq" }, <FaqPage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "/faq", title: siteTitle(lang, t(lang, "faq.title")), description: t(lang, "meta.desc"), nav: "faq", jsonLd: [faqSchema(content, lang)] }, <FaqPage lang={lang} c={content} />);
 });
 
 page("/contact", async (c, lang) => {
@@ -136,7 +162,7 @@ page("/contact", async (c, lang) => {
 
 page("/projects", async (c, lang) => {
   const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true)]);
-  return render(c, lang, content, { path: "/projects", title: siteTitle(lang, t(lang, "projects.title")), description: t(lang, "projects.sub"), nav: "projects" }, <ProjectsPage lang={lang} projects={projects} />);
+  return render(c, lang, content, { path: "/projects", title: siteTitle(lang, t(lang, "projects.title")), description: t(lang, "projects.sub"), nav: "projects", noindex: projects.length ? undefined : "noindex, follow" }, <ProjectsPage lang={lang} projects={projects} />);
 });
 
 page("/projects/:slug", async (c, lang) => {
@@ -147,7 +173,7 @@ page("/projects/:slug", async (c, lang) => {
     c, lang, content,
     {
       path: `/projects/${p.slug}`, title: siteTitle(lang, tr(p, "title", lang)), description: tr(p, "summary", lang) || t(lang, "projects.sub"),
-      nav: "projects", ogImage: p.cover_key ? `${c.env.SITE_URL}/media/${p.cover_key}` : undefined,
+      nav: "projects",
     },
     <ProjectDetailPage lang={lang} d={d} />,
   );
@@ -198,7 +224,8 @@ misc.get("/sitemap.xml", async (c) => {
   const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true)]);
   const paths = [
     "", "/services", ...content.services.map((s) => `/services/${s.slug}`), "/process", "/pricing",
-    "/projects", ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",
+    // The projects list is only listed once something is published (it is noindex while empty).
+    ...(projects.length ? ["/projects"] : []), ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",
   ];
   const base = c.env.SITE_URL;
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

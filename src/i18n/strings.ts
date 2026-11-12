@@ -19,6 +19,7 @@ const en: Dict = {
   "meta.desc": "BrightLoop designs modern digital experiences, builds intelligent AI chatbots, and automates business workflows for companies, local and global.",
   "og.title": "BrightLoop — We Build AI-Powered Growth",
   "og.desc": "Modern websites, intelligent chatbots, and automation systems that save time and grow revenue.",
+  "og.imageAlt": "BrightLoop logo with the slogan “Sayt. AI Chatbot. Avtomatlaşdırma.” (Website. AI chatbot. Automation.)",
 
   "nav.services": "Services",
   "nav.process": "Process",
@@ -149,6 +150,7 @@ const az: Dict = {
   "meta.desc": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
   "og.title": "BrightLoop — Biznesinizi AI ilə böyüdürük",
   "og.desc": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
+  "og.imageAlt": "BrightLoop loqosu və “Sayt. AI Chatbot. Avtomatlaşdırma.” şüarı",
 
   "nav.services": "Xidmətlər",
   "nav.process": "Proses",
@@ -278,6 +280,7 @@ const de: Dict = {
   "meta.desc": "BrightLoop gestaltet moderne digitale Erlebnisse, entwickelt intelligente KI-Chatbots und automatisiert Geschäftsprozesse für Unternehmen, lokal und international.",
   "og.title": "BrightLoop — Wir schaffen KI-gestütztes Wachstum",
   "og.desc": "Moderne Websites, intelligente Chatbots und Automatisierungen, die Zeit sparen und den Umsatz steigern.",
+  "og.imageAlt": "BrightLoop-Logo mit dem Slogan „Sayt. AI Chatbot. Avtomatlaşdırma.“ (Website. KI-Chatbot. Automatisierung.)",
 
   "nav.services": "Leistungen",
   "nav.process": "Ablauf",

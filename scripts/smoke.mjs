@@ -86,7 +86,7 @@ async function main() {
       check(`lang attr /${l}${p}`, r.text.includes(`<html lang="${l}">`));
       check(`hreflang /${l}${p}`, r.text.includes('hreflang="x-default"'));
       check(`csp /${l}${p}`, (r.headers.get("content-security-policy") || "").includes("script-src 'self'"));
-      check(`no inline script /${l}${p}`, !/<script(?![^>]*\bsrc=)(?![^>]*application\/json)[^>]*>/.test(r.text));
+      check(`no inline script /${l}${p}`, !/<script(?![^>]*\bsrc=)(?![^>]*application\/(?:ld\+)?json)[^>]*>/.test(r.text));
     }
   }
   const home = await anon.get("/en");
