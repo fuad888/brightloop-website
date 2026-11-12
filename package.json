@@ -1,0 +1,8 @@
+{
+  "name": "brightloop-site",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0"
+  }
+}
