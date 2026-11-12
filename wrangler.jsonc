@@ -22,7 +22,7 @@
       "binding": "DB",
       "database_name": "brightloop",
       // Replace with the id printed by `npx wrangler d1 create brightloop` (see README).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e2204717-5fed-4d8d-8a7d-942bb962ea1e",
       "migrations_dir": "migrations"
     }
   ],
