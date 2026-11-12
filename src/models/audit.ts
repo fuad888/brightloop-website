@@ -14,7 +14,7 @@ export interface AuditEntry {
 
 export async function audit(
   db: D1Database,
-  user: Pick<AdminUser, "id" | "username"> | null,
+  user: { id: AdminUser["id"] | null; username: string } | null,
   action: string,
   entity?: string,
   entityId?: string | number,

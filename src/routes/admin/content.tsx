@@ -148,7 +148,7 @@ function registerResource(def: ResourceDef) {
 
 // ---------- Projects ----------
 
-function parseProject(form: FormData): { input: ProjectInput; errors: string[] } {
+export function parseProject(form: FormData): { input: ProjectInput; errors: string[] } {
   const errors: string[] = [];
   const slug = oneLine(form.get("slug"), 64).toLowerCase();
   if (!isSlug(slug)) errors.push("URL slug: use lowercase letters, digits and dashes.");
@@ -389,7 +389,7 @@ content.post("/projects/:id{[0-9]+}/media/:mid{[0-9]+}/alt", async (c) => {
 
 // ---------- Project updates ----------
 
-function parseUpdate(form: FormData): { input: UpdateInput; errors: string[] } {
+export function parseUpdate(form: FormData): { input: UpdateInput; errors: string[] } {
   const errors: string[] = [];
   const date = oneLine(form.get("published_on"), 10);
   if (!isDate(date)) errors.push("Date must be YYYY-MM-DD.");

@@ -146,6 +146,101 @@ Roles: `superadmin` manages users, leads, the audit log and all content; `editor
 Not part of this change. When ready: add `brightloop.live` to Cloudflare, change the nameservers at Namecheap,
 then Worker → **Settings → Domains & Routes** → add `brightloop.live` and `www.brightloop.live` as custom domains.
 
+## MCP (content management for AI agents)
+
+AI agents (Claude Code, Claude Desktop, other MCP clients) can manage the site content with tool calls
+instead of the `/admin` UI. Permissions: **create and update only**. There is no delete of any kind, no user
+management, no access to secrets and no raw SQL.
+
+**Endpoint:** `https://brightloop.fuad-888.workers.dev/mcp`
+
+Use the workers.dev address. `brightloop.live/mcp` works too, but the brightloop.live zone has Bot Fight Mode on,
+which usually blocks non-browser clients there. The workers.dev host is outside the zone.
+
+Transport: MCP Streamable HTTP, stateless JSON responses (JSON-RPC 2.0: `initialize`, `ping`, `tools/list`, `tools/call`).
+
+### Turn it on
+
+The endpoint answers **404 until the `MCP_TOKEN` secret exists**.
+
+1. Generate a long random token (at least 32 random bytes). For example:
+   * a password manager's generator, 40+ characters, letters and digits;
+   * or, where a terminal is available:
+
+```bash
+openssl rand -base64 32
+```
+
+2. Cloudflare dashboard → Worker `brightloop` → **Settings** → **Variables and Secrets**
+   (the runtime section, **not** "Build variables and secrets") → **Add**:
+   * Type: **Secret**
+   * Name: `MCP_TOKEN`
+   * Value: the token
+3. Save and deploy. Keep the token only in your MCP client's configuration; never commit it or paste it into chats.
+
+### Connect a client
+
+Claude Code:
+
+```bash
+claude mcp add --transport http brightloop https://brightloop.fuad-888.workers.dev/mcp --header "Authorization: Bearer <token>"
+```
+
+JSON configuration (`mcpServers`, for clients that read one):
+
+```json
+{
+  "mcpServers": {
+    "brightloop": {
+      "type": "http",
+      "url": "https://brightloop.fuad-888.workers.dev/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+### Tools
+
+| Area | Tools |
+| --- | --- |
+| Projects | `list_projects`, `get_project`, `create_project`, `update_project` (status, progress, published, sort, slug, texts) |
+| Project timeline | `add_project_update`, `update_project_update` |
+| Images | `upload_project_image` (base64, max 5 MB, JPEG/PNG/WebP/GIF/AVIF, type checked from the bytes, no SVG; targets: gallery, timeline update, or cover only when the project has none, because replacing a cover would delete the old image) |
+| Services | `list_services`, `create_service`, `update_service` |
+| Prices | `list_prices`, `create_price`, `update_price` (clears the chat reply cache) |
+| FAQ | `list_faq`, `create_faq`, `update_faq` |
+| Chat quick answers | `list_quick_answers`, `create_quick_answer`, `update_quick_answer` (clears the chat reply cache) |
+| Leads | `list_leads(status)`, `mark_lead_handled` |
+| Users | `list_users` (read-only, no hashes, salts or 2FA secrets) |
+| Audit | `read_audit_log(limit)` |
+
+Text fields come in `_en`, `_de`, `_az` variants and are validated with the same rules as the admin forms.
+Updates change only the fields you pass. To hide something, set `active: false` (services, prices, FAQ, quick answers)
+or `published: false` (projects, updates). Deleting is possible only in `/admin`.
+
+### Security
+
+* `Authorization: Bearer <token>`, compared in constant time with `MCP_TOKEN`. This is separate from the admin login.
+  **Anyone with the token can change site content and read leads**, so treat it like a password.
+* 60 requests per minute per IP (counted in D1, also for failed logins).
+* Requests with a browser `Origin` from another site are refused; no CORS headers; responses are `no-store`.
+* Every write is recorded in the audit log with the user name `mcp` (visible in Admin → Audit log).
+
+### Revoke
+
+Delete the `MCP_TOKEN` secret (Worker → Settings → Variables and Secrets) and deploy. `/mcp` returns 404 again.
+To rotate, replace the secret's value with a new token and update your clients.
+
+### Test locally
+
+Put a test token in `.dev.vars` as `MCP_TOKEN=...`, start `npx wrangler dev`, run `node scripts/smoke.mjs`
+on a fresh local database, then:
+
+```bash
+MCP_TOKEN=<the same local test token> node scripts/mcp-smoke.mjs
+```
+
 ## Local development
 
 ```bash
