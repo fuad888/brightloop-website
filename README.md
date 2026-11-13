@@ -300,3 +300,8 @@ node scripts/smoke.mjs
   `X-Robots-Tag: noindex` and a `Disallow: /` robots.txt.
 * The Anthropic spend cap on the account is still the real limit on chat cost: the origin check stops other
   websites, not scripts.
+
+## Cache busting
+
+CSS/JS under `public/assets/` are cached by browsers for up to an hour. After changing any of them, bump the `?v=` value on their links in `src/views/layout.tsx` and `src/views/admin.tsx` (for example to today's date) so visitors get the new file immediately.
+
