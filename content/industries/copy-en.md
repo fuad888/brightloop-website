@@ -14,7 +14,7 @@ Prepared by BrightLoop Copywriter, 2026-11-12. Same facts/softening rules as the
 
 **Body:**
 
-Baku's tourist season doesn't wait for you to catch up — and neither do the questions. Most messages a hotel or restaurant gets in a day are the same ones: is a room free, until what time can we book a table, what's on the menu, what language should I even write in. Answering those by hand, especially late at night or during peak season, wears your team down, and a slow reply sends the guest to the next place on their list.
+Peak season doesn't wait for you to catch up — and neither do the questions. Most messages a hotel or restaurant gets in a day are the same ones: is a room free, until what time can we book a table, what's on the menu, what language should I even write in. Answering those by hand, especially late at night or during peak season, wears your team down, and a slow reply sends the guest to the next place on their list.
 
 We build three things together: a fast website where the booking button actually works, a chatbot that answers the guest in whatever language they wrote in — Russian, English, Turkish, whatever it is — and automation that pulls your booking channels into one place.
 
