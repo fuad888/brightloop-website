@@ -42,7 +42,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "builtIntro": "BrightLoop is new, so I won't dress it up with vague claims. These are real projects I built myself:",
       "client": {
         "name": "as-artgroup",
-        "text": "A multilingual website I built for a client, AS-ART Group, with an admin panel for managing and translating content, SEO-friendly URLs and a REST API. Built with Django, PostgreSQL, Redis and Docker. Status: finished.",
+        "text": "A website in Azerbaijani and Russian that I built for a client, AS-ART Group, an events and concert organiser, with an admin panel for managing and translating content, SEO-friendly URLs and a REST API. Built with Django, PostgreSQL, Redis and Docker. Status: finished.",
         "link": "https://github.com/fuad888/as-artgroup"
       },
       "cta": "Tell me what you need via the contact form or the WhatsApp button, and I'll reply with a fixed quote."
@@ -74,7 +74,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "builtIntro": "BrightLoop ist neu, deshalb gibt es hier keine vagen Versprechen. Das sind echte Projekte, die ich selbst gebaut habe:",
       "client": {
         "name": "as-artgroup",
-        "text": "Eine mehrsprachige Website, die ich für einen Kunden, AS-ART Group, gebaut habe, mit Admin-Bereich zum Verwalten und Übersetzen der Inhalte, SEO-freundlichen URLs und REST-API. Gebaut mit Django, PostgreSQL, Redis und Docker. Status: abgeschlossen.",
+        "text": "Eine Website auf Aserbaidschanisch und Russisch, die ich für einen Kunden, AS-ART Group, einen Veranstalter von Events und Konzerten, gebaut habe, mit Admin-Bereich zum Verwalten und Übersetzen der Inhalte, SEO-freundlichen URLs und REST-API. Gebaut mit Django, PostgreSQL, Redis und Docker. Status: abgeschlossen.",
         "link": "https://github.com/fuad888/as-artgroup"
       },
       "cta": "Schreiben Sie mir über das Kontaktformular oder den WhatsApp-Button, ich melde mich mit einem Festpreis-Angebot."
@@ -106,7 +106,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "builtIntro": "BrightLoop yenidir, ona görə qeyri-müəyyən iddialar yoxdur. Bunlar özümün qurduğum real layihələrdir:",
       "client": {
         "name": "as-artgroup",
-        "text": "Müştəri olan AS-ART Group üçün qurduğum çoxdilli sayt: məzmunu idarə və tərcümə etmək üçün admin panel, SEO dostu URL-lər və REST API. Django, PostgreSQL, Redis və Docker ilə qurulub. Status: tamamlanıb.",
+        "text": "Müştəri olan AS-ART Group (tədbir və konsert təşkilatçısı) üçün qurduğum, Azərbaycan və rus dillərində sayt: məzmunu idarə və tərcümə etmək üçün admin panel, SEO dostu URL-lər və REST API. Django, PostgreSQL, Redis və Docker ilə qurulub. Status: tamamlanıb.",
         "link": "https://github.com/fuad888/as-artgroup"
       },
       "cta": "Nəyə ehtiyacınız olduğunu əlaqə formu və ya WhatsApp düyməsi ilə yazın, sabit qiymət təklifi ilə cavab verəcəyəm."

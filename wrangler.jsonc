@@ -37,7 +37,7 @@
     // Exact workers.dev host of this Worker (e.g. "brightloop.<your-subdomain>.workers.dev").
     // Added to the chat origin allow-list. Leave empty to allow only brightloop.live and www.
     // About/Founder page and homepage teaser. "false" = hidden (/about is 404). Set to "true" to launch.
-    "ABOUT_LIVE": "false",
+    "ABOUT_LIVE": "true",
     "PREVIEW_HOST": "brightloop.fuad-888.workers.dev"
   }
 
