@@ -1,5 +1,6 @@
 // Site content edited in the admin: services, prices, FAQ and chat quick answers.
 // One batched D1 read loads all of it; the result is memoised per isolate for a short time.
+import { readAboutRow, type AboutRow } from "./about";
 import type { Lang } from "../i18n/strings";
 import { tr, type I18nRow } from "./db";
 
@@ -36,6 +37,8 @@ export interface Content {
   prices: Price[];
   faqs: Faq[];
   quick: QuickAnswer[];
+  /** About/Founder copy row (null until migration 0004 is applied). */
+  about: AboutRow | null;
 }
 
 const TTL_MS = 30_000;
@@ -58,6 +61,7 @@ export async function loadContent(db: D1Database): Promise<Content> {
     prices: p.results as Price[],
     faqs: f.results as Faq[],
     quick: q.results as QuickAnswer[],
+    about: await readAboutRow(db),
   };
   memo = { at: Date.now(), data };
   return data;

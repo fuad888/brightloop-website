@@ -6,11 +6,11 @@ import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import { linesOf } from "../lib/validate";
 import { AboutTeaser, Band, Contact, Cta, FaqSection, Hero, Industries, Metrics, PageHero, Paragraphs, Pricing, Process, Services, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
-import { ABOUT } from "../content/about";
+import type { AboutCopy } from "../content/about";
 import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
 
-export function HomePage({ lang, c, aboutLive = false }: { lang: Lang; c: Content; aboutLive?: boolean }) {
+export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: AboutCopy }) {
   return (
     <main id="top">
       <Hero lang={lang} contactHref="#contact" />
@@ -20,7 +20,7 @@ export function HomePage({ lang, c, aboutLive = false }: { lang: Lang; c: Conten
       <Industries lang={lang} />
       <Why lang={lang} />
       <Process lang={lang} />
-      {aboutLive ? <AboutTeaser lang={lang} /> : null}
+      {about ? <AboutTeaser lang={lang} copy={about} /> : null}
       <Pricing lang={lang} prices={c.prices} onHome />
       <FaqSection lang={lang} faqs={c.faqs} />
       <Cta lang={lang} contactHref="#contact" />
@@ -298,8 +298,8 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
   );
 }
 
-export function AboutPage({ lang, projects }: { lang: Lang; projects: Project[] }) {
-  const a = ABOUT[lang].page;
+export function AboutPage({ lang, projects, copy }: { lang: Lang; projects: Project[]; copy: AboutCopy }) {
+  const a = copy.page;
   const coverAlt = (p: Project) => tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang);
   return (
     <main id="top">

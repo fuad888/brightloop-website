@@ -19,6 +19,7 @@ import {
 } from "../../models/resource";
 import { Csrf, DeleteButton, FieldRow, I18nInputs, Notice, ResourceForm } from "../../views/admin";
 import { adminPage, back, formOf } from "./auth";
+import { ABOUT_FIELDS, aboutFormValues, aboutLinkErrors, readAboutRow, saveAboutRow } from "../../models/about";
 
 export const content = new Hono<AppEnv>();
 
@@ -145,6 +146,49 @@ function registerResource(def: ResourceDef) {
   });
 
 }
+
+// ---------- About/Founder page copy (single row) ----------
+
+export const ABOUT_DEF = { key: "about", table: "about_content", title: "About page", singular: "about page", fields: ABOUT_FIELDS, listTitle: () => "" } as unknown as ResourceDef;
+
+function AboutForm({ row, csrf }: { row: Record<string, unknown>; csrf: string }) {
+  return (
+    <form method="post" action="/admin/about" class="glass-card admin-form">
+      <Csrf token={csrf} />
+      {ABOUT_FIELDS.map((f) => <FieldRow f={f} row={row} />)}
+      <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>
+  );
+}
+
+content.get("/about", async (c) => {
+  const row = await readAboutRow(c.env.DB);
+  return adminPage(c, "About page", "/admin/about", (
+    <>
+      <Notice msg={c.req.query("msg")} />
+      <p class="admin-hint">Texts of the About/Founder page and the homepage teaser. Lists (chips, “How I work”) take one item per line. Empty DE/AZ fields fall back to EN.</p>
+      {row ? null : <p class="admin-hint">Showing the built-in texts. Saving needs migration 0004 (<code>about_content</code> table) on the database.</p>}
+      <AboutForm row={aboutFormValues(row)} csrf={c.get("session").csrf} />
+    </>
+  ));
+});
+
+content.post("/about", async (c) => {
+  const { values, errors } = parseForm(ABOUT_DEF, await formOf(c));
+  errors.push(...aboutLinkErrors(values));
+  if (errors.length) return adminPage(c, "About page", "/admin/about", <><Notice error={errors} /><AboutForm row={values} csrf={c.get("session").csrf} /></>, 400);
+  try {
+    await saveAboutRow(c.env.DB, values);
+  } catch (e) {
+    if (/no such table: about_content/.test(String(e))) {
+      return adminPage(c, "About page", "/admin/about", <><Notice error="The about_content table doesn't exist yet. Apply migration 0004 first." /><AboutForm row={values} csrf={c.get("session").csrf} /></>, 503);
+    }
+    throw e;
+  }
+  await audit(c.env.DB, c.get("user"), "update", "about_content", 1);
+  invalidateContent();
+  return back(c, "/admin/about", "saved");
+});
 
 // ---------- Projects ----------
 

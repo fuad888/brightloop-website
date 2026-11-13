@@ -260,6 +260,18 @@ Client projects appear under `/projects` (list, detail pages, sitemap, automatic
 the About page. Until the migration is applied the code keeps working as before (every project counts as client).
 Set the type in Admin → Projects ("Project type"), or with the MCP tools (`kind` on `create_project` / `update_project`).
 
+### Editing the texts (Admin → About page)
+
+`/admin/about` (superadmin and editor) has one form with EN/DE/AZ fields for every About text: the homepage
+teaser (eyebrow, headline, bio, chips, button), the page (H1, intro, "How I work", "What I've built", the client
+project name/text/link, closing text) and the meta description (about 155 characters, max 200).
+Chips and "How I work" take one item per line; an empty DE/AZ field falls back to EN. Saves are audited and show on
+the site within about a minute. MCP: `get_about`, `update_about` (only the fields you pass change).
+
+The texts live in the `about_content` table (migration `0004_about_content.sql`, seeded with the original copy;
+`node scripts/gen-about-seed.mjs` regenerates it from `src/content/about.ts` + `about-meta.ts`). Until 0004 is
+applied, the site and the admin form use those built-in texts, and saving shows a "apply migration 0004" message.
+
 ### Launch
 
 1. Apply migration 0003 (above), if not done yet.

@@ -6,7 +6,7 @@ import { tr } from "../models/db";
 import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
 import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
-import { ABOUT } from "../content/about";
+import type { AboutCopy } from "../content/about";
 
 // Short industry names reuse the approved band labels from the home page.
 const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
@@ -349,8 +349,8 @@ export function Paragraphs({ text }: { text: string }) {
 }
 
 /** Homepage teaser for the About page (rendered only when ABOUT_LIVE is "true"). */
-export function AboutTeaser({ lang }: { lang: Lang }) {
-  const a = ABOUT[lang].teaser;
+export function AboutTeaser({ lang, copy }: { lang: Lang; copy: AboutCopy }) {
+  const a = copy.teaser;
   return (
     <section class="about-teaser" id="about">
       <div class="container">

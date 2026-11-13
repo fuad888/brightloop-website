@@ -21,7 +21,8 @@ import {
 } from "../models/resource";
 import { listAudit } from "../models/audit";
 import { listUsers } from "../models/users";
-import { parseProject, parseUpdate } from "./admin/content";
+import { ABOUT_DEF, parseProject, parseUpdate } from "./admin/content";
+import { ABOUT_FIELDS, aboutFormValues, aboutLinkErrors, readAboutRow, saveAboutRow } from "../models/about";
 
 const RATE_LIMIT = 60;
 const RATE_WINDOW_MS = 60_000;
@@ -461,7 +462,43 @@ const otherTools: Tool[] = [
   },
 ];
 
-const TOOLS: Tool[] = [...projectTools, ...RESOURCES.flatMap(resourceTools), ...otherTools];
+const aboutProps = Object.assign({}, ...ABOUT_FIELDS.map(fieldSchema)) as Record<string, Schema>;
+
+const aboutTools: Tool[] = [
+  {
+    name: "get_about",
+    description: "Get the About/Founder page and homepage teaser texts (EN/DE/AZ). Lists (chips_*, how_*) are one item per line.",
+    inputSchema: obj({}),
+    run: async (env) => {
+      const row = await readAboutRow(env.DB);
+      return { source: row ? "database" : "built-in (migration 0004 not applied yet)", ...aboutFormValues(row) };
+    },
+  },
+  {
+    name: "update_about",
+    description: "Update About/Founder texts. Only the fields you pass change. meta_description_*: about 155 characters, max 200.",
+    inputSchema: obj(aboutProps),
+    write: true,
+    run: async (env, args) => {
+      if (!Object.keys(args).length) fail("Pass at least one field.");
+      const row = await readAboutRow(env.DB);
+      const { values, errors } = parseForm(ABOUT_DEF, toForm({ ...aboutFormValues(row), ...args }));
+      errors.push(...aboutLinkErrors(values));
+      if (errors.length) fail(errors.join(" "));
+      try {
+        await saveAboutRow(env.DB, values);
+      } catch (e) {
+        if (/no such table: about_content/.test(String(e))) fail("The about_content table doesn't exist yet (migration 0004).");
+        throw e;
+      }
+      await audit(env.DB, ACTOR, "update", "about_content", 1);
+      invalidateContent();
+      return { source: "database", ...aboutFormValues(await readAboutRow(env.DB)) };
+    },
+  },
+];
+
+const TOOLS: Tool[] = [...projectTools, ...RESOURCES.flatMap(resourceTools), ...aboutTools, ...otherTools];
 const TOOL_MAP = new Map(TOOLS.map((t) => [t.name, t]));
 
 async function callTool(env: Env, name: string, args: Json): Promise<ToolResult> {

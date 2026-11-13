@@ -88,6 +88,7 @@ const NAV: { href: string; label: string; super?: boolean }[] = [
   { href: "/admin/prices", label: "Prices" },
   { href: "/admin/faq", label: "FAQ" },
   { href: "/admin/quick-answers", label: "Chat quick answers" },
+  { href: "/admin/about", label: "About page" },
   { href: "/admin/leads", label: "Leads", super: true },
   { href: "/admin/users", label: "Users", super: true },
   { href: "/admin/audit", label: "Audit log", super: true },

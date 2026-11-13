@@ -6,8 +6,7 @@ import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
 import { loadContent, quickItems, type Content, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
-import { ABOUT } from "../content/about";
-import { ABOUT_META } from "../content/about-meta";
+import { resolveAbout } from "../models/about";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects } from "../models/projects";
 import { Layout, orgId, type PageMeta } from "../views/layout";
@@ -118,7 +117,7 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
 
 page("", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} aboutLive={aboutLive(c)} />);
+  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} />);
 });
 
 page("/services", async (c, lang) => {
@@ -160,11 +159,11 @@ const aboutLive = (c: Context<AppEnv>) => c.env.ABOUT_LIVE === "true";
 page("/about", async (c, lang) => {
   const [content, projects] = await Promise.all([loadContent(c.env.DB), aboutLive(c) ? listProjects(c.env.DB, true, "personal") : Promise.resolve([])]);
   if (!aboutLive(c)) return notFound(c, lang, content);
-  const a = ABOUT[lang].page;
+  const copy = resolveAbout(content.about, lang);
   return render(
     c, lang, content,
-    { path: "/about", title: siteTitle(lang, a.h1), description: ABOUT_META[lang], nav: "about", scripts: ["/assets/about.js?v=20261113b"] },
-    <AboutPage lang={lang} projects={projects} />,
+    { path: "/about", title: siteTitle(lang, copy.page.h1), description: copy.meta, nav: "about", scripts: ["/assets/about.js?v=20261113b"] },
+    <AboutPage lang={lang} projects={projects} copy={copy} />,
   );
 });
 
