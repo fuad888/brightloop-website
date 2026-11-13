@@ -7,6 +7,7 @@ import { loadContent, quickItems, type Content, type Service } from "../models/c
 import { turnstileSiteKey } from "../lib/turnstile";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { ABOUT } from "../content/about";
+import { ABOUT_META } from "../content/about-meta";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects } from "../models/projects";
 import { Layout, orgId, type PageMeta } from "../views/layout";
@@ -162,7 +163,7 @@ page("/about", async (c, lang) => {
   const a = ABOUT[lang].page;
   return render(
     c, lang, content,
-    { path: "/about", title: siteTitle(lang, a.h1), description: a.intro, nav: "none", scripts: ["/assets/about.js?v=20261113b"] },
+    { path: "/about", title: siteTitle(lang, a.h1), description: ABOUT_META[lang], nav: "none", scripts: ["/assets/about.js?v=20261113b"] },
     <AboutPage lang={lang} projects={projects} />,
   );
 });
