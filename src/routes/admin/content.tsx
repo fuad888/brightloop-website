@@ -10,7 +10,7 @@ import { invalidateContent } from "../../models/content";
 import { openLeadCount } from "../../models/leads";
 import { deleteMedia, updateAlt, uploadImage } from "../../models/media";
 import {
-  STATUSES, addGalleryImage, addUpdateImage, createProject, createUpdate, editUpdate, getProjectById, listProjects,
+  STATUSES, kindOf, type Kind, addGalleryImage, addUpdateImage, createProject, createUpdate, editUpdate, getProjectById, listProjects,
   mediaBelongsToProject, projectMediaIds, setCover, updateBelongs, updateMediaIds, updateProject, type ImageRef,
   type ProjectInput, type Status, type UpdateInput,
 } from "../../models/projects";
@@ -154,6 +154,7 @@ export function parseProject(form: FormData): { input: ProjectInput; errors: str
   if (!isSlug(slug)) errors.push("URL slug: use lowercase letters, digits and dashes.");
   const statusRaw = oneLine(form.get("status"), 20);
   const status = (STATUSES as readonly string[]).includes(statusRaw) ? (statusRaw as Status) : "planned";
+  const kind: Kind = form.get("kind") === "personal" ? "personal" : "client";
   const text: Record<string, string> = {};
   for (const l of LANGS) {
     text[`title_${l}`] = oneLine(form.get(`title_${l}`), 160);
@@ -162,7 +163,7 @@ export function parseProject(form: FormData): { input: ProjectInput; errors: str
   }
   if (!text.title_en) errors.push("Title (EN) is required.");
   return {
-    input: { slug, status, progress: int(form.get("progress"), 0, 100, 0), sort: int(form.get("sort"), 0, 9999, 0), published: bool(form.get("published")) ? 1 : 0, text },
+    input: { slug, status, progress: int(form.get("progress"), 0, 100, 0), sort: int(form.get("sort"), 0, 9999, 0), published: bool(form.get("published")) ? 1 : 0, kind, text },
     errors,
   };
 }
@@ -176,6 +177,13 @@ function ProjectForm({ row, action, csrf }: { row: Record<string, unknown>; acti
         <span>Status</span>
         <select name="status">
           {STATUSES.map((s) => <option value={s} selected={row.status === s}>{s.replace("_", " ")}</option>)}
+        </select>
+      </label>
+      <label class="field">
+        <span>Project type</span>
+        <select name="kind">
+          <option value="client" selected={kindOf(row) === "client"}>Client (shown under /projects)</option>
+          <option value="personal" selected={kindOf(row) === "personal"}>Personal (shown on the About page)</option>
         </select>
       </label>
       <FieldRow f={{ name: "progress", label: "Progress %", type: "number", min: 0, max: 100 }} row={row} />
@@ -229,12 +237,13 @@ content.get("/projects", async (c) => {
       <p><a href="/admin/projects/new" class="btn btn-primary btn-sm">Add project</a></p>
       {projects.length === 0 ? <p class="admin-hint">No projects yet.</p> : (
         <table class="admin-table">
-          <thead><tr><th>Order</th><th>Title</th><th>Status</th><th>Progress</th><th>Published</th><th></th></tr></thead>
+          <thead><tr><th>Order</th><th>Title</th><th>Type</th><th>Status</th><th>Progress</th><th>Published</th><th></th></tr></thead>
           <tbody>
             {projects.map((p) => (
               <tr>
                 <td>{p.sort}</td>
                 <td><a href={`/admin/projects/${p.id}`}>{String(p.title_en)}</a></td>
+                <td>{kindOf(p)}</td>
                 <td>{p.status.replace("_", " ")}</td>
                 <td>{p.progress}%</td>
                 <td>{p.published ? "yes" : "no"}</td>

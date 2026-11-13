@@ -241,6 +241,33 @@ on a fresh local database, then:
 MCP_TOKEN=<the same local test token> node scripts/mcp-smoke.mjs
 ```
 
+## About/Founder page (hidden until launch)
+
+`/{az,en,de}/about` and the homepage teaser ("ABOUT / HAQQIMDA / ÜBER MICH", between Process and Pricing) are built
+but **hidden**: while `ABOUT_LIVE` is `"false"`, `/about` returns 404, the teaser is not rendered and `/about` is not
+in the sitemap. There is no nav/footer link.
+
+* Copy: `content/about/copy-{az,en,de}.md` → `node scripts/gen-about.mjs` → `src/content/about.ts`
+  (editor notes in *(italics)* and [brackets] are dropped; the only link is github.com/fuad888/as-artgroup).
+* "What I've built" shows **published projects with type Personal** as cards with a "Details" modal
+  (`public/assets/about.js`, spec in `docs/project-card-modal-spec.md`). The as-artgroup client project is shown as text from the copy.
+
+### Project type (migration 0003)
+
+`migrations/0003_project_kind.sql` adds `projects.kind` (`client` | `personal`, default `client`).
+Apply it with `npx wrangler d1 migrations apply brightloop --remote`.
+Client projects appear under `/projects` (list, detail pages, sitemap, automatic noindex); personal projects only on
+the About page. Until the migration is applied the code keeps working as before (every project counts as client).
+Set the type in Admin → Projects ("Project type"), or with the MCP tools (`kind` on `create_project` / `update_project`).
+
+### Launch
+
+1. Apply migration 0003 (above), if not done yet.
+2. Set the personal projects: type **Personal**, **Published** on, title, summary, description and cover in EN/DE/AZ.
+3. In `wrangler.jsonc`, change `"ABOUT_LIVE": "false"` to `"ABOUT_LIVE": "true"` and push (editing the file on github.com works).
+   Do not set it in the dashboard: plain variables there are replaced by `wrangler.jsonc` on every deploy.
+4. Public pages are cached for about a minute, so the page and teaser appear shortly after the deploy.
+
 ## Local development
 
 ```bash

@@ -12,7 +12,7 @@ import { invalidateContent } from "../models/content";
 import { listLeads, setHandled, type LeadFilter } from "../models/leads";
 import { MAX_UPLOAD_BYTES, uploadImage } from "../models/media";
 import {
-  STATUSES, addGalleryImage, addUpdateImage, createProject, createUpdate, editUpdate, getProjectById, listProjects,
+  STATUSES, KINDS, kindOf, addGalleryImage, addUpdateImage, createProject, createUpdate, editUpdate, getProjectById, listProjects,
   setCover, updateProject,
 } from "../models/projects";
 import { hit } from "../models/ratelimit";
@@ -209,6 +209,7 @@ function resourceTools(def: ResourceDef): Tool[] {
 const projectProps: Record<string, Schema> = {
   slug: S("URL slug, used in /projects/<slug>", { pattern: "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$" }),
   status: S("Project status", { enum: [...STATUSES] }),
+  kind: S("client = shown under /projects; personal = shown on the About page", { enum: [...KINDS] }),
   progress: I(0, 100, "Progress in percent"),
   sort: I(0, 9999, "Sort order (lower first)"),
   published: B("Visible on the public site"),
@@ -240,6 +241,7 @@ async function projectDetail(env: Env, id: number) {
   const p = d!.project;
   return {
     ...pick(p, ["id", ...PROJECT_COLS, "created_at", "updated_at"]),
+    kind: kindOf(p),
     published: !!p.published,
     cover: p.cover_key ? { media_id: p.cover_media_id, url: mediaUrl(p.cover_key) } : null,
     gallery: d!.gallery.map((g) => ({ media_id: g.media_id, url: mediaUrl(g.key), alt_en: g.alt_en, alt_de: g.alt_de, alt_az: g.alt_az })),
@@ -258,7 +260,7 @@ const projectTools: Tool[] = [
     inputSchema: obj({}),
     run: async (env) =>
       (await listProjects(env.DB, false)).map((p) => ({
-        id: p.id, slug: p.slug, status: p.status, progress: p.progress, sort: p.sort, published: !!p.published,
+        id: p.id, slug: p.slug, kind: kindOf(p), status: p.status, progress: p.progress, sort: p.sort, published: !!p.published,
         title_en: p.title_en, title_de: p.title_de, title_az: p.title_az, cover_url: mediaUrl(p.cover_key), updated_at: p.updated_at,
       })),
   },
@@ -274,7 +276,7 @@ const projectTools: Tool[] = [
     inputSchema: obj(projectProps, ["slug", "title_en"]),
     write: true,
     run: async (env, args) => {
-      const { input, errors } = parseProject(toForm({ status: "planned", progress: 0, sort: 0, published: false, ...args }));
+      const { input, errors } = parseProject(toForm({ status: "planned", kind: "client", progress: 0, sort: 0, published: false, ...args }));
       if (errors.length) fail(errors.join(" "));
       let id: number;
       try {
@@ -296,7 +298,7 @@ const projectTools: Tool[] = [
       const id = intArg(args, "id");
       const d = await getProjectById(env.DB, id);
       if (!d) fail(`No project with id ${id}.`);
-      const current = { ...pick(d!.project, PROJECT_COLS), published: !!d!.project.published };
+      const current = { ...pick(d!.project, PROJECT_COLS), kind: kindOf(d!.project), published: !!d!.project.published };
       const merged: Json = { ...current, ...args };
       delete merged.id;
       const { input, errors } = parseProject(toForm(merged));

@@ -6,6 +6,7 @@ import { tr } from "../models/db";
 import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
 import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
+import { ABOUT } from "../content/about";
 
 // Short industry names reuse the approved band labels from the home page.
 const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
@@ -345,4 +346,22 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
 
 export function Paragraphs({ text }: { text: string }) {
   return <>{paragraphs(text).map((p) => <p>{p}</p>)}</>;
+}
+
+/** Homepage teaser for the About page (rendered only when ABOUT_LIVE is "true"). */
+export function AboutTeaser({ lang }: { lang: Lang }) {
+  const a = ABOUT[lang].teaser;
+  return (
+    <section class="about-teaser" id="about">
+      <div class="container">
+        <div class="glass-card about-teaser-card reveal">
+          <p class="eyebrow">{a.eyebrow}</p>
+          <h2>{a.headline}</h2>
+          <p class="about-teaser-bio">{a.bio}</p>
+          <ul class="about-chips">{a.chips.map((c) => <li>{c}</li>)}</ul>
+          <a href={`/${lang}/about`} class="btn btn-glass">{a.cta}</a>
+        </div>
+      </div>
+    </section>
+  );
 }

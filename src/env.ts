@@ -12,6 +12,7 @@ export interface Env {
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   MCP_TOKEN?: string;
+  ABOUT_LIVE?: string;
 }
 
 export type Vars = {

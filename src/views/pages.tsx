@@ -4,12 +4,13 @@ import { tr } from "../models/db";
 import type { Content, Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import { linesOf } from "../lib/validate";
-import { Band, Contact, Cta, FaqSection, Hero, Industries, Metrics, PageHero, Paragraphs, Pricing, Process, Services, Why, industriesForService, industryLabel } from "./sections";
+import { AboutTeaser, Band, Contact, Cta, FaqSection, Hero, Industries, Metrics, PageHero, Paragraphs, Pricing, Process, Services, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
+import { ABOUT } from "../content/about";
 import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
 
-export function HomePage({ lang, c }: { lang: Lang; c: Content }) {
+export function HomePage({ lang, c, aboutLive = false }: { lang: Lang; c: Content; aboutLive?: boolean }) {
   return (
     <main id="top">
       <Hero lang={lang} contactHref="#contact" />
@@ -19,6 +20,7 @@ export function HomePage({ lang, c }: { lang: Lang; c: Content }) {
       <Industries lang={lang} />
       <Why lang={lang} />
       <Process lang={lang} />
+      {aboutLive ? <AboutTeaser lang={lang} /> : null}
       <Pricing lang={lang} prices={c.prices} onHome />
       <FaqSection lang={lang} faqs={c.faqs} />
       <Cta lang={lang} contactHref="#contact" />
@@ -292,6 +294,63 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
       <FaqSection lang={lang} faqs={faqs} />
       <Pricing lang={lang} prices={c.prices} onHome={false} />
       <Cta lang={lang} contactHref={`/${lang}/contact`} />
+    </main>
+  );
+}
+
+export function AboutPage({ lang, projects }: { lang: Lang; projects: Project[] }) {
+  const a = ABOUT[lang].page;
+  const coverAlt = (p: Project) => tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang);
+  return (
+    <main id="top">
+      <PageHero title={a.h1} sub={a.intro} />
+      <section class="about-page">
+        <div class="container about-inner">
+          <article class="glass-card about-how reveal">
+            <h2>{a.howTitle}</h2>
+            <ul class="check-list">{a.how.map((x) => <li>{x}</li>)}</ul>
+          </article>
+
+          <h2 class="section-title section-title--left reveal">{a.builtTitle}</h2>
+          <p class="about-built-intro reveal">{a.builtIntro}</p>
+          {projects.length ? (
+            <div class="pcard-grid">
+              {projects.map((p) => (
+                <article class="pcard reveal">
+                  <div class="pcard-img">
+                    {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p)} loading="lazy" decoding="async" /> : null}
+                  </div>
+                  <h3>{tr(p, "title", lang)}</h3>
+                  <button type="button" class="pcard-btn" data-modal={`pm-${p.id}`} aria-haspopup="dialog">{t(lang, "about.details")}</button>
+                </article>
+              ))}
+            </div>
+          ) : null}
+          <p class="about-client reveal">
+            <strong>{a.client.name}</strong> — {a.client.text}
+            {a.client.link ? <> <a href={a.client.link} target="_blank" rel="noopener">{a.client.link.replace("https://", "")}</a></> : null}
+          </p>
+          <p class="about-cta reveal">{a.cta}</p>
+          <p class="reveal"><a href={`/${lang}/contact`} class="btn btn-primary">{t(lang, "nav.cta")}</a></p>
+        </div>
+      </section>
+
+      {projects.map((p) => (
+        <div class="pmodal" id={`pm-${p.id}`} hidden>
+          <div class="pmodal-overlay" data-close></div>
+          <div class="pmodal-box" role="dialog" aria-modal="true" aria-labelledby={`pm-${p.id}-title`} tabindex={-1}>
+            <header class="pmodal-head">
+              <h2 id={`pm-${p.id}-title`}>{tr(p, "title", lang)}</h2>
+              <button type="button" class="pmodal-x" data-close aria-label={t(lang, "about.close")}>×</button>
+            </header>
+            <div class="pmodal-body">
+              {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p)} loading="lazy" decoding="async" /> : null}
+              {tr(p, "summary", lang) ? <p>{tr(p, "summary", lang)}</p> : null}
+              <Paragraphs text={tr(p, "body", lang)} />
+            </div>
+          </div>
+        </div>
+      ))}
     </main>
   );
 }

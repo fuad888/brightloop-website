@@ -6,12 +6,13 @@ import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
 import { loadContent, quickItems, type Content, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
+import { ABOUT } from "../content/about";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects } from "../models/projects";
 import { Layout, orgId, type PageMeta } from "../views/layout";
 import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
 import {
-  ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
+  AboutPage, ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
   ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage,
 } from "../views/pages";
 import type { Child } from "hono/jsx";
@@ -116,7 +117,7 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
 
 page("", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} aboutLive={aboutLive(c)} />);
 });
 
 page("/services", async (c, lang) => {
@@ -152,6 +153,20 @@ page("/industries/:slug", async (c, lang) => {
   );
 });
 
+// About/Founder page: hidden (404) until the ABOUT_LIVE var is "true".
+const aboutLive = (c: Context<AppEnv>) => c.env.ABOUT_LIVE === "true";
+
+page("/about", async (c, lang) => {
+  const [content, projects] = await Promise.all([loadContent(c.env.DB), aboutLive(c) ? listProjects(c.env.DB, true, "personal") : Promise.resolve([])]);
+  if (!aboutLive(c)) return notFound(c, lang, content);
+  const a = ABOUT[lang].page;
+  return render(
+    c, lang, content,
+    { path: "/about", title: siteTitle(lang, a.h1), description: a.intro, nav: "none", scripts: ["/assets/about.js?v=20261113b"] },
+    <AboutPage lang={lang} projects={projects} />,
+  );
+});
+
 page("/process", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   return render(c, lang, content, { path: "/process", title: siteTitle(lang, t(lang, "nav.process")), description: t(lang, "process.title"), nav: "process" }, <ProcessPage lang={lang} />);
@@ -179,7 +194,7 @@ page("/contact", async (c, lang) => {
 });
 
 page("/projects", async (c, lang) => {
-  const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true)]);
+  const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true, "client")]);
   return render(c, lang, content, { path: "/projects", title: siteTitle(lang, t(lang, "projects.title")), description: t(lang, "projects.sub"), nav: "projects", noindex: projects.length ? undefined : "noindex, follow" }, <ProjectsPage lang={lang} projects={projects} />);
 });
 
@@ -239,10 +254,11 @@ misc.get("/robots.txt", (c) => {
 });
 
 misc.get("/sitemap.xml", async (c) => {
-  const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true)]);
+  const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true, "client")]);
   const paths = [
     "", "/services", ...content.services.map((s) => `/services/${s.slug}`), "/process", "/pricing",
     ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
+    ...(aboutLive(c) ? ["/about"] : []),
     // The projects list is only listed once something is published (it is noindex while empty).
     ...(projects.length ? ["/projects"] : []), ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",
   ];

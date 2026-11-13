@@ -62,6 +62,8 @@ const en: Dict = {
   "services.back": "← All services",
   "services.included": "What's included",
   "industries.title": "Industries",
+  "about.details": "Details",
+  "about.close": "Close",
 
   "why.title": "Built for businesses that want to move fast",
   "why.1.t": "Fast delivery",
@@ -194,6 +196,8 @@ const az: Dict = {
   "services.back": "← Bütün xidmətlər",
   "services.included": "Nələr daxildir",
   "industries.title": "Sahələr",
+  "about.details": "Ətraflı",
+  "about.close": "Bağla",
 
   "why.title": "Sürətlə irəliləmək istəyən bizneslər üçün",
   "why.1.t": "Sürətli təhvil",
@@ -325,6 +329,8 @@ const de: Dict = {
   "services.back": "← Alle Leistungen",
   "services.included": "Was enthalten ist",
   "industries.title": "Branchen",
+  "about.details": "Details",
+  "about.close": "Schließen",
 
   "why.title": "Für Unternehmen, die schnell vorankommen wollen",
   "why.1.t": "Schnelle Umsetzung",
