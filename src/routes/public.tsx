@@ -65,7 +65,7 @@ type Meta = Omit<PageMeta, "lang" | "siteUrl" | "data">;
 
 async function render(c: Context<AppEnv>, lang: Lang, content: Content, meta: Meta, body: Child, status = 200) {
   const html = (
-    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} data={clientData(c, lang, content)}>
+    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} aboutLive={c.env.ABOUT_LIVE === "true"} data={clientData(c, lang, content)}>
       {body}
     </Layout>
   );
@@ -163,7 +163,7 @@ page("/about", async (c, lang) => {
   const a = ABOUT[lang].page;
   return render(
     c, lang, content,
-    { path: "/about", title: siteTitle(lang, a.h1), description: ABOUT_META[lang], nav: "none", scripts: ["/assets/about.js?v=20261113b"] },
+    { path: "/about", title: siteTitle(lang, a.h1), description: ABOUT_META[lang], nav: "about", scripts: ["/assets/about.js?v=20261113b"] },
     <AboutPage lang={lang} projects={projects} />,
   );
 });

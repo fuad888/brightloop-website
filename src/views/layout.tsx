@@ -4,7 +4,7 @@ import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, OG_LOCALE, t, type Lang } from "../i18n/strings";
 import { scriptJson } from "../lib/security";
 
-export type NavKey = "home" | "services" | "process" | "pricing" | "projects" | "faq" | "contact" | "legal" | "none";
+export type NavKey = "home" | "about" | "services" | "process" | "pricing" | "projects" | "faq" | "contact" | "legal" | "none";
 
 export interface PageMeta {
   lang: Lang;
@@ -26,6 +26,8 @@ export interface PageMeta {
   data: Record<string, unknown>;
   /** Set to false for pages that only exist in one language (404). */
   alternates?: boolean;
+  /** Show the About link in the header and footer (ABOUT_LIVE). */
+  aboutLive?: boolean;
 }
 
 const LOGO = "/assets/logo.svg";
@@ -106,7 +108,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/style.css?v=20261113" />
-        <link rel="stylesheet" href="/assets/app.css?v=20261113b" />
+        <link rel="stylesheet" href="/assets/app.css?v=20261113c" />
         <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
         {/* Structured data: a data block, never executed, so the strict CSP is unaffected. scriptJson escapes "<" so DB text can't close the tag. */}
         <script type="application/ld+json">{raw(scriptJson({ "@context": "https://schema.org", "@graph": [organization(siteUrl), ...(props.jsonLd ?? [])] }))}</script>
@@ -126,6 +128,7 @@ export function Layout(props: PageMeta & { children: Child }) {
               {navLink("pricing", L("/pricing"), t(lang, "nav.pricing"))}
               {navLink("projects", L("/projects"), t(lang, "nav.projects"))}
               {navLink("faq", L("/faq"), t(lang, "nav.faq"))}
+              {props.aboutLive ? navLink("about", L("/about"), t(lang, "nav.about")) : null}
               <a href={contactHref} class="btn btn-primary btn-sm nav-cta-mobile">{t(lang, "nav.cta")}</a>
             </nav>
 
@@ -149,6 +152,7 @@ export function Layout(props: PageMeta & { children: Child }) {
             </a>
             <span class="footer-copy">© <span id="year">{new Date().getFullYear()}</span> BrightLoop. <span>{t(lang, "footer.rights")}</span></span>
             <div class="footer-links">
+              {props.aboutLive ? <a href={L("/about")}>{t(lang, "nav.about")}</a> : null}
               <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>
               <a href={L("/impressum")}>{t(lang, "footer.impressum")}</a>
               <a href="https://instagram.com/brightloop.live" target="_blank" rel="noopener">Instagram</a>

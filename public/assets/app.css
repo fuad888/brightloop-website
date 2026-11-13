@@ -226,3 +226,36 @@ html.modal-open, html.modal-open body { overflow: hidden; }
   .pmodal-head, .pmodal-body { padding-left: 18px; padding-right: 18px; }
   .pmodal-body { font-size: 17px; }
 }
+
+/* Header fits six links between tablet and desktop widths. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .nav { gap: 16px; }
+  .nav-links { gap: 22px; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .nav-links { gap: 14px; }
+  .nav-links a { font-size: 14px; }
+  .nav-actions { gap: 8px; }
+  .nav-actions > .nav-cta { padding: 10px 16px; font-size: 13px; }
+}
+/* Narrow tablets: use the same burger menu as phones (copied from style.css @760px). */
+@media (min-width: 761px) and (max-width: 860px) {
+  .nav-actions > .btn { display: none; }
+  .menu-btn { display: flex; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 16px 24px 28px;
+    background: rgba(11, 17, 32, .96);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .nav-links a { padding: 12px 0; font-size: 17px; }
+  .nav-links .nav-cta-mobile { display: inline-flex; margin-top: 10px; padding: 14px; color: var(--bg); }
+  .site-header.nav-open .nav-links { display: flex; }
+}
