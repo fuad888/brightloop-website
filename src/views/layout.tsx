@@ -26,6 +26,11 @@ export interface PageMeta {
   data: Record<string, unknown>;
   /** Set to false for pages that only exist in one language (404). */
   alternates?: boolean;
+  /** Overrides the canonical/og:url path (after siteUrl) instead of the usual `/${lang}${path}`.
+   * Used only for "/", which renders a GeoIP/Accept-Language pick without a redirect: the canonical
+   * stays the fixed, self-referential "/" regardless of which language was actually served, so it
+   * doesn't flip between /en, /de and /az depending on the visitor. hreflang alternates are unaffected. */
+  canonicalPath?: string;
   /** Show the About link in the header and footer (ABOUT_LIVE). */
   aboutLive?: boolean;
 }
@@ -67,7 +72,7 @@ function LangMenu({ lang, path }: { lang: Lang; path: string }) {
 export function Layout(props: PageMeta & { children: Child }) {
   const { lang, path, siteUrl, nav } = props;
   const L = (p: string) => `/${lang}${p}`;
-  const canonical = `${siteUrl}/${lang}${path}`;
+  const canonical = props.canonicalPath !== undefined ? `${siteUrl}${props.canonicalPath}` : `${siteUrl}/${lang}${path}`;
   const isHome = nav === "home";
   const contactHref = isHome ? "#contact" : L("/contact");
   const navLink = (key: NavKey, href: string, label: string) => (

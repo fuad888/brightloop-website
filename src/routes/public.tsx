@@ -36,10 +36,11 @@ export const edgeCache: MiddlewareHandler<AppEnv> = async (c, next) => {
   }
 };
 
-/** Picks a language from the bl_lang cookie (set by i18n.js), then Accept-Language, then English. */
-export function pickLang(c: Context<AppEnv>): Lang {
-  const cookie = getCookie(c, "bl_lang");
-  if (isLang(cookie)) return cookie;
+/** Country -> language for the GeoIP fallback below. Everything not listed here is "en" —
+ * the site's audience is international, so AZ/DE/AT/CH are the only locally-meaningful signals. */
+const GEO_LANG: Record<string, Lang> = { AZ: "az", DE: "de", AT: "de", CH: "de" };
+
+function pickLangByAcceptLanguage(c: Context<AppEnv>): Lang {
   const header = c.req.header("Accept-Language") || "";
   const ranked = header
     .split(",")
@@ -52,6 +53,21 @@ export function pickLang(c: Context<AppEnv>): Lang {
     .sort((a, b) => b.q - a.q);
   for (const r of ranked) if (isLang(r.lang)) return r.lang;
   return "en";
+}
+
+/**
+ * Picks a language: the bl_lang cookie first (set by i18n.js — a manual language-menu choice
+ * sticks, and is never overridden by GeoIP on a later visit), then Cloudflare's GeoIP country
+ * (request.cf.country) via GEO_LANG, then Accept-Language as a last resort for the rare request
+ * that carries no cf.country (local dev, some previews). i18n.js writes whatever language actually
+ * rendered back into the cookie, so a GeoIP pick on a first visit "sticks" the same way a manual one does.
+ */
+export function pickLang(c: Context<AppEnv>): Lang {
+  const cookie = getCookie(c, "bl_lang");
+  if (isLang(cookie)) return cookie;
+  const country = (c.req.raw.cf as IncomingRequestCfProperties | undefined)?.country;
+  if (country) return GEO_LANG[country.toUpperCase()] ?? "en";
+  return pickLangByAcceptLanguage(c);
 }
 
 function clientData(c: Context<AppEnv>, lang: Lang, content: Content) {
@@ -115,9 +131,12 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
   for (const l of LANGS) site.get(`/${l}${path}`, (c) => h(c, l));
 }
 
-async function renderHome(c: Context<AppEnv>, lang: Lang) {
+// canonicalPath: pass "/" when rendering the bare root (GeoIP/Accept-Language pick, no redirect) so
+// the canonical/og:url stays the fixed, self-referential "/" instead of flipping with the visitor's
+// detected language; omitted for the real /en, /de, /az routes, which canonicalize to themselves as before.
+async function renderHome(c: Context<AppEnv>, lang: Lang, canonicalPath?: string) {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} />);
+  return render(c, lang, content, { path: "", canonicalPath, title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} />);
 }
 
 page("", async (c, lang) => renderHome(c, lang));
@@ -229,12 +248,14 @@ page("/impressum", async (c, lang) => {
 
 export const misc = new Hono<AppEnv>();
 
-// Serves the home page directly at "/" (no redirect hop) in the negotiated language;
-// canonical/hreflang tags still point search engines at the /{lang} URLs (see Layout).
+// Serves the home page directly at "/" (no redirect hop) in the negotiated (cookie/GeoIP/Accept-
+// Language) language. hreflang alternates still list /en, /de, /az for search engines, but the
+// canonical/og:url for this URL is pinned to "/" itself (see canonicalPath on renderHome) so it
+// doesn't vary per visitor's detected language.
 misc.get("/", async (c) => {
   c.header("Vary", "Accept-Language, Cookie");
   c.header("Cache-Control", "private, no-store");
-  return renderHome(c, pickLang(c));
+  return renderHome(c, pickLang(c), "/");
 });
 
 // Old static URLs keep working.
