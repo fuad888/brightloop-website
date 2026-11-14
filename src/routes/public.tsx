@@ -115,10 +115,12 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
   for (const l of LANGS) site.get(`/${l}${path}`, (c) => h(c, l));
 }
 
-page("", async (c, lang) => {
+async function renderHome(c: Context<AppEnv>, lang: Lang) {
   const content = await loadContent(c.env.DB);
   return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} />);
-});
+}
+
+page("", async (c, lang) => renderHome(c, lang));
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
@@ -227,10 +229,12 @@ page("/impressum", async (c, lang) => {
 
 export const misc = new Hono<AppEnv>();
 
-misc.get("/", (c) => {
+// Serves the home page directly at "/" (no redirect hop) in the negotiated language;
+// canonical/hreflang tags still point search engines at the /{lang} URLs (see Layout).
+misc.get("/", async (c) => {
   c.header("Vary", "Accept-Language, Cookie");
   c.header("Cache-Control", "private, no-store");
-  return c.redirect(`/${pickLang(c)}`, 302);
+  return renderHome(c, pickLang(c));
 });
 
 // Old static URLs keep working.
