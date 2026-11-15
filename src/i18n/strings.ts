@@ -150,8 +150,8 @@ const en: Dict = {
 };
 
 const az: Dict = {
-  "meta.title": "BrightLoop — Veb saytlar, AI chatbotlar və avtomatlaşdırma",
-  "meta.desc": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
+  "meta.title": "BrightLoop — Kiçik bizneslər üçün saytlar, AI chatbotlar və avtomatlaşdırma",
+  "meta.desc": "WhatsApp/Telegram/Instagram üçün fərdi saytlar, AI chatbotlar və biznes avtomatlaşdırması — sürətli, sabit qiymətlə, dünya üzrə kiçik bizneslər üçün.",
   "og.title": "BrightLoop — Biznesinizi AI ilə böyüdürük",
   "og.desc": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
   "og.imageAlt": "BrightLoop loqosu və “Sayt. AI Chatbot. Avtomatlaşdırma.” şüarı",
@@ -284,8 +284,8 @@ const az: Dict = {
 };
 
 const de: Dict = {
-  "meta.title": "BrightLoop — Digitale Erlebnisse, KI-Chatbots & Automatisierung",
-  "meta.desc": "BrightLoop gestaltet moderne digitale Erlebnisse, entwickelt intelligente KI-Chatbots und automatisiert Geschäftsprozesse für Unternehmen, lokal und international.",
+  "meta.title": "BrightLoop — Websites, KI-Chatbots & Automatisierung für kleine Unternehmen",
+  "meta.desc": "Individuelle Websites, KI-Chatbots für WhatsApp/Telegram/Instagram und Geschäftsautomatisierung — schnell gebaut, zum Festpreis, für kleine Unternehmen weltweit.",
   "og.title": "BrightLoop — Wir schaffen KI-gestütztes Wachstum",
   "og.desc": "Moderne Websites, intelligente Chatbots und Automatisierungen, die Zeit sparen und den Umsatz steigern.",
   "og.imageAlt": "BrightLoop-Logo mit dem Slogan „Sayt. AI Chatbot. Avtomatlaşdırma.“ (Website. KI-Chatbot. Automatisierung.)",
