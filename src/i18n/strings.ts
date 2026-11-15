@@ -17,9 +17,9 @@ type Dict = Record<string, string>;
 const en: Dict = {
   "meta.title": "BrightLoop — Websites, AI Chatbots & Automation for Small Businesses",
   "meta.desc": "Custom websites, AI chatbots for WhatsApp/Telegram/Instagram, and business automation — built fast, fixed price, for small businesses worldwide.",
-  "og.title": "BrightLoop — We Build AI-Powered Growth",
-  "og.desc": "Modern websites, intelligent chatbots, and automation systems that save time and grow revenue.",
-  "og.imageAlt": "BrightLoop logo with the slogan “Sayt. AI Chatbot. Avtomatlaşdırma.” (Website. AI chatbot. Automation.)",
+  "og.title": "BrightLoop — Websites, AI Chatbots & Automation for Small Businesses",
+  "og.desc": "Custom websites, AI chatbots for WhatsApp/Telegram/Instagram, and business automation — built fast, fixed price, for small businesses worldwide.",
+  "og.imageAlt": "BrightLoop logo with the slogan “Website. AI Chatbot. Automation.”",
 
   "nav.services": "Services",
   "nav.process": "Process",
@@ -156,8 +156,8 @@ const en: Dict = {
 const az: Dict = {
   "meta.title": "BrightLoop — Kiçik bizneslər üçün saytlar, AI chatbotlar və avtomatlaşdırma",
   "meta.desc": "WhatsApp/Telegram/Instagram üçün fərdi saytlar, AI chatbotlar və biznes avtomatlaşdırması — sürətli, sabit qiymətlə, dünya üzrə kiçik bizneslər üçün.",
-  "og.title": "BrightLoop — Biznesinizi AI ilə böyüdürük",
-  "og.desc": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
+  "og.title": "BrightLoop — Kiçik bizneslər üçün saytlar, AI chatbotlar və avtomatlaşdırma",
+  "og.desc": "WhatsApp/Telegram/Instagram üçün fərdi saytlar, AI chatbotlar və biznes avtomatlaşdırması — sürətli, sabit qiymətlə, dünya üzrə kiçik bizneslər üçün.",
   "og.imageAlt": "BrightLoop loqosu və “Sayt. AI Chatbot. Avtomatlaşdırma.” şüarı",
 
   "nav.services": "Xidmətlər",
@@ -294,9 +294,9 @@ const az: Dict = {
 const de: Dict = {
   "meta.title": "BrightLoop — Websites, KI-Chatbots & Automatisierung für kleine Unternehmen",
   "meta.desc": "Individuelle Websites, KI-Chatbots für WhatsApp/Telegram/Instagram und Geschäftsautomatisierung — schnell gebaut, zum Festpreis, für kleine Unternehmen weltweit.",
-  "og.title": "BrightLoop — Wir schaffen KI-gestütztes Wachstum",
-  "og.desc": "Moderne Websites, intelligente Chatbots und Automatisierungen, die Zeit sparen und den Umsatz steigern.",
-  "og.imageAlt": "BrightLoop-Logo mit dem Slogan „Sayt. AI Chatbot. Avtomatlaşdırma.“ (Website. KI-Chatbot. Automatisierung.)",
+  "og.title": "BrightLoop — Websites, KI-Chatbots & Automatisierung für kleine Unternehmen",
+  "og.desc": "Individuelle Websites, KI-Chatbots für WhatsApp/Telegram/Instagram und Geschäftsautomatisierung — schnell gebaut, zum Festpreis, für kleine Unternehmen weltweit.",
+  "og.imageAlt": "BrightLoop-Logo mit dem Slogan „Website. KI-Chatbot. Automatisierung.“",
 
   "nav.services": "Leistungen",
   "nav.process": "Ablauf",
