@@ -31,6 +31,10 @@ const en: Dict = {
   "nav.home": "BrightLoop home",
   "lang.switch": "Switch language",
 
+  "consent.message": "We use cookies to measure how visitors use this site and to show you relevant ads.",
+  "consent.accept": "Accept",
+  "consent.decline": "Decline",
+
   "hero.line1": "We Build",
   "hero.line2": "AI-Powered",
   "hero.line3": "Growth.",
@@ -166,6 +170,10 @@ const az: Dict = {
   "nav.home": "BrightLoop ana səhifə",
   "lang.switch": "Dili dəyiş",
 
+  "consent.message": "Sayta necə baxıldığını ölçmək və sizə uyğun reklamlar göstərmək üçün kukilərdən istifadə edirik.",
+  "consent.accept": "Qəbul et",
+  "consent.decline": "Rədd et",
+
   "hero.line1": "Biznesinizi",
   "hero.line2": "AI ilə",
   "hero.line3": "böyüdürük.",
@@ -299,6 +307,10 @@ const de: Dict = {
   "nav.cta": "Kontakt aufnehmen",
   "nav.home": "BrightLoop Startseite",
   "lang.switch": "Sprache wechseln",
+
+  "consent.message": "Wir verwenden Cookies, um zu messen, wie Besucher diese Website nutzen, und um Ihnen relevante Werbung zu zeigen.",
+  "consent.accept": "Akzeptieren",
+  "consent.decline": "Ablehnen",
 
   "hero.line1": "Wir schaffen",
   "hero.line2": "KI-gestütztes",

@@ -1,9 +1,10 @@
 // Security headers carried over from the old vercel.json.
 // connect-src no longer needs formsubmit.co: the contact form now posts to this Worker.
-// challenges.cloudflare.com is Cloudflare Turnstile (script + its iframe), nothing else is added.
+// challenges.cloudflare.com is Cloudflare Turnstile (script + its iframe).
+// connect.facebook.net + www.facebook.com are the Meta Pixel (loaded only after cookie consent, see consent.js).
 export const CSP =
-  "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; " +
-  "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; " +
+  "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://connect.facebook.net; style-src 'self' https://fonts.googleapis.com; " +
+  "font-src https://fonts.gstatic.com; img-src 'self' data: https://www.facebook.com; connect-src 'self' https://www.facebook.com; frame-src https://challenges.cloudflare.com; " +
   "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
 
 export const SECURITY_HEADERS: Record<string, string> = {

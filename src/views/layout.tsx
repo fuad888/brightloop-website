@@ -167,12 +167,28 @@ export function Layout(props: PageMeta & { children: Child }) {
         </footer>
 
         <ChatWidget lang={lang} />
+        <ConsentBanner lang={lang} path={path} />
 
         <script src="/assets/script.js?v=20261113"></script>
         <script src="/assets/chat.js?v=20261113"></script>
+        <script src="/assets/consent.js?v=20261115"></script>
         {(props.scripts ?? []).map((src) => <script src={src}></script>)}
       </body>
     </html>
+  );
+}
+
+function ConsentBanner({ lang }: { lang: Lang; path: string }) {
+  return (
+    <div class="consent-banner" id="consentBanner" hidden role="dialog" aria-label={t(lang, "consent.message")}>
+      <p>
+        {t(lang, "consent.message")} <a href={`/${lang}/privacy`}>{t(lang, "footer.privacy")}</a>
+      </p>
+      <div class="consent-actions">
+        <button type="button" id="consentDecline" class="btn btn-glass btn-sm">{t(lang, "consent.decline")}</button>
+        <button type="button" id="consentAccept" class="btn btn-primary btn-sm">{t(lang, "consent.accept")}</button>
+      </div>
+    </div>
   );
 }
 

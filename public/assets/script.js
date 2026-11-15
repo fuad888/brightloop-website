@@ -141,6 +141,7 @@
             if (r.ok && r.body.ok === true) {
               form.reset();
               setNote(BL.t("form.sent"), "success");
+              if (BL.track) BL.track("Lead");
             } else {
               var key = r.body.error === "invalid" ? "form.invalid" : r.body.error === "captcha" ? "form.captcha" : "form.failed";
               setNote(BL.t(key), "error");
