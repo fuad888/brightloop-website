@@ -15,8 +15,8 @@ export const OG_LOCALE: Record<Lang, string> = { en: "en_US", de: "de_DE", az: "
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  "meta.title": "BrightLoop — Digital Experiences, AI Chatbots & Automation",
-  "meta.desc": "BrightLoop designs modern digital experiences, builds intelligent AI chatbots, and automates business workflows for companies, local and global.",
+  "meta.title": "BrightLoop — Websites, AI Chatbots & Automation for Small Businesses",
+  "meta.desc": "Custom websites, AI chatbots for WhatsApp/Telegram/Instagram, and business automation — built fast, fixed price, for small businesses worldwide.",
   "og.title": "BrightLoop — We Build AI-Powered Growth",
   "og.desc": "Modern websites, intelligent chatbots, and automation systems that save time and grow revenue.",
   "og.imageAlt": "BrightLoop logo with the slogan “Sayt. AI Chatbot. Avtomatlaşdırma.” (Website. AI chatbot. Automation.)",
