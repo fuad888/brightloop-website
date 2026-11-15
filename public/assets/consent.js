@@ -1,8 +1,9 @@
-// Cookie consent + Meta Pixel. The pixel is never loaded until the visitor accepts;
+// Cookie consent + Meta Pixel + GTM/GA4. Nothing loads until the visitor accepts;
 // BL.track() is a no-op without consent, so other scripts can call it unconditionally.
 (function () {
   var COOKIE = "bl_consent";
   var PIXEL_ID = "2503648380128211";
+  var GTM_ID = "GTM-MKQ7GP73";
 
   function getCookie(name) {
     var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
@@ -27,14 +28,36 @@
     window.fbq("track", "PageView");
   }
 
+  // Standard GTM loader (container snippet from Google Tag Manager's install page).
+  // No noscript <iframe> fallback: a visitor without JS can't click Accept either, so a
+  // no-JS fallback would tag them with no consent given, which is exactly what this gate exists
+  // to prevent.
+  function loadGTM() {
+    if (window.google_tag_manager && window.google_tag_manager[GTM_ID]) return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+    var f = document.getElementsByTagName("script")[0];
+    var j = document.createElement("script");
+    j.async = true;
+    j.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM_ID;
+    f.parentNode.insertBefore(j, f);
+  }
+
+  function loadTracking() {
+    loadPixel();
+    loadGTM();
+  }
+
   window.BL = window.BL || {};
   window.BL.track = function (eventName) {
-    if (getCookie(COOKIE) === "granted" && window.fbq) window.fbq("track", eventName);
+    if (getCookie(COOKIE) !== "granted") return;
+    if (window.fbq) window.fbq("track", eventName);
+    if (window.dataLayer) window.dataLayer.push({ event: eventName });
   };
 
   var consent = getCookie(COOKIE);
   if (consent === "granted") {
-    loadPixel();
+    loadTracking();
   } else if (consent !== "denied") {
     var banner = document.getElementById("consentBanner");
     if (banner) {
@@ -44,7 +67,7 @@
       if (accept) accept.addEventListener("click", function () {
         setCookie(COOKIE, "granted");
         banner.hidden = true;
-        loadPixel();
+        loadTracking();
       });
       if (decline) decline.addEventListener("click", function () {
         setCookie(COOKIE, "denied");
