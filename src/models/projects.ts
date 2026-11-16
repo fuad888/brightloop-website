@@ -23,6 +23,8 @@ export interface Project extends I18nRow {
   cover_alt_en?: string | null;
   cover_alt_de?: string | null;
   cover_alt_az?: string | null;
+  owner_user_id?: number | null;
+  owner_name?: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -47,17 +49,26 @@ export interface ProjectDetail {
   updates: ProjectUpdate[];
 }
 
-const PROJECT_SELECT = `SELECT p.*, m.key AS cover_key, m.alt_en AS cover_alt_en, m.alt_de AS cover_alt_de, m.alt_az AS cover_alt_az
+// owner_user_id comes from migration 0005; until it is applied, fall back to the plain select
+// (same tolerance pattern as missingKind/0003, just for a different column).
+const missingOwner = (e: unknown) => /no such column: (p\.)?owner_user_id/.test(String(e));
+const PROJECT_SELECT = `SELECT p.*, m.key AS cover_key, m.alt_en AS cover_alt_en, m.alt_de AS cover_alt_de, m.alt_az AS cover_alt_az, o.display_name AS owner_name
+  FROM projects p LEFT JOIN media m ON m.id = p.cover_media_id LEFT JOIN users o ON o.id = p.owner_user_id`;
+const PROJECT_SELECT_NO_OWNER = `SELECT p.*, m.key AS cover_key, m.alt_en AS cover_alt_en, m.alt_de AS cover_alt_de, m.alt_az AS cover_alt_az, NULL AS owner_name
   FROM projects p LEFT JOIN media m ON m.id = p.cover_media_id`;
 
 export async function listProjects(db: D1Database, publishedOnly: boolean, kind?: Kind): Promise<Project[]> {
   const conds = [publishedOnly ? "p.published = 1" : "", kind ? "p.kind = ?" : ""].filter(Boolean);
   const where = conds.length ? ` WHERE ${conds.join(" AND ")}` : "";
-  try {
-    const stmt = db.prepare(`${PROJECT_SELECT}${where} ORDER BY p.sort, p.id DESC`);
+  const run = async (select: string) => {
+    const stmt = db.prepare(`${select}${where} ORDER BY p.sort, p.id DESC`);
     const { results } = await (kind ? stmt.bind(kind) : stmt).all<Project>();
     return results;
+  };
+  try {
+    return await run(PROJECT_SELECT);
   } catch (e) {
+    if (missingOwner(e)) return run(PROJECT_SELECT_NO_OWNER);
     if (!kind || !missingKind(e)) throw e;
     // Before migration 0003: no personal projects exist yet.
     return kind === "client" ? listProjects(db, publishedOnly) : [];
@@ -89,15 +100,40 @@ export async function getPublishedProject(db: D1Database, slug: string): Promise
   try {
     p = await db.prepare(`${PROJECT_SELECT} WHERE p.slug = ? AND p.published = 1 AND p.kind = 'client'`).bind(slug).first<Project>();
   } catch (e) {
-    if (!missingKind(e)) throw e;
-    p = await db.prepare(`${PROJECT_SELECT} WHERE p.slug = ? AND p.published = 1`).bind(slug).first<Project>();
+    if (missingOwner(e)) {
+      p = await db.prepare(`${PROJECT_SELECT_NO_OWNER} WHERE p.slug = ? AND p.published = 1 AND p.kind = 'client'`).bind(slug).first<Project>();
+    } else if (missingKind(e)) {
+      p = await db.prepare(`${PROJECT_SELECT} WHERE p.slug = ? AND p.published = 1`).bind(slug).first<Project>();
+    } else {
+      throw e;
+    }
   }
   return detail(db, p, true);
 }
 
 export async function getProjectById(db: D1Database, id: number): Promise<ProjectDetail | null> {
-  const p = await db.prepare(`${PROJECT_SELECT} WHERE p.id = ?`).bind(id).first<Project>();
+  let p: Project | null;
+  try {
+    p = await db.prepare(`${PROJECT_SELECT} WHERE p.id = ?`).bind(id).first<Project>();
+  } catch (e) {
+    if (!missingOwner(e)) throw e;
+    p = await db.prepare(`${PROJECT_SELECT_NO_OWNER} WHERE p.id = ?`).bind(id).first<Project>();
+  }
   return detail(db, p, false);
+}
+
+/** Personal-project section for one team member (About page), owner-scoped and migration-tolerant. */
+export async function listMemberPersonalProjects(db: D1Database, ownerUserId: number): Promise<Project[]> {
+  try {
+    const { results } = await db
+      .prepare(`${PROJECT_SELECT} WHERE p.published = 1 AND p.kind = 'personal' AND p.owner_user_id = ? ORDER BY p.sort, p.id DESC`)
+      .bind(ownerUserId)
+      .all<Project>();
+    return results;
+  } catch (e) {
+    if (missingOwner(e) || missingKind(e)) return [];
+    throw e;
+  }
 }
 
 export interface ProjectInput {
@@ -108,44 +144,56 @@ export interface ProjectInput {
   published: number;
   kind: Kind;
   text: Record<string, string>; // title_en, summary_de, ...
+  /** Set only for a "member" user creating/editing their own project via the scoped /admin/my panel. */
+  ownerUserId?: number | null;
 }
 
 const TEXT_COLS = ["title_en", "title_de", "title_az", "summary_en", "summary_de", "summary_az", "body_en", "body_de", "body_az"];
 
 export async function createProject(db: D1Database, i: ProjectInput): Promise<number> {
   const t = now();
-  const insert = (withKind: boolean) =>
+  const insert = (withKind: boolean, withOwner: boolean) =>
     db
       .prepare(
-        `INSERT INTO projects (slug, status, progress, sort, published, ${withKind ? "kind, " : ""}${TEXT_COLS.join(", ")}, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ${withKind ? "?, " : ""}${TEXT_COLS.map(() => "?").join(", ")}, ?, ?) RETURNING id`,
+        `INSERT INTO projects (slug, status, progress, sort, published, ${withKind ? "kind, " : ""}${withOwner ? "owner_user_id, " : ""}${TEXT_COLS.join(", ")}, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ${withKind ? "?, " : ""}${withOwner ? "?, " : ""}${TEXT_COLS.map(() => "?").join(", ")}, ?, ?) RETURNING id`,
       )
-      .bind(i.slug, i.status, i.progress, i.sort, i.published, ...(withKind ? [i.kind] : []), ...TEXT_COLS.map((c) => i.text[c] ?? ""), t, t)
+      .bind(
+        i.slug, i.status, i.progress, i.sort, i.published,
+        ...(withKind ? [i.kind] : []), ...(withOwner ? [i.ownerUserId ?? null] : []),
+        ...TEXT_COLS.map((c) => i.text[c] ?? ""), t, t,
+      )
       .first<{ id: number }>();
   let row: { id: number } | null;
   try {
-    row = await insert(true);
+    row = await insert(true, i.ownerUserId != null);
   } catch (e) {
-    if (!missingKind(e)) throw e;
-    row = await insert(false);
+    if (missingOwner(e)) row = await insert(true, false);
+    else if (missingKind(e)) row = await insert(false, false);
+    else throw e;
   }
   return row!.id;
 }
 
 export async function updateProject(db: D1Database, id: number, i: ProjectInput): Promise<void> {
-  const update = (withKind: boolean) =>
+  const update = (withKind: boolean, withOwner: boolean) =>
     db
       .prepare(
-        `UPDATE projects SET slug = ?, status = ?, progress = ?, sort = ?, published = ?, ${withKind ? "kind = ?, " : ""}
+        `UPDATE projects SET slug = ?, status = ?, progress = ?, sort = ?, published = ?, ${withKind ? "kind = ?, " : ""}${withOwner ? "owner_user_id = ?, " : ""}
          ${TEXT_COLS.map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE id = ?`,
       )
-      .bind(i.slug, i.status, i.progress, i.sort, i.published, ...(withKind ? [i.kind] : []), ...TEXT_COLS.map((c) => i.text[c] ?? ""), now(), id)
+      .bind(
+        i.slug, i.status, i.progress, i.sort, i.published,
+        ...(withKind ? [i.kind] : []), ...(withOwner ? [i.ownerUserId ?? null] : []),
+        ...TEXT_COLS.map((c) => i.text[c] ?? ""), now(), id,
+      )
       .run();
   try {
-    await update(true);
+    await update(true, i.ownerUserId != null);
   } catch (e) {
-    if (!missingKind(e)) throw e;
-    await update(false);
+    if (missingOwner(e)) await update(true, false);
+    else if (missingKind(e)) await update(false, false);
+    else throw e;
   }
 }
 

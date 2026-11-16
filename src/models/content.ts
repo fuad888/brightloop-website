@@ -1,6 +1,7 @@
 // Site content edited in the admin: services, prices, FAQ and chat quick answers.
 // One batched D1 read loads all of it; the result is memoised per isolate for a short time.
 import { readAboutRow, type AboutRow } from "./about";
+import { listPublishedTeam, multipleAuthorsExist, type TeamMember } from "./team";
 import type { Lang } from "../i18n/strings";
 import { tr, type I18nRow } from "./db";
 
@@ -10,6 +11,8 @@ export interface Service extends I18nRow {
   icon: string;
   sort: number;
   active: number;
+  owner_user_id: number | null;
+  owner_name: string | null;
 }
 export interface Price extends I18nRow {
   id: number;
@@ -39,6 +42,10 @@ export interface Content {
   quick: QuickAnswer[];
   /** About/Founder copy row (null until migration 0004 is applied). */
   about: AboutRow | null;
+  /** Published Team page members (empty until migration 0005 is applied or nobody is published yet). */
+  team: TeamMember[];
+  /** True once services/projects are owned by 2+ distinct people — gates the "by {name}" badge. */
+  multiAuthor: boolean;
 }
 
 const TTL_MS = 30_000;
@@ -48,10 +55,19 @@ export function invalidateContent() {
   memo = null;
 }
 
+const SERVICES_SELECT = `SELECT s.*, u.display_name AS owner_name FROM services s LEFT JOIN users u ON u.id = s.owner_user_id WHERE s.active = 1 ORDER BY s.sort, s.id`;
+const SERVICES_SELECT_NO_OWNER = "SELECT *, NULL AS owner_name FROM services WHERE active = 1 ORDER BY sort, id";
+
 export async function loadContent(db: D1Database): Promise<Content> {
   if (memo && Date.now() - memo.at < TTL_MS) return memo.data;
-  const [s, p, f, q] = await db.batch([
-    db.prepare("SELECT * FROM services WHERE active = 1 ORDER BY sort, id"),
+  let s;
+  try {
+    s = await db.prepare(SERVICES_SELECT).all();
+  } catch (e) {
+    if (!/no such column: s\.owner_user_id|no such column: owner_user_id/.test(String(e))) throw e;
+    s = await db.prepare(SERVICES_SELECT_NO_OWNER).all();
+  }
+  const [p, f, q] = await db.batch([
     db.prepare("SELECT * FROM prices WHERE active = 1 ORDER BY sort, id"),
     db.prepare("SELECT * FROM faqs WHERE active = 1 ORDER BY sort, id"),
     db.prepare("SELECT * FROM quick_answers WHERE active = 1 ORDER BY sort, id"),
@@ -62,6 +78,8 @@ export async function loadContent(db: D1Database): Promise<Content> {
     faqs: f.results as Faq[],
     quick: q.results as QuickAnswer[],
     about: await readAboutRow(db),
+    team: await listPublishedTeam(db),
+    multiAuthor: await multipleAuthorsExist(db),
   };
   memo = { at: Date.now(), data };
   return data;

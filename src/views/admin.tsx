@@ -95,6 +95,14 @@ const NAV: { href: string; label: string; super?: boolean }[] = [
   { href: "/admin/account", label: "My account" },
 ];
 
+const MEMBER_NAV: { href: string; label: string }[] = [
+  { href: "/admin/my", label: "Dashboard" },
+  { href: "/admin/my/services", label: "My services" },
+  { href: "/admin/my/projects", label: "My projects" },
+  { href: "/admin/my/profile", label: "My profile" },
+  { href: "/admin/account", label: "My account" },
+];
+
 export function AdminLayout({ title, user, csrf, active, children }: { title: string; user: AdminUser; csrf: string; active: string; children: Child }) {
   return (
     <html lang="en">
@@ -119,7 +127,7 @@ export function AdminLayout({ title, user, csrf, active, children }: { title: st
         </header>
         <div class="container admin-shell">
           <nav class="admin-nav" aria-label="Admin">
-            {NAV.filter((n) => !n.super || user.role === "superadmin").map((n) => (
+            {(user.role === "member" ? MEMBER_NAV : NAV.filter((n) => !n.super || user.role === "superadmin")).map((n) => (
               <a href={n.href} aria-current={active === n.href ? "page" : undefined}>{n.label}</a>
             ))}
           </nav>

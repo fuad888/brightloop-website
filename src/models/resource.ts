@@ -158,26 +158,37 @@ export function parseForm(def: ResourceDef, form: FormData): ParseResult {
   return { values, errors };
 }
 
-export async function listRows(db: D1Database, def: ResourceDef): Promise<Record<string, unknown>[]> {
-  const { results } = await db.prepare(`SELECT * FROM ${def.table} ORDER BY sort, id`).all();
+/** ownerUserId, when given, restricts to that owner's own rows — used by the scoped /admin/my panel. */
+export async function listRows(db: D1Database, def: ResourceDef, ownerUserId?: number): Promise<Record<string, unknown>[]> {
+  const where = ownerUserId != null ? " WHERE owner_user_id = ?" : "";
+  const stmt = db.prepare(`SELECT * FROM ${def.table}${where} ORDER BY sort, id`);
+  const { results } = await (ownerUserId != null ? stmt.bind(ownerUserId) : stmt).all();
   return results;
 }
 
-export async function getRow(db: D1Database, def: ResourceDef, id: number): Promise<Record<string, unknown> | null> {
+export async function getRow(db: D1Database, def: ResourceDef, id: number, ownerUserId?: number): Promise<Record<string, unknown> | null> {
+  if (ownerUserId != null) return db.prepare(`SELECT * FROM ${def.table} WHERE id = ? AND owner_user_id = ?`).bind(id, ownerUserId).first();
   return db.prepare(`SELECT * FROM ${def.table} WHERE id = ?`).bind(id).first();
 }
 
-export async function insertRow(db: D1Database, def: ResourceDef, values: ParseResult["values"]): Promise<number> {
+/** ownerUserId, when given, is stamped on the new row (a member can only ever create their own). */
+export async function insertRow(db: D1Database, def: ResourceDef, values: ParseResult["values"], ownerUserId?: number): Promise<number> {
   const cols = columnsOf(def);
-  const sql = `INSERT INTO ${def.table} (${cols.join(", ")}, updated_at) VALUES (${cols.map(() => "?").join(", ")}, ?) RETURNING id`;
-  const row = await db.prepare(sql).bind(...cols.map((c) => values[c] ?? null), now()).first<{ id: number }>();
+  const extraCol = ownerUserId != null ? ", owner_user_id" : "";
+  const extraVal = ownerUserId != null ? ", ?" : "";
+  const sql = `INSERT INTO ${def.table} (${cols.join(", ")}, updated_at${extraCol}) VALUES (${cols.map(() => "?").join(", ")}, ?${extraVal}) RETURNING id`;
+  const params = [...cols.map((c) => values[c] ?? null), now(), ...(ownerUserId != null ? [ownerUserId] : [])];
+  const row = await db.prepare(sql).bind(...params).first<{ id: number }>();
   return row!.id;
 }
 
-export async function updateRow(db: D1Database, def: ResourceDef, id: number, values: ParseResult["values"]): Promise<void> {
+/** ownerUserId, when given, scopes the UPDATE so it can only ever touch that owner's own row. */
+export async function updateRow(db: D1Database, def: ResourceDef, id: number, values: ParseResult["values"], ownerUserId?: number): Promise<void> {
   const cols = columnsOf(def);
-  const sql = `UPDATE ${def.table} SET ${cols.map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE id = ?`;
-  await db.prepare(sql).bind(...cols.map((c) => values[c] ?? null), now(), id).run();
+  const where = ownerUserId != null ? " AND owner_user_id = ?" : "";
+  const sql = `UPDATE ${def.table} SET ${cols.map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE id = ?${where}`;
+  const params = [...cols.map((c) => values[c] ?? null), now(), id, ...(ownerUserId != null ? [ownerUserId] : [])];
+  await db.prepare(sql).bind(...params).run();
 }
 
 export async function deleteRow(db: D1Database, def: ResourceDef, id: number): Promise<void> {

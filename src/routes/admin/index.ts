@@ -5,6 +5,7 @@ import { sameOrigin } from "../../lib/security";
 import { auth, requireAuth } from "./auth";
 import { content } from "./content";
 import { manage } from "./manage";
+import { my } from "./my";
 
 export const admin = new Hono<AppEnv>();
 
@@ -21,5 +22,17 @@ admin.use("*", bodyLimit({ maxSize: 6 * 1024 * 1024, onError: (c) => c.text("Req
 
 admin.route("/", auth);
 admin.use("*", requireAuth);
+
+// A "member" account only ever sees its own scoped panel (/admin/my/*) plus its own account page —
+// never the full content/users admin, even by typing the URL directly.
+admin.use("*", async (c, next) => {
+  const p = c.req.path;
+  if (c.get("user").role === "member" && !p.startsWith("/admin/my") && !p.startsWith("/admin/account") && p !== "/admin/logout") {
+    return c.redirect("/admin/my", 303);
+  }
+  await next();
+});
+
+admin.route("/", my);
 admin.route("/", manage);
 admin.route("/", content);

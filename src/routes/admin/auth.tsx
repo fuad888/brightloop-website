@@ -82,6 +82,12 @@ export const requireSuper: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
+/** The scoped /admin/my panel is only for "member" accounts — editors/superadmins use the full admin instead. */
+export const requireMember: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (c.get("user").role !== "member") return c.text("Not available for this account.", 403);
+  await next();
+};
+
 function page(c: Context<AppEnv>, title: string, body: Child, status = 200) {
   return c.html("<!doctype html>" + (<AuthShell title={title}>{body}</AuthShell>).toString(), status as 200);
 }

@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // Page sections. Markup and class names follow the original index.html so style.css applies 1:1.
 import type { Child } from "hono/jsx";
-import { t, type Lang } from "../i18n/strings";
+import { attributionLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
 import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
 import { linesOf, paragraphs } from "../lib/validate";
@@ -17,6 +17,18 @@ const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
   "e-commerce": "band.i5",
 };
 export const industryLabel = (slug: IndustrySlug, lang: Lang) => t(lang, INDUSTRY_LABEL[slug]);
+
+/**
+ * Small, quiet "by {first name}" note on a service/project card. Only shown once 2+ distinct
+ * people own content on the site (content.multiAuthor) — a single-author site would just be noise.
+ * Never used on pricing cards.
+ */
+export function OwnerBadge({ name, lang }: { name: string | null | undefined; lang: Lang }) {
+  if (!name) return null;
+  const firstName = name.trim().split(/\s+/)[0];
+  if (!firstName) return null;
+  return <span class="owner-badge">{attributionLabel(lang, firstName)}</span>;
+}
 
 /** Industries whose approved copy links to the given service. */
 export function industriesForService(serviceSlug: string): IndustrySlug[] {
@@ -132,7 +144,7 @@ export function Metrics({ lang }: { lang: Lang }) {
 
 const CHATBOT_SLUG = "ai-chatbots";
 
-function ServiceCard({ s, i, lang, more }: { s: Service; i: number; lang: Lang; more: boolean }) {
+function ServiceCard({ s, i, lang, more, showOwner }: { s: Service; i: number; lang: Lang; more: boolean; showOwner: boolean }) {
   const main = i === 0;
   const accent = i === 1;
   const cls = main ? "glass-card bento-main tilt reveal" : `glass-card${accent ? " glass-card--accent" : ""} bento-side tilt reveal`;
@@ -148,20 +160,23 @@ function ServiceCard({ s, i, lang, more }: { s: Service; i: number; lang: Lang; 
       {s.slug === CHATBOT_SLUG ? (
         <button type="button" class="text-link" data-open-chat>{t(lang, "services.bot.try")}</button>
       ) : null}
-      {more ? (
-        <a href={`/${lang}/services/${s.slug}`} class="text-link service-more">{t(lang, "services.more")}</a>
-      ) : null}
+      <div class="card-meta-row">
+        {more ? (
+          <a href={`/${lang}/services/${s.slug}`} class="text-link service-more">{t(lang, "services.more")}</a>
+        ) : null}
+        {showOwner ? <OwnerBadge name={s.owner_name} lang={lang} /> : null}
+      </div>
     </article>
   );
 }
 
-export function Services({ lang, services, more = false, withTitle = true }: { lang: Lang; services: Service[]; more?: boolean; withTitle?: boolean }) {
+export function Services({ lang, services, more = false, withTitle = true, showOwner = false }: { lang: Lang; services: Service[]; more?: boolean; withTitle?: boolean; showOwner?: boolean }) {
   return (
     <section class="services" id="services">
       <div class="container">
         {withTitle ? <h2 class="section-title reveal">{t(lang, "services.title")}</h2> : null}
         <div class="bento">
-          {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} />)}
+          {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} showOwner={showOwner} />)}
         </div>
       </div>
     </section>

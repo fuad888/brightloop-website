@@ -10,6 +10,8 @@ import {
   USERNAME_RE, activeSuperadmins, checkPassword, createUser, deleteUserSessions, findById, listUsers, passwordProblem,
   setPassword, type Role,
 } from "../../models/users";
+import { ensureProfile, getProfileByUserId, setPublished } from "../../models/team";
+import { invalidateContent } from "../../models/content";
 import { Csrf, DeleteButton, Notice, Pager, fmtTime } from "../../views/admin";
 import { adminPage, back, formOf, requireSuper } from "./auth";
 
@@ -107,7 +109,8 @@ function UserForm({ csrf, error, row }: { csrf: string; error?: string; row?: { 
       <label class="field"><span>Display name</span><input type="text" name="display_name" value={row?.display_name ?? ""} required maxlength={80} /></label>
       <label class="field"><span>Role</span>
         <select name="role">
-          <option value="editor" selected={row?.role !== "superadmin"}>editor (content only)</option>
+          <option value="member" selected={row?.role === "member" || !row?.role}>member (own services/projects/profile only)</option>
+          <option value="editor" selected={row?.role === "editor"}>editor (content only)</option>
           <option value="superadmin" selected={row?.role === "superadmin"}>superadmin</option>
         </select>
       </label>
@@ -145,7 +148,7 @@ manage.get("/users", async (c) => {
 });
 
 function parseRole(v: unknown): Role {
-  return v === "superadmin" ? "superadmin" : "editor";
+  return v === "superadmin" ? "superadmin" : v === "editor" ? "editor" : "member";
 }
 
 manage.post("/users", async (c) => {
@@ -161,6 +164,7 @@ manage.post("/users", async (c) => {
   if (problem) return again(problem);
   try {
     const id = await createUser(c.env.DB, { username, display_name: display, role, password });
+    if (id && role === "member") await ensureProfile(c.env.DB, id);
     await audit(c.env.DB, c.get("user"), "user.create", "users", id ?? undefined, `${username} (${role})`);
   } catch (e) {
     if (String(e).includes("UNIQUE")) return again("That username is taken.");
@@ -175,6 +179,7 @@ manage.get("/users/:id{[0-9]+}", async (c) => {
   const csrf = c.get("session").csrf;
   const self = u.id === c.get("user").id;
   const base = `/admin/users/${u.id}`;
+  const profile = u.role === "member" ? await getProfileByUserId(c.env.DB, u.id) : null;
   return adminPage(c, `User: ${u.username}`, "/admin/users", (
     <>
       <Notice msg={c.req.query("msg")} error={c.req.query("err") ? decodeErr(c.req.query("err")!) : undefined} />
@@ -183,6 +188,7 @@ manage.get("/users/:id{[0-9]+}", async (c) => {
         <label class="field"><span>Display name</span><input type="text" name="display_name" value={u.display_name} required maxlength={80} /></label>
         <label class="field"><span>Role</span>
           <select name="role" disabled={self}>
+            <option value="member" selected={u.role === "member"}>member (own services/projects/profile only)</option>
             <option value="editor" selected={u.role === "editor"}>editor (content only)</option>
             <option value="superadmin" selected={u.role === "superadmin"}>superadmin</option>
           </select>
@@ -190,6 +196,18 @@ manage.get("/users/:id{[0-9]+}", async (c) => {
         {self ? <small class="help">You can't change your own role.</small> : null}
         <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button></div>
       </form>
+
+      {u.role === "member" ? (
+        <>
+          <h2 class="admin-subtitle">Team page</h2>
+          <form method="post" action={`${base}/team-publish`} class="glass-card admin-form">
+            <Csrf token={csrf} />
+            <p class="admin-hint">{profile?.published ? "This member's profile is shown on the public Team page." : "This member's profile is hidden from the public Team page until published."}</p>
+            <input type="hidden" name="published" value={profile?.published ? "0" : "1"} />
+            <div class="form-actions"><button type="submit" class="btn btn-glass btn-sm">{profile?.published ? "Unpublish from Team page" : "Publish to Team page"}</button></div>
+          </form>
+        </>
+      ) : null}
 
       <h2 class="admin-subtitle">Reset password</h2>
       <form method="post" action={`${base}/password`} class="glass-card admin-form">
@@ -230,6 +248,7 @@ manage.post("/users/:id{[0-9]+}", async (c) => {
   const role = self ? u.role : parseRole(form.get("role"));
   if (u.role === "superadmin" && role !== "superadmin" && (await activeSuperadmins(c.env.DB)) <= 1) return c.redirect(`/admin/users/${u.id}?err=last`, 303);
   await c.env.DB.prepare("UPDATE users SET display_name = ?, role = ?, updated_at = ? WHERE id = ?").bind(display, role, Date.now(), u.id).run();
+  if (role === "member" && role !== u.role) await ensureProfile(c.env.DB, u.id);
   if (role !== u.role) await deleteUserSessions(c.env.DB, u.id);
   await audit(c.env.DB, c.get("user"), "user.update", "users", u.id, role !== u.role ? `role ${u.role} → ${role}` : undefined);
   return back(c, `/admin/users/${u.id}`, "user");
@@ -248,6 +267,17 @@ manage.post("/users/:id{[0-9]+}/password", async (c) => {
   await deleteUserSessions(c.env.DB, u.id, u.id === c.get("user").id ? c.get("session").id : undefined);
   await audit(c.env.DB, c.get("user"), "user.password_reset", "users", u.id, reset2fa ? "2FA reset" : undefined);
   return back(c, `/admin/users/${u.id}`, "reset");
+});
+
+manage.post("/users/:id{[0-9]+}/team-publish", async (c) => {
+  const u = await findById(c.env.DB, idParam(c));
+  if (!u || u.role !== "member") return c.notFound();
+  const form = await formOf(c);
+  const published = form.get("published") === "1";
+  await setPublished(c.env.DB, u.id, published);
+  invalidateContent();
+  await audit(c.env.DB, c.get("user"), published ? "team.publish" : "team.unpublish", "team_profiles", u.id);
+  return back(c, `/admin/users/${u.id}`, "user");
 });
 
 manage.post("/users/:id{[0-9]+}/deactivate", (c) => setActive(c, false));

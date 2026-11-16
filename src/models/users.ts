@@ -2,7 +2,7 @@
 import { hashPassword, pbkdf2, randomToken, safeEqual, sha256Hex, toHex, randomBytes, PBKDF2_ITERATIONS } from "../lib/crypto";
 import { now } from "./db";
 
-export type Role = "superadmin" | "editor";
+export type Role = "superadmin" | "editor" | "member";
 
 export interface UserRow {
   id: number;

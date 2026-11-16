@@ -8,12 +8,12 @@ import { turnstileSiteKey } from "../lib/turnstile";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { resolveAbout } from "../models/about";
 import { tr } from "../models/db";
-import { getPublishedProject, listProjects } from "../models/projects";
+import { getPublishedProject, listProjects, type Project } from "../models/projects";
 import { Layout, orgId, type PageMeta } from "../views/layout";
 import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
 import {
-  AboutPage, ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
-  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage,
+  ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
+  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage,
 } from "../views/pages";
 import type { Child } from "hono/jsx";
 
@@ -180,11 +180,21 @@ const aboutLive = (c: Context<AppEnv>) => c.env.ABOUT_LIVE === "true";
 page("/about", async (c, lang) => {
   const [content, projects] = await Promise.all([loadContent(c.env.DB), aboutLive(c) ? listProjects(c.env.DB, true, "personal") : Promise.resolve([])]);
   if (!aboutLive(c)) return notFound(c, lang, content);
-  const copy = resolveAbout(content.about, lang);
+  const team = content.team;
+  // Personal projects created before a member had an owner_user_id (or whose owner left the team)
+  // are shown under the first/founder member rather than disappearing from the public site.
+  const fallbackOwner = team[0]?.user_id;
+  const projectsByMember = new Map<number, Project[]>();
+  for (const m of team) projectsByMember.set(m.user_id, []);
+  for (const p of projects) {
+    const owner = p.owner_user_id != null && projectsByMember.has(p.owner_user_id) ? p.owner_user_id : fallbackOwner;
+    if (owner == null) continue;
+    projectsByMember.get(owner)!.push(p);
+  }
   return render(
     c, lang, content,
-    { path: "/about", title: siteTitle(lang, copy.page.h1), description: copy.meta, nav: "about", scripts: ["/assets/about.js?v=20261113b"] },
-    <AboutPage lang={lang} projects={projects} copy={copy} />,
+    { path: "/about", title: siteTitle(lang, t(lang, "team.h1")), description: t(lang, "team.intro"), nav: "about", scripts: ["/assets/about.js?v=20261113b"] },
+    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} />,
   );
 });
 
@@ -216,7 +226,7 @@ page("/contact", async (c, lang) => {
 
 page("/projects", async (c, lang) => {
   const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true, "client")]);
-  return render(c, lang, content, { path: "/projects", title: siteTitle(lang, t(lang, "projects.title")), description: t(lang, "projects.sub"), nav: "projects", noindex: projects.length ? undefined : "noindex, follow" }, <ProjectsPage lang={lang} projects={projects} />);
+  return render(c, lang, content, { path: "/projects", title: siteTitle(lang, t(lang, "projects.title")), description: t(lang, "projects.sub"), nav: "projects", noindex: projects.length ? undefined : "noindex, follow" }, <ProjectsPage lang={lang} projects={projects} showOwner={content.multiAuthor} />);
 });
 
 page("/projects/:slug", async (c, lang) => {

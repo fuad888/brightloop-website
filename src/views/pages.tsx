@@ -1,10 +1,12 @@
 /** @jsxImportSource hono/jsx */
-import { t, type Lang } from "../i18n/strings";
+import { projectsCountLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
 import type { Content, Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
+import type { TeamMember } from "../models/team";
+import { focusTags } from "../models/team";
 import { linesOf } from "../lib/validate";
-import { AboutTeaser, Band, Contact, Cta, FaqSection, Hero, Industries, Metrics, PageHero, Paragraphs, Pricing, Process, Services, Why, industriesForService, industryLabel } from "./sections";
+import { AboutTeaser, Band, Contact, Cta, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, Process, Services, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import type { AboutCopy } from "../content/about";
 import type { Faq } from "../models/content";
@@ -16,7 +18,7 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
       <Hero lang={lang} contactHref="#contact" />
       <Band lang={lang} />
       <Metrics lang={lang} />
-      <Services lang={lang} services={c.services} />
+      <Services lang={lang} services={c.services} showOwner={c.multiAuthor} />
       <Industries lang={lang} />
       <Why lang={lang} />
       <Process lang={lang} />
@@ -35,7 +37,7 @@ export function ServicesPage({ lang, c }: { lang: Lang; c: Content }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "nav.services")} sub={t(lang, "services.title")} />
-      <Services lang={lang} services={c.services} more withTitle={false} />
+      <Services lang={lang} services={c.services} more withTitle={false} showOwner={c.multiAuthor} />
       <Why lang={lang} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>
@@ -142,7 +144,7 @@ function Img({ img, lang, cls }: { img: ImageRef | { key: string } & Record<stri
   return <img src={`/media/${img.key}`} alt={tr(img as Record<string, unknown>, "alt", lang)} loading="lazy" decoding="async" class={cls} />;
 }
 
-export function ProjectsPage({ lang, projects }: { lang: Lang; projects: Project[] }) {
+export function ProjectsPage({ lang, projects, showOwner = false }: { lang: Lang; projects: Project[]; showOwner?: boolean }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "projects.title")} sub={t(lang, "projects.sub")} />
@@ -162,7 +164,10 @@ export function ProjectsPage({ lang, projects }: { lang: Lang; projects: Project
                     )}
                   </div>
                   <div class="project-body">
-                    <StatusBadge lang={lang} status={p.status} />
+                    <div class="card-meta-row">
+                      <StatusBadge lang={lang} status={p.status} />
+                      {showOwner ? <OwnerBadge name={p.owner_name} lang={lang} /> : null}
+                    </div>
                     <h3>{tr(p, "title", lang)}</h3>
                     <p>{tr(p, "summary", lang)}</p>
                     <ProgressBar lang={lang} value={p.progress} />
@@ -298,43 +303,40 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
   );
 }
 
-export function AboutPage({ lang, projects, copy }: { lang: Lang; projects: Project[]; copy: AboutCopy }) {
-  const a = copy.page;
-  const coverAlt = (p: Project) => tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang);
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return (parts[0]?.[0] ?? "").toUpperCase() + (parts.length > 1 ? (parts[parts.length - 1][0] ?? "").toUpperCase() : "");
+}
+
+function TeamAvatar({ m, large }: { m: TeamMember; large?: boolean }) {
   return (
-    <main id="top">
-      <PageHero title={a.h1} sub={a.intro} />
-      <section class="about-page">
-        <div class="container about-inner">
-          <article class="glass-card about-how reveal">
-            <h2>{a.howTitle}</h2>
-            <ul class="check-list">{a.how.map((x) => <li>{x}</li>)}</ul>
-          </article>
+    <div class="team-avatar" style={large ? "width:120px;height:120px" : undefined}>
+      {m.avatar_key ? (
+        <img src={`/media/${m.avatar_key}`} alt={m.display_name} loading="lazy" decoding="async" />
+      ) : (
+        <div class="team-avatar--initials" style="width:100%;height:100%"><span>{initials(m.display_name)}</span></div>
+      )}
+    </div>
+  );
+}
 
-          <h2 class="section-title section-title--left reveal">{a.builtTitle}</h2>
-          <p class="about-built-intro reveal">{a.builtIntro}</p>
-          {projects.length ? (
-            <div class="pcard-grid">
-              {projects.map((p) => (
-                <article class="pcard reveal">
-                  <div class="pcard-img">
-                    {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p)} loading="lazy" decoding="async" /> : null}
-                  </div>
-                  <h3>{tr(p, "title", lang)}</h3>
-                  <button type="button" class="pcard-btn" data-modal={`pm-${p.id}`} aria-haspopup="dialog">{t(lang, "about.details")}</button>
-                </article>
-              ))}
+/** One personal-project card + its modal — the exact pattern shipped for the founder, reused per member. */
+function MemberProjects({ lang, projects }: { lang: Lang; projects: Project[] }) {
+  const coverAlt = (p: Project) => tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang);
+  if (!projects.length) return null;
+  return (
+    <>
+      <div class="pcard-grid">
+        {projects.map((p) => (
+          <article class="pcard reveal">
+            <div class="pcard-img">
+              {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p)} loading="lazy" decoding="async" /> : null}
             </div>
-          ) : null}
-          <p class="about-client reveal">
-            <strong>{a.client.name}</strong> — {a.client.text}
-            {a.client.link ? <> <a href={a.client.link} target="_blank" rel="noopener">{a.client.link.replace("https://", "")}</a></> : null}
-          </p>
-          <p class="about-cta reveal">{a.cta}</p>
-          <p class="reveal"><a href={`/${lang}/contact`} class="btn btn-primary">{t(lang, "nav.cta")}</a></p>
-        </div>
-      </section>
-
+            <h3>{tr(p, "title", lang)}</h3>
+            <button type="button" class="pcard-btn" data-modal={`pm-${p.id}`} aria-haspopup="dialog">{t(lang, "about.details")}</button>
+          </article>
+        ))}
+      </div>
       {projects.map((p) => (
         <div class="pmodal" id={`pm-${p.id}`} hidden>
           <div class="pmodal-overlay" data-close></div>
@@ -351,6 +353,61 @@ export function AboutPage({ lang, projects, copy }: { lang: Lang; projects: Proj
           </div>
         </div>
       ))}
+    </>
+  );
+}
+
+/**
+ * The general About page: a Team Members grid. Every member (founder included) is one card,
+ * no hero treatment — order follows the admin-set `sort`. Each card links to that member's own
+ * section further down, which reuses the personal-project cards + modal exactly as shipped before.
+ */
+export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]> }) {
+  const few = team.length <= 2;
+  return (
+    <main id="top">
+      <PageHero title={t(lang, "team.h1")} sub={t(lang, "team.intro")} />
+      <section class="about-page">
+        <div class="container about-inner">
+          <div class={few ? "team-grid team-grid--few" : "team-grid"}>
+            {team.map((m) => {
+              const n = (projectsByMember.get(m.user_id) ?? []).length;
+              const tags = focusTags(m, lang);
+              return (
+                <a href={`#member-${m.user_id}`} class="team-card reveal" aria-label={`${m.display_name}, ${tr(m, "role", lang)}`}>
+                  <TeamAvatar m={m} />
+                  <h3>{m.display_name}</h3>
+                  {tr(m, "role", lang) ? <p class="team-role">{tr(m, "role", lang)}</p> : null}
+                  {tr(m, "bio", lang) ? <p class="team-bio">{tr(m, "bio", lang)}</p> : null}
+                  {tags.length ? <ul class="team-tags">{tags.map((tag) => <li>{tag}</li>)}</ul> : null}
+                  {n > 0 ? <span class="team-projects-chip">{projectsCountLabel(lang, n)} →</span> : null}
+                </a>
+              );
+            })}
+          </div>
+
+          {team.map((m) => {
+            const projects = projectsByMember.get(m.user_id) ?? [];
+            return (
+              <div class="team-section" id={`member-${m.user_id}`}>
+                <div class="team-section-head">
+                  <TeamAvatar m={m} large />
+                  <div>
+                    <h2>{m.display_name}</h2>
+                    {tr(m, "role", lang) ? <p class="team-role">{tr(m, "role", lang)}</p> : null}
+                  </div>
+                </div>
+                {tr(m, "bio", lang) ? <p class="about-built-intro reveal">{tr(m, "bio", lang)}</p> : null}
+                {tr(m, "project_note", lang) ? <p class="about-built-intro reveal">{tr(m, "project_note", lang)}</p> : null}
+                <MemberProjects lang={lang} projects={projects} />
+              </div>
+            );
+          })}
+
+          <p class="about-cta reveal">{t(lang, "team.cta")}</p>
+          <p class="reveal"><a href={`/${lang}/contact`} class="btn btn-primary">{t(lang, "nav.cta")}</a></p>
+        </div>
+      </section>
     </main>
   );
 }
