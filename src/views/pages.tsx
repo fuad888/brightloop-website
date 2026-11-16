@@ -397,7 +397,6 @@ export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: T
                     {tr(m, "role", lang) ? <p class="team-role">{tr(m, "role", lang)}</p> : null}
                   </div>
                 </div>
-                {tr(m, "bio", lang) ? <p class="about-built-intro reveal">{tr(m, "bio", lang)}</p> : null}
                 {tr(m, "project_note", lang) ? <p class="about-built-intro reveal">{tr(m, "project_note", lang)}</p> : null}
                 <MemberProjects lang={lang} projects={projects} />
               </div>

@@ -9,6 +9,7 @@ import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/indust
 import { resolveAbout } from "../models/about";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
+import type { TeamMember } from "../models/team";
 import { Layout, orgId, type PageMeta } from "../views/layout";
 import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
 import {
@@ -103,6 +104,18 @@ function faqSchema(content: Content, lang: Lang) {
   };
 }
 
+/** One per published, non-thin team member (per the SEO review: only when there's real bio content). */
+function personSchema(c: Context<AppEnv>, m: TeamMember, lang: Lang) {
+  const role = tr(m, "role", lang);
+  return {
+    "@type": "Person",
+    "@id": `${c.env.SITE_URL}/#person-${m.username}`,
+    name: m.display_name,
+    ...(role ? { jobTitle: role } : {}),
+    worksFor: { "@id": orgId(c.env.SITE_URL) },
+  };
+}
+
 function serviceSchema(c: Context<AppEnv>, s: Service, lang: Lang) {
   return {
     "@type": "Service",
@@ -191,9 +204,11 @@ page("/about", async (c, lang) => {
     if (owner == null) continue;
     projectsByMember.get(owner)!.push(p);
   }
+  // Thin-content guard (SEO review): only a member with an actual bio gets a Person node.
+  const jsonLd = team.filter((m) => tr(m, "bio", lang)).map((m) => personSchema(c, m, lang));
   return render(
     c, lang, content,
-    { path: "/about", title: siteTitle(lang, t(lang, "team.h1")), description: t(lang, "team.intro"), nav: "about", scripts: ["/assets/about.js?v=20261113b"] },
+    { path: "/about", title: siteTitle(lang, t(lang, "team.h1")), description: t(lang, "team.intro"), nav: "about", scripts: ["/assets/about.js?v=20261113b"], jsonLd },
     <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} />,
   );
 });
