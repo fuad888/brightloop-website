@@ -357,16 +357,31 @@ function MemberProjects({ lang, projects }: { lang: Lang; projects: Project[] })
   );
 }
 
+/** A member's own services, as plain links to each service's detail page — shown inside their profile modal. */
+function MemberServices({ lang, services }: { lang: Lang; services: Service[] }) {
+  if (!services.length) return null;
+  return (
+    <ul class="member-services reveal">
+      {services.map((s) => <li><a href={`/${lang}/services/${s.slug}`} class="text-link">{tr(s, "title", lang)}</a></li>)}
+    </ul>
+  );
+}
+
 /**
  * The general About page: a Team Members grid. Every member (founder included) is one card,
- * no hero treatment — order follows the admin-set `sort`. A card whose member has project detail
- * to show opens a modal for it (the same data-modal/.pmodal mechanism as an individual project's
- * "Details" button, already wired up by about.js: hidden by default, no name/avatar repeated on
- * the page until opened); a member with nothing further to show gets a plain, non-interactive card.
+ * no hero treatment — order follows the admin-set `sort`. A card whose member has a full profile
+ * to show (bio, services they personally deliver, or projects) opens a modal for it (the same
+ * data-modal/.pmodal mechanism as an individual project's "Details" button, already wired up by
+ * about.js: hidden by default, no name/avatar repeated on the page until opened) — the card's own
+ * bio teaser is CSS-clamped to 3 lines, so the modal is the only place the full bio is readable;
+ * a member with nothing further to show gets a plain, non-interactive card.
  */
-export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]> }) {
+export function TeamPage(
+  { lang, team, projectsByMember, servicesByMember }:
+  { lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]>; servicesByMember: Map<number, Service[]> },
+) {
   const few = team.length <= 2;
-  const hasDetail = (m: TeamMember, n: number) => n > 0 || !!tr(m, "project_note", lang);
+  const hasDetail = (m: TeamMember, n: number, svc: number) => n > 0 || svc > 0 || !!tr(m, "bio", lang) || !!tr(m, "project_note", lang);
   return (
     <main id="top">
       <PageHero title={t(lang, "team.h1")} sub={t(lang, "team.intro")} />
@@ -375,10 +390,11 @@ export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: T
           <div class={few ? "team-grid team-grid--few" : "team-grid"}>
             {team.map((m) => {
               const n = (projectsByMember.get(m.user_id) ?? []).length;
+              const svc = (servicesByMember.get(m.user_id) ?? []).length;
               const tags = focusTags(m, lang);
               const role = tr(m, "role", lang);
               const bio = tr(m, "bio", lang);
-              const detailed = hasDetail(m, n);
+              const detailed = hasDetail(m, n, svc);
               const CardTag = detailed ? "button" : "div";
               return (
                 <CardTag
@@ -401,7 +417,8 @@ export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: T
 
           {team.map((m) => {
             const projects = projectsByMember.get(m.user_id) ?? [];
-            if (!hasDetail(m, projects.length)) return null;
+            const services = servicesByMember.get(m.user_id) ?? [];
+            if (!hasDetail(m, projects.length, services.length)) return null;
             return (
               <div class="pmodal" id={`member-${m.user_id}`} hidden>
                 <div class="pmodal-overlay" data-close></div>
@@ -417,8 +434,16 @@ export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: T
                     <button type="button" class="pmodal-x" data-close aria-label={t(lang, "about.close")}>×</button>
                   </header>
                   <div class="pmodal-body">
+                    {tr(m, "bio", lang) ? <p class="about-built-intro reveal">{tr(m, "bio", lang)}</p> : null}
+                    {services.length ? <>
+                      <p class="pmodal-subhead reveal">{t(lang, "team.servicesHeading")}</p>
+                      <MemberServices lang={lang} services={services} />
+                    </> : null}
                     {tr(m, "project_note", lang) ? <p class="about-built-intro reveal">{tr(m, "project_note", lang)}</p> : null}
-                    <MemberProjects lang={lang} projects={projects} />
+                    {projects.length ? <>
+                      <p class="pmodal-subhead reveal">{t(lang, "team.projectsHeading")}</p>
+                      <MemberProjects lang={lang} projects={projects} />
+                    </> : null}
                   </div>
                 </div>
               </div>

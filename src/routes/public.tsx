@@ -204,12 +204,20 @@ page("/about", async (c, lang) => {
     if (owner == null) continue;
     projectsByMember.get(owner)!.push(p);
   }
+  // Services are only attributed to a member when the admin explicitly set an owner — no
+  // founder fallback here, unlike personal projects: an unowned service is a site-wide offering,
+  // not "legacy data" that needs a home.
+  const servicesByMember = new Map<number, Service[]>();
+  for (const m of team) servicesByMember.set(m.user_id, []);
+  for (const s of content.services) {
+    if (s.owner_user_id != null && servicesByMember.has(s.owner_user_id)) servicesByMember.get(s.owner_user_id)!.push(s);
+  }
   // Thin-content guard (SEO review): only a member with an actual bio gets a Person node.
   const jsonLd = team.filter((m) => tr(m, "bio", lang)).map((m) => personSchema(c, m, lang));
   return render(
     c, lang, content,
     { path: "/about", title: siteTitle(lang, t(lang, "team.h1")), description: t(lang, "team.intro"), nav: "about", scripts: ["/assets/about.js?v=20261113b"], jsonLd },
-    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} />,
+    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} servicesByMember={servicesByMember} />,
   );
 });
 
