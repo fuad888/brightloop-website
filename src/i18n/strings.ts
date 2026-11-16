@@ -74,6 +74,7 @@ const en: Dict = {
   "team.h1": "The people behind BrightLoop",
   "team.intro": "BrightLoop is a small team. We build websites, AI chatbots and business automation, and every project has a named person behind it, so you always know who you're talking to. Below you can see who we are and what each of us builds.",
   "team.viewProfile": "View profile",
+  "team.comingSoon": "Profile coming soon.",
   "team.cta": "Tell us what you need via the contact form or the WhatsApp button, and we'll reply with a fixed quote.",
 
   "why.title": "Built for businesses that want to move fast",
@@ -219,6 +220,7 @@ const az: Dict = {
   "team.h1": "BrightLoop-un arxasındakı insanlar",
   "team.intro": "BrightLoop kiçik komandadır. Sayt, AI chatbot və biznes avtomatlaşdırması qururuq, hər layihənin arxasında adı olan bir nəfər dayanır, beləcə kiminlə danışdığınızı həmişə bilirsiniz. Aşağıda kim olduğumuzu və hər birimizin nə qurduğunu görə bilərsiniz.",
   "team.viewProfile": "Profilə bax",
+  "team.comingSoon": "Profil tezliklə.",
   "team.cta": "Nəyə ehtiyacınız olduğunu əlaqə formu və ya WhatsApp düyməsi ilə yazın, sabit qiymət təklifi ilə cavab verəcəyik.",
 
   "why.title": "Sürətlə irəliləmək istəyən bizneslər üçün",
@@ -363,6 +365,7 @@ const de: Dict = {
   "team.h1": "Die Menschen hinter BrightLoop",
   "team.intro": "BrightLoop ist ein kleines Team. Wir bauen Websites, KI-Chatbots und Geschäftsautomatisierung, und hinter jedem Projekt steht eine namentlich genannte Person, damit Sie immer wissen, mit wem Sie sprechen. Hier sehen Sie, wer wir sind und was jeder von uns baut.",
   "team.viewProfile": "Profil ansehen",
+  "team.comingSoon": "Profil folgt in Kürze.",
   "team.cta": "Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button, was Sie brauchen, wir melden uns mit einem Festpreis-Angebot.",
 
   "why.title": "Für Unternehmen, die schnell vorankommen wollen",

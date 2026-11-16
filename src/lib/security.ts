@@ -3,11 +3,13 @@
 // challenges.cloudflare.com is Cloudflare Turnstile (script + its iframe).
 // connect.facebook.net + www.facebook.com are the Meta Pixel; googletagmanager.com + google-analytics.com
 // are GTM/GA4. Both load only after cookie consent, see consent.js.
+// static.cloudflareinsights.com is Cloudflare's own first-party Web Analytics beacon (a zone-level
+// setting, not something this app loads) — allowed so it isn't silently dropped by CSP.
 export const CSP =
-  "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://connect.facebook.net https://www.googletagmanager.com; " +
+  "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://connect.facebook.net https://www.googletagmanager.com https://static.cloudflareinsights.com; " +
   "style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
   "img-src 'self' data: https://www.facebook.com https://www.google-analytics.com; " +
-  "connect-src 'self' https://www.facebook.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; " +
+  "connect-src 'self' https://www.facebook.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com; " +
   "frame-src https://challenges.cloudflare.com; " +
   "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
 

@@ -308,13 +308,13 @@ function initials(name: string): string {
   return (parts[0]?.[0] ?? "").toUpperCase() + (parts.length > 1 ? (parts[parts.length - 1][0] ?? "").toUpperCase() : "");
 }
 
-function TeamAvatar({ m, large }: { m: TeamMember; large?: boolean }) {
+function TeamAvatar({ m }: { m: TeamMember }) {
   return (
-    <div class="team-avatar" style={large ? "width:120px;height:120px" : undefined}>
+    <div class="team-avatar">
       {m.avatar_key ? (
         <img src={`/media/${m.avatar_key}`} alt={m.display_name} loading="lazy" decoding="async" />
       ) : (
-        <div class="team-avatar--initials" style="width:100%;height:100%"><span>{initials(m.display_name)}</span></div>
+        <div class="team-avatar--initials"><span>{initials(m.display_name)}</span></div>
       )}
     </div>
   );
@@ -359,11 +359,14 @@ function MemberProjects({ lang, projects }: { lang: Lang; projects: Project[] })
 
 /**
  * The general About page: a Team Members grid. Every member (founder included) is one card,
- * no hero treatment — order follows the admin-set `sort`. Each card links to that member's own
- * section further down, which reuses the personal-project cards + modal exactly as shipped before.
+ * no hero treatment — order follows the admin-set `sort`. A card whose member has project detail
+ * to show links to a <details> section further down (closed by default — browsers auto-open a
+ * <details> when you navigate to an id inside it, so the click both scrolls and expands, with no
+ * extra JS); a member with nothing further to show gets a plain, non-linking card.
  */
 export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]> }) {
   const few = team.length <= 2;
+  const hasDetail = (m: TeamMember, n: number) => n > 0 || !!tr(m, "project_note", lang);
   return (
     <main id="top">
       <PageHero title={t(lang, "team.h1")} sub={t(lang, "team.intro")} />
@@ -373,33 +376,42 @@ export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: T
             {team.map((m) => {
               const n = (projectsByMember.get(m.user_id) ?? []).length;
               const tags = focusTags(m, lang);
+              const role = tr(m, "role", lang);
+              const bio = tr(m, "bio", lang);
+              const detailed = hasDetail(m, n);
+              const CardTag = detailed ? "a" : "div";
               return (
-                <a href={`#member-${m.user_id}`} class="team-card reveal" aria-label={`${m.display_name}, ${tr(m, "role", lang)}`}>
+                <CardTag
+                  href={detailed ? `#member-${m.user_id}` : undefined}
+                  class={detailed ? "team-card reveal" : "team-card team-card--static reveal"}
+                  aria-label={role ? `${m.display_name}, ${role}` : m.display_name}
+                >
                   <TeamAvatar m={m} />
                   <h3>{m.display_name}</h3>
-                  {tr(m, "role", lang) ? <p class="team-role">{tr(m, "role", lang)}</p> : null}
-                  {tr(m, "bio", lang) ? <p class="team-bio">{tr(m, "bio", lang)}</p> : null}
+                  {role ? <p class="team-role">{role}</p> : null}
+                  {bio ? <p class="team-bio">{bio}</p> : !role ? <p class="team-bio team-bio--placeholder">{t(lang, "team.comingSoon")}</p> : null}
                   {tags.length ? <ul class="team-tags">{tags.map((tag) => <li>{tag}</li>)}</ul> : null}
-                  {n > 0 ? <span class="team-projects-chip">{projectsCountLabel(lang, n)} →</span> : null}
-                </a>
+                  {n > 0 ? <span class="team-projects-chip">{projectsCountLabel(lang, n)} →</span> : detailed ? <span class="team-projects-chip">{t(lang, "team.viewProfile")} →</span> : null}
+                </CardTag>
               );
             })}
           </div>
 
           {team.map((m) => {
             const projects = projectsByMember.get(m.user_id) ?? [];
+            if (!hasDetail(m, projects.length)) return null;
             return (
-              <div class="team-section" id={`member-${m.user_id}`}>
-                <div class="team-section-head">
-                  <TeamAvatar m={m} large />
+              <details class="team-section" id={`member-${m.user_id}`}>
+                <summary class="team-section-head">
+                  <TeamAvatar m={m} />
                   <div>
                     <h2>{m.display_name}</h2>
                     {tr(m, "role", lang) ? <p class="team-role">{tr(m, "role", lang)}</p> : null}
                   </div>
-                </div>
+                </summary>
                 {tr(m, "project_note", lang) ? <p class="about-built-intro reveal">{tr(m, "project_note", lang)}</p> : null}
                 <MemberProjects lang={lang} projects={projects} />
-              </div>
+              </details>
             );
           })}
 
