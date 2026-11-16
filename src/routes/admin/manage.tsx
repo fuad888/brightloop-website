@@ -10,9 +10,9 @@ import {
   USERNAME_RE, activeSuperadmins, checkPassword, createUser, deleteUserSessions, findById, listUsers, passwordProblem,
   setPassword, type Role,
 } from "../../models/users";
-import { ensureProfile, getProfileByUserId, setPublished } from "../../models/team";
+import { TEAM_FIELDS, ensureProfile, getProfileByUserId, parseProfileForm, setPublished, updateProfileText } from "../../models/team";
 import { invalidateContent } from "../../models/content";
-import { Csrf, DeleteButton, Notice, Pager, fmtTime } from "../../views/admin";
+import { Csrf, DeleteButton, FieldRow, Notice, Pager, fmtTime } from "../../views/admin";
 import { adminPage, back, formOf, requireSuper } from "./auth";
 
 export const manage = new Hono<AppEnv>();
@@ -325,6 +325,9 @@ manage.get("/audit", async (c) => {
 async function accountPage(c: Context<AppEnv>, error?: string, status = 200) {
   const u = (await findById(c.env.DB, c.get("user").id))!;
   const csrf = c.get("session").csrf;
+  // Members have their own richer "My profile" page under /admin/my/profile — this is only for
+  // editors/superadmins, who otherwise have no admin-UI way to edit their own Team page text.
+  const profile = u.role !== "member" ? await getProfileByUserId(c.env.DB, u.id) : null;
   return adminPage(c, "My account", "/admin/account", (
     <>
       <Notice msg={c.req.query("msg")} error={error} />
@@ -365,11 +368,37 @@ async function accountPage(c: Context<AppEnv>, error?: string, status = 200) {
           <div class="form-actions"><button type="submit" class="btn btn-primary btn-sm">Set up 2FA</button></div>
         </form>
       )}
+
+      {u.role !== "member" ? (
+        <>
+          <h2 class="admin-subtitle">Team page profile</h2>
+          <p class="admin-hint">
+            {profile?.published
+              ? "Your profile is shown on the public Team page."
+              : "Your profile is not shown on the public Team page yet — ask a superadmin to publish it once it's filled in."}
+          </p>
+          <form method="post" action="/admin/account/team-profile" class="glass-card admin-form">
+            <Csrf token={csrf} />
+            {TEAM_FIELDS.map((f) => <FieldRow f={f} row={(profile ?? {}) as Record<string, unknown>} />)}
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Save profile</button></div>
+          </form>
+        </>
+      ) : null}
     </>
   ), status);
 }
 
 manage.get("/account", (c) => accountPage(c));
+
+manage.post("/account/team-profile", async (c) => {
+  const user = c.get("user");
+  if (user.role === "member") return c.notFound(); // members use the richer /admin/my/profile instead
+  const form = await formOf(c);
+  await updateProfileText(c.env.DB, user.id, parseProfileForm(form));
+  await audit(c.env.DB, user, "update", "team_profiles", user.id);
+  invalidateContent();
+  return back(c, "/admin/account", "saved");
+});
 
 manage.post("/account/password", async (c) => {
   const form = await formOf(c);

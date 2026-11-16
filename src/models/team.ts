@@ -3,7 +3,8 @@
 // team member (including the founder) is one row here, shown only once `published = 1`.
 import type { Field } from "./resource";
 import { now, tr, type I18nRow } from "./db";
-import type { Lang } from "../i18n/strings";
+import { LANGS, type Lang } from "../i18n/strings";
+import { oneLine, str } from "../lib/validate";
 
 export interface TeamProfileRow extends I18nRow {
   id: number;
@@ -78,6 +79,15 @@ export interface ProfileValues {
   bio_en: string; bio_de: string; bio_az: string;
   focus_en: string; focus_de: string; focus_az: string;
   project_note_en: string; project_note_de: string; project_note_az: string;
+}
+
+/** Parses TEAM_FIELDS out of a submitted profile form (shared by the member and self-service admin forms). */
+export function parseProfileForm(form: FormData): ProfileValues {
+  const v: Record<string, string> = {};
+  for (const f of TEAM_FIELDS) {
+    for (const l of LANGS) v[`${f.name}_${l}`] = f.type === "textarea" ? str(form.get(`${f.name}_${l}`), f.max ?? 2000) : oneLine(form.get(`${f.name}_${l}`), f.max ?? 200);
+  }
+  return v as unknown as ProfileValues;
 }
 
 /** Updates a member's own profile text fields. Never touches `published`, `sort` or the avatar — see setPublished/setAvatar. */

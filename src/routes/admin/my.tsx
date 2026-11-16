@@ -15,7 +15,7 @@ import {
   STATUSES, addGalleryImage, createProject, getProjectById, listProjects, mediaBelongsToProject, setCover,
   updateProject, type ProjectInput, type Status,
 } from "../../models/projects";
-import { TEAM_FIELDS, ensureProfile, getProfileByUserId, updateProfileText, type ProfileValues } from "../../models/team";
+import { TEAM_FIELDS, ensureProfile, getProfileByUserId, parseProfileForm, updateProfileText } from "../../models/team";
 import { Csrf, DeleteButton, FieldRow, I18nInputs, Notice } from "../../views/admin";
 import { adminPage, back, formOf, requireMember } from "./auth";
 
@@ -386,14 +386,6 @@ my.post("/my/projects/:id{[0-9]+}/media/:mid{[0-9]+}/alt", async (c) => {
 
 // ---------- My profile ----------
 
-function profileValuesFrom(form: FormData): ProfileValues {
-  const v: Record<string, string> = {};
-  for (const f of TEAM_FIELDS) {
-    for (const l of LANGS) v[`${f.name}_${l}`] = f.type === "textarea" ? str(form.get(`${f.name}_${l}`), f.max ?? 2000) : oneLine(form.get(`${f.name}_${l}`), f.max ?? 200);
-  }
-  return v as unknown as ProfileValues;
-}
-
 my.get("/my/profile", async (c) => {
   const uid = c.get("user").id;
   await ensureProfile(c.env.DB, uid);
@@ -414,7 +406,7 @@ my.get("/my/profile", async (c) => {
 my.post("/my/profile", async (c) => {
   const uid = c.get("user").id;
   const form = await formOf(c);
-  await updateProfileText(c.env.DB, uid, profileValuesFrom(form));
+  await updateProfileText(c.env.DB, uid, parseProfileForm(form));
   await audit(c.env.DB, c.get("user"), "update", "team_profiles", uid);
   invalidateContent();
   return back(c, "/admin/my/profile", "saved");
