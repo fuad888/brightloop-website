@@ -216,7 +216,7 @@ page("/about", async (c, lang) => {
   const jsonLd = team.filter((m) => tr(m, "bio", lang)).map((m) => personSchema(c, m, lang));
   return render(
     c, lang, content,
-    { path: "/about", title: siteTitle(lang, t(lang, "team.h1")), description: t(lang, "team.intro"), nav: "about", scripts: ["/assets/about.js?v=20261113b"], jsonLd },
+    { path: "/about", title: siteTitle(lang, t(lang, "team.metaTitle")), description: t(lang, "team.intro"), nav: "about", scripts: ["/assets/about.js?v=20261113b"], jsonLd },
     <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} servicesByMember={servicesByMember} />,
   );
 });
