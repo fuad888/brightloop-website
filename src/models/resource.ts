@@ -5,7 +5,7 @@ import { LANGS } from "../i18n/strings";
 import { bool, int, isSlug, str } from "../lib/validate";
 import { now } from "./db";
 
-export type FieldType = "text" | "textarea" | "number" | "checkbox" | "slug";
+export type FieldType = "text" | "textarea" | "number" | "checkbox" | "slug" | "email";
 
 export interface Field {
   name: string;

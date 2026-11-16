@@ -77,6 +77,7 @@ const en: Dict = {
   "team.comingSoon": "Profile coming soon.",
   "team.servicesHeading": "Services",
   "team.projectsHeading": "Projects",
+  "team.contactHeading": "Contact",
   "team.cta": "Tell us what you need via the contact form or the WhatsApp button, and we'll reply with a fixed quote.",
 
   "why.title": "Built for businesses that want to move fast",
@@ -225,6 +226,7 @@ const az: Dict = {
   "team.comingSoon": "Profil tezliklə.",
   "team.servicesHeading": "Xidmətlər",
   "team.projectsHeading": "Layihələr",
+  "team.contactHeading": "Əlaqə",
   "team.cta": "Nəyə ehtiyacınız olduğunu əlaqə formu və ya WhatsApp düyməsi ilə yazın, sabit qiymət təklifi ilə cavab verəcəyik.",
 
   "why.title": "Sürətlə irəliləmək istəyən bizneslər üçün",
@@ -372,6 +374,7 @@ const de: Dict = {
   "team.comingSoon": "Profil folgt in Kürze.",
   "team.servicesHeading": "Leistungen",
   "team.projectsHeading": "Projekte",
+  "team.contactHeading": "Kontakt",
   "team.cta": "Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button, was Sie brauchen, wir melden uns mit einem Festpreis-Angebot.",
 
   "why.title": "Für Unternehmen, die schnell vorankommen wollen",

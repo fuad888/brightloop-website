@@ -12,6 +12,8 @@ export interface TeamProfileRow extends I18nRow {
   published: number;
   sort: number;
   avatar_media_id: number | null;
+  /** Shown only inside this member's own profile detail (never the grid, never elsewhere). */
+  contact_email: string;
 }
 
 export interface TeamMember extends TeamProfileRow {
@@ -27,6 +29,8 @@ export const TEAM_FIELDS: Field[] = [
     help: "Say what you build. Only things that are true — no invented experience, clients or superlatives." },
   { name: "focus", label: "Focus areas (one per line, up to 3)", type: "textarea", i18n: true, max: 200, rows: 3 },
   { name: "project_note", label: "One real project (optional, one sentence)", type: "text", i18n: true, max: 200 },
+  { name: "contact_email", label: "Contact email (optional)", type: "email", max: 150,
+    help: "Shown only inside your own profile detail on the Team page — never on the grid, never anywhere else." },
 ];
 
 const SELECT = `SELECT t.*, u.username, u.display_name, m.key AS avatar_key
@@ -79,12 +83,17 @@ export interface ProfileValues {
   bio_en: string; bio_de: string; bio_az: string;
   focus_en: string; focus_de: string; focus_az: string;
   project_note_en: string; project_note_de: string; project_note_az: string;
+  contact_email: string;
 }
 
 /** Parses TEAM_FIELDS out of a submitted profile form (shared by the member and self-service admin forms). */
 export function parseProfileForm(form: FormData): ProfileValues {
   const v: Record<string, string> = {};
   for (const f of TEAM_FIELDS) {
+    if (!f.i18n) {
+      v[f.name] = oneLine(form.get(f.name), f.max ?? 200);
+      continue;
+    }
     for (const l of LANGS) v[`${f.name}_${l}`] = f.type === "textarea" ? str(form.get(`${f.name}_${l}`), f.max ?? 2000) : oneLine(form.get(`${f.name}_${l}`), f.max ?? 200);
   }
   return v as unknown as ProfileValues;
@@ -100,6 +109,7 @@ export async function updateProfileText(db: D1Database, userId: number, v: Profi
          bio_en = ?, bio_de = ?, bio_az = ?,
          focus_en = ?, focus_de = ?, focus_az = ?,
          project_note_en = ?, project_note_de = ?, project_note_az = ?,
+         contact_email = ?,
          updated_at = ?
        WHERE user_id = ?`,
     )
@@ -108,6 +118,7 @@ export async function updateProfileText(db: D1Database, userId: number, v: Profi
       v.bio_en, v.bio_de, v.bio_az,
       v.focus_en, v.focus_de, v.focus_az,
       v.project_note_en, v.project_note_de, v.project_note_az,
+      v.contact_email,
       now(), userId,
     )
     .run();

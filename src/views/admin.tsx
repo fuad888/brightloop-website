@@ -152,6 +152,8 @@ function inputFor(f: Field, name: string, value: unknown) {
       return <input type="number" name={name} value={v} min={f.min} max={f.max} step={1} />;
     case "checkbox":
       return <input type="checkbox" name={name} value="1" checked={v === "1"} />;
+    case "email":
+      return <input type="email" name={name} value={v} maxlength={f.max} />;
     default:
       return <input type="text" name={name} value={v} maxlength={f.type === "slug" ? 64 : f.max} pattern={f.type === "slug" ? "[a-z0-9](?:[a-z0-9-]*[a-z0-9])?" : undefined} />;
   }

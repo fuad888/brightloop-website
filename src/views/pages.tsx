@@ -5,7 +5,7 @@ import type { Content, Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { focusTags } from "../models/team";
-import { linesOf } from "../lib/validate";
+import { isEmail, linesOf } from "../lib/validate";
 import { AboutTeaser, Band, Contact, Cta, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, Process, Services, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import type { AboutCopy } from "../content/about";
@@ -381,7 +381,8 @@ export function TeamPage(
   { lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]>; servicesByMember: Map<number, Service[]> },
 ) {
   const few = team.length <= 2;
-  const hasDetail = (m: TeamMember, n: number, svc: number) => n > 0 || svc > 0 || !!tr(m, "bio", lang) || !!tr(m, "project_note", lang);
+  const hasDetail = (m: TeamMember, n: number, svc: number) =>
+    n > 0 || svc > 0 || !!tr(m, "bio", lang) || !!tr(m, "project_note", lang) || !!m.contact_email;
   return (
     <main id="top">
       <PageHero title={t(lang, "team.h1")} sub={t(lang, "team.intro")} />
@@ -443,6 +444,10 @@ export function TeamPage(
                     {projects.length ? <>
                       <p class="pmodal-subhead reveal">{t(lang, "team.projectsHeading")}</p>
                       <MemberProjects lang={lang} projects={projects} />
+                    </> : null}
+                    {m.contact_email && isEmail(m.contact_email) ? <>
+                      <p class="pmodal-subhead reveal">{t(lang, "team.contactHeading")}</p>
+                      <p class="reveal"><a href={`mailto:${m.contact_email}`} class="text-link">{m.contact_email}</a></p>
                     </> : null}
                   </div>
                 </div>
