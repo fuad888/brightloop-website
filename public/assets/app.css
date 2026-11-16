@@ -204,6 +204,8 @@ a.text-link { display: inline-block; }
   background: #111827; border: 1px solid #1E293B; border-radius: 16px; padding: 24px;
   transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
 }
+/* A member with projects renders as a <button data-modal> instead of an <a>; reset button defaults. */
+button.team-card { font: inherit; appearance: none; width: 100%; }
 .team-card:hover, .team-card:focus-visible { border-color: #22D3EE; background: rgba(34, 211, 238, .06); transform: translateY(-2px); }
 .team-card:focus-visible { outline: 2px solid #22D3EE; outline-offset: 2px; }
 /* A member with nothing further to show (no projects, no project note) isn't a link — no hover affordance. */
@@ -223,11 +225,7 @@ a.text-link { display: inline-block; }
 @media (max-width: 1023px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 639px) { .team-grid { grid-template-columns: 1fr; } }
 
-.team-section { margin-top: 56px; }
-.team-section-head {
-  display: flex; align-items: center; gap: 16px; margin-bottom: 24px; cursor: pointer; list-style: none;
-}
-.team-section-head::-webkit-details-marker, .team-section-head::marker { display: none; content: ""; }
+.team-section-head { display: flex; align-items: center; gap: 16px; }
 .team-section-head .team-avatar { width: 64px; height: 64px; }
 .team-section-head .team-avatar--initials span { font-size: 22px; }
 .team-section-head h2 { font-family: var(--font-title); font-weight: 700; font-size: 26px; color: #F8FAFC; }

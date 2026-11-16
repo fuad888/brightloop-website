@@ -360,9 +360,9 @@ function MemberProjects({ lang, projects }: { lang: Lang; projects: Project[] })
 /**
  * The general About page: a Team Members grid. Every member (founder included) is one card,
  * no hero treatment — order follows the admin-set `sort`. A card whose member has project detail
- * to show links to a <details> section further down (closed by default — browsers auto-open a
- * <details> when you navigate to an id inside it, so the click both scrolls and expands, with no
- * extra JS); a member with nothing further to show gets a plain, non-linking card.
+ * to show opens a modal for it (the same data-modal/.pmodal mechanism as an individual project's
+ * "Details" button, already wired up by about.js: hidden by default, no name/avatar repeated on
+ * the page until opened); a member with nothing further to show gets a plain, non-interactive card.
  */
 export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]> }) {
   const few = team.length <= 2;
@@ -379,10 +379,12 @@ export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: T
               const role = tr(m, "role", lang);
               const bio = tr(m, "bio", lang);
               const detailed = hasDetail(m, n);
-              const CardTag = detailed ? "a" : "div";
+              const CardTag = detailed ? "button" : "div";
               return (
                 <CardTag
-                  href={detailed ? `#member-${m.user_id}` : undefined}
+                  type={detailed ? "button" : undefined}
+                  data-modal={detailed ? `member-${m.user_id}` : undefined}
+                  aria-haspopup={detailed ? "dialog" : undefined}
                   class={detailed ? "team-card reveal" : "team-card team-card--static reveal"}
                   aria-label={role ? `${m.display_name}, ${role}` : m.display_name}
                 >
@@ -401,17 +403,25 @@ export function TeamPage({ lang, team, projectsByMember }: { lang: Lang; team: T
             const projects = projectsByMember.get(m.user_id) ?? [];
             if (!hasDetail(m, projects.length)) return null;
             return (
-              <details class="team-section" id={`member-${m.user_id}`}>
-                <summary class="team-section-head">
-                  <TeamAvatar m={m} />
-                  <div>
-                    <h2>{m.display_name}</h2>
-                    {tr(m, "role", lang) ? <p class="team-role">{tr(m, "role", lang)}</p> : null}
+              <div class="pmodal" id={`member-${m.user_id}`} hidden>
+                <div class="pmodal-overlay" data-close></div>
+                <div class="pmodal-box" role="dialog" aria-modal="true" aria-labelledby={`member-${m.user_id}-title`} tabindex={-1}>
+                  <header class="pmodal-head">
+                    <div class="team-section-head">
+                      <TeamAvatar m={m} />
+                      <div>
+                        <h2 id={`member-${m.user_id}-title`}>{m.display_name}</h2>
+                        {tr(m, "role", lang) ? <p class="team-role">{tr(m, "role", lang)}</p> : null}
+                      </div>
+                    </div>
+                    <button type="button" class="pmodal-x" data-close aria-label={t(lang, "about.close")}>×</button>
+                  </header>
+                  <div class="pmodal-body">
+                    {tr(m, "project_note", lang) ? <p class="about-built-intro reveal">{tr(m, "project_note", lang)}</p> : null}
+                    <MemberProjects lang={lang} projects={projects} />
                   </div>
-                </summary>
-                {tr(m, "project_note", lang) ? <p class="about-built-intro reveal">{tr(m, "project_note", lang)}</p> : null}
-                <MemberProjects lang={lang} projects={projects} />
-              </details>
+                </div>
+              </div>
             );
           })}
 
