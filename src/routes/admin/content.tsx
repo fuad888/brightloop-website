@@ -17,7 +17,8 @@ import {
 import {
   RESOURCES, deleteRow, getRow, insertRow, listRows, parseForm, updateRow, type ResourceDef,
 } from "../../models/resource";
-import { Csrf, DeleteButton, FieldRow, I18nInputs, Notice, ResourceForm } from "../../views/admin";
+import { listUsers, type AdminUser } from "../../models/users";
+import { Csrf, DeleteButton, FieldRow, I18nInputs, Notice, OwnerSelect, ResourceForm } from "../../views/admin";
 import { adminPage, back, formOf } from "./auth";
 import { ABOUT_FIELDS, aboutFormValues, aboutLinkErrors, readAboutRow, saveAboutRow } from "../../models/about";
 
@@ -83,18 +84,28 @@ function registerResource(def: ResourceDef) {
     ));
   });
 
-  content.get(`${RES}/new`, (c) => {
-    return adminPage(c, `New ${def.singular}`, `/admin/${def.key}`, <ResourceForm def={def} row={{ active: 1, sort: 0 }} action={`/admin/${def.key}`} csrf={c.get("session").csrf} />);
+  /** Parses the owner dropdown's submitted value for ownable resources; undefined when not ownable. */
+  function ownerFromForm(form: FormData): number | null | undefined {
+    if (!def.ownable) return undefined;
+    const raw = form.get("owner_user_id");
+    return typeof raw === "string" && raw.trim() !== "" ? int(raw, 1, Number.MAX_SAFE_INTEGER, 0) : null;
+  }
+
+  content.get(`${RES}/new`, async (c) => {
+    const users = def.ownable ? await listUsers(c.env.DB) : undefined;
+    return adminPage(c, `New ${def.singular}`, `/admin/${def.key}`, <ResourceForm def={def} row={{ active: 1, sort: 0 }} action={`/admin/${def.key}`} csrf={c.get("session").csrf} users={users} />);
   });
 
   content.post(RES, async (c) => {
     const form = await formOf(c);
     const { values, errors } = parseForm(def, form);
+    const setOwnerUserId = ownerFromForm(form);
+    const users = def.ownable ? await listUsers(c.env.DB) : undefined;
     const again = (errs: string[]) =>
-      adminPage(c, `New ${def.singular}`, `/admin/${def.key}`, <><Notice error={errs} /><ResourceForm def={def} row={values} action={`/admin/${def.key}`} csrf={c.get("session").csrf} /></>, 400);
+      adminPage(c, `New ${def.singular}`, `/admin/${def.key}`, <><Notice error={errs} /><ResourceForm def={def} row={{ ...values, owner_user_id: setOwnerUserId }} action={`/admin/${def.key}`} csrf={c.get("session").csrf} users={users} /></>, 400);
     if (errors.length) return again(errors);
     try {
-      const id = await insertRow(c.env.DB, def, values);
+      const id = await insertRow(c.env.DB, def, values, undefined, setOwnerUserId);
       await audit(c.env.DB, c.get("user"), "create", def.table, id);
     } catch (e) {
       if (isUnique(e)) return again(["That key/slug is already used."]);
@@ -109,10 +120,11 @@ function registerResource(def: ResourceDef) {
     const row = await getRow(c.env.DB, def, id);
     if (!row) return c.notFound();
     const csrf = c.get("session").csrf;
+    const users = def.ownable ? await listUsers(c.env.DB) : undefined;
     return adminPage(c, `Edit ${def.singular}`, `/admin/${def.key}`, (
       <>
         <Notice msg={c.req.query("msg")} />
-        <ResourceForm def={def} row={row} action={`/admin/${def.key}/${id}`} csrf={csrf} />
+        <ResourceForm def={def} row={row} action={`/admin/${def.key}/${id}`} csrf={csrf} users={users} />
         <div class="danger-zone"><DeleteButton action={`/admin/${def.key}/${id}/delete`} csrf={csrf} /></div>
       </>
     ));
@@ -123,11 +135,13 @@ function registerResource(def: ResourceDef) {
     if (!(await getRow(c.env.DB, def, id))) return c.notFound();
     const form = await formOf(c);
     const { values, errors } = parseForm(def, form);
+    const setOwnerUserId = ownerFromForm(form);
+    const users = def.ownable ? await listUsers(c.env.DB) : undefined;
     const again = (errs: string[]) =>
-      adminPage(c, `Edit ${def.singular}`, `/admin/${def.key}`, <><Notice error={errs} /><ResourceForm def={def} row={values} action={`/admin/${def.key}/${id}`} csrf={c.get("session").csrf} /></>, 400);
+      adminPage(c, `Edit ${def.singular}`, `/admin/${def.key}`, <><Notice error={errs} /><ResourceForm def={def} row={{ ...values, owner_user_id: setOwnerUserId }} action={`/admin/${def.key}/${id}`} csrf={c.get("session").csrf} users={users} /></>, 400);
     if (errors.length) return again(errors);
     try {
-      await updateRow(c.env.DB, def, id, values);
+      await updateRow(c.env.DB, def, id, values, undefined, setOwnerUserId);
     } catch (e) {
       if (isUnique(e)) return again(["That key/slug is already used."]);
       throw e;
@@ -206,13 +220,18 @@ export function parseProject(form: FormData): { input: ProjectInput; errors: str
     text[`body_${l}`] = str(form.get(`body_${l}`), 10000);
   }
   if (!text.title_en) errors.push("Title (EN) is required.");
+  const ownerRaw = form.get("owner_user_id");
+  const ownerUserId = typeof ownerRaw === "string" && ownerRaw.trim() !== "" ? int(ownerRaw, 1, Number.MAX_SAFE_INTEGER, 0) : null;
   return {
-    input: { slug, status, progress: int(form.get("progress"), 0, 100, 0), sort: int(form.get("sort"), 0, 9999, 0), published: bool(form.get("published")) ? 1 : 0, kind, text },
+    input: {
+      slug, status, progress: int(form.get("progress"), 0, 100, 0), sort: int(form.get("sort"), 0, 9999, 0),
+      published: bool(form.get("published")) ? 1 : 0, kind, text, ownerUserId,
+    },
     errors,
   };
 }
 
-function ProjectForm({ row, action, csrf }: { row: Record<string, unknown>; action: string; csrf: string }) {
+function ProjectForm({ row, action, csrf, users }: { row: Record<string, unknown>; action: string; csrf: string; users: AdminUser[] }) {
   return (
     <form method="post" action={action} class="glass-card admin-form">
       <Csrf token={csrf} />
@@ -233,6 +252,7 @@ function ProjectForm({ row, action, csrf }: { row: Record<string, unknown>; acti
       <FieldRow f={{ name: "progress", label: "Progress %", type: "number", min: 0, max: 100 }} row={row} />
       <FieldRow f={{ name: "sort", label: "Sort order", type: "number", min: 0, max: 9999 }} row={row} />
       <FieldRow f={{ name: "published", label: "Published on the site", type: "checkbox" }} row={row} />
+      <OwnerSelect users={users} value={row.owner_user_id} />
       <I18nInputs name="title" label="Title *" row={row} max={160} />
       <I18nInputs name="summary" label="Summary" row={row} textarea rows={2} max={600} />
       <I18nInputs name="body" label="Description (blank line = new paragraph)" row={row} textarea rows={6} max={10000} />
@@ -301,14 +321,16 @@ content.get("/projects", async (c) => {
   ));
 });
 
-content.get("/projects/new", (c) =>
-  adminPage(c, "New project", "/admin/projects", <ProjectForm row={{ status: "planned", progress: 0, sort: 0, published: 0 }} action="/admin/projects" csrf={c.get("session").csrf} />),
-);
+content.get("/projects/new", async (c) => {
+  const users = await listUsers(c.env.DB);
+  return adminPage(c, "New project", "/admin/projects", <ProjectForm row={{ status: "planned", progress: 0, sort: 0, published: 0 }} action="/admin/projects" csrf={c.get("session").csrf} users={users} />);
+});
 
 content.post("/projects", async (c) => {
   const { input, errors } = parseProject(await formOf(c));
   const row = { ...input, ...input.text };
-  const again = (errs: string[]) => adminPage(c, "New project", "/admin/projects", <><Notice error={errs} /><ProjectForm row={row} action="/admin/projects" csrf={c.get("session").csrf} /></>, 400);
+  const users = await listUsers(c.env.DB);
+  const again = (errs: string[]) => adminPage(c, "New project", "/admin/projects", <><Notice error={errs} /><ProjectForm row={row} action="/admin/projects" csrf={c.get("session").csrf} users={users} /></>, 400);
   if (errors.length) return again(errors);
   try {
     const id = await createProject(c.env.DB, input);
@@ -327,11 +349,12 @@ content.get("/projects/:id{[0-9]+}", async (c) => {
   const p = d.project;
   const csrf = c.get("session").csrf;
   const base = `/admin/projects/${id}`;
+  const users = await listUsers(c.env.DB);
   return adminPage(c, `Project: ${p.title_en}`, "/admin/projects", (
     <>
       <Notice msg={c.req.query("msg")} error={c.req.query("err") === "upload" ? "Upload failed: use a JPEG, PNG, WebP, GIF or AVIF image up to 5 MB." : undefined} />
       {p.published ? <p><a href={`/en/projects/${p.slug}`} target="_blank" rel="noopener" class="text-link">View on site →</a></p> : null}
-      <ProjectForm row={p} action={base} csrf={csrf} />
+      <ProjectForm row={p} action={base} csrf={csrf} users={users} />
 
       <h2 class="admin-subtitle">Cover image</h2>
       {p.cover_key && p.cover_media_id ? (
@@ -375,11 +398,17 @@ content.post("/projects/:id{[0-9]+}", async (c) => {
   const d = await getProjectById(c.env.DB, id);
   if (!d) return c.notFound();
   const { input, errors } = parseProject(await formOf(c));
-  if (errors.length) return adminPage(c, "Edit project", "/admin/projects", <><Notice error={errors} /><ProjectForm row={{ ...input, ...input.text }} action={`/admin/projects/${id}`} csrf={c.get("session").csrf} /></>, 400);
+  if (errors.length) {
+    const users = await listUsers(c.env.DB);
+    return adminPage(c, "Edit project", "/admin/projects", <><Notice error={errors} /><ProjectForm row={{ ...input, ...input.text }} action={`/admin/projects/${id}`} csrf={c.get("session").csrf} users={users} /></>, 400);
+  }
   try {
     await updateProject(c.env.DB, id, input);
   } catch (e) {
-    if (isUnique(e)) return adminPage(c, "Edit project", "/admin/projects", <><Notice error="That slug is already used." /><ProjectForm row={{ ...input, ...input.text }} action={`/admin/projects/${id}`} csrf={c.get("session").csrf} /></>, 400);
+    if (isUnique(e)) {
+      const users = await listUsers(c.env.DB);
+      return adminPage(c, "Edit project", "/admin/projects", <><Notice error="That slug is already used." /><ProjectForm row={{ ...input, ...input.text }} action={`/admin/projects/${id}`} csrf={c.get("session").csrf} users={users} /></>, 400);
+    }
     throw e;
   }
   await audit(c.env.DB, c.get("user"), "update", "projects", id);

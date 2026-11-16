@@ -29,6 +29,8 @@ export interface ResourceDef {
   listTitle: (row: Record<string, unknown>) => string;
   /** Clears the chat reply cache when this content changes (it feeds the system prompt). */
   affectsChat?: boolean;
+  /** This table has an owner_user_id column; the full admin form gets an "Owner" dropdown. */
+  ownable?: boolean;
 }
 
 export const RESOURCES: ResourceDef[] = [
@@ -37,6 +39,7 @@ export const RESOURCES: ResourceDef[] = [
     table: "services",
     title: "Services",
     singular: "service",
+    ownable: true,
     listTitle: (r) => `${r.icon} ${r.title_en}`,
     fields: [
       { name: "slug", label: "URL slug", type: "slug", required: true, help: "Used in /services/<slug>. Lowercase letters, digits and dashes." },
@@ -171,24 +174,57 @@ export async function getRow(db: D1Database, def: ResourceDef, id: number, owner
   return db.prepare(`SELECT * FROM ${def.table} WHERE id = ?`).bind(id).first();
 }
 
-/** ownerUserId, when given, is stamped on the new row (a member can only ever create their own). */
-export async function insertRow(db: D1Database, def: ResourceDef, values: ParseResult["values"], ownerUserId?: number): Promise<number> {
+/**
+ * ownerUserId, when given, scopes AND stamps the write to that owner (the scoped /admin/my panel —
+ * a member can only ever create/edit their own rows). setOwnerUserId, when given (a number, or
+ * null to clear), stamps an explicit owner chosen by a full admin without any access scoping —
+ * the two are never both given by the same caller.
+ */
+const missingOwnerCol = (e: unknown) => /no such column: owner_user_id/.test(String(e));
+
+export async function insertRow(
+  db: D1Database, def: ResourceDef, values: ParseResult["values"], ownerUserId?: number, setOwnerUserId?: number | null,
+): Promise<number> {
   const cols = columnsOf(def);
-  const extraCol = ownerUserId != null ? ", owner_user_id" : "";
-  const extraVal = ownerUserId != null ? ", ?" : "";
-  const sql = `INSERT INTO ${def.table} (${cols.join(", ")}, updated_at${extraCol}) VALUES (${cols.map(() => "?").join(", ")}, ?${extraVal}) RETURNING id`;
-  const params = [...cols.map((c) => values[c] ?? null), now(), ...(ownerUserId != null ? [ownerUserId] : [])];
-  const row = await db.prepare(sql).bind(...params).first<{ id: number }>();
+  const insert = (stampOwner: boolean) => {
+    const ownerValue = ownerUserId ?? setOwnerUserId ?? null;
+    const extraCol = stampOwner ? ", owner_user_id" : "";
+    const extraVal = stampOwner ? ", ?" : "";
+    const sql = `INSERT INTO ${def.table} (${cols.join(", ")}, updated_at${extraCol}) VALUES (${cols.map(() => "?").join(", ")}, ?${extraVal}) RETURNING id`;
+    const params = [...cols.map((c) => values[c] ?? null), now(), ...(stampOwner ? [ownerValue] : [])];
+    return db.prepare(sql).bind(...params).first<{ id: number }>();
+  };
+  const stampOwner = ownerUserId != null || setOwnerUserId !== undefined;
+  let row: { id: number } | null;
+  try {
+    row = await insert(stampOwner);
+  } catch (e) {
+    if (!stampOwner || !missingOwnerCol(e)) throw e;
+    row = await insert(false); // migration 0005 not applied yet: no owner_user_id column to write to.
+  }
   return row!.id;
 }
 
-/** ownerUserId, when given, scopes the UPDATE so it can only ever touch that owner's own row. */
-export async function updateRow(db: D1Database, def: ResourceDef, id: number, values: ParseResult["values"], ownerUserId?: number): Promise<void> {
+/** See insertRow for the ownerUserId/setOwnerUserId split. ownerUserId also scopes the WHERE clause. */
+export async function updateRow(
+  db: D1Database, def: ResourceDef, id: number, values: ParseResult["values"], ownerUserId?: number, setOwnerUserId?: number | null,
+): Promise<void> {
   const cols = columnsOf(def);
-  const where = ownerUserId != null ? " AND owner_user_id = ?" : "";
-  const sql = `UPDATE ${def.table} SET ${cols.map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE id = ?${where}`;
-  const params = [...cols.map((c) => values[c] ?? null), now(), id, ...(ownerUserId != null ? [ownerUserId] : [])];
-  await db.prepare(sql).bind(...params).run();
+  const update = (stampOwner: boolean) => {
+    const ownerValue = ownerUserId ?? setOwnerUserId ?? null;
+    const setOwnerSql = stampOwner ? ", owner_user_id = ?" : "";
+    const where = ownerUserId != null ? " AND owner_user_id = ?" : "";
+    const sql = `UPDATE ${def.table} SET ${cols.map((c) => `${c} = ?`).join(", ")}, updated_at = ?${setOwnerSql} WHERE id = ?${where}`;
+    const params = [...cols.map((c) => values[c] ?? null), now(), ...(stampOwner ? [ownerValue] : []), id, ...(ownerUserId != null ? [ownerUserId] : [])];
+    return db.prepare(sql).bind(...params).run();
+  };
+  const stampOwner = ownerUserId != null || setOwnerUserId !== undefined;
+  try {
+    await update(stampOwner);
+  } catch (e) {
+    if (!stampOwner || !missingOwnerCol(e)) throw e;
+    await update(false);
+  }
 }
 
 export async function deleteRow(db: D1Database, def: ResourceDef, id: number): Promise<void> {

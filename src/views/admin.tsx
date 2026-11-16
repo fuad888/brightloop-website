@@ -191,11 +191,29 @@ export function FieldRow({ f, row }: { f: Field; row: Record<string, unknown> })
   );
 }
 
-export function ResourceForm({ def, row, action, csrf }: { def: ResourceDef; row: Record<string, unknown>; action: string; csrf: string }) {
+/** Full-admin "who owns this" dropdown for ownable resources/projects. Empty = no owner. */
+export function OwnerSelect({ users, value }: { users: AdminUser[]; value: unknown }) {
+  const current = value == null ? "" : String(value);
+  return (
+    <label class="field">
+      <span>Owner</span>
+      <select name="owner_user_id">
+        <option value="" selected={current === ""}>— no owner —</option>
+        {users.map((u) => (
+          <option value={String(u.id)} selected={current === String(u.id)}>{u.display_name} ({u.username})</option>
+        ))}
+      </select>
+      <small class="help">Who this is attributed to on the public site (the Team page, the "by" badge).</small>
+    </label>
+  );
+}
+
+export function ResourceForm({ def, row, action, csrf, users }: { def: ResourceDef; row: Record<string, unknown>; action: string; csrf: string; users?: AdminUser[] }) {
   return (
     <form method="post" action={action} class="glass-card admin-form">
       <Csrf token={csrf} />
       {def.fields.map((f) => <FieldRow f={f} row={row} />)}
+      {def.ownable && users ? <OwnerSelect users={users} value={row.owner_user_id} /> : null}
       <div class="form-actions">
         <button type="submit" class="btn btn-primary">Save</button>
         <a href={`/admin/${def.key}`} class="btn btn-glass">Cancel</a>

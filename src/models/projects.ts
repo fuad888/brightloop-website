@@ -144,7 +144,11 @@ export interface ProjectInput {
   published: number;
   kind: Kind;
   text: Record<string, string>; // title_en, summary_de, ...
-  /** Set only for a "member" user creating/editing their own project via the scoped /admin/my panel. */
+  /**
+   * Who this project is attributed to: a definite id from the scoped /admin/my panel (always
+   * their own id), or the full admin's "Owner" dropdown (a chosen id, or null to clear it).
+   * Left undefined only means "don't touch the column" — no current caller does that.
+   */
   ownerUserId?: number | null;
 }
 
@@ -166,7 +170,7 @@ export async function createProject(db: D1Database, i: ProjectInput): Promise<nu
       .first<{ id: number }>();
   let row: { id: number } | null;
   try {
-    row = await insert(true, i.ownerUserId != null);
+    row = await insert(true, i.ownerUserId !== undefined);
   } catch (e) {
     if (missingOwner(e)) row = await insert(true, false);
     else if (missingKind(e)) row = await insert(false, false);
@@ -189,7 +193,7 @@ export async function updateProject(db: D1Database, id: number, i: ProjectInput)
       )
       .run();
   try {
-    await update(true, i.ownerUserId != null);
+    await update(true, i.ownerUserId !== undefined);
   } catch (e) {
     if (missingOwner(e)) await update(true, false);
     else if (missingKind(e)) await update(false, false);
