@@ -20,7 +20,11 @@ import { Csrf, DeleteButton, FieldRow, I18nInputs, Notice } from "../../views/ad
 import { adminPage, back, formOf, requireMember } from "./auth";
 
 export const my = new Hono<AppEnv>();
-my.use("*", requireMember);
+// Scoped to "/my" and "/my/*", not "*": a bare "*" here gets merged by admin.route("/", my) into
+// the PARENT admin app's own route table as a global middleware, blocking every /admin/* request
+// (including the dashboard) for every non-member account — not just this router's own routes.
+my.use("/my", requireMember);
+my.use("/my/*", requireMember);
 
 const SERVICE_DEF = RESOURCES.find((r) => r.key === "services")!;
 const idParam = (c: Context<AppEnv>, name = "id") => int(c.req.param(name), 1, Number.MAX_SAFE_INTEGER, 0);
