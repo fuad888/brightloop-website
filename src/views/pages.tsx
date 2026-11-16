@@ -377,15 +377,19 @@ function MemberServices({ lang, services }: { lang: Lang; services: Service[] })
  * a member with nothing further to show gets a plain, non-interactive card.
  */
 export function TeamPage(
-  { lang, team, projectsByMember, servicesByMember }:
-  { lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]>; servicesByMember: Map<number, Service[]> },
+  { lang, team, projectsByMember, servicesByMember, h1, intro, cta }:
+  {
+    lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]>; servicesByMember: Map<number, Service[]>;
+    /** Admin-editable (via /admin/about), already resolved with the team.* i18n strings as fallback. */
+    h1: string; intro: string; cta: string;
+  },
 ) {
   const few = team.length <= 2;
   const hasDetail = (m: TeamMember, n: number, svc: number) =>
     n > 0 || svc > 0 || !!tr(m, "bio", lang) || !!tr(m, "project_note", lang) || !!m.contact_email;
   return (
     <main id="top">
-      <PageHero title={t(lang, "team.h1")} sub={t(lang, "team.intro")} />
+      <PageHero title={h1} sub={intro} />
       <section class="about-page">
         <div class="container about-inner">
           <div class={few ? "team-grid team-grid--few" : "team-grid"}>
@@ -455,7 +459,7 @@ export function TeamPage(
             );
           })}
 
-          <p class="about-cta reveal">{t(lang, "team.cta")}</p>
+          <p class="about-cta reveal">{cta}</p>
           <p class="reveal"><a href={`/${lang}/contact`} class="btn btn-primary">{t(lang, "nav.cta")}</a></p>
         </div>
       </section>

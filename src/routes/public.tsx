@@ -6,7 +6,7 @@ import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
 import { loadContent, quickItems, type Content, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
-import { resolveAbout } from "../models/about";
+import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
 import type { TeamMember } from "../models/team";
@@ -212,12 +212,20 @@ page("/about", async (c, lang) => {
   for (const s of content.services) {
     if (s.owner_user_id != null && servicesByMember.has(s.owner_user_id)) servicesByMember.get(s.owner_user_id)!.push(s);
   }
+  // h1/intro/pageCta/metaDescription are editable again via /admin/about (update_about), falling
+  // back to the current team.* i18n strings — NOT the old single-founder ABOUT[] copy, which
+  // doesn't match this page's team-grid layout. The <title> tag deliberately stays on the separate,
+  // SEO-authored team.metaTitle string regardless of what h1 is set to (see team.metaTitle).
+  const h1 = pickAboutField(content.about, "h1", lang, t(lang, "team.h1"));
+  const intro = pickAboutField(content.about, "intro", lang, t(lang, "team.intro"));
+  const pageCta = pickAboutField(content.about, "page_cta", lang, t(lang, "team.cta"));
+  const metaDescription = pickAboutField(content.about, "meta_description", lang, t(lang, "team.intro"));
   // Thin-content guard (SEO review): only a member with an actual bio gets a Person node.
   const jsonLd = team.filter((m) => tr(m, "bio", lang)).map((m) => personSchema(c, m, lang));
   return render(
     c, lang, content,
-    { path: "/about", title: siteTitle(lang, t(lang, "team.metaTitle")), description: t(lang, "team.intro"), nav: "about", scripts: ["/assets/about.js?v=20261113b"], jsonLd },
-    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} servicesByMember={servicesByMember} />,
+    { path: "/about", title: siteTitle(lang, t(lang, "team.metaTitle")), description: metaDescription, nav: "about", scripts: ["/assets/about.js?v=20261113b"], jsonLd },
+    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} servicesByMember={servicesByMember} h1={h1} intro={intro} cta={pageCta} />,
   );
 });
 

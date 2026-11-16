@@ -77,6 +77,22 @@ export interface AboutResolved extends AboutCopy {
   meta: string;
 }
 
+/**
+ * Reads one about_content field for a language, DB value first then the EN column, falling back
+ * to `fallback` only when both are empty. Unlike resolveAbout (whose own fallback is the old
+ * single-founder ABOUT[] copy, used for the homepage teaser), callers on the Team page want their
+ * OWN fallback — the current i18n team.* strings — since the old narrative text doesn't match the
+ * page it would now show on.
+ */
+export function pickAboutField(row: AboutRow | null, field: string, lang: Lang, fallback: string): string {
+  if (!row) return fallback;
+  const v = row[`${field}_${lang}`];
+  if (typeof v === "string" && v.trim() !== "") return v;
+  const en = row[`${field}_en`];
+  if (typeof en === "string" && en.trim() !== "") return en;
+  return fallback;
+}
+
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
 /** Copy for one language. Empty fields fall back to English in the row, then to the built-in texts. */
