@@ -320,23 +320,35 @@ function TeamAvatar({ m }: { m: TeamMember }) {
   );
 }
 
-/** One personal-project card + its modal — the exact pattern shipped for the founder, reused per member. */
-function MemberProjects({ lang, projects }: { lang: Lang; projects: Project[] }) {
+/** A member's project cards, shown inside their profile modal. The cards' own detail modals are
+ * rendered separately by ProjectModals, as siblings of the member modals rather than nested inside
+ * one — nesting them inside the member's .pmodal broke opening a project's modal from within an
+ * already-open member modal, since about.js's hide() hides a modal's whole subtree before the new
+ * modal is shown, so the nested project modal stayed hidden under its now-hidden parent. */
+function MemberProjectCards({ lang, projects }: { lang: Lang; projects: Project[] }) {
   const coverAlt = (p: Project) => tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang);
   if (!projects.length) return null;
   return (
+    <div class="pcard-grid">
+      {projects.map((p) => (
+        <article class="pcard reveal">
+          <div class="pcard-img">
+            {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p)} loading="lazy" decoding="async" /> : null}
+          </div>
+          <h3>{tr(p, "title", lang)}</h3>
+          <button type="button" class="pcard-btn" data-modal={`pm-${p.id}`} aria-haspopup="dialog">{t(lang, "about.details")}</button>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+/** The project detail modals themselves — see the note on MemberProjectCards for why these must
+ * live outside any member .pmodal rather than nested inside it. */
+function ProjectModals({ lang, projects }: { lang: Lang; projects: Project[] }) {
+  const coverAlt = (p: Project) => tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang);
+  return (
     <>
-      <div class="pcard-grid">
-        {projects.map((p) => (
-          <article class="pcard reveal">
-            <div class="pcard-img">
-              {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p)} loading="lazy" decoding="async" /> : null}
-            </div>
-            <h3>{tr(p, "title", lang)}</h3>
-            <button type="button" class="pcard-btn" data-modal={`pm-${p.id}`} aria-haspopup="dialog">{t(lang, "about.details")}</button>
-          </article>
-        ))}
-      </div>
       {projects.map((p) => (
         <div class="pmodal" id={`pm-${p.id}`} hidden>
           <div class="pmodal-overlay" data-close></div>
@@ -447,7 +459,7 @@ export function TeamPage(
                     {tr(m, "project_note", lang) ? <p class="about-built-intro reveal">{tr(m, "project_note", lang)}</p> : null}
                     {projects.length ? <>
                       <p class="pmodal-subhead reveal">{t(lang, "team.projectsHeading")}</p>
-                      <MemberProjects lang={lang} projects={projects} />
+                      <MemberProjectCards lang={lang} projects={projects} />
                     </> : null}
                     {m.contact_email && isEmail(m.contact_email) ? <>
                       <p class="pmodal-subhead reveal">{t(lang, "team.contactHeading")}</p>
@@ -458,6 +470,8 @@ export function TeamPage(
               </div>
             );
           })}
+
+          {team.map((m) => <ProjectModals lang={lang} projects={projectsByMember.get(m.user_id) ?? []} />)}
 
           <p class="about-cta reveal">{cta}</p>
           <p class="reveal"><a href={`/${lang}/contact`} class="btn btn-primary">{t(lang, "nav.cta")}</a></p>

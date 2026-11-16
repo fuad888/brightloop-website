@@ -198,7 +198,14 @@ a.text-link { display: inline-block; }
 
 /* Team Members grid (spec: team-grid-and-attribution-spec.md, 2026-11-16) */
 .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
-.team-grid--few { grid-template-columns: repeat(auto-fit, minmax(280px, 340px)); justify-content: center; }
+/* With only 1-2 members, the default card size reads as sparse leftover grid space on wide
+   screens — size this variant up so it looks like a deliberate feature, not a half-filled grid. */
+.team-grid--few { grid-template-columns: repeat(auto-fit, minmax(320px, 420px)); justify-content: center; gap: 32px; }
+.team-grid--few .team-card { padding: 32px; gap: 16px; }
+.team-grid--few .team-avatar { width: 120px; height: 120px; }
+.team-grid--few .team-avatar--initials span { font-size: 40px; }
+.team-grid--few .team-card h3 { font-size: 24px; }
+.team-grid--few .team-bio { font-size: 16px; -webkit-line-clamp: 4; }
 .team-card {
   display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: left;
   background: #111827; border: 1px solid #1E293B; border-radius: 16px; padding: 24px;
