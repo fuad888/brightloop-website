@@ -229,8 +229,7 @@ const az: Dict = {
   "team.servicesHeading": "Xidmətlər",
   "team.projectsHeading": "Layihələr",
   "team.contactHeading": "Əlaqə",
-  // TODO(seo): same as EN team.h1 for now — pending a tightened AZ title-tag string from Copywriter/SEO.
-  "team.metaTitle": "BrightLoop-un arxasındakı insanlar",
+  "team.metaTitle": "Komanda: Sayt, AI Chatbot & Avtomatlaşdırma",
   "team.cta": "Nəyə ehtiyacınız olduğunu əlaqə formu və ya WhatsApp düyməsi ilə yazın, sabit qiymət təklifi ilə cavab verəcəyik.",
 
   "why.title": "Sürətlə irəliləmək istəyən bizneslər üçün",
@@ -379,8 +378,7 @@ const de: Dict = {
   "team.servicesHeading": "Leistungen",
   "team.projectsHeading": "Projekte",
   "team.contactHeading": "Kontakt",
-  // TODO(seo): same as DE team.h1 for now — pending a tightened DE title-tag string from Copywriter/SEO.
-  "team.metaTitle": "Die Menschen hinter BrightLoop",
+  "team.metaTitle": "Team: Website, KI-Chatbot & Automatisierung",
   "team.cta": "Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button, was Sie brauchen, wir melden uns mit einem Festpreis-Angebot.",
 
   "why.title": "Für Unternehmen, die schnell vorankommen wollen",
