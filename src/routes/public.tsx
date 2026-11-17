@@ -6,6 +6,7 @@ import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
 import { loadContent, quickItems, type Content, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
+import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
@@ -14,7 +15,7 @@ import { Layout, orgId, type PageMeta } from "../views/layout";
 import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
 import {
   ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
-  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage,
+  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage, ComparePage,
 } from "../views/pages";
 import type { Child } from "hono/jsx";
 
@@ -187,6 +188,18 @@ page("/industries/:slug", async (c, lang) => {
   );
 });
 
+page("/compare/:slug", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  const slug = c.req.param("slug") ?? "";
+  if (!(COMPARE_SLUGS as readonly string[]).includes(slug)) return notFound(c, lang, content);
+  const copy = COMPARE[slug as CompareSlug][lang];
+  return render(
+    c, lang, content,
+    { path: `/compare/${slug}`, title: copy.h1, description: copy.meta, nav: "services" },
+    <ComparePage lang={lang} slug={slug as CompareSlug} aboutLive={aboutLive(c)} />,
+  );
+});
+
 // About/Founder page: hidden (404) until the ABOUT_LIVE var is "true".
 const aboutLive = (c: Context<AppEnv>) => c.env.ABOUT_LIVE === "true";
 
@@ -324,6 +337,7 @@ misc.get("/sitemap.xml", async (c) => {
   const paths = [
     "", "/services", ...content.services.map((s) => `/services/${s.slug}`), "/process", "/pricing",
     ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
+    ...COMPARE_SLUGS.map((s) => `/compare/${s}`),
     ...(aboutLive(c) ? ["/about"] : []),
     // The projects list is only listed once something is published (it is noindex while empty).
     ...(projects.length ? ["/projects"] : []), ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",

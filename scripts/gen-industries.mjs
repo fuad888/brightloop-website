@@ -20,7 +20,7 @@ for (const lang of LANGS) {
     const meta = field("Meta description");
     const bodyMatch = /\*\*Body:\*\*\n([\s\S]*?)\n\*\*Internal links:\*\*/.exec(sec);
     const body = bodyMatch[1].trim().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-    const links = [...field("Internal links").matchAll(/\[([^\]]+)\]\((\/services\/[a-z-]+)\)/g)].map((m) => ({ label: m[1], path: m[2] }));
+    const links = [...field("Internal links").matchAll(/\[([^\]]+)\]\((\/services\/[a-z-]+|\/pricing)\)/g)].map((m) => ({ label: m[1], path: m[2] }));
     const faq = [...sec.matchAll(/^\d\. \*\*[QSF]:\*\* (.+?) \*\*[AC]:\*\* (.+)$/gm)].map((m) => ({ q: m[1].trim(), a: m[2].trim() }));
     if (faq.length !== 3 || links.length < 1 || body.length < 1) throw new Error(`${lang}/${slug}: bad section`);
     for (const p of body) if (/[*[\]#]/.test(p)) throw new Error(`${lang}/${slug}: unexpected markdown in body: ${p.slice(0, 60)}`);

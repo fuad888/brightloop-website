@@ -1,0 +1,207 @@
+// "BrightLoop vs X" comparison pages, written once by the copywriter and rarely changed — static
+// content, like src/content/industries.ts, rather than an admin/MCP-editable DB table.
+import type { Lang } from "../i18n/strings";
+
+export const COMPARE_SLUGS = ["chatbot-com", "manychat", "web-agency-vs-freelancer"] as const;
+export type CompareSlug = (typeof COMPARE_SLUGS)[number];
+
+export interface CompareLink { label: string; path: string; }
+
+/** Rendered as one paragraph: a bold lead-in phrase followed by the rest of the sentence, plus an
+ * optional numbered list right after it (used once, for the "questions worth asking" list). */
+export interface CompareSection { lead: string; text?: string; list?: string[]; }
+
+export interface CompareCopy {
+  h1: string;
+  meta: string;
+  sections: CompareSection[];
+  cta: string;
+  links: CompareLink[];
+  footerNote: string;
+}
+
+const FOOTER_NOTE: Record<Lang, string> = {
+  en: "Product names belong to their owners. Plans and features change, so check each provider's website for current details.",
+  de: "Produktnamen gehören ihren jeweiligen Inhabern. Tarife und Funktionen ändern sich, bitte prüfen Sie die aktuellen Angaben auf der Website des jeweiligen Anbieters.",
+  az: "Məhsul adları sahiblərinə məxsusdur. Tarif və funksiyalar dəyişir, güncəl məlumat üçün hər təminatçının saytına baxın.",
+};
+
+export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
+  "chatbot-com": {
+    en: {
+      h1: "BrightLoop vs ChatBot.com: a done-for-you chatbot or a self-serve platform?",
+      meta: "ChatBot.com is a platform you set up yourself. BrightLoop builds and hands over your chatbot for a fixed price. See which fits your business.",
+      sections: [
+        { lead: "The short version.", text: "ChatBot.com is a self-serve chatbot platform: you sign up, build the bot's conversations yourself and keep maintaining it, usually on a recurring plan. BrightLoop is the opposite model: we build the bot for you, on your real prices, menu or FAQ, and hand it over as something you own, for a fixed price." },
+        { lead: "Who builds and maintains the bot.", text: "On a platform, that's you. You decide the flows, write the answers, test them and fix them when something changes. That works well if you enjoy it and have the time. With BrightLoop, we write and test the answers against the real questions your customers would ask, connect the bot to your website, WhatsApp or Instagram, and switch it on. You can update what it knows afterwards, such as a new price or new hours, without touching code." },
+        { lead: "How you pay.", text: "A platform is usually a subscription that continues as long as you use it. BrightLoop is a fixed-price project quoted in writing before we start. The bot also has a small usage cost based on how many messages it handles, which we estimate with you up front. Domain and hosting costs apply where relevant." },
+        { lead: "What happens with complicated questions.", text: "Our bots answer from your information and, when someone asks something they can't handle (a complaint, a custom quote, anything sensitive), say so and hand over to a person instead of making something up." },
+        { lead: "When ChatBot.com may be the better choice.", text: "If you want full control, enjoy configuring bots yourself, or need to test an idea cheaply before committing, a self-serve platform can be a good fit." },
+        { lead: "When BrightLoop may be the better choice.", text: "If you'd rather not spend your own time building and maintaining the bot, want it set up around your real business information, and prefer a fixed price over a subscription." },
+      ],
+      cta: "Send us your prices and FAQ and we'll tell you what a bot would look like for you, with a fixed quote. Use the contact form or the WhatsApp button.",
+      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "FAQ", path: "/faq" }],
+      footerNote: FOOTER_NOTE.en,
+    },
+    de: {
+      h1: "BrightLoop vs. ChatBot.com: fertig gebauter Chatbot oder Selbstbedienungs-Plattform?",
+      meta: "ChatBot.com ist eine Plattform zum Selbermachen. BrightLoop baut und übergibt Ihren Chatbot zum Festpreis. Sehen Sie, was zu Ihnen passt.",
+      sections: [
+        { lead: "Kurzfassung.", text: "ChatBot.com ist eine Selbstbedienungs-Plattform: Sie melden sich an, bauen die Gespräche selbst und pflegen den Bot weiter, meist im laufenden Tarif. BrightLoop ist das Gegenmodell: Wir bauen den Bot für Sie, auf Ihren echten Preisen, Ihrer Speisekarte oder FAQ, und übergeben ihn als etwas, das Ihnen gehört, zum Festpreis." },
+        { lead: "Wer den Bot baut und pflegt.", text: "Bei einer Plattform sind Sie das. Sie legen die Abläufe fest, schreiben die Antworten, testen sie und passen sie an, wenn sich etwas ändert. Das funktioniert gut, wenn Sie Spaß daran und Zeit haben. Bei BrightLoop schreiben und testen wir die Antworten an den echten Fragen Ihrer Kunden, verbinden den Bot mit Website, WhatsApp oder Instagram und schalten ihn scharf. Sein Wissen, etwa einen neuen Preis oder neue Öffnungszeiten, können Sie danach ohne Code ändern." },
+        { lead: "Wie Sie bezahlen.", text: "Eine Plattform ist meist ein Abo, das läuft, solange Sie sie nutzen. BrightLoop ist ein Festpreis-Projekt, schriftlich angeboten vor dem Start. Dazu kommt eine kleine Nutzungsgebühr nach Nachrichtenmenge, die wir vorab mit Ihnen abschätzen. Domain- und Hostingkosten fallen an, wo relevant." },
+        { lead: "Bei komplizierten Fragen.", text: "Unsere Bots antworten aus Ihren Informationen und sagen bei Beschwerden, individuellen Angeboten oder Heiklem, dass sie das nicht beantworten können, und übergeben an einen Menschen, statt etwas zu erfinden." },
+        { lead: "Wann ChatBot.com besser passen kann.", text: "Wenn Sie volle Kontrolle wollen, gern selbst konfigurieren oder eine Idee günstig testen möchten, kann eine Selbstbedienungs-Plattform passen." },
+        { lead: "Wann BrightLoop besser passen kann.", text: "Wenn Sie Ihre Zeit nicht in Bau und Pflege des Bots stecken wollen, ihn auf Ihren echten Geschäftsinformationen aufgebaut haben möchten und einen Festpreis dem Abo vorziehen." },
+      ],
+      cta: "Schicken Sie uns Ihre Preise und FAQ, und wir sagen Ihnen, wie ein Bot für Sie aussähe, mit Festpreis-Angebot. Über das Kontaktformular oder den WhatsApp-Button.",
+      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "FAQ", path: "/faq" }],
+      footerNote: FOOTER_NOTE.de,
+    },
+    az: {
+      h1: "BrightLoop və ChatBot.com: sizin üçün qurulan chatbot, yoxsa özünüz qurduğunuz platforma?",
+      meta: "ChatBot.com özünüz qurduğunuz platformadır. BrightLoop chatbotunuzu sabit qiymətlə qurub təhvil verir. Hansının uyğun olduğuna baxın.",
+      sections: [
+        { lead: "Qısa cavab.", text: "ChatBot.com özünəxidmət chatbot platformasıdır: qeydiyyatdan keçir, söhbətləri özünüz qurur və botu özünüz saxlayırsınız, adətən təkrarlanan tarif ilə. BrightLoop əks modeldir: botu sizin üçün real qiymət, menyu və ya FAQ-ınız əsasında qurub, sizə məxsus olacaq şəkildə, sabit qiymətlə təhvil veririk." },
+        { lead: "Botu kim qurur və saxlayır.", text: "Platformada bu sizsiniz. Axınları siz müəyyənləşdirir, cavabları yazır, test edir və nəsə dəyişəndə düzəldirsiniz. Bu, bunu sevirsinizsə və vaxtınız varsa yaxşı işləyir. BrightLoop-da cavabları müştərilərinizin verə biləcəyi real suallar üzərində biz yazıb test edirik, botu saytınıza, WhatsApp və ya Instagram-a qoşub işə salırıq. Sonradan yeni qiymət və ya yeni iş saatı kimi biliyini kodsuz yeniləyə bilərsiniz." },
+        { lead: "Necə ödəyirsiniz.", text: "Platforma adətən istifadə etdiyiniz müddətcə davam edən abunəlikdir. BrightLoop başlamazdan əvvəl yazılı qiymətləndirilən sabit qiymətli layihədir. Botun mesaj sayına görə kiçik istifadə haqqı da var, bunu əvvəlcədən sizinlə hesablayırıq. Domen və hosting xərcləri lazım olan yerdə tətbiq olunur." },
+        { lead: "Mürəkkəb suallarda.", text: "Botlarımız sizin məlumatınızdan cavab verir; şikayət, fərdi təklif və ya həssas sual gələndə cavablaya bilmədiyini deyir və uydurmaq əvəzinə insana ötürür." },
+        { lead: "ChatBot.com nə vaxt daha yaxşı seçim ola bilər.", text: "Tam nəzarət istəyirsinizsə, botları özünüz konfiqurasiya etməyi sevirsinizsə və ya ideyanı ucuz sınamaq istəyirsinizsə, özünəxidmət platforma uyğun ola bilər." },
+        { lead: "BrightLoop nə vaxt daha yaxşı seçim ola bilər.", text: "Vaxtınızı botu qurmağa və saxlamağa sərf etmək istəmirsinizsə, onun real biznes məlumatınız əsasında qurulmasını və abunəlik yerinə sabit qiyməti üstün tutursunuzsa." },
+      ],
+      cta: "Qiymətlərinizi və FAQ-ınızı göndərin, sizin üçün botun necə görünəcəyini sabit qiymət təklifi ilə deyək. Əlaqə formu və ya WhatsApp düyməsi ilə.",
+      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "FAQ", path: "/faq" }],
+      footerNote: FOOTER_NOTE.az,
+    },
+  },
+  manychat: {
+    en: {
+      h1: "BrightLoop vs ManyChat: built for you or built by you?",
+      meta: "ManyChat is a tool for building chat automation yourself. BrightLoop builds your chatbot for you at a fixed price. Compare the two approaches.",
+      sections: [
+        { lead: "The short version.", text: "ManyChat is a self-serve tool for building chat automation, popular for social messaging. You build the flows and manage them yourself. BrightLoop builds the chatbot for you, trained on your real prices, menu or FAQ, and hands it over for a fixed price." },
+        { lead: "Where the bot lives.", text: "Our chatbots run on your website, on WhatsApp and on Instagram DMs, all answering from the same source so a customer gets the same answer whichever way they reach you." },
+        { lead: "Setup.", text: "With a self-serve tool you start from a blank canvas and templates. With BrightLoop, setup takes about a week for a typical bot: we take your actual prices, menu or service list, test the answers on real questions, connect your channels and switch it on." },
+        { lead: "Handover and ownership.", text: "We hand the bot over as something you own, for a fixed price instead of a recurring subscription. A usage fee based on message volume applies to AI chatbots, estimated with you before we start." },
+        { lead: "Leads and bookings.", text: "Every lead or booking the bot collects is logged, not left in a DM thread you'll scroll past." },
+        { lead: "When ManyChat may be the better choice.", text: "If you want to build and tweak your own flows and have the time to maintain them, a self-serve tool gives you hands-on control." },
+        { lead: "When BrightLoop may be the better choice.", text: "If you'd rather hand the building to someone else, want the bot grounded in your real business information, and want a fixed price." },
+      ],
+      cta: "Tell us where your customers message you most (website, WhatsApp or Instagram) and what they ask. We'll reply with a fixed quote.",
+      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "Business Automation", path: "/services/automation" }],
+      footerNote: FOOTER_NOTE.en,
+    },
+    de: {
+      h1: "BrightLoop vs. ManyChat: für Sie gebaut oder von Ihnen gebaut?",
+      meta: "ManyChat ist ein Werkzeug, um Chat-Automatisierung selbst zu bauen. BrightLoop baut Ihren Chatbot zum Festpreis für Sie. Beide Ansätze im Vergleich.",
+      sections: [
+        { lead: "Kurzfassung.", text: "ManyChat ist ein Selbstbedienungs-Werkzeug für Chat-Automatisierung, beliebt für Social-Messaging. Sie bauen und verwalten die Abläufe selbst. BrightLoop baut den Chatbot für Sie, trainiert auf Ihren echten Preisen, Ihrer Speisekarte oder FAQ, und übergibt ihn zum Festpreis." },
+        { lead: "Wo der Bot läuft.", text: "Unsere Chatbots laufen auf Ihrer Website, in WhatsApp und in Instagram-DMs, alle aus derselben Quelle, sodass Kunden auf jedem Weg dieselbe Antwort bekommen." },
+        { lead: "Einrichtung.", text: "Bei einem Selbstbedienungs-Werkzeug starten Sie mit leerer Fläche und Vorlagen. Bei BrightLoop dauert die Einrichtung eines typischen Bots etwa eine Woche: Wir nehmen Ihre tatsächlichen Preise, Speisekarte oder Leistungsliste, testen die Antworten an echten Fragen, verbinden Ihre Kanäle und schalten ihn scharf." },
+        { lead: "Übergabe und Eigentum.", text: "Wir übergeben den Bot als etwas, das Ihnen gehört, zum Festpreis statt im laufenden Abo. Für KI-Chatbots fällt eine Nutzungsgebühr nach Nachrichtenmenge an, die wir vor dem Start abschätzen." },
+        { lead: "Leads und Buchungen.", text: "Jeder Lead und jede Buchung, die der Bot sammelt, wird protokolliert, statt in einem DM-Verlauf zu verschwinden." },
+        { lead: "Wann ManyChat besser passen kann.", text: "Wenn Sie Abläufe selbst bauen und anpassen wollen und Zeit zur Pflege haben, gibt Ihnen ein Selbstbedienungs-Werkzeug direkte Kontrolle." },
+        { lead: "Wann BrightLoop besser passen kann.", text: "Wenn Sie das Bauen abgeben möchten, den Bot auf Ihren echten Geschäftsinformationen aufbauen lassen wollen und einen Festpreis bevorzugen." },
+      ],
+      cta: "Sagen Sie uns, wo Ihre Kunden Sie am häufigsten anschreiben (Website, WhatsApp oder Instagram) und was sie fragen. Wir melden uns mit einem Festpreis-Angebot.",
+      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "Geschäftsautomatisierung", path: "/services/automation" }],
+      footerNote: FOOTER_NOTE.de,
+    },
+    az: {
+      h1: "BrightLoop və ManyChat: sizin üçün qurulan, yoxsa sizin qurduğunuz?",
+      meta: "ManyChat çat avtomatlaşdırmasını özünüz qurduğunuz alətdir. BrightLoop chatbotunuzu sizin üçün sabit qiymətlə qurur. İki yanaşmanı müqayisə edin.",
+      sections: [
+        { lead: "Qısa cavab.", text: "ManyChat çat avtomatlaşdırması qurmaq üçün özünəxidmət alətdir, sosial mesajlaşmada populyardır. Axınları özünüz qurur və idarə edirsiniz. BrightLoop chatbotu sizin üçün, real qiymət, menyu və ya FAQ-ınız əsasında qurur və sabit qiymətlə təhvil verir." },
+        { lead: "Bot harada işləyir.", text: "Chatbotlarımız saytınızda, WhatsApp-da və Instagram DM-də işləyir, hamısı eyni mənbədən cavab verir, müştəri hansı kanaldan yazsa eyni cavabı alır." },
+        { lead: "Qurulma.", text: "Özünəxidmət alətdə boş səhifə və şablonlarla başlayırsınız. BrightLoop-da tipik botun qurulması təxminən bir həftə çəkir: real qiymət, menyu və ya xidmət siyahınızı götürür, cavabları real suallarda test edir, kanallarınıza qoşur və işə salırıq." },
+        { lead: "Təhvil və mülkiyyət.", text: "Botu sizə məxsus olacaq şəkildə, aylıq abunəlik yox, sabit qiymətlə təhvil veririk. AI chatbotlar üçün mesaj həcminə görə istifadə haqqı var, başlamazdan əvvəl sizinlə hesablayırıq." },
+        { lead: "Müraciət və rezervasiyalar.", text: "Botun topladığı hər müraciət və ya rezervasiya qeydə alınır, baxmadığınız DM yazışmasında itmir." },
+        { lead: "ManyChat nə vaxt daha yaxşı seçim ola bilər.", text: "Axınları özünüz qurub dəyişmək istəyirsinizsə və saxlamağa vaxtınız varsa, özünəxidmət alət sizə birbaşa nəzarət verir." },
+        { lead: "BrightLoop nə vaxt daha yaxşı seçim ola bilər.", text: "Qurmağı başqasına verməyi, botun real biznes məlumatınıza əsaslanmasını və sabit qiyməti istəyirsinizsə." },
+      ],
+      cta: "Müştərilərinizin sizə ən çox harada yazdığını (sayt, WhatsApp və ya Instagram) və nə soruşduqlarını deyin. Sabit qiymət təklifi ilə cavab verək.",
+      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "Biznes avtomatlaşdırması", path: "/services/automation" }],
+      footerNote: FOOTER_NOTE.az,
+    },
+  },
+  "web-agency-vs-freelancer": {
+    en: {
+      h1: "Web agency or freelancer? How to choose, and where BrightLoop fits",
+      meta: "Agency or freelancer for your website? What to compare, plus how BrightLoop's small team with a named person per project works.",
+      sections: [
+        { lead: "There's no single right answer.", text: "Both can build you a good website. The difference is usually in who you deal with, how the work is organised and how predictable the price is." },
+        { lead: "A freelancer", text: "is typically one person. You deal with them directly, which is simple and personal. The trade-off to check: what happens if they're ill, busy or unavailable, and whether they cover design, development, SEO and the chatbot or automation side, or only part of it." },
+        { lead: "A large agency", text: "usually brings more people and defined processes. The trade-off to check: whether you talk to the person who actually builds your project or to an account manager, and whether the scope and price are fixed or billed by the hour." },
+        { lead: "Where BrightLoop sits.", text: "We're a small team, and every project has a named person behind it, so you talk to the person building your project. You get a fixed quote in writing before any work starts, no hourly surprises. We cover websites, AI chatbots and business automation in one place, so they work together." },
+        {
+          lead: "Questions worth asking anyone you consider:",
+          list: [
+            "Who exactly will build my project, and can I talk to them directly?",
+            "Is the price fixed, in writing, before work starts?",
+            "Who owns the website, the code and the domain at the end?",
+            "How many rounds of revisions are included?",
+            "What happens after launch: is there a support window?",
+            "What do you need from me, and how long will it take?",
+          ],
+        },
+        { lead: "Our answers:", text: "a named person; fixed quote; you own it all after final payment; two rounds of revisions at each stage; a support window with every plan; your logo, business information and photos, and most websites launch in 1–2 weeks, chatbots and automations in 1–3." },
+        { lead: "When a freelancer or a bigger agency may fit better.", text: "If you need a very large team for a big, ongoing programme, or you already have a trusted individual, that can be the right call." },
+      ],
+      cta: "Tell us what you need. We'll reply within 24 hours with a fixed quote.",
+      links: [{ label: "Web Development", path: "/services/web-development" }, { label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Business Automation", path: "/services/automation" }, { label: "Our process", path: "/process" }],
+      footerNote: FOOTER_NOTE.en,
+    },
+    de: {
+      h1: "Webagentur oder Freelancer? So entscheiden Sie, und wo BrightLoop steht",
+      meta: "Agentur oder Freelancer für Ihre Website? Was Sie vergleichen sollten, und wie ein kleines Team mit namentlich genannter Person pro Projekt arbeitet.",
+      sections: [
+        { lead: "Es gibt keine einzige richtige Antwort.", text: "Beide können Ihnen eine gute Website bauen. Der Unterschied liegt meist darin, mit wem Sie sprechen, wie die Arbeit organisiert ist und wie planbar der Preis ist." },
+        { lead: "Ein Freelancer", text: "ist in der Regel eine Person. Sie sprechen direkt mit ihr, das ist einfach und persönlich. Zu prüfen: Was passiert bei Krankheit oder wenn die Person ausgelastet ist, und deckt sie Design, Entwicklung, SEO sowie Chatbot und Automatisierung ab oder nur einen Teil?" },
+        { lead: "Eine große Agentur", text: "bringt meist mehr Menschen und definierte Prozesse mit. Zu prüfen: Sprechen Sie mit der Person, die Ihr Projekt tatsächlich baut, oder mit einem Account-Manager, und ist der Umfang fest oder wird nach Stunden abgerechnet?" },
+        { lead: "Wo BrightLoop steht.", text: "Wir sind ein kleines Team, und hinter jedem Projekt steht eine namentlich genannte Person, sodass Sie mit der Person sprechen, die Ihr Projekt baut. Sie erhalten vor Arbeitsbeginn ein schriftliches Festpreis-Angebot, keine Überraschungen nach Stunden. Wir decken Websites, KI-Chatbots und Geschäftsautomatisierung an einem Ort ab, damit sie zusammenarbeiten." },
+        {
+          lead: "Fragen, die Sie jedem stellen sollten:",
+          list: [
+            "Wer genau baut mein Projekt, und kann ich direkt mit der Person sprechen?",
+            "Ist der Preis vor Arbeitsbeginn schriftlich festgelegt?",
+            "Wem gehören Website, Code und Domain am Ende?",
+            "Wie viele Korrekturrunden sind enthalten?",
+            "Was passiert nach dem Launch: gibt es einen Supportzeitraum?",
+            "Was brauchen Sie von mir, und wie lange dauert es?",
+          ],
+        },
+        { lead: "Unsere Antworten:", text: "eine namentlich genannte Person; Festpreis-Angebot; Ihnen gehört alles nach der Schlusszahlung; zwei Korrekturrunden pro Phase; ein Supportzeitraum in jedem Paket; Ihr Logo, Geschäftsinformationen und Fotos, und die meisten Websites gehen in 1–2 Wochen live, Chatbots und Automatisierungen in 1–3." },
+        { lead: "Wann ein Freelancer oder eine größere Agentur besser passen kann.", text: "Wenn Sie ein sehr großes Team für ein umfangreiches, laufendes Programm brauchen oder bereits eine vertraute Einzelperson haben, kann das die richtige Wahl sein." },
+      ],
+      cta: "Sagen Sie uns, was Sie brauchen. Wir antworten innerhalb von 24 Stunden mit einem Festpreis-Angebot.",
+      links: [{ label: "Webentwicklung", path: "/services/web-development" }, { label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Geschäftsautomatisierung", path: "/services/automation" }, { label: "Unser Ablauf", path: "/process" }],
+      footerNote: FOOTER_NOTE.de,
+    },
+    az: {
+      h1: "Veb agentlik, yoxsa freelancer? Necə seçmək və BrightLoop harada dayanır",
+      meta: "Saytınız üçün agentlik, yoxsa freelancer? Nəyi müqayisə etməli və hər layihənin arxasında adı olan insan dayanan kiçik komanda necə işləyir.",
+      sections: [
+        { lead: "Tək düzgün cavab yoxdur.", text: "Hər ikisi yaxşı sayt qura bilər. Fərq adətən kiminlə danışdığınızda, işin necə təşkil olunduğunda və qiymətin nə qədər proqnozlaşdırıla bildiyindədir." },
+        { lead: "Freelancer", text: "adətən bir nəfərdir. Onunla birbaşa danışırsınız, bu sadə və şəxsidir. Yoxlanmalı: xəstələnsə və ya məşğul olsa nə olur, dizayn, development, SEO və chatbot ya avtomatlaşdırmanı örtürmü, yoxsa yalnız bir hissəsini." },
+        { lead: "Böyük agentlik", text: "adətən daha çox insan və müəyyən proseslər gətirir. Yoxlanmalı: layihənizi həqiqətən quran adamla, yoxsa akkaunt menecerlə danışırsınız, həcm və qiymət sabitdir, yoxsa saatla hesablanır." },
+        { lead: "BrightLoop harada dayanır.", text: "Biz kiçik komandayıq, hər layihənin arxasında adı olan bir nəfər dayanır, yəni layihənizi quran insanla danışırsınız. İş başlamazdan əvvəl yazılı sabit qiymət təklifi alırsınız, saatlıq sürprizlər yoxdur. Saytı, AI chatbotu və biznes avtomatlaşdırmasını bir yerdə edirik ki, bir-biri ilə işləsin." },
+        {
+          lead: "Hər kəsdən soruşmağa dəyər suallar:",
+          list: [
+            "Layihəmi dəqiq kim quracaq və onunla birbaşa danışa bilərəm?",
+            "Qiymət iş başlamazdan əvvəl yazılı sabitdir?",
+            "Sonda sayt, kod və domen kimə məxsusdur?",
+            "Neçə düzəliş raundu daxildir?",
+            "Buraxılışdan sonra nə olur: dəstək müddəti varmı?",
+            "Məndən nə lazımdır və nə qədər çəkir?",
+          ],
+        },
+        { lead: "Bizim cavablarımız:", text: "adı olan bir nəfər; sabit qiymət təklifi; son ödənişdən sonra hər şey sizindir; hər mərhələdə iki düzəliş raundu; hər paketdə dəstək müddəti; loqonuz, biznes məlumatınız və şəkilləriniz, əksər saytlar 1–2 həftəyə, chatbot və avtomatlaşdırmalar 1–3 həftəyə hazır olur." },
+        { lead: "Freelancer və ya böyük agentlik nə vaxt daha uyğun ola bilər.", text: "Böyük və davamlı proqram üçün çox böyük komanda lazımdırsa və ya artıq etibar etdiyiniz bir nəfər varsa, bu düzgün seçim ola bilər." },
+      ],
+      cta: "Nəyə ehtiyacınız olduğunu deyin. 24 saat ərzində sabit qiymət təklifi ilə cavab veririk.",
+      links: [{ label: "Veb saytların hazırlanması", path: "/services/web-development" }, { label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Biznes avtomatlaşdırması", path: "/services/automation" }, { label: "Prosesimiz", path: "/process" }],
+      footerNote: FOOTER_NOTE.az,
+    },
+  },
+};

@@ -7,6 +7,8 @@ import { priceText, serviceOptions, type Content, type Faq, type Price, type Ser
 import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import type { AboutCopy } from "../content/about";
+import { PRICING_DETAILS, PRICING_FAQ, PRICING_INTRO, PRICING_LABELS, type PriceSlug } from "../content/pricing-extra";
+import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/process-extra";
 
 // Short industry names reuse the approved band labels from the home page.
 const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
@@ -244,11 +246,31 @@ function ProcessStepper({ lang }: { lang: Lang }) {
   );
 }
 
-export function Process({ lang, withTitle = true, home = false }: { lang: Lang; withTitle?: boolean; home?: boolean }) {
+/** The detailed what-happens/receive/need/time breakdown below the compact step grid, shown only
+ * on the full /process page (full=true). Static copy, see content/process-extra.ts. */
+function ProcessDetails({ lang }: { lang: Lang }) {
+  const labels = PROCESS_LABELS[lang];
+  return (
+    <div class="process-details">
+      {PROCESS_DETAILS[lang].map((d, i) => (
+        <article class="glass-card process-detail-card reveal">
+          <h3>{t(lang, `process.${i + 1}.t`)}</h3>
+          <p><strong>{labels.happens}</strong> {d.happens}</p>
+          <p><strong>{labels.receive}</strong> {d.receive}</p>
+          <p><strong>{labels.need}</strong> {d.need}</p>
+          {d.time ? <p><strong>{labels.time}</strong> {d.time}</p> : null}
+        </article>
+      ))}
+    </div>
+  );
+}
+
+export function Process({ lang, withTitle = true, home = false, full = false }: { lang: Lang; withTitle?: boolean; home?: boolean; full?: boolean }) {
   return (
     <section class="process" id="process">
       <div class="container">
         {withTitle ? <h2 class="section-title reveal">{t(lang, "process.title")}</h2> : null}
+        {full ? <p class="section-sub reveal">{PROCESS_INTRO[lang]}</p> : null}
         {home ? <ProcessStepper lang={lang} /> : (
           <ol class="tilted-grid steps">
             {[1, 2, 3, 4].map((i) => (
@@ -260,6 +282,7 @@ export function Process({ lang, withTitle = true, home = false }: { lang: Lang; 
             ))}
           </ol>
         )}
+        {full ? <ProcessDetails lang={lang} /> : null}
       </div>
     </section>
   );
@@ -305,7 +328,33 @@ function PricingPills({ lang, prices }: { lang: Lang; prices: Price[] }) {
   );
 }
 
-export function Pricing({ lang, prices, onHome, withTitle = true }: { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean }) {
+/** The full tier detail block below the price grid, shown only on the full /pricing page (full=true):
+ * who each plan is for, what's (not) included beyond the feature bullets, and separate costs. Static
+ * copy keyed by the price slug (see content/pricing-extra.ts), so an unrecognized/custom slug just
+ * renders without this extra block rather than erroring. */
+function PricingDetails({ lang, prices }: { lang: Lang; prices: Price[] }) {
+  const labels = PRICING_LABELS[lang];
+  return (
+    <div class="pricing-details">
+      {prices.map((p) => {
+        const d = PRICING_DETAILS[p.slug as PriceSlug]?.[lang];
+        if (!d) return null;
+        return (
+          <article class="glass-card pricing-detail-card reveal">
+            <h3>{tr(p, "name", lang)}</h3>
+            <p><strong>{labels.whoFor}</strong> {d.whoFor}</p>
+            <p>{labels.included}</p>
+            <ul class="check-list">{d.included.map((i) => <li>{i}</li>)}</ul>
+            {d.notIncluded ? <p><strong>{labels.notIncluded}</strong> {d.notIncluded}</p> : null}
+            <p><strong>{d.footLabel}</strong> {d.footText}</p>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Pricing({ lang, prices, onHome, withTitle = true, full = false }: { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean; full?: boolean }) {
   const fi = prices.findIndex((p) => p.featured);
   return (
     <section class="pricing" id="pricing">
@@ -316,6 +365,7 @@ export function Pricing({ lang, prices, onHome, withTitle = true }: { lang: Lang
             <p class="section-sub reveal">{t(lang, "pricing.sub")}</p>
           </>
         ) : null}
+        {full ? <p class="section-sub reveal">{PRICING_INTRO[lang]}</p> : null}
         {onHome ? <PricingPills lang={lang} prices={prices} /> : (
           <div class="price-grid">
             {prices.map((p, i) => (
@@ -323,6 +373,7 @@ export function Pricing({ lang, prices, onHome, withTitle = true }: { lang: Lang
             ))}
           </div>
         )}
+        {full ? <PricingDetails lang={lang} prices={prices} /> : null}
       </div>
     </section>
   );
@@ -363,6 +414,27 @@ export function FaqSection({ lang, faqs, withTitle = true, home = false }: { lan
             ))}
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+/** A small, separate FAQ for the full /pricing page — 3 pricing-specific questions, distinct from
+ * the 13 general ones on /faq (static copy, see content/pricing-extra.ts). */
+export function PricingFaq({ lang }: { lang: Lang }) {
+  const items = PRICING_FAQ[lang];
+  return (
+    <section class="faq" id="pricing-faq">
+      <div class="container faq-inner">
+        <h2 class="section-title reveal">{t(lang, "pricing.faqTitle")}</h2>
+        <div class="faq-list">
+          {items.map((f) => (
+            <details class="glass-card faq-item reveal">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -448,6 +520,48 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
 
 export function Paragraphs({ text }: { text: string }) {
   return <>{paragraphs(text).map((p) => <p>{p}</p>)}</>;
+}
+
+// Homepage A5 teaser: chatbot platforms vs. BrightLoop's done-for-you model, linking to the
+// /compare/* pages. Static per-language copy, like the compare pages themselves.
+const DIFFERENT_PARAGRAPH: Record<Lang, string> = {
+  en: "Chatbot platforms give you a tool and a monthly bill, and you build and maintain the bot yourself. We build it for you, on your real prices, menu or FAQ, and hand it over as something you own, for a fixed price.",
+  de: "Chatbot-Plattformen geben Ihnen ein Werkzeug und eine monatliche Rechnung, den Bot bauen und pflegen Sie selbst. Wir bauen ihn für Sie, auf Ihren echten Preisen, Ihrer Speisekarte oder FAQ, und übergeben ihn als etwas, das Ihnen gehört, zum Festpreis.",
+  az: "Chatbot platformaları sizə alət və aylıq hesab verir, botu özünüz qurub saxlayırsınız. Biz botu sizin üçün real qiymət, menyu və ya FAQ-ınız əsasında qurub, sizə məxsus olacaq şəkildə, sabit qiymətlə təhvil veririk.",
+};
+
+const DIFFERENT_LINKS: Record<Lang, { label: string; path: string }[]> = {
+  en: [
+    { label: "BrightLoop vs ChatBot.com →", path: "/compare/chatbot-com" },
+    { label: "BrightLoop vs ManyChat →", path: "/compare/manychat" },
+    { label: "Web agency or freelancer? →", path: "/compare/web-agency-vs-freelancer" },
+  ],
+  de: [
+    { label: "BrightLoop vs. ChatBot.com →", path: "/compare/chatbot-com" },
+    { label: "BrightLoop vs. ManyChat →", path: "/compare/manychat" },
+    { label: "Agentur oder Freelancer? →", path: "/compare/web-agency-vs-freelancer" },
+  ],
+  az: [
+    { label: "BrightLoop və ChatBot.com →", path: "/compare/chatbot-com" },
+    { label: "BrightLoop və ManyChat →", path: "/compare/manychat" },
+    { label: "Veb agentlik, yoxsa freelancer? →", path: "/compare/web-agency-vs-freelancer" },
+  ],
+};
+
+export function DifferentTeaser({ lang }: { lang: Lang }) {
+  return (
+    <section class="different-teaser">
+      <div class="container">
+        <h2 class="section-title reveal">{t(lang, "different.title")}</h2>
+        <div class="glass-card different-card reveal">
+          <p>{DIFFERENT_PARAGRAPH[lang]}</p>
+          <ul class="related-list">
+            {DIFFERENT_LINKS[lang].map((l) => <li><a href={`/${lang}${l.path}`} class="text-link">{l.label}</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 /** Homepage teaser for the About page (rendered only when ABOUT_LIVE is "true"). */

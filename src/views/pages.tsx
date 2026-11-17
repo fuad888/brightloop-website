@@ -6,8 +6,10 @@ import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { focusTags } from "../models/team";
 import { isEmail, linesOf } from "../lib/validate";
-import { AboutTeaser, Band, Contact, Cta, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, Process, Services, Why, industriesForService, industryLabel } from "./sections";
+import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
+import { COMPARE, type CompareSlug } from "../content/compare";
+import { SERVICE_EXTRA } from "../content/services-extra";
 import type { AboutCopy } from "../content/about";
 import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
@@ -24,6 +26,7 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
       <Process lang={lang} home />
       {about ? <AboutTeaser lang={lang} copy={about} /> : null}
       <Pricing lang={lang} prices={c.prices} onHome />
+      <DifferentTeaser lang={lang} />
       <FaqSection lang={lang} faqs={c.faqs} home />
       <Cta lang={lang} contactHref="#contact" />
       <Contact lang={lang} content={c} />
@@ -46,13 +49,15 @@ export function ServicesPage({ lang, c }: { lang: Lang; c: Content }) {
 
 export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: Service }) {
   const body = tr(s, "body", lang);
+  const extra = (SERVICE_EXTRA as Record<string, Record<Lang, string>>)[s.slug]?.[lang];
+  const hasProse = Boolean(body || extra);
   return (
     <main id="top">
       <PageHero title={tr(s, "title", lang)} sub={tr(s, "summary", lang)}>
         <div class="page-hero-icon icon-tile icon-tile--strong" aria-hidden="true">{s.icon}</div>
       </PageHero>
       <section class="service-detail">
-        <div class={body ? "container service-detail-inner" : "container service-detail-inner service-detail-inner--single"}>
+        <div class={hasProse ? "container service-detail-inner" : "container service-detail-inner service-detail-inner--single"}>
           <article class="glass-card service-detail-card reveal">
             <h2>{t(lang, "services.included")}</h2>
             <ul class="check-list">
@@ -62,7 +67,12 @@ export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: S
               <button type="button" class="text-link" data-open-chat>{t(lang, "services.bot.try")}</button>
             ) : null}
           </article>
-          {body ? <div class="prose reveal"><Paragraphs text={body} /></div> : null}
+          {hasProse ? (
+            <div class="prose reveal">
+              {body ? <Paragraphs text={body} /> : null}
+              {extra ? <p>{extra}</p> : null}
+            </div>
+          ) : null}
         </div>
         <div class="container">
           {industriesForService(s.slug).length ? (
@@ -89,7 +99,7 @@ export function ProcessPage({ lang }: { lang: Lang }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "nav.process")} sub={t(lang, "process.title")} />
-      <Process lang={lang} withTitle={false} />
+      <Process lang={lang} withTitle={false} full />
       <Why lang={lang} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>
@@ -100,7 +110,8 @@ export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")} />
-      <Pricing lang={lang} prices={c.prices} onHome={false} withTitle={false} />
+      <Pricing lang={lang} prices={c.prices} onHome={false} withTitle={false} full />
+      <PricingFaq lang={lang} />
       <FaqSection lang={lang} faqs={c.faqs} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>
@@ -298,6 +309,38 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
       </section>
       <FaqSection lang={lang} faqs={faqs} />
       <Pricing lang={lang} prices={c.prices} onHome={false} />
+      <Cta lang={lang} contactHref={`/${lang}/contact`} />
+    </main>
+  );
+}
+
+export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: CompareSlug; aboutLive: boolean }) {
+  const copy = COMPARE[slug][lang];
+  const links = copy.links.filter((l) => l.path !== "/about" || aboutLive);
+  return (
+    <main id="top">
+      <PageHero title={copy.h1} />
+      <section class="service-detail">
+        <div class="container service-detail-inner">
+          <div class="prose reveal">
+            {copy.sections.map((s) => (
+              <>
+                <p><strong>{s.lead}</strong>{s.text ? ` ${s.text}` : ""}</p>
+                {s.list ? <ol class="compare-list">{s.list.map((item) => <li>{item}</li>)}</ol> : null}
+              </>
+            ))}
+          </div>
+          <article class="glass-card service-detail-card reveal">
+            <p>{copy.cta}</p>
+            <a href={`/${lang}/contact`} class="btn btn-primary">{t(lang, "nav.cta")}</a>
+            <h2>{t(lang, "nav.services")}</h2>
+            <ul class="related-list">
+              {links.map((l) => <li><a href={`/${lang}${l.path}`} class="text-link">{l.label} →</a></li>)}
+            </ul>
+          </article>
+        </div>
+        <div class="container"><p class="compare-footnote reveal">{copy.footerNote}</p></div>
+      </section>
       <Cta lang={lang} contactHref={`/${lang}/contact`} />
     </main>
   );

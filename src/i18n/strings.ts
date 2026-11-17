@@ -84,6 +84,7 @@ const en: Dict = {
   "team.cta": "Tell us what you need via the contact form or the WhatsApp button, and we'll reply with a fixed quote.",
 
   "why.title": "Built for businesses that want to move fast",
+  "different.title": "How we're different",
   "why.1.t": "Fast delivery",
   "why.1.d": "Launch-ready in days, not months.",
   "why.2.t": "Modern stack",
@@ -110,6 +111,7 @@ const en: Dict = {
   "pricing.seeFull": "See full pricing →",
 
   "faq.title": "Questions, answered",
+  "pricing.faqTitle": "Pricing questions",
   "faq.seeAll": "See all FAQs →",
 
   "cta.title": "Ready to grow your business online?",
@@ -237,6 +239,7 @@ const az: Dict = {
   "team.cta": "Nəyə ehtiyacınız olduğunu əlaqə formu və ya WhatsApp düyməsi ilə yazın, sabit qiymət təklifi ilə cavab verəcəyik.",
 
   "why.title": "Sürətlə irəliləmək istəyən bizneslər üçün",
+  "different.title": "Necə fərqlənirik",
   "why.1.t": "Sürətli təhvil",
   "why.1.d": "Aylarla yox, günlərlə hazır.",
   "why.2.t": "Müasir texnologiya",
@@ -263,6 +266,7 @@ const az: Dict = {
   "pricing.seeFull": "Tam qiymətlərə baxın →",
 
   "faq.title": "Suallar və cavablar",
+  "pricing.faqTitle": "Qiymətlə bağlı suallar",
   "faq.seeAll": "Bütün sualları görün →",
 
   "cta.title": "Biznesinizi onlayn böyütməyə hazırsınız?",
@@ -389,6 +393,7 @@ const de: Dict = {
   "team.cta": "Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button, was Sie brauchen, wir melden uns mit einem Festpreis-Angebot.",
 
   "why.title": "Für Unternehmen, die schnell vorankommen wollen",
+  "different.title": "Was uns unterscheidet",
   "why.1.t": "Schnelle Umsetzung",
   "why.1.d": "Startklar in Tagen, nicht Monaten.",
   "why.2.t": "Moderne Technik",
@@ -415,6 +420,7 @@ const de: Dict = {
   "pricing.seeFull": "Alle Preise ansehen →",
 
   "faq.title": "Fragen und Antworten",
+  "pricing.faqTitle": "Fragen zu den Preisen",
   "faq.seeAll": "Alle FAQs ansehen →",
 
   "cta.title": "Bereit, Ihr Geschäft online wachsen zu lassen?",

@@ -20,9 +20,9 @@ Wir bauen drei Dinge zusammen: eine schnelle Website, bei der der Buchungsbutton
 
 Wir bauen das für Restaurants, die es leid sind, den ganzen Tag dieselbe Reservierungsfrage zu beantworten, für Hotels, bei denen der Buchungsbutton genau im falschen Moment ausfällt, und für Pensionen, die Zimmer von Hand verfolgen. Der Chatbot antwortet anhand Ihrer tatsächlichen Speisekarte und Preise, markiert jeden, der buchen möchte, und gibt alles Kompliziertere an Sie weiter.
 
-Websites dauern in der Regel 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website, womit Ihr Hotel oder Restaurant tatsächlich zu tun hat.
+Websites dauern in der Regel 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website, womit Ihr Hotel oder Restaurant tatsächlich zu tun hat.
 
-**Internal links:** [Webentwicklung](/services/web-development), [KI-Chatbots](/services/ai-chatbots)
+**Internal links:** [Webentwicklung](/services/web-development), [KI-Chatbots](/services/ai-chatbots), [Alle Preise ansehen](/pricing)
 
 **FAQ:**
 1. **F:** In welchen Sprachen kann der Chatbot antworten? **A:** In der Sprache, in der der Gast schreibt — Russisch, Englisch, Türkisch oder jede andere. Keine zusätzliche Einrichtung pro Sprache nötig.
@@ -47,9 +47,9 @@ Wir bauen eine Website, die Ihre Inserate besser präsentiert als eine PDF-Brosc
 
 Wir bauen das für Makler, die dasselbe Inserat zum zehnten Mal erklären, für Inserate, die besser aussehen müssen als eine per E-Mail versendete PDF-Broschüre, und für Agenturen, die Leads zwischen Inseraten verlieren. Wenn Ihnen das bekannt vorkommt, fangen wir genau dort an.
 
-Websites dauern 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website.
+Websites dauern 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website.
 
-**Internal links:** [Webentwicklung](/services/web-development), [Geschäftsautomatisierung](/services/automation)
+**Internal links:** [Webentwicklung](/services/web-development), [Geschäftsautomatisierung](/services/automation), [Alle Preise ansehen](/pricing)
 
 **FAQ:**
 1. **F:** Wie kennt der Chatbot unsere Inserate? **A:** Wir füttern ihn mit Ihren Inseratsdaten (Preis, Größe, Lage), und Sie aktualisieren sie, sobald neue Inserate dazukommen.
@@ -74,9 +74,9 @@ Wir bauen eine Website, die einen vertrauenswürdigen ersten Eindruck schafft, u
 
 Wir bauen das für Kliniken, die Terminanfragen nach 18 Uhr bearbeiten müssen, und für Praxen, bei denen Terminerinnerungen von Hand verfolgt werden.
 
-Websites dauern 1–2 Wochen, der Bot 1–3 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns den konkreten Bedarf Ihrer Klinik über das Kontaktformular oder den WhatsApp-Button der Website.
+Websites dauern 1–2 Wochen, der Bot 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns den konkreten Bedarf Ihrer Klinik über das Kontaktformular oder den WhatsApp-Button der Website.
 
-**Internal links:** [KI-Chatbots](/services/ai-chatbots), [Geschäftsautomatisierung](/services/automation)
+**Internal links:** [KI-Chatbots](/services/ai-chatbots), [Geschäftsautomatisierung](/services/automation), [Alle Preise ansehen](/pricing)
 
 **FAQ:**
 1. **F:** Gibt der Chatbot medizinische Beratung? **A:** Nein — er übernimmt nur Terminbuchung, Öffnungszeiten und FAQ-Fragen und leitet alles Medizinische direkt an Ihr Team weiter.
@@ -101,9 +101,9 @@ Wir bauen einen Chatbot, der Fragen zu Lagerbestand und Preisen sofort anhand Ih
 
 Wir bauen das für Geschäfte, die ständig "ist das noch vorrätig"-Nachrichten bekommen, und für Geschäfte, die Bestellungen über mehrere Kanäle jonglieren müssen.
 
-Der Chatbot dauert 1–3 Wochen, eine Website 1–2 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns Ihre Situation über das Kontaktformular oder den WhatsApp-Button der Website.
+Der Chatbot dauert 1–3 Wochen, eine Website 1–2 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns Ihre Situation über das Kontaktformular oder den WhatsApp-Button der Website.
 
-**Internal links:** [KI-Chatbots](/services/ai-chatbots), [Geschäftsautomatisierung](/services/automation)
+**Internal links:** [KI-Chatbots](/services/ai-chatbots), [Geschäftsautomatisierung](/services/automation), [Alle Preise ansehen](/pricing)
 
 **FAQ:**
 1. **F:** Kennt der Chatbot den Lagerbestand in Echtzeit? **A:** Sie geben uns Ihre Bestands-/Preisliste und aktualisieren sie bei Änderungen — eine vollständige Echtzeit-Integration kann ebenfalls besprochen werden.
@@ -128,9 +128,9 @@ Wir bauen einen schnell ladenden Onlineshop mit einem Checkout-Prozess, der wirk
 
 Das ist eine direkte Antwort auf abgebrochene Warenkörbe, Fragen zur Bestellverfolgung und Unstimmigkeiten zwischen Lagerbestand und Bestellungen.
 
-Website dauert 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns Ihren konkreten Bedarf über das Kontaktformular oder den WhatsApp-Button der Website.
+Website dauert 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns Ihren konkreten Bedarf über das Kontaktformular oder den WhatsApp-Button der Website.
 
-**Internal links:** [Webentwicklung](/services/web-development), [Geschäftsautomatisierung](/services/automation)
+**Internal links:** [Webentwicklung](/services/web-development), [Geschäftsautomatisierung](/services/automation), [Alle Preise ansehen](/pricing)
 
 **FAQ:**
 1. **F:** Können Sie mit unserer bestehenden Plattform (z. B. Shopify) arbeiten? **A:** Wir finden gemeinsam heraus, ob die Integration mit Ihrer bestehenden Plattform oder ein komplett individuelles System besser passt.

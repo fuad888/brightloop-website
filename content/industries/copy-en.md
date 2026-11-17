@@ -20,9 +20,9 @@ We build three things together: a fast website where the booking button actually
 
 We build this for restaurants tired of answering the same reservation question all day, hotels where the booking button keeps failing at the worst moment, and guesthouses tracking rooms by hand. The chatbot answers from your actual menu and prices, flags anyone who wants to book, and hands off anything complicated to you.
 
-Websites typically take 1–2 weeks, chatbots/automation 1–3 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us what your hotel or restaurant actually deals with day to day via the site's contact form or WhatsApp button, and we'll figure out what you need from there.
+Websites typically take 1–2 weeks, chatbots/automation 1–3 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us what your hotel or restaurant actually deals with day to day via the site's contact form or WhatsApp button, and we'll figure out what you need from there.
 
-**Internal links:** [Website Development](/services/web-development), [AI Chatbots](/services/ai-chatbots)
+**Internal links:** [Website Development](/services/web-development), [AI Chatbots](/services/ai-chatbots), [See full pricing](/pricing)
 
 **FAQ:**
 1. **Q:** What languages can the chatbot answer in? **A:** Whatever the guest writes in — Russian, English, Turkish, or anything else. No extra setup needed per language.
@@ -47,9 +47,9 @@ We build a website that presents your listings better than a PDF brochure, add a
 
 We build this for agents explaining the same listing for the tenth time, listings that need to look better than an emailed PDF brochure, and agencies losing leads between listings. If that sounds familiar, that's exactly where we start.
 
-Websites take 1–2 weeks, chatbot/automation 1–3 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us your situation via the site's contact form or WhatsApp button.
+Websites take 1–2 weeks, chatbot/automation 1–3 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your situation via the site's contact form or WhatsApp button.
 
-**Internal links:** [Website Development](/services/web-development), [Business Automation](/services/automation)
+**Internal links:** [Website Development](/services/web-development), [Business Automation](/services/automation), [See full pricing](/pricing)
 
 **FAQ:**
 1. **Q:** How does the chatbot know our listings? **A:** We feed it your listing data (price, size, location) and you update it as new listings come in.
@@ -74,9 +74,9 @@ We build a website that creates a trustworthy first impression, and add a chatbo
 
 We build this for clinics that need appointment requests handled after 6pm, and practices where appointment reminders are tracked by hand.
 
-Websites take 1–2 weeks, the bot 1–3 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us your clinic's specific needs via the site's contact form or WhatsApp button.
+Websites take 1–2 weeks, the bot 1–3 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your clinic's specific needs via the site's contact form or WhatsApp button.
 
-**Internal links:** [AI Chatbots](/services/ai-chatbots), [Business Automation](/services/automation)
+**Internal links:** [AI Chatbots](/services/ai-chatbots), [Business Automation](/services/automation), [See full pricing](/pricing)
 
 **FAQ:**
 1. **Q:** Does the chatbot give medical advice? **A:** No — it only handles booking, hours, and FAQ questions, and passes anything medical straight to your team.
@@ -101,9 +101,9 @@ We build a chatbot that answers stock and price questions instantly based on you
 
 We build this for shops that get nonstop "is this in stock" messages, and shops juggling orders across several channels.
 
-The chatbot takes 1–3 weeks, a website 1–2 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us your shop's situation via the site's contact form or WhatsApp button.
+The chatbot takes 1–3 weeks, a website 1–2 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your shop's situation via the site's contact form or WhatsApp button.
 
-**Internal links:** [AI Chatbots](/services/ai-chatbots), [Business Automation](/services/automation)
+**Internal links:** [AI Chatbots](/services/ai-chatbots), [Business Automation](/services/automation), [See full pricing](/pricing)
 
 **FAQ:**
 1. **Q:** Does the chatbot know stock levels in real time? **A:** You give us your stock/price list and update it as things change — full real-time integration can also be discussed.
@@ -128,9 +128,9 @@ We build a fast-loading online store with a checkout flow that actually works, a
 
 This is a direct answer to abandoned carts, order-tracking questions, and stock/order mismatches.
 
-Websites take 1–2 weeks, chatbot/automation 1–3 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us your specific needs via the site's contact form or WhatsApp button.
+Websites take 1–2 weeks, chatbot/automation 1–3 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your specific needs via the site's contact form or WhatsApp button.
 
-**Internal links:** [Website Development](/services/web-development), [Business Automation](/services/automation)
+**Internal links:** [Website Development](/services/web-development), [Business Automation](/services/automation), [See full pricing](/pricing)
 
 **FAQ:**
 1. **Q:** Can you work with our existing platform (e.g. Shopify)? **A:** We can work out together whether integrating with your existing platform or building a custom system from scratch is the better fit.

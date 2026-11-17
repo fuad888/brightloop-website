@@ -20,9 +20,9 @@ Biz bunun üçün üç şeyi birlikdə qururuq: rezervasiya düyməsi həqiqət�
 
 Gün boyu eyni rezervasiya sualına cavab verən restoranlar, rezervasiya düyməsi xəta verən otellər və otaqlarını əl ilə izləyən qonaq evləri üçün qururuq. Chatbot qonağın sualını menyunuza və ya qiymətlərinizə əsasən cavablandırır, bron etmək istəyən müştərini qeyd edir, mürəkkəb sual gələndə isə sizə ötürür.
 
-Saytlar adətən 1–2 həftəyə, chatbot/avtomatlaşdırma isə 1–3 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Otelinizin və ya restoranınızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın, birlikdə müəyyənləşdirək.
+Saytlar adətən 1–2 həftəyə, chatbot/avtomatlaşdırma isə 1–3 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Otelinizin və ya restoranınızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın, birlikdə müəyyənləşdirək.
 
-**Internal links:** [Veb saytların hazırlanması](/services/web-development), [AI chatbotlar](/services/ai-chatbots)
+**Internal links:** [Veb saytların hazırlanması](/services/web-development), [AI chatbotlar](/services/ai-chatbots), [Tam qiymətlərə baxın](/pricing)
 
 **FAQ:**
 1. **S:** Chatbot neçə dildə cavab verə bilir? **C:** Qonağınızın yazdığı istənilən dildə — rus, ingilis, türk və ya başqa — ayrıca quraşdırma tələb olunmur.
@@ -47,9 +47,9 @@ Biz elanlarınızı PDF broşürdən daha yaxşı təqdim edən sayt qururuq, el
 
 Eyni elanı onuncu dəfə izah edən agentlər, email ilə göndərilən PDF broşürdən daha yaxşı görünməli elanlar və elanlar arasında müraciətləri itirən agentliklər üçün qururuq — bu tanış gəlirsə, elə buradan başlayaq.
 
-Saytlar 1–2 həftəyə, chatbot/avtomatlaşdırma 1–3 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Konkret vəziyyətinizi saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın.
+Saytlar 1–2 həftəyə, chatbot/avtomatlaşdırma 1–3 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Konkret vəziyyətinizi saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın.
 
-**Internal links:** [Veb saytların hazırlanması](/services/web-development), [Biznes avtomatlaşdırması](/services/automation)
+**Internal links:** [Veb saytların hazırlanması](/services/web-development), [Biznes avtomatlaşdırması](/services/automation), [Tam qiymətlərə baxın](/pricing)
 
 **FAQ:**
 1. **S:** Chatbot elanlarımız haqqında necə məlumatlı olur? **C:** Elan siyahınızı (qiymət, sahə, yer) ona veririk, yeni elan əlavə etdikcə yeniləyə bilərsiniz.
@@ -74,9 +74,9 @@ Biz etibarlı ilk təəssürat yaradan sayt qururuq, iş saatlarından kənar da
 
 Saat 18:00-dan sonra da qəbul müraciəti qarşılamalı klinikalar və görüş xatırlatmaları əl ilə izlənən praktikalar üçün qururuq.
 
-Saytlar 1–2 həftəyə, bot 1–3 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Klinikanızın konkret ehtiyacını saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın.
+Saytlar 1–2 həftəyə, bot 1–3 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Klinikanızın konkret ehtiyacını saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın.
 
-**Internal links:** [AI chatbotlar](/services/ai-chatbots), [Biznes avtomatlaşdırması](/services/automation)
+**Internal links:** [AI chatbotlar](/services/ai-chatbots), [Biznes avtomatlaşdırması](/services/automation), [Tam qiymətlərə baxın](/pricing)
 
 **FAQ:**
 1. **S:** Chatbot tibbi məsləhət verirmi? **C:** Xeyr — yalnız qəbul, iş saatları və FAQ sualları ilə məşğul olur, tibbi sual gələndə dərhal komandanıza ötürür.
@@ -101,9 +101,9 @@ Biz stokunuza və qiymətlərinizə əsaslanan, "stokda varmı" sualına dərhal
 
 Daim "stokda varmı" yazışması alan mağazalar və bir neçə kanaldan sifarişləri idarə edən mağazalar üçün qururuq.
 
-Chatbot 1–3 həftəyə, sayt 1–2 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Mağazanızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın.
+Chatbot 1–3 həftəyə, sayt 1–2 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Mağazanızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın.
 
-**Internal links:** [AI chatbotlar](/services/ai-chatbots), [Biznes avtomatlaşdırması](/services/automation)
+**Internal links:** [AI chatbotlar](/services/ai-chatbots), [Biznes avtomatlaşdırması](/services/automation), [Tam qiymətlərə baxın](/pricing)
 
 **FAQ:**
 1. **S:** Chatbot stok vəziyyətini real vaxtda bilirmi? **C:** Siz bizə stok/qiymət siyahınızı verirsiniz, dəyişiklik olanda yeniləyə bilərsiniz; tam real-vaxt inteqrasiya da müzakirə oluna bilər.
@@ -128,9 +128,9 @@ Biz sürətli yüklənən, ödəniş prosesi aydın olan onlayn mağaza qururuq,
 
 Bu, tərk edilmiş səbət probleminə, sifariş izləmə suallarına və stok/sifariş uyğunsuzluğuna real həlldir.
 
-Sayt 1–2 həftəyə, chatbot/avtomatlaşdırma 1–3 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Konkret ehtiyacınızı saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın.
+Sayt 1–2 həftəyə, chatbot/avtomatlaşdırma 1–3 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Konkret ehtiyacınızı saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın.
 
-**Internal links:** [Veb saytların hazırlanması](/services/web-development), [Biznes avtomatlaşdırması](/services/automation)
+**Internal links:** [Veb saytların hazırlanması](/services/web-development), [Biznes avtomatlaşdırması](/services/automation), [Tam qiymətlərə baxın](/pricing)
 
 **FAQ:**
 1. **S:** Mövcud onlayn mağaza platformamla (məs. Shopify) işləyə bilərsinizmi? **C:** Mövcud platformanızla inteqrasiya və ya sıfırdan fərdi sistem — hansının uyğun olduğunu birlikdə müəyyənləşdirə bilərik.

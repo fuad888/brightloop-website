@@ -21,7 +21,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Peak season doesn't wait for you to catch up — and neither do the questions. Most messages a hotel or restaurant gets in a day are the same ones: is a room free, until what time can we book a table, what's on the menu, what language should I even write in. Answering those by hand, especially late at night or during peak season, wears your team down, and a slow reply sends the guest to the next place on their list.",
         "We build three things together: a fast website where the booking button actually works, a chatbot that answers the guest in whatever language they wrote in — Russian, English, Turkish, whatever it is — and automation that pulls your booking channels into one place.",
         "We build this for restaurants tired of answering the same reservation question all day, hotels where the booking button keeps failing at the worst moment, and guesthouses tracking rooms by hand. The chatbot answers from your actual menu and prices, flags anyone who wants to book, and hands off anything complicated to you.",
-        "Websites typically take 1–2 weeks, chatbots/automation 1–3 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us what your hotel or restaurant actually deals with day to day via the site's contact form or WhatsApp button, and we'll figure out what you need from there."
+        "Websites typically take 1–2 weeks, chatbots/automation 1–3 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us what your hotel or restaurant actually deals with day to day via the site's contact form or WhatsApp button, and we'll figure out what you need from there."
       ],
       "links": [
         {
@@ -31,6 +31,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "AI Chatbots",
           "path": "/services/ai-chatbots"
+        },
+        {
+          "label": "See full pricing",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -55,7 +59,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Die Hochsaison wartet nicht, bis Sie nachgekommen sind — und die Fragen auch nicht. Die meisten Nachrichten, die ein Hotel oder Restaurant täglich bekommt, sind dieselben: Ist ein Zimmer frei, bis wann kann ich einen Tisch reservieren, was steht auf der Speisekarte, in welcher Sprache soll ich überhaupt schreiben. Das von Hand zu beantworten, besonders spätabends oder in der Hochsaison, zehrt an Ihrem Team — und eine langsame Antwort schickt den Gast zum nächsten Anbieter auf seiner Liste.",
         "Wir bauen drei Dinge zusammen: eine schnelle Website, bei der der Buchungsbutton wirklich funktioniert, einen Chatbot, der dem Gast in der Sprache antwortet, in der er geschrieben hat — Russisch, Englisch, Türkisch, was auch immer — und eine Automatisierung, die Ihre Buchungskanäle an einem Ort zusammenführt.",
         "Wir bauen das für Restaurants, die es leid sind, den ganzen Tag dieselbe Reservierungsfrage zu beantworten, für Hotels, bei denen der Buchungsbutton genau im falschen Moment ausfällt, und für Pensionen, die Zimmer von Hand verfolgen. Der Chatbot antwortet anhand Ihrer tatsächlichen Speisekarte und Preise, markiert jeden, der buchen möchte, und gibt alles Kompliziertere an Sie weiter.",
-        "Websites dauern in der Regel 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website, womit Ihr Hotel oder Restaurant tatsächlich zu tun hat."
+        "Websites dauern in der Regel 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website, womit Ihr Hotel oder Restaurant tatsächlich zu tun hat."
       ],
       "links": [
         {
@@ -65,6 +69,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "KI-Chatbots",
           "path": "/services/ai-chatbots"
+        },
+        {
+          "label": "Alle Preise ansehen",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -89,7 +97,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Turizm mövsümü sizin hazır olmağınızı gözləmir — sualları da. Otelin və ya restoranın gün ərzində aldığı mesajların çoxu eynidir: boş otaq varmı, masa neçəyə qədər sərbəstdir, menyuda nə var, hansı dildə yazmaq lazımdır. Bunlara əl ilə cavab vermək, xüsusilə gecə saatlarında və turist mövsümündə, komandanızı yorur və cavab gecikəndə müştəri başqa yerə yazır.",
         "Biz bunun üçün üç şeyi birlikdə qururuq: rezervasiya düyməsi həqiqətən işləyən sürətli bir sayt, qonağın öz dilində (rus, ingilis, türk, nə olursa) sualına dərhal cavab verən chatbot, və fərqli rezervasiya kanallarınızı bir yerə yığan avtomatlaşdırma.",
         "Gün boyu eyni rezervasiya sualına cavab verən restoranlar, rezervasiya düyməsi xəta verən otellər və otaqlarını əl ilə izləyən qonaq evləri üçün qururuq. Chatbot qonağın sualını menyunuza və ya qiymətlərinizə əsasən cavablandırır, bron etmək istəyən müştərini qeyd edir, mürəkkəb sual gələndə isə sizə ötürür.",
-        "Saytlar adətən 1–2 həftəyə, chatbot/avtomatlaşdırma isə 1–3 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Otelinizin və ya restoranınızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın, birlikdə müəyyənləşdirək."
+        "Saytlar adətən 1–2 həftəyə, chatbot/avtomatlaşdırma isə 1–3 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Otelinizin və ya restoranınızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın, birlikdə müəyyənləşdirək."
       ],
       "links": [
         {
@@ -99,6 +107,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "AI chatbotlar",
           "path": "/services/ai-chatbots"
+        },
+        {
+          "label": "Tam qiymətlərə baxın",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -125,7 +137,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "In real estate, speed decides deals — a hot lead that waits a few minutes too long goes to another agent. At the same time, the same listing gets the same ten questions: what's the size, is the price negotiable, when can I view it.",
         "We build a website that presents your listings better than a PDF brochure, add a chatbot that answers listing questions instantly and flags hot leads to you right away, and set up automation that logs every new inquiry so none of them slip through.",
         "We build this for agents explaining the same listing for the tenth time, listings that need to look better than an emailed PDF brochure, and agencies losing leads between listings. If that sounds familiar, that's exactly where we start.",
-        "Websites take 1–2 weeks, chatbot/automation 1–3 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us your situation via the site's contact form or WhatsApp button."
+        "Websites take 1–2 weeks, chatbot/automation 1–3 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your situation via the site's contact form or WhatsApp button."
       ],
       "links": [
         {
@@ -135,6 +147,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Business Automation",
           "path": "/services/automation"
+        },
+        {
+          "label": "See full pricing",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -159,7 +175,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "In der Immobilienbranche entscheidet Geschwindigkeit über Geschäfte — ein heißer Lead, der ein paar Minuten zu lange wartet, geht zu einem anderen Makler. Gleichzeitig bekommt dasselbe Inserat dieselben zehn Fragen: Wie groß ist die Fläche, ist der Preis verhandelbar, wann kann ich besichtigen.",
         "Wir bauen eine Website, die Ihre Inserate besser präsentiert als eine PDF-Broschüre, fügen einen Chatbot hinzu, der Fragen zu Inseraten sofort beantwortet und heiße Leads direkt an Sie weiterleitet, und richten eine Automatisierung ein, die jede neue Anfrage protokolliert, damit keine verloren geht.",
         "Wir bauen das für Makler, die dasselbe Inserat zum zehnten Mal erklären, für Inserate, die besser aussehen müssen als eine per E-Mail versendete PDF-Broschüre, und für Agenturen, die Leads zwischen Inseraten verlieren. Wenn Ihnen das bekannt vorkommt, fangen wir genau dort an.",
-        "Websites dauern 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website."
+        "Websites dauern 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website."
       ],
       "links": [
         {
@@ -169,6 +185,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Geschäftsautomatisierung",
           "path": "/services/automation"
+        },
+        {
+          "label": "Alle Preise ansehen",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -193,7 +213,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Daşınmaz əmlakda sürət həlledicidir — isti bir müraciət bir neçə dəqiqə gecikəndə başqa agentə keçir. Eyni zamanda eyni elan haqqında onlarla eyni sual gəlir: sahəsi neçədir, qiyməti dəyişə bilərmi, nə vaxt baxmaq olar.",
         "Biz elanlarınızı PDF broşürdən daha yaxşı təqdim edən sayt qururuq, elan sualına dərhal cavab verən və isti müraciəti dərhal sizə bildirən chatbot əlavə edirik, və yeni müraciəti qeydə alıb heç birini itirməyəcəyiniz avtomatlaşdırma quraşdırırıq.",
         "Eyni elanı onuncu dəfə izah edən agentlər, email ilə göndərilən PDF broşürdən daha yaxşı görünməli elanlar və elanlar arasında müraciətləri itirən agentliklər üçün qururuq — bu tanış gəlirsə, elə buradan başlayaq.",
-        "Saytlar 1–2 həftəyə, chatbot/avtomatlaşdırma 1–3 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Konkret vəziyyətinizi saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
+        "Saytlar 1–2 həftəyə, chatbot/avtomatlaşdırma 1–3 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Konkret vəziyyətinizi saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
       ],
       "links": [
         {
@@ -203,6 +223,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Biznes avtomatlaşdırması",
           "path": "/services/automation"
+        },
+        {
+          "label": "Tam qiymətlərə baxın",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -229,7 +253,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Someone contacting a clinic for the first time is looking for trust before anything else, then a convenient appointment time. A booking request that comes in after 6pm often just sits unanswered until morning.",
         "We build a website that creates a trustworthy first impression, and add a chatbot that catches appointment requests outside office hours and answers the questions that come up constantly — hours, prices, which services you offer. Important: our bot doesn't give medical advice — it's for booking, FAQs, and reminders only, and anything sensitive gets handed straight to your team.",
         "We build this for clinics that need appointment requests handled after 6pm, and practices where appointment reminders are tracked by hand.",
-        "Websites take 1–2 weeks, the bot 1–3 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us your clinic's specific needs via the site's contact form or WhatsApp button."
+        "Websites take 1–2 weeks, the bot 1–3 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your clinic's specific needs via the site's contact form or WhatsApp button."
       ],
       "links": [
         {
@@ -239,6 +263,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Business Automation",
           "path": "/services/automation"
+        },
+        {
+          "label": "See full pricing",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -263,7 +291,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Wer eine Klinik zum ersten Mal kontaktiert, sucht zuerst Vertrauen, dann einen passenden Termin. Eine Terminanfrage, die nach 18 Uhr eingeht, bleibt oft bis zum nächsten Morgen unbeantwortet liegen.",
         "Wir bauen eine Website, die einen vertrauenswürdigen ersten Eindruck schafft, und fügen einen Chatbot hinzu, der Terminanfragen außerhalb der Sprechzeiten auffängt und die Fragen beantwortet, die ständig kommen — Öffnungszeiten, Preise, welche Leistungen Sie anbieten. Wichtig: Unser Bot gibt keine medizinische Beratung — er ist nur für Terminbuchung, FAQ und Erinnerungen da, alles Sensible geht direkt an Ihr Team.",
         "Wir bauen das für Kliniken, die Terminanfragen nach 18 Uhr bearbeiten müssen, und für Praxen, bei denen Terminerinnerungen von Hand verfolgt werden.",
-        "Websites dauern 1–2 Wochen, der Bot 1–3 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns den konkreten Bedarf Ihrer Klinik über das Kontaktformular oder den WhatsApp-Button der Website."
+        "Websites dauern 1–2 Wochen, der Bot 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns den konkreten Bedarf Ihrer Klinik über das Kontaktformular oder den WhatsApp-Button der Website."
       ],
       "links": [
         {
@@ -273,6 +301,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Geschäftsautomatisierung",
           "path": "/services/automation"
+        },
+        {
+          "label": "Alle Preise ansehen",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -297,7 +329,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Klinikaya ilk dəfə yazan insan əvvəlcə etibar axtarır, sonra rahat qəbul vaxtı. Saat 18:00-dan sonra gələn qəbul sorğusu isə çox vaxt səhərə qədər cavabsız qalır.",
         "Biz etibarlı ilk təəssürat yaradan sayt qururuq, iş saatlarından kənar da qəbul sorğularını qarşılayan və tez-tez verilən sualları (iş saatları, qiymətlər, hansı xidmətlər göstərilir) cavablandıran chatbot əlavə edirik. Vacib qeyd: botumuz tibbi məsləhət vermir — yalnız qəbul, FAQ və xatırlatma üçündür, həssas hər sual birbaşa sizin komandanıza ötürülür.",
         "Saat 18:00-dan sonra da qəbul müraciəti qarşılamalı klinikalar və görüş xatırlatmaları əl ilə izlənən praktikalar üçün qururuq.",
-        "Saytlar 1–2 həftəyə, bot 1–3 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Klinikanızın konkret ehtiyacını saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
+        "Saytlar 1–2 həftəyə, bot 1–3 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Klinikanızın konkret ehtiyacını saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
       ],
       "links": [
         {
@@ -307,6 +339,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Biznes avtomatlaşdırması",
           "path": "/services/automation"
+        },
+        {
+          "label": "Tam qiymətlərə baxın",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -333,7 +369,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "You have a physical shop, but orders also come in from Instagram and your website — keeping each channel straight gets harder, and \"is this in stock\" comes up all day long.",
         "We build a chatbot that answers stock and price questions instantly based on your actual inventory, and set up a system that tracks orders across your channels in one place.",
         "We build this for shops that get nonstop \"is this in stock\" messages, and shops juggling orders across several channels.",
-        "The chatbot takes 1–3 weeks, a website 1–2 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us your shop's situation via the site's contact form or WhatsApp button."
+        "The chatbot takes 1–3 weeks, a website 1–2 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your shop's situation via the site's contact form or WhatsApp button."
       ],
       "links": [
         {
@@ -343,6 +379,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Business Automation",
           "path": "/services/automation"
+        },
+        {
+          "label": "See full pricing",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -367,7 +407,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Sie haben ein Ladengeschäft, aber Bestellungen kommen auch über Instagram und Ihre Website — jeden Kanal getrennt im Blick zu halten wird schwieriger, und \"ist das noch vorrätig\" kommt den ganzen Tag über.",
         "Wir bauen einen Chatbot, der Fragen zu Lagerbestand und Preisen sofort anhand Ihres tatsächlichen Warenbestands beantwortet, und richten ein System ein, das Bestellungen über Ihre Kanäle an einem Ort verfolgt.",
         "Wir bauen das für Geschäfte, die ständig \"ist das noch vorrätig\"-Nachrichten bekommen, und für Geschäfte, die Bestellungen über mehrere Kanäle jonglieren müssen.",
-        "Der Chatbot dauert 1–3 Wochen, eine Website 1–2 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns Ihre Situation über das Kontaktformular oder den WhatsApp-Button der Website."
+        "Der Chatbot dauert 1–3 Wochen, eine Website 1–2 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns Ihre Situation über das Kontaktformular oder den WhatsApp-Button der Website."
       ],
       "links": [
         {
@@ -377,6 +417,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Geschäftsautomatisierung",
           "path": "/services/automation"
+        },
+        {
+          "label": "Alle Preise ansehen",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -401,7 +445,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Fiziki mağazanız var, amma Instagram-dan da, saytdan da sifariş gəlir — hər kanalı ayrıca izləmək çətinləşir, \"stokda varmı\" sualı isə gün boyu təkrarlanır.",
         "Biz stokunuza və qiymətlərinizə əsaslanan, \"stokda varmı\" sualına dərhal cavab verən chatbot qururuq, Instagram, sayt və fiziki vitrin arasında sifarişləri bir yerdə izləyən sistem quraşdırırıq.",
         "Daim \"stokda varmı\" yazışması alan mağazalar və bir neçə kanaldan sifarişləri idarə edən mağazalar üçün qururuq.",
-        "Chatbot 1–3 həftəyə, sayt 1–2 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Mağazanızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
+        "Chatbot 1–3 həftəyə, sayt 1–2 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Mağazanızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
       ],
       "links": [
         {
@@ -411,6 +455,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Biznes avtomatlaşdırması",
           "path": "/services/automation"
+        },
+        {
+          "label": "Tam qiymətlərə baxın",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -437,7 +485,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "If you sell entirely online, the problems look different: abandoned carts, a constant stream of \"where's my order,\" the checkout flow itself. With no physical shop, your website is your entire storefront.",
         "We build a fast-loading online store with a checkout flow that actually works, add a chatbot that automatically answers \"where's my order,\" and automate the order-stock-reporting flow end to end.",
         "This is a direct answer to abandoned carts, order-tracking questions, and stock/order mismatches.",
-        "Websites take 1–2 weeks, chatbot/automation 1–3 weeks. Pricing: Starter $450, Growth $1,350, Enterprise on a custom quote. Tell us your specific needs via the site's contact form or WhatsApp button."
+        "Websites take 1–2 weeks, chatbot/automation 1–3 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your specific needs via the site's contact form or WhatsApp button."
       ],
       "links": [
         {
@@ -447,6 +495,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Business Automation",
           "path": "/services/automation"
+        },
+        {
+          "label": "See full pricing",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -471,7 +523,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Wer komplett online verkauft, hat andere Probleme: abgebrochene Warenkörbe, ein ständiger Strom von \"wo ist meine Bestellung\", der Checkout-Prozess selbst. Ohne Ladengeschäft ist Ihre Website Ihr gesamtes Schaufenster.",
         "Wir bauen einen schnell ladenden Onlineshop mit einem Checkout-Prozess, der wirklich funktioniert, fügen einen Chatbot hinzu, der \"wo ist meine Bestellung\" automatisch beantwortet, und automatisieren den Ablauf von Bestellung, Lagerbestand und Reporting durchgängig.",
         "Das ist eine direkte Antwort auf abgebrochene Warenkörbe, Fragen zur Bestellverfolgung und Unstimmigkeiten zwischen Lagerbestand und Bestellungen.",
-        "Website dauert 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Preise: Starter $450, Growth $1.350, Enterprise auf individuelles Angebot. Schreiben Sie uns Ihren konkreten Bedarf über das Kontaktformular oder den WhatsApp-Button der Website."
+        "Website dauert 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns Ihren konkreten Bedarf über das Kontaktformular oder den WhatsApp-Button der Website."
       ],
       "links": [
         {
@@ -481,6 +533,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Geschäftsautomatisierung",
           "path": "/services/automation"
+        },
+        {
+          "label": "Alle Preise ansehen",
+          "path": "/pricing"
         }
       ],
       "faq": [
@@ -505,7 +561,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         "Tam onlayn satış aparırsınızsa, problem fərqlidir: tərk edilmiş səbətlər, sifariş statusu haqqında davamlı sual, ödəniş prosesinin özü. Fiziki mağazanız yoxdursa, sayt sizin bütün \"vitrininiz\"dir.",
         "Biz sürətli yüklənən, ödəniş prosesi aydın olan onlayn mağaza qururuq, \"sifarişim haradadır\" sualına avtomatik cavab verən chatbot əlavə edirik, sifariş-stok-hesabat axınını avtomatlaşdırırıq.",
         "Bu, tərk edilmiş səbət probleminə, sifariş izləmə suallarına və stok/sifariş uyğunsuzluğuna real həlldir.",
-        "Sayt 1–2 həftəyə, chatbot/avtomatlaşdırma 1–3 həftəyə hazır olur. Qiymətlər: Starter $450, Growth $1,350, Enterprise fərdi təklif əsasında. Konkret ehtiyacınızı saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
+        "Sayt 1–2 həftəyə, chatbot/avtomatlaşdırma 1–3 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Konkret ehtiyacınızı saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
       ],
       "links": [
         {
@@ -515,6 +571,10 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
         {
           "label": "Biznes avtomatlaşdırması",
           "path": "/services/automation"
+        },
+        {
+          "label": "Tam qiymətlərə baxın",
+          "path": "/pricing"
         }
       ],
       "faq": [
