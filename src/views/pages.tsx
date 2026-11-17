@@ -18,13 +18,13 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
       <Hero lang={lang} contactHref="#contact" />
       <Band lang={lang} />
       <Metrics lang={lang} />
-      <Services lang={lang} services={c.services} showOwner={c.multiAuthor} />
+      <Services lang={lang} services={c.services} showOwner={c.multiAuthor} home />
       <Industries lang={lang} />
       <Why lang={lang} />
-      <Process lang={lang} />
+      <Process lang={lang} home />
       {about ? <AboutTeaser lang={lang} copy={about} /> : null}
       <Pricing lang={lang} prices={c.prices} onHome />
-      <FaqSection lang={lang} faqs={c.faqs} />
+      <FaqSection lang={lang} faqs={c.faqs} home />
       <Cta lang={lang} contactHref="#contact" />
       <Contact lang={lang} content={c} />
     </main>

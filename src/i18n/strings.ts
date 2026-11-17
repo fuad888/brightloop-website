@@ -66,6 +66,7 @@ const en: Dict = {
   "services.more": "Learn more →",
   "services.back": "← All services",
   "services.included": "What's included",
+  "services.seeAll": "See all services →",
   "industries.title": "Industries",
   "about.details": "Details",
   "about.close": "Close",
@@ -106,8 +107,10 @@ const en: Dict = {
   "pricing.sub": "Fixed-price projects. No hidden fees.",
   "pricing.once": "one-time project",
   "pricing.popular": "Most popular",
+  "pricing.seeFull": "See full pricing →",
 
   "faq.title": "Questions, answered",
+  "faq.seeAll": "See all FAQs →",
 
   "cta.title": "Ready to grow your business online?",
   "cta.sub": "Tell us what you need. We'll reply within 24 hours.",
@@ -217,6 +220,7 @@ const az: Dict = {
   "services.more": "Ətraflı →",
   "services.back": "← Bütün xidmətlər",
   "services.included": "Nələr daxildir",
+  "services.seeAll": "Bütün xidmətlərə baxın →",
   "industries.title": "Sahələr",
   "about.details": "Ətraflı",
   "about.close": "Bağla",
@@ -256,8 +260,10 @@ const az: Dict = {
   "pricing.sub": "Sabit qiymətli layihələr. Gizli ödəniş yoxdur.",
   "pricing.once": "birdəfəlik layihə",
   "pricing.popular": "Ən populyar",
+  "pricing.seeFull": "Tam qiymətlərə baxın →",
 
   "faq.title": "Suallar və cavablar",
+  "faq.seeAll": "Bütün sualları görün →",
 
   "cta.title": "Biznesinizi onlayn böyütməyə hazırsınız?",
   "cta.sub": "Nəyə ehtiyacınız olduğunu yazın. 24 saat ərzində cavab veririk.",
@@ -366,6 +372,7 @@ const de: Dict = {
   "services.more": "Mehr erfahren →",
   "services.back": "← Alle Leistungen",
   "services.included": "Was enthalten ist",
+  "services.seeAll": "Alle Leistungen ansehen →",
   "industries.title": "Branchen",
   "about.details": "Details",
   "about.close": "Schließen",
@@ -405,8 +412,10 @@ const de: Dict = {
   "pricing.sub": "Projekte zum Festpreis. Keine versteckten Kosten.",
   "pricing.once": "einmaliges Projekt",
   "pricing.popular": "Am beliebtesten",
+  "pricing.seeFull": "Alle Preise ansehen →",
 
   "faq.title": "Fragen und Antworten",
+  "faq.seeAll": "Alle FAQs ansehen →",
 
   "cta.title": "Bereit, Ihr Geschäft online wachsen zu lassen?",
   "cta.sub": "Sagen Sie uns, was Sie brauchen. Wir antworten innerhalb von 24 Stunden.",
@@ -474,6 +483,14 @@ export function attributionLabel(lang: Lang, firstName: string): string {
   if (lang === "de") return `von ${firstName}`;
   if (lang === "az") return `${firstName} tərəfindən`;
   return `by ${firstName}`;
+}
+
+/** "from $499" / "ab 499 €"-style / "$499-dan" — the homepage pricing pill's price line. Composes per
+ * language rather than a flat prefix key, since Azerbaijani suffixes the amount instead of prefixing it. */
+export function fromPriceLabel(lang: Lang, price: string): string {
+  if (lang === "de") return `ab ${price}`;
+  if (lang === "az") return `${price}-dan`;
+  return `from ${price}`;
 }
 
 /** "3 projects" / "3 Projekte" / "3 layihə" — the small chip on a Team member card. */

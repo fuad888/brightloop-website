@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // Page sections. Markup and class names follow the original index.html so style.css applies 1:1.
 import type { Child } from "hono/jsx";
-import { attributionLabel, t, type Lang } from "../i18n/strings";
+import { attributionLabel, fromPriceLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
 import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
 import { linesOf, paragraphs } from "../lib/validate";
@@ -170,14 +170,40 @@ function ServiceCard({ s, i, lang, more, showOwner }: { s: Service; i: number; l
   );
 }
 
-export function Services({ lang, services, more = false, withTitle = true, showOwner = false }: { lang: Lang; services: Service[]; more?: boolean; withTitle?: boolean; showOwner?: boolean }) {
+/** Homepage teaser: a borderless icon-strip (ring + icon, title, one line), not the boxed cards the
+ * full /services page uses — the visual cue that this is a teaser, not a duplicate of the inner page. */
+function ServicesStrip({ lang, services }: { lang: Lang; services: Service[] }) {
+  return (
+    <div class="services-strip reveal">
+      {services.map((s) => (
+        <div class="services-strip-tile">
+          <div class="services-strip-ring" aria-hidden="true">{s.icon}</div>
+          <h3>{tr(s, "title", lang)}</h3>
+          <p>{tr(s, "summary", lang)}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Services(
+  { lang, services, more = false, withTitle = true, showOwner = false, home = false }:
+  { lang: Lang; services: Service[]; more?: boolean; withTitle?: boolean; showOwner?: boolean; home?: boolean },
+) {
   return (
     <section class="services" id="services">
       <div class="container">
         {withTitle ? <h2 class="section-title reveal">{t(lang, "services.title")}</h2> : null}
-        <div class="bento">
-          {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} showOwner={showOwner} />)}
-        </div>
+        {home ? (
+          <>
+            <ServicesStrip lang={lang} services={services} />
+            <p class="section-teaser-link reveal"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.seeAll")}</a></p>
+          </>
+        ) : (
+          <div class="bento">
+            {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} showOwner={showOwner} />)}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -203,29 +229,48 @@ export function Why({ lang }: { lang: Lang }) {
   );
 }
 
-export function Process({ lang, withTitle = true }: { lang: Lang; withTitle?: boolean }) {
+/** Homepage teaser: a connected dot stepper (circle + line + short label), not the boxed numbered
+ * cards the full /process page uses. */
+function ProcessStepper({ lang }: { lang: Lang }) {
+  return (
+    <ol class="process-stepper reveal">
+      {[1, 2, 3, 4].map((i) => (
+        <li class="process-step">
+          <span class="process-step-dot">{i}</span>
+          <span class="process-step-label">{t(lang, `process.${i}.t`)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function Process({ lang, withTitle = true, home = false }: { lang: Lang; withTitle?: boolean; home?: boolean }) {
   return (
     <section class="process" id="process">
       <div class="container">
         {withTitle ? <h2 class="section-title reveal">{t(lang, "process.title")}</h2> : null}
-        <ol class="tilted-grid steps">
-          {[1, 2, 3, 4].map((i) => (
-            <li class="glass-card mini-card reveal">
-              <span class={`step-num step-num--${i % 2 ? "purple" : "cyan"}`}>0{i}</span>
-              <h4>{t(lang, `process.${i}.t`)}</h4>
-              <p>{t(lang, `process.${i}.d`)}</p>
-            </li>
-          ))}
-        </ol>
+        {home ? <ProcessStepper lang={lang} /> : (
+          <ol class="tilted-grid steps">
+            {[1, 2, 3, 4].map((i) => (
+              <li class="glass-card mini-card reveal">
+                <span class={`step-num step-num--${i % 2 ? "purple" : "cyan"}`}>0{i}</span>
+                <h4>{t(lang, `process.${i}.t`)}</h4>
+                <p>{t(lang, `process.${i}.d`)}</p>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </section>
   );
 }
 
-function PriceCard({ p, pos, lang, onHome }: { p: Price; pos: "left" | "right" | "featured"; lang: Lang; onHome: boolean }) {
+// Only rendered on the full /pricing page now — the homepage teaser uses PricingPills instead, with
+// no per-tier CTA (spec: no button-styled CTA inside the homepage teaser).
+function PriceCard({ p, pos, lang }: { p: Price; pos: "left" | "right" | "featured"; lang: Lang }) {
   const featured = pos === "featured";
   const cls = featured ? "glass-card glass-card--accent price-card price-card--featured reveal" : `glass-card price-card price-card--${pos} reveal`;
-  const href = onHome ? "#contact" : `/${lang}/contact?plan=${encodeURIComponent(p.slug)}`;
+  const href = `/${lang}/contact?plan=${encodeURIComponent(p.slug)}`;
   return (
     <article class={cls}>
       <h3>
@@ -242,6 +287,24 @@ function PriceCard({ p, pos, lang, onHome }: { p: Price; pos: "left" | "right" |
   );
 }
 
+/** Homepage teaser: slim pill chips (name + starting price only), not the full feature-list cards
+ * with CTA buttons the full /pricing page uses. One shared link replaces a CTA per tier. */
+function PricingPills({ lang, prices }: { lang: Lang; prices: Price[] }) {
+  return (
+    <>
+      <div class="pricing-pills reveal">
+        {prices.map((p) => (
+          <span class="pricing-pill">
+            <span class="pricing-pill-name">{tr(p, "name", lang)}</span>
+            <span class="pricing-pill-price">{fromPriceLabel(lang, priceText(p, lang))}</span>
+          </span>
+        ))}
+      </div>
+      <p class="section-teaser-link reveal"><a href={`/${lang}/pricing`} class="text-link">{t(lang, "pricing.seeFull")}</a></p>
+    </>
+  );
+}
+
 export function Pricing({ lang, prices, onHome, withTitle = true }: { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean }) {
   const fi = prices.findIndex((p) => p.featured);
   return (
@@ -253,29 +316,53 @@ export function Pricing({ lang, prices, onHome, withTitle = true }: { lang: Lang
             <p class="section-sub reveal">{t(lang, "pricing.sub")}</p>
           </>
         ) : null}
-        <div class="price-grid">
-          {prices.map((p, i) => (
-            <PriceCard p={p} lang={lang} onHome={onHome} pos={i === fi ? "featured" : (fi < 0 ? i === 0 : i < fi) ? "left" : "right"} />
-          ))}
-        </div>
+        {onHome ? <PricingPills lang={lang} prices={prices} /> : (
+          <div class="price-grid">
+            {prices.map((p, i) => (
+              <PriceCard p={p} lang={lang} pos={i === fi ? "featured" : (fi < 0 ? i === 0 : i < fi) ? "left" : "right"} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-export function FaqSection({ lang, faqs, withTitle = true }: { lang: Lang; faqs: Faq[]; withTitle?: boolean }) {
+/** Homepage teaser: a flat, non-interactive list of the top 3 questions, each linking straight to
+ * its matching entry on /faq — not the full accordion the full page uses. */
+function FaqTeaserList({ lang, faqs }: { lang: Lang; faqs: Faq[] }) {
+  return (
+    <div class="faq-teaser-list reveal">
+      {faqs.slice(0, 3).map((f) => (
+        <a href={`/${lang}/faq#faq-${f.id}`} class="faq-teaser-row">
+          <span>{tr(f, "question", lang)}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export function FaqSection({ lang, faqs, withTitle = true, home = false }: { lang: Lang; faqs: Faq[]; withTitle?: boolean; home?: boolean }) {
   return (
     <section class="faq" id="faq">
       <div class="container faq-inner">
         {withTitle ? <h2 class="section-title reveal">{t(lang, "faq.title")}</h2> : null}
-        <div class="faq-list">
-          {faqs.map((f, i) => (
-            <details class="glass-card faq-item reveal" open={i === 0}>
-              <summary>{tr(f, "question", lang)}</summary>
-              <p>{tr(f, "answer", lang)}</p>
-            </details>
-          ))}
-        </div>
+        {home ? (
+          <>
+            <FaqTeaserList lang={lang} faqs={faqs} />
+            <p class="section-teaser-link reveal"><a href={`/${lang}/faq`} class="text-link">{t(lang, "faq.seeAll")}</a></p>
+          </>
+        ) : (
+          <div class="faq-list">
+            {faqs.map((f, i) => (
+              <details class="glass-card faq-item reveal" id={`faq-${f.id}`} open={i === 0}>
+                <summary>{tr(f, "question", lang)}</summary>
+                <p>{tr(f, "answer", lang)}</p>
+              </details>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
