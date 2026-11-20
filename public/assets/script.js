@@ -74,21 +74,8 @@
     });
   }
 
-  // Pricing buttons preselect the plan in the contact form (same page or ?plan= on /contact).
-  var serviceSelect = document.getElementById("serviceSelect");
-  function selectPlan(value) {
-    if (!serviceSelect) return;
-    for (var i = 0; i < serviceSelect.options.length; i++) {
-      if (serviceSelect.options[i].value === value) { serviceSelect.value = value; return; }
-    }
-  }
-  document.querySelectorAll("[data-plan]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      selectPlan(btn.getAttribute("data-plan"));
-    });
-  });
-  var planParam = /[?&]plan=([a-z0-9-]+)/.exec(location.search);
-  if (planParam) selectPlan("plan:" + planParam[1]);
+  // A plan preselected via ?plan= is rendered server-side on /contact (hidden field + note),
+  // so no client-side preselection is needed here any more.
 
   var form = document.getElementById("contactForm");
   if (form) {

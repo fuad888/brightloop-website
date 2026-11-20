@@ -2,7 +2,7 @@
 // One batched D1 read loads all of it; the result is memoised per isolate for a short time.
 import { readAboutRow, type AboutRow } from "./about";
 import { listPublishedTeam, multipleAuthorsExist, type TeamMember } from "./team";
-import type { Lang } from "../i18n/strings";
+import { t, type Lang } from "../i18n/strings";
 import { tr, type I18nRow } from "./db";
 
 export interface Service extends I18nRow {
@@ -106,12 +106,15 @@ export function quickItems(c: Content, lang: Lang): { q: string; a: string }[] {
   return c.quick.map((x) => ({ q: tr(x, "question", lang), a: expandTokens(tr(x, "answer", lang), c.prices, lang) }));
 }
 
-/** Options for the contact form "What do you need?" select. */
-export function serviceOptions(c: Content, lang: Lang, other: string): { value: string; label: string; en: string }[] {
+/** Fixed options for the contact form "What do you need?" select — kept simple on purpose:
+ * broad categories, not a dropdown of every service/plan. A plan picked via ?plan= on /contact
+ * is shown separately as a read-only line, not as one of these options. */
+export function serviceOptions(lang: Lang): { value: string; label: string; en: string }[] {
   return [
-    ...c.services.map((s) => ({ value: `service:${s.slug}`, label: tr(s, "short_title", lang), en: tr(s, "short_title", "en") })),
-    ...c.prices.map((p) => ({ value: `plan:${p.slug}`, label: tr(p, "form_label", lang), en: tr(p, "form_label", "en") })),
-    { value: "other", label: other, en: "Something else" },
+    { value: "service:web-development", label: t(lang, "form.opt.website"), en: t("en", "form.opt.website") },
+    { value: "service:ai-chatbots", label: t(lang, "form.opt.chatbot"), en: t("en", "form.opt.chatbot") },
+    { value: "service:automation", label: t(lang, "form.opt.automation"), en: t("en", "form.opt.automation") },
+    { value: "other", label: t(lang, "form.opt.other"), en: t("en", "form.opt.other") },
   ];
 }
 

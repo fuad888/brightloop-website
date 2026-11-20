@@ -103,7 +103,7 @@ async function main() {
   check("media bad key 404", (await anon.get("/media/..%2f..%2fetc")).status === 404);
 
   // ---------- Contact form ----------
-  const lead = await anon.post("/api/contact", { json: { name: "Test Person", email: "test@example.com", service: "plan:growth", message: "Hello <b>there</b>", language: "de" } });
+  const lead = await anon.post("/api/contact", { json: { name: "Test Person", email: "test@example.com", service: "service:web-development", plan: "growth", message: "Hello <b>there</b>", language: "de" } });
   check("lead saved", lead.status === 200 && JSON.parse(lead.text).ok === true, lead.text);
   check("lead bad email", (await anon.post("/api/contact", { json: { name: "x", email: "nope", message: "m", language: "en" } })).status === 400);
   check("lead cross-origin blocked", (await anon.post("/api/contact", { json: { name: "x", email: "a@b.co", message: "m" }, origin: "https://evil.example" })).status === 403);

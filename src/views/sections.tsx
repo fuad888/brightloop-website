@@ -7,7 +7,7 @@ import { priceText, serviceOptions, type Content, type Faq, type Price, type Ser
 import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import type { AboutCopy } from "../content/about";
-import { PRICING_DETAILS, PRICING_FAQ, PRICING_INTRO, PRICING_LABELS, type PriceSlug } from "../content/pricing-extra";
+import { PRICING_DETAILS, PRICING_FAQ, PRICING_INTRO, PRICING_LABELS, WHO_FOR_SHORT, type PriceSlug } from "../content/pricing-extra";
 import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/process-extra";
 
 // Short industry names reuse the approved band labels from the home page.
@@ -198,7 +198,10 @@ export function Services(
         {withTitle ? <h2 class="section-title reveal">{t(lang, "services.title")}</h2> : null}
         {home ? (
           <>
-            <ServicesStrip lang={lang} services={services} />
+            {/* The "three ways we grow your business" strip is BrightLoop's own core offer — a team
+             * member's personal service (owner_user_id set) belongs on /services and their own
+             * profile, not mixed into this teaser. */}
+            <ServicesStrip lang={lang} services={services.filter((s) => s.owner_user_id == null)} />
             <p class="section-teaser-link reveal"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.seeAll")}</a></p>
           </>
         ) : (
@@ -288,6 +291,19 @@ export function Process({ lang, withTitle = true, home = false, full = false }: 
   );
 }
 
+// Always-visible pill-chip ("who it's for", 3-4 words) on the main price card — deliberately not a
+// tooltip/hover affordance, since that doesn't work on mobile.
+function WhoForChip({ slug, lang }: { slug: PriceSlug; lang: Lang }) {
+  const text = WHO_FOR_SHORT[slug]?.[lang];
+  if (!text) return null;
+  return (
+    <span class="who-for-chip">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="who-for-chip-icon"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="12" cy="12" r="3.2" fill="currentColor" /></svg>
+      {text}
+    </span>
+  );
+}
+
 // Only rendered on the full /pricing page now — the homepage teaser uses PricingPills instead, with
 // no per-tier CTA (spec: no button-styled CTA inside the homepage teaser).
 function PriceCard({ p, pos, lang }: { p: Price; pos: "left" | "right" | "featured"; lang: Lang }) {
@@ -300,12 +316,13 @@ function PriceCard({ p, pos, lang }: { p: Price; pos: "left" | "right" | "featur
         <span>{tr(p, "name", lang)}</span>
         {featured ? <> <span class="price-tag">{t(lang, "pricing.popular")}</span></> : null}
       </h3>
+      <WhoForChip slug={p.slug as PriceSlug} lang={lang} />
       <p class="price">{priceText(p, lang)}</p>
       <p class="price-note">{tr(p, "note", lang)}</p>
       <ul class="check-list">
         {linesOf(tr(p, "features", lang)).map((f) => <li>{f}</li>)}
       </ul>
-      <a href={href} class={featured ? "btn btn-primary" : "btn btn-glass"} data-plan={`plan:${p.slug}`}>{tr(p, "cta", lang)}</a>
+      <a href={href} class={featured ? "btn btn-primary" : "btn btn-glass"}>{tr(p, "cta", lang)}</a>
     </article>
   );
 }
@@ -329,9 +346,10 @@ function PricingPills({ lang, prices }: { lang: Lang; prices: Price[] }) {
 }
 
 /** The full tier detail block below the price grid, shown only on the full /pricing page (full=true):
- * who each plan is for, what's (not) included beyond the feature bullets, and separate costs. Static
- * copy keyed by the price slug (see content/pricing-extra.ts), so an unrecognized/custom slug just
- * renders without this extra block rather than erroring. */
+ * what's (not) included beyond the feature bullets, and separate costs. "Who it's for" is shown as a
+ * pill-chip on the price card itself instead (see WhoForChip below). Static copy keyed by the price
+ * slug (see content/pricing-extra.ts), so an unrecognized/custom slug just renders without this extra
+ * block rather than erroring. */
 function PricingDetails({ lang, prices }: { lang: Lang; prices: Price[] }) {
   const labels = PRICING_LABELS[lang];
   return (
@@ -342,7 +360,6 @@ function PricingDetails({ lang, prices }: { lang: Lang; prices: Price[] }) {
         return (
           <article class="glass-card pricing-detail-card reveal">
             <h3>{tr(p, "name", lang)}</h3>
-            <p><strong>{labels.whoFor}</strong> {d.whoFor}</p>
             <p>{labels.included}</p>
             <ul class="check-list">{d.included.map((i) => <li>{i}</li>)}</ul>
             {d.notIncluded ? <p><strong>{labels.notIncluded}</strong> {d.notIncluded}</p> : null}
@@ -456,8 +473,8 @@ export function Cta({ lang, contactHref }: { lang: Lang; contactHref: string }) 
 const WA_TEXT = "Hi%20BrightLoop%2C%20I'd%20like%20to%20talk%20about%20a%20project.";
 
 export function Contact({ lang, content, withTitle = true, sent = false, plan }: { lang: Lang; content: Content; withTitle?: boolean; sent?: boolean; plan?: string }) {
-  const options = serviceOptions(content, lang, t(lang, "form.opt.other"));
-  const selected = plan ? `plan:${plan}` : undefined;
+  const options = serviceOptions(lang);
+  const planPrice = plan ? content.prices.find((p) => p.slug === plan) : undefined;
   return (
     <section class={withTitle ? "contact" : "contact contact--page"} id="contact">
       <div class="container contact-inner">
@@ -486,6 +503,7 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
 
         <form class="glass-card contact-form reveal" id="contactForm" method="post" action="/api/contact" novalidate>
           <input type="hidden" name="language" value={lang} />
+          {planPrice ? <input type="hidden" name="plan" value={planPrice.slug} /> : null}
           <label>
             <span>{t(lang, "form.name")}</span>
             <input type="text" name="name" autocomplete="name" maxlength={100} required />
@@ -497,9 +515,10 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
           <label>
             <span>{t(lang, "form.service")}</span>
             <select name="service" id="serviceSelect">
-              {options.map((o) => <option value={o.value} selected={o.value === selected}>{o.label}</option>)}
+              {options.map((o) => <option value={o.value}>{o.label}</option>)}
             </select>
           </label>
+          {planPrice ? <p class="contact-plan-note">{t(lang, "form.selectedPlan")} {tr(planPrice, "name", lang)}</p> : null}
           <label>
             <span>{t(lang, "form.message")}</span>
             <textarea name="message" rows={4} maxlength={3000} required></textarea>

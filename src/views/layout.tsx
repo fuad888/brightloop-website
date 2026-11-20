@@ -113,7 +113,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/style.css?v=20261113" />
-        <link rel="stylesheet" href="/assets/app.css?v=20261117" />
+        <link rel="stylesheet" href="/assets/app.css?v=20261120" />
         <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
         {/* Structured data: a data block, never executed, so the strict CSP is unaffected. scriptJson escapes "<" so DB text can't close the tag. */}
         <script type="application/ld+json">{raw(scriptJson({ "@context": "https://schema.org", "@graph": [organization(siteUrl), ...(props.jsonLd ?? [])] }))}</script>
@@ -169,7 +169,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <ChatWidget lang={lang} />
         <ConsentBanner lang={lang} path={path} />
 
-        <script src="/assets/script.js?v=20261113"></script>
+        <script src="/assets/script.js?v=20261120"></script>
         <script src="/assets/chat.js?v=20261113"></script>
         <script src="/assets/consent.js?v=20261115"></script>
         {(props.scripts ?? []).map((src) => <script src={src}></script>)}

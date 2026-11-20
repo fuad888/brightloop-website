@@ -7,6 +7,7 @@ import { clientIp, sameOrigin } from "../lib/security";
 import { isEmail, oneLine, str } from "../lib/validate";
 import { cacheKey, cachedReply, storeReply } from "../models/chat";
 import { buildSystemPrompt, loadContent, serviceOptions } from "../models/content";
+import { tr } from "../models/db";
 import { createLead } from "../models/leads";
 import { hit } from "../models/ratelimit";
 import { checkChatPass, issueChatPass, turnstileSiteKey, verifyTurnstile } from "../lib/turnstile";
@@ -171,6 +172,7 @@ api.post("/contact", async (c) => {
   const email = oneLine(data.email, 150);
   const message = str(data.message, 3000);
   const serviceKey = oneLine(data.service, 80);
+  const planSlug = oneLine(data.plan, 60);
   if (!name || !isEmail(email) || !message) return fail(400, "invalid", "form.invalid");
 
   // Turnstile (when configured). The JS form sends the token as `turnstile`.
@@ -178,9 +180,15 @@ api.post("/contact", async (c) => {
     return fail(403, "captcha", "form.captcha");
   }
 
-  const content = await loadContent(c.env.DB);
-  const option = serviceOptions(content, "en", "Something else").find((o) => o.value === serviceKey);
-  const service = option ? option.en : "Something else";
+  const option = serviceOptions("en").find((o) => o.value === serviceKey);
+  let service = option ? option.en : "Something else";
+  // The dropdown no longer lists plans directly — a plan preselected via ?plan= on /contact
+  // travels in this separate hidden field instead, so it isn't lost from the lead record.
+  if (planSlug) {
+    const content = await loadContent(c.env.DB);
+    const price = content.prices.find((p) => p.slug === planSlug);
+    if (price) service += ` (plan: ${tr(price, "name", "en")})`;
+  }
 
   const count = await hit(c.env.DB, "lead", clientIp(c.req.raw), LEAD_WINDOW_MS);
   if (count > LEAD_LIMIT) return fail(429, "rate_limited", "form.failed");

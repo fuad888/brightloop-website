@@ -9,16 +9,23 @@ export const PRICING_INTRO: Record<Lang, string> = {
   az: "Hər qiymət birdəfəlik layihə qiymətidir və iş başlamazdan əvvəl yazılı verilir. Hər paketə nələrin daxil olduğunu və olmadığını aşağıda dəqiq görürsünüz.",
 };
 
-export const PRICING_LABELS: Record<Lang, { whoFor: string; included: string; notIncluded: string }> = {
-  en: { whoFor: "Who it's for:", included: "What's included:", notIncluded: "What's not included:" },
-  de: { whoFor: "Für wen:", included: "Enthalten:", notIncluded: "Nicht enthalten:" },
-  az: { whoFor: "Kimin üçün:", included: "Daxildir:", notIncluded: "Daxil deyil:" },
+export const PRICING_LABELS: Record<Lang, { included: string; notIncluded: string }> = {
+  en: { included: "What's included:", notIncluded: "What's not included:" },
+  de: { included: "Enthalten:", notIncluded: "Nicht enthalten:" },
+  az: { included: "Daxildir:", notIncluded: "Daxil deyil:" },
 };
 
 export type PriceSlug = "starter" | "growth" | "enterprise";
 
+/** 3-4 word label for the pill-chip on the main price card (under the tier name) — not a tooltip,
+ * always visible, so it has to be short enough to read in one glance. */
+export const WHO_FOR_SHORT: Record<PriceSlug, Record<Lang, string>> = {
+  starter: { en: "One landing page", de: "Eine Landingpage, schnell online", az: "Bir landing səhifə" },
+  growth: { en: "Website, chatbot & automation", de: "Website, Chatbot und Automatisierung", az: "Sayt, chatbot və avtomatlaşdırma" },
+  enterprise: { en: "Multiple sites or apps", de: "Mehrere Websites oder Apps", az: "Bir neçə sayt və ya tətbiq" },
+};
+
 export interface PricingDetail {
-  whoFor: string;
   included: string[];
   notIncluded?: string;
   footLabel: string;
@@ -28,7 +35,6 @@ export interface PricingDetail {
 export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
   starter: {
     en: {
-      whoFor: "a business that needs to be online and credible quickly, with one landing page or a small site.",
       included: [
         "1 landing page or site, up to 5 sections, built from scratch for your business, not a template.",
         "Basic SEO setup, so search engines can find and read the pages.",
@@ -41,7 +47,6 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
       footText: "a domain (about $10–20 a year) and hosting, which is free or low-cost for most sites.",
     },
     de: {
-      whoFor: "Unternehmen, die schnell online und glaubwürdig sein wollen, mit einer Landingpage oder einer kleinen Website.",
       included: [
         "1 Landingpage oder Website, bis zu 5 Abschnitte, von Grund auf für Ihr Geschäft gebaut, keine Vorlage.",
         "Grundlegende SEO-Einrichtung, damit Suchmaschinen die Seiten finden und lesen können.",
@@ -54,7 +59,6 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
       footText: "eine Domain (etwa 10–20 $ pro Jahr) und Hosting, das für die meisten Websites kostenlos oder günstig ist.",
     },
     az: {
-      whoFor: "tez və etibarlı şəkildə onlayn olmaq istəyən, bir landing səhifə və ya kiçik sayta ehtiyacı olan biznes.",
       included: [
         "1 landing səhifə və ya sayt, 5 bölməyədək, şablon deyil, biznesiniz üçün sıfırdan qurulur.",
         "Əsas SEO quraşdırması, axtarış sistemləri səhifələri tapıb oxuya bilsin.",
@@ -69,7 +73,6 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
   },
   growth: {
     en: {
-      whoFor: "a business that wants the website, a chatbot and automation working together.",
       included: [
         "A full multi-page website, built the same way as Starter, with more pages and structure.",
         "AI chatbot integration: the bot answers from your own prices, menu or FAQ, and hands over to you when a real person is needed.",
@@ -81,7 +84,6 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
       footText: "domain and hosting as above. AI chatbots also have a usage fee based on how many messages they handle; we estimate it with you before we start.",
     },
     de: {
-      whoFor: "Unternehmen, die Website, Chatbot und Automatisierung zusammen wollen.",
       included: [
         "Eine vollständige mehrseitige Website, gleich gebaut wie Starter, mit mehr Seiten und Struktur.",
         "KI-Chatbot-Integration: Der Bot antwortet aus Ihren eigenen Preisen, Ihrer Speisekarte oder FAQ und übergibt an Sie, wenn ein Mensch gebraucht wird.",
@@ -93,7 +95,6 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
       footText: "Domain und Hosting wie oben. KI-Chatbots haben zusätzlich eine Nutzungsgebühr nach Zahl der bearbeiteten Nachrichten; wir schätzen sie vor dem Start gemeinsam mit Ihnen ab.",
     },
     az: {
-      whoFor: "sayt, chatbot və avtomatlaşdırmanın birlikdə işləməsini istəyən biznes.",
       included: [
         "Tam çoxsəhifəli sayt, Starter kimi qurulur, daha çox səhifə və struktur ilə.",
         "AI chatbot inteqrasiyası: bot öz qiymət, menyu və ya FAQ-ınıza əsasən cavab verir, insan lazım olanda sizə ötürür.",
@@ -107,7 +108,6 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
   },
   enterprise: {
     en: {
-      whoFor: "larger setups: more than one site or app, or deeper integrations.",
       included: [
         "Multiple sites or apps.",
         "Advanced AI and automation.",
@@ -118,7 +118,6 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
       footText: "we talk through your setup first, then send a written, fixed quote.",
     },
     de: {
-      whoFor: "größere Setups: mehrere Websites oder Apps oder tiefere Integrationen.",
       included: [
         "Mehrere Websites oder Apps.",
         "Fortgeschrittene KI und Automatisierung.",
@@ -129,7 +128,6 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
       footText: "Wir besprechen zuerst Ihr Setup und senden dann ein schriftliches Festpreis-Angebot.",
     },
     az: {
-      whoFor: "daha böyük quruluşlar: bir neçə sayt və ya tətbiq, daha dərin inteqrasiyalar.",
       included: [
         "Bir neçə sayt və ya tətbiq.",
         "Qabaqcıl AI və avtomatlaşdırma.",
