@@ -12,8 +12,8 @@ import { invalidateContent } from "../../models/content";
 import { deleteMedia, updateAlt, uploadImage } from "../../models/media";
 import { RESOURCES, getRow, insertRow, listRows, parseForm, updateRow } from "../../models/resource";
 import {
-  STATUSES, addGalleryImage, createProject, getProjectById, listProjects, mediaBelongsToProject, setCover,
-  updateProject, type ProjectInput, type Status,
+  STATUSES, addGalleryImage, createProject, getProjectById, kindOf, listProjects, mediaBelongsToProject, setCover,
+  updateProject, type Kind, type ProjectInput, type Status,
 } from "../../models/projects";
 import { TEAM_FIELDS, ensureProfile, getProfileByUserId, parseProfileForm, updateProfileText } from "../../models/team";
 import { Csrf, DeleteButton, FieldRow, I18nInputs, Notice } from "../../views/admin";
@@ -164,8 +164,9 @@ function parseMyProject(form: FormData): { input: ProjectInput; errors: string[]
     text[`body_${l}`] = str(form.get(`body_${l}`), 10000);
   }
   if (!text.title_en) errors.push("Title (EN) is required.");
+  const kind: Kind = form.get("kind") === "client" ? "client" : "personal";
   return {
-    input: { slug, status, progress: int(form.get("progress"), 0, 100, 0), sort: int(form.get("sort"), 0, 9999, 0), published: bool(form.get("published")) ? 1 : 0, kind: "personal", text },
+    input: { slug, status, progress: int(form.get("progress"), 0, 100, 0), sort: int(form.get("sort"), 0, 9999, 0), published: bool(form.get("published")) ? 1 : 0, kind, text },
     errors,
   };
 }
@@ -175,6 +176,13 @@ function MyProjectForm({ row, action, csrf }: { row: Record<string, unknown>; ac
     <form method="post" action={action} class="glass-card admin-form">
       <Csrf token={csrf} />
       <FieldRow f={{ name: "slug", label: "URL slug", type: "slug", required: true, help: "Used on your About page section." }} row={row} />
+      <label class="field">
+        <span>Project type</span>
+        <select name="kind">
+          <option value="personal" selected={kindOf(row) === "personal"}>Personal (shown on the About page)</option>
+          <option value="client" selected={kindOf(row) === "client"}>Client (shown under /projects)</option>
+        </select>
+      </label>
       <label class="field">
         <span>Status</span>
         <select name="status">
