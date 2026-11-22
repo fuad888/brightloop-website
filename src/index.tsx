@@ -13,10 +13,22 @@ import { edgeCache, misc, notFound, pickLang, site } from "./routes/public";
 const app = new Hono<AppEnv>();
 
 app.use("*", async (c, next) => {
+  const url = new URL(c.req.url);
+  const canonical = new URL(c.env.SITE_URL);
+  // www is a real host people/search engines reach directly, not just an obscure preview host —
+  // redirect it to the apex instead of leaving it as a second crawlable copy of the whole site
+  // (previously only robots.txt blocked it, which is what produced the GSC "indexed, though
+  // blocked by robots.txt" warning: Google found www, was blocked from crawling it, and so never
+  // got to read the page's own canonical tag pointing back at the apex).
+  if (url.host === `www.${canonical.host}`) {
+    url.host = canonical.host;
+    url.protocol = canonical.protocol;
+    return c.redirect(url.toString(), 301);
+  }
   await next();
   applySecurityHeaders(c.res.headers);
-  // Keep the workers.dev preview (and any other host) out of search engines.
-  if (new URL(c.req.url).host !== new URL(c.env.SITE_URL).host) c.res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  // Keep the workers.dev preview (and any other non-canonical host) out of search engines.
+  if (url.host !== canonical.host) c.res.headers.set("X-Robots-Tag", "noindex, nofollow");
 });
 
 app.route("/api", api);
