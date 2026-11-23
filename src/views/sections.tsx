@@ -371,15 +371,18 @@ function PricingDetails({ lang, prices }: { lang: Lang; prices: Price[] }) {
   );
 }
 
-export function Pricing({ lang, prices, onHome, withTitle = true, full = false }: { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean; full?: boolean }) {
+export function Pricing(
+  { lang, prices, onHome, withTitle = true, full = false, title, sub, id = "pricing" }:
+  { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean; full?: boolean; title?: string; sub?: string; id?: string },
+) {
   const fi = prices.findIndex((p) => p.featured);
   return (
-    <section class="pricing" id="pricing">
+    <section class="pricing" id={id}>
       <div class="container">
         {withTitle ? (
           <>
-            <h2 class="section-title reveal">{t(lang, "pricing.title")}</h2>
-            <p class="section-sub reveal">{t(lang, "pricing.sub")}</p>
+            <h2 class="section-title reveal">{title ?? t(lang, "pricing.title")}</h2>
+            {(sub ?? t(lang, "pricing.sub")) ? <p class="section-sub reveal">{sub ?? t(lang, "pricing.sub")}</p> : null}
           </>
         ) : null}
         {full ? <p class="section-sub reveal">{PRICING_INTRO[lang]}</p> : null}

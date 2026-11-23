@@ -139,8 +139,12 @@ async function afterContentWrite(env: Env, def: ResourceDef) {
 function resourceTools(def: ResourceDef): Tool[] {
   const [plural, singular] = RES_NAMES[def.key];
   const props = Object.assign({}, ...def.fields.map(fieldSchema)) as Record<string, Schema>;
-  const createSchema = obj(props, requiredCols(def));
-  const updateSchema = obj({ id: ID, ...props }, ["id"]);
+  const ownerProp: Record<string, Schema> = def.ownable
+    ? { owner_user_id: { type: ["integer", "null"], minimum: 1, description: "Owner user id to scope this row to one team member's own page instead of BrightLoop's own content; null (or omit on create) = BrightLoop's own." } }
+    : {};
+  const createSchema = obj({ ...props, ...ownerProp }, requiredCols(def));
+  const updateSchema = obj({ id: ID, ...props, ...ownerProp }, ["id"]);
+  const ownerSuffix = def.ownable ? " Pass owner_user_id to scope it to a team member's own page." : "";
 
   const save = async (env: Env, args: Json, existing: Record<string, unknown> | null) => {
     const base: Json = {};
@@ -150,10 +154,15 @@ function resourceTools(def: ResourceDef): Tool[] {
     }
     const merged: Json = { ...base, ...args };
     delete merged.id;
+    delete merged.owner_user_id;
     const { values, errors } = parseForm(def, toForm(merged));
     if (errors.length) fail(errors.join(" "));
     return values;
   };
+
+  // undefined = not ownable, or the caller didn't pass owner_user_id (leave ownership as-is on update,
+  // unset on create). A number or null means the caller explicitly wants it set/cleared.
+  const ownerArg = (args: Json): number | null | undefined => (def.ownable && "owner_user_id" in args ? (args.owner_user_id as number | null) : undefined);
 
   return [
     {
@@ -164,14 +173,14 @@ function resourceTools(def: ResourceDef): Tool[] {
     },
     {
       name: `create_${singular}`,
-      description: `Create a ${def.singular}. Text fields come in _en/_de/_az variants.${def.affectsChat ? " Clears the chat reply cache." : ""}`,
+      description: `Create a ${def.singular}. Text fields come in _en/_de/_az variants.${def.affectsChat ? " Clears the chat reply cache." : ""}${ownerSuffix}`,
       inputSchema: createSchema,
       write: true,
       run: async (env, args) => {
         const values = await save(env, args, null);
         let id: number;
         try {
-          id = await insertRow(env.DB, def, values);
+          id = await insertRow(env.DB, def, values, undefined, ownerArg(args));
         } catch (e) {
           if (isUnique(e)) fail("That key/slug is already used.");
           throw e;
@@ -183,7 +192,7 @@ function resourceTools(def: ResourceDef): Tool[] {
     },
     {
       name: `update_${singular}`,
-      description: `Update a ${def.singular} by id. Only the fields you pass change.${def.affectsChat ? " Clears the chat reply cache." : ""}`,
+      description: `Update a ${def.singular} by id. Only the fields you pass change.${def.affectsChat ? " Clears the chat reply cache." : ""}${ownerSuffix}`,
       inputSchema: updateSchema,
       write: true,
       run: async (env, args) => {
@@ -192,7 +201,7 @@ function resourceTools(def: ResourceDef): Tool[] {
         if (!existing) fail(`No ${def.singular} with id ${id}.`);
         const values = await save(env, args, existing);
         try {
-          await updateRow(env.DB, def, id, values);
+          await updateRow(env.DB, def, id, values, undefined, ownerArg(args));
         } catch (e) {
           if (isUnique(e)) fail("That key/slug is already used.");
           throw e;

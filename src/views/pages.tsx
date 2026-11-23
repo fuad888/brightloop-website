@@ -25,7 +25,7 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
       <Why lang={lang} />
       <Process lang={lang} home />
       {about ? <AboutTeaser lang={lang} copy={about} /> : null}
-      <Pricing lang={lang} prices={c.prices} onHome />
+      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome />
       <DifferentTeaser lang={lang} />
       <FaqSection lang={lang} faqs={c.faqs} home />
       <Cta lang={lang} contactHref="#contact" />
@@ -51,6 +51,7 @@ export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: S
   const body = tr(s, "body", lang);
   const extra = (SERVICE_EXTRA as Record<string, Record<Lang, string>>)[s.slug]?.[lang];
   const hasProse = Boolean(body || extra);
+  const ownRates = s.owner_user_id != null ? c.prices.filter((p) => p.owner_user_id === s.owner_user_id) : [];
   return (
     <main id="top">
       <PageHero title={tr(s, "title", lang)} sub={tr(s, "summary", lang)}>
@@ -88,8 +89,9 @@ export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: S
           <p class="back-link"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.back")}</a></p>
         </div>
       </section>
+      {ownRates.length ? <Pricing lang={lang} prices={ownRates} onHome={false} id="owner-pricing" title={t(lang, "services.ownRates")} sub="" /> : null}
       <Process lang={lang} />
-      <Pricing lang={lang} prices={c.prices} onHome={false} />
+      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>
   );
@@ -110,7 +112,7 @@ export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")} />
-      <Pricing lang={lang} prices={c.prices} onHome={false} withTitle={false} full />
+      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full />
       <PricingFaq lang={lang} />
       <FaqSection lang={lang} faqs={c.faqs} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
@@ -308,7 +310,7 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
         </div>
       </section>
       <FaqSection lang={lang} faqs={faqs} />
-      <Pricing lang={lang} prices={c.prices} onHome={false} />
+      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} />
       <Cta lang={lang} contactHref={`/${lang}/contact`} />
     </main>
   );

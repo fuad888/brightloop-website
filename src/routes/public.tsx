@@ -118,6 +118,12 @@ function personSchema(c: Context<AppEnv>, m: TeamMember, lang: Lang) {
 }
 
 function serviceSchema(c: Context<AppEnv>, s: Service, lang: Lang) {
+  // A team member's own service (owner_user_id set) is provided by them, not by BrightLoop's
+  // Organization — inlined in full since they may not have a published Team profile (and so no
+  // Person node elsewhere on the site yet) for this @id to resolve against.
+  const provider = s.owner_user_id != null && s.owner_username
+    ? { "@type": "Person", "@id": `${c.env.SITE_URL}/#person-${s.owner_username}`, name: s.owner_name }
+    : { "@id": orgId(c.env.SITE_URL) };
   return {
     "@type": "Service",
     name: tr(s, "title", lang),
@@ -125,7 +131,7 @@ function serviceSchema(c: Context<AppEnv>, s: Service, lang: Lang) {
     description: tr(s, "summary", lang),
     url: `${c.env.SITE_URL}/${lang}/services/${s.slug}`,
     inLanguage: lang,
-    provider: { "@id": orgId(c.env.SITE_URL) },
+    provider,
   };
 }
 
@@ -164,9 +170,11 @@ page("/services/:slug", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   const s = content.services.find((x) => x.slug === (c.req.param("slug") ?? ""));
   if (!s) return notFound(c, lang, content);
+  // A team member's own service is theirs, not a BrightLoop offering — no "— BrightLoop" suffix.
+  const title = s.owner_user_id != null && s.owner_name ? `${tr(s, "title", lang)} — ${s.owner_name}` : siteTitle(lang, tr(s, "title", lang));
   return render(
     c, lang, content,
-    { path: `/services/${s.slug}`, title: siteTitle(lang, tr(s, "title", lang)), description: tr(s, "summary", lang), nav: "services", jsonLd: [serviceSchema(c, s, lang)] },
+    { path: `/services/${s.slug}`, title, description: tr(s, "summary", lang), nav: "services", jsonLd: [serviceSchema(c, s, lang)] },
     <ServiceDetailPage lang={lang} c={content} s={s} />,
   );
 });

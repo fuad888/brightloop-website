@@ -13,6 +13,7 @@ export interface Service extends I18nRow {
   active: number;
   owner_user_id: number | null;
   owner_name: string | null;
+  owner_username: string | null;
 }
 export interface Price extends I18nRow {
   id: number;
@@ -22,6 +23,9 @@ export interface Price extends I18nRow {
   featured: number;
   amount: number | null;
   prompt_summary: string;
+  /** Set when this plan is one team member's own rate (e.g. a personal service), not BrightLoop's
+   * own pricing — kept out of the site's core pricing grid, the chatbot prompt and {{price:*}}. */
+  owner_user_id: number | null;
 }
 export interface Faq extends I18nRow {
   id: number;
@@ -55,8 +59,8 @@ export function invalidateContent() {
   memo = null;
 }
 
-const SERVICES_SELECT = `SELECT s.*, u.display_name AS owner_name FROM services s LEFT JOIN users u ON u.id = s.owner_user_id WHERE s.active = 1 ORDER BY s.sort, s.id`;
-const SERVICES_SELECT_NO_OWNER = "SELECT *, NULL AS owner_name FROM services WHERE active = 1 ORDER BY sort, id";
+const SERVICES_SELECT = `SELECT s.*, u.display_name AS owner_name, u.username AS owner_username FROM services s LEFT JOIN users u ON u.id = s.owner_user_id WHERE s.active = 1 ORDER BY s.sort, s.id`;
+const SERVICES_SELECT_NO_OWNER = "SELECT *, NULL AS owner_name, NULL AS owner_username FROM services WHERE active = 1 ORDER BY sort, id";
 
 export async function loadContent(db: D1Database): Promise<Content> {
   if (memo && Date.now() - memo.at < TTL_MS) return memo.data;
@@ -103,7 +107,8 @@ export function expandTokens(text: string, prices: Price[], lang: Lang): string 
 }
 
 export function quickItems(c: Content, lang: Lang): { q: string; a: string }[] {
-  return c.quick.map((x) => ({ q: tr(x, "question", lang), a: expandTokens(tr(x, "answer", lang), c.prices, lang) }));
+  const ownPrices = c.prices.filter((p) => p.owner_user_id == null);
+  return c.quick.map((x) => ({ q: tr(x, "question", lang), a: expandTokens(tr(x, "answer", lang), ownPrices, lang) }));
 }
 
 /** Fixed options for the contact form "What do you need?" select — kept simple on purpose:
@@ -150,11 +155,13 @@ export function pricingLine(prices: Price[]): string {
 }
 
 export function buildSystemPrompt(c: Content): string {
+  // Never let the chatbot quote a team member's personal rates as BrightLoop's own pricing.
+  const ownPrices = c.prices.filter((p) => p.owner_user_id == null);
   const ready = c.quick.length
     ? "\n- Ready answers this website shows for common questions (stay consistent with them):\n" +
       c.quick
-        .map((x) => `  - "${tr(x, "question", "en")}": ${expandTokens(tr(x, "answer", "en"), c.prices, "en")}`)
+        .map((x) => `  - "${tr(x, "question", "en")}": ${expandTokens(tr(x, "answer", "en"), ownPrices, "en")}`)
         .join("\n")
     : "";
-  return `${PROMPT_INTRO}\n${pricingLine(c.prices)}\n${PROMPT_FACTS}${ready}\n\n${PROMPT_RULES}`;
+  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}\n${PROMPT_FACTS}${ready}\n\n${PROMPT_RULES}`;
 }

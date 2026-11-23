@@ -59,6 +59,7 @@ export const RESOURCES: ResourceDef[] = [
     title: "Prices",
     singular: "plan",
     affectsChat: true,
+    ownable: true,
     listTitle: (r) => `${r.name_en} — ${r.amount == null ? r.price_label_en : "$" + r.amount}`,
     fields: [
       { name: "slug", label: "Key", type: "slug", required: true, help: "Used in chat answers as {{price:<key>}}." },
