@@ -83,6 +83,7 @@ export function Layout(props: PageMeta & { children: Child }) {
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="facebook-domain-verification" content="w4rbta3r2l6eb08ej5rfo90phat0vq" />
         <title>{props.title}</title>
         <meta name="description" content={props.description} />
         <meta name="theme-color" content="#0B1120" />
