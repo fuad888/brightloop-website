@@ -1,12 +1,12 @@
 /** @jsxImportSource hono/jsx */
 import { projectsCountLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
-import type { Content, Service } from "../models/content";
+import { teamOffers, type Content, type Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { focusTags } from "../models/team";
 import { isEmail, linesOf } from "../lib/validate";
-import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, Why, industriesForService, industryLabel } from "./sections";
+import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamOffers, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
 import { SERVICE_EXTRA } from "../content/services-extra";
@@ -113,6 +113,7 @@ export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
     <main id="top">
       <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")} />
       <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full />
+      <TeamOffers lang={lang} offers={teamOffers(c)} />
       <PricingFaq lang={lang} />
       <FaqSection lang={lang} faqs={c.faqs} />
       <Cta lang={lang} contactHref={contactOf(lang)} />

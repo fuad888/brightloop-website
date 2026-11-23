@@ -3,7 +3,7 @@
 import type { Child } from "hono/jsx";
 import { attributionLabel, fromPriceLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
-import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
+import { priceText, serviceOptions, type Content, type Faq, type Price, type Service, type TeamOffer } from "../models/content";
 import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import type { AboutCopy } from "../content/about";
@@ -23,7 +23,8 @@ export const industryLabel = (slug: IndustrySlug, lang: Lang) => t(lang, INDUSTR
 /**
  * Small, quiet "by {first name}" note on a service/project card. Only shown once 2+ distinct
  * people own content on the site (content.multiAuthor) — a single-author site would just be noise.
- * Never used on pricing cards.
+ * Never used on BrightLoop's own pricing cards (would wrongly imply one founder owns the pricing) —
+ * but used on team-member offer cards (see TeamOfferCard below), where attribution is the point.
  */
 export function OwnerBadge({ name, lang }: { name: string | null | undefined; lang: Lang }) {
   if (!name) return null;
@@ -394,6 +395,43 @@ export function Pricing(
           </div>
         )}
         {full ? <PricingDetails lang={lang} prices={prices} /> : null}
+      </div>
+    </section>
+  );
+}
+
+/** One team member's own personal service: a distinct, lighter card than BrightLoop's own price
+ * cards (no feature list, no per-tier split) — a starting price and a link to their service page,
+ * where the full rates and features live. Shown only on the full /pricing page. */
+function TeamOfferCard({ offer, lang }: { offer: TeamOffer; lang: Lang }) {
+  const { service, prices } = offer;
+  const withAmount = prices.filter((p) => p.amount != null);
+  const cheapest = withAmount.length ? withAmount.reduce((a, b) => (b.amount! < a.amount! ? b : a)) : prices[0];
+  return (
+    <article class="glass-card price-card team-offer-card reveal">
+      <h3>
+        <span>{tr(service, "title", lang)}</span>
+        <OwnerBadge name={service.owner_name} lang={lang} />
+      </h3>
+      <p class="price">{fromPriceLabel(lang, priceText(cheapest, lang))}</p>
+      <p class="price-note">{tr(service, "summary", lang)}</p>
+      <a href={`/${lang}/services/${service.slug}`} class="btn btn-glass">{t(lang, "services.more")}</a>
+    </article>
+  );
+}
+
+/** Team members' own personal services/rates, in the same card format as BrightLoop's own plans but
+ * under a distinct heading — generic over any number of owners, not a one-off patch for one member.
+ * Renders nothing until a team member has at least one active, owner-scoped price row. */
+export function TeamOffers({ lang, offers }: { lang: Lang; offers: TeamOffer[] }) {
+  if (!offers.length) return null;
+  return (
+    <section class="pricing" id="team-pricing">
+      <div class="container">
+        <h2 class="section-title reveal">{t(lang, "pricing.teamTitle")}</h2>
+        <div class="price-grid">
+          {offers.map((offer) => <TeamOfferCard offer={offer} lang={lang} />)}
+        </div>
       </div>
     </section>
   );

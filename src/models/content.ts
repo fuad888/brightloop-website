@@ -111,6 +111,31 @@ export function quickItems(c: Content, lang: Lang): { q: string; a: string }[] {
   return c.quick.map((x) => ({ q: tr(x, "question", lang), a: expandTokens(tr(x, "answer", lang), ownPrices, lang) }));
 }
 
+export interface TeamOffer {
+  service: Service;
+  prices: Price[];
+}
+
+/** Groups team members' own price rows by owner, each paired with that owner's one published
+ * service. Generic over any owner_user_id, not hardcoded to a specific member. Known limitation:
+ * assumes one personal service per member, since a price row's owner_user_id alone can't say which
+ * of 2+ services it belongs to — a member with a second personal service won't get a second card. */
+export function teamOffers(c: Content): TeamOffer[] {
+  const byOwner = new Map<number, Price[]>();
+  for (const p of c.prices) {
+    if (p.owner_user_id == null) continue;
+    const list = byOwner.get(p.owner_user_id);
+    if (list) list.push(p);
+    else byOwner.set(p.owner_user_id, [p]);
+  }
+  const offers: TeamOffer[] = [];
+  for (const [ownerId, prices] of byOwner) {
+    const service = c.services.find((s) => s.owner_user_id === ownerId);
+    if (service) offers.push({ service, prices });
+  }
+  return offers;
+}
+
 /** Fixed options for the contact form "What do you need?" select — kept simple on purpose:
  * broad categories, not a dropdown of every service/plan. A plan picked via ?plan= on /contact
  * is shown separately as a read-only line, not as one of these options. */

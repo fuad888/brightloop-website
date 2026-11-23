@@ -110,6 +110,7 @@ const en: Dict = {
   "pricing.once": "one-time project",
   "pricing.popular": "Most popular",
   "pricing.seeFull": "See full pricing →",
+  "pricing.teamTitle": "Team members' own services",
 
   "faq.title": "Questions, answered",
   "pricing.faqTitle": "Pricing questions",
@@ -270,6 +271,7 @@ const az: Dict = {
   "pricing.once": "birdəfəlik layihə",
   "pricing.popular": "Ən populyar",
   "pricing.seeFull": "Tam qiymətlərə baxın →",
+  "pricing.teamTitle": "Komanda üzvlərinin öz xidmətləri",
 
   "faq.title": "Suallar və cavablar",
   "pricing.faqTitle": "Qiymətlə bağlı suallar",
@@ -429,6 +431,7 @@ const de: Dict = {
   "pricing.once": "einmaliges Projekt",
   "pricing.popular": "Am beliebtesten",
   "pricing.seeFull": "Alle Preise ansehen →",
+  "pricing.teamTitle": "Eigene Leistungen unserer Teammitglieder",
 
   "faq.title": "Fragen und Antworten",
   "pricing.faqTitle": "Fragen zu den Preisen",
