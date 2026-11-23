@@ -407,13 +407,16 @@ function TeamOfferCard({ offer, lang }: { offer: TeamOffer; lang: Lang }) {
   const { service, prices } = offer;
   const withAmount = prices.filter((p) => p.amount != null);
   const cheapest = withAmount.length ? withAmount.reduce((a, b) => (b.amount! < a.amount! ? b : a)) : prices[0];
+  // The price's own note (e.g. "per m²") disambiguates unit-priced rates — dropping it would make
+  // "from $3" read as a flat total instead of Namina's actual per-square-meter starting rate.
+  const note = tr(cheapest, "note", lang);
   return (
     <article class="glass-card price-card team-offer-card reveal">
       <h3>
         <span>{tr(service, "title", lang)}</span>
         <OwnerBadge name={service.owner_name} lang={lang} />
       </h3>
-      <p class="price">{fromPriceLabel(lang, priceText(cheapest, lang))}</p>
+      <p class="price">{fromPriceLabel(lang, priceText(cheapest, lang))}{note ? ` ${note}` : ""}</p>
       <p class="price-note">{tr(service, "summary", lang)}</p>
       <a href={`/${lang}/services/${service.slug}`} class="btn btn-glass">{t(lang, "services.more")}</a>
     </article>
