@@ -193,9 +193,12 @@ page("/compare/:slug", async (c, lang) => {
   const slug = c.req.param("slug") ?? "";
   if (!(COMPARE_SLUGS as readonly string[]).includes(slug)) return notFound(c, lang, content);
   const copy = COMPARE[slug as CompareSlug][lang];
+  const faq = copy.faq
+    ? { "@type": "FAQPage", inLanguage: lang, mainEntity: copy.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }
+    : undefined;
   return render(
     c, lang, content,
-    { path: `/compare/${slug}`, title: copy.h1, description: copy.meta, nav: "services" },
+    { path: `/compare/${slug}`, title: copy.h1, description: copy.meta, nav: "services", jsonLd: faq ? [faq] : undefined },
     <ComparePage lang={lang} slug={slug as CompareSlug} aboutLive={aboutLive(c)} />,
   );
 });

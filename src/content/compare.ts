@@ -11,10 +11,15 @@ export interface CompareLink { label: string; path: string; }
  * optional numbered list right after it (used once, for the "questions worth asking" list). */
 export interface CompareSection { lead: string; text?: string; list?: string[]; }
 
+export interface CompareFaqItem { q: string; a: string; }
+
 export interface CompareCopy {
   h1: string;
   meta: string;
   sections: CompareSection[];
+  /** Same words as the page's "questions worth asking" list + "our answers" paragraph, paired up
+   * for FAQPage structured data — not new copy, just the existing content split into Q/A pairs. */
+  faq?: CompareFaqItem[];
   cta: string;
   links: CompareLink[];
   footerNote: string;
@@ -147,6 +152,14 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "Our answers:", text: "a named person; fixed quote; you own it all after final payment; two rounds of revisions at each stage; a support window with every plan; your logo, business information and photos, and most websites launch in 1–2 weeks, chatbots and automations in 1–3." },
         { lead: "When a freelancer or a bigger agency may fit better.", text: "If you need a very large team for a big, ongoing programme, or you already have a trusted individual, that can be the right call." },
       ],
+      faq: [
+        { q: "Who exactly will build my project, and can I talk to them directly?", a: "A named person." },
+        { q: "Is the price fixed, in writing, before work starts?", a: "Fixed quote." },
+        { q: "Who owns the website, the code and the domain at the end?", a: "You own it all after final payment." },
+        { q: "How many rounds of revisions are included?", a: "Two rounds of revisions at each stage." },
+        { q: "What happens after launch: is there a support window?", a: "A support window with every plan." },
+        { q: "What do you need from me, and how long will it take?", a: "Your logo, business information and photos, and most websites launch in 1–2 weeks, chatbots and automations in 1–3." },
+      ],
       cta: "Tell us what you need. We'll reply within 24 hours with a fixed quote.",
       links: [{ label: "Web Development", path: "/services/web-development" }, { label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Business Automation", path: "/services/automation" }, { label: "Our process", path: "/process" }],
       footerNote: FOOTER_NOTE.en,
@@ -173,6 +186,14 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "Unsere Antworten:", text: "eine namentlich genannte Person; Festpreis-Angebot; Ihnen gehört alles nach der Schlusszahlung; zwei Korrekturrunden pro Phase; ein Supportzeitraum in jedem Paket; Ihr Logo, Geschäftsinformationen und Fotos, und die meisten Websites gehen in 1–2 Wochen live, Chatbots und Automatisierungen in 1–3." },
         { lead: "Wann ein Freelancer oder eine größere Agentur besser passen kann.", text: "Wenn Sie ein sehr großes Team für ein umfangreiches, laufendes Programm brauchen oder bereits eine vertraute Einzelperson haben, kann das die richtige Wahl sein." },
       ],
+      faq: [
+        { q: "Wer genau baut mein Projekt, und kann ich direkt mit der Person sprechen?", a: "Eine namentlich genannte Person." },
+        { q: "Ist der Preis vor Arbeitsbeginn schriftlich festgelegt?", a: "Festpreis-Angebot." },
+        { q: "Wem gehören Website, Code und Domain am Ende?", a: "Ihnen gehört alles nach der Schlusszahlung." },
+        { q: "Wie viele Korrekturrunden sind enthalten?", a: "Zwei Korrekturrunden pro Phase." },
+        { q: "Was passiert nach dem Launch: gibt es einen Supportzeitraum?", a: "Ein Supportzeitraum in jedem Paket." },
+        { q: "Was brauchen Sie von mir, und wie lange dauert es?", a: "Ihr Logo, Geschäftsinformationen und Fotos, und die meisten Websites gehen in 1–2 Wochen live, Chatbots und Automatisierungen in 1–3." },
+      ],
       cta: "Sagen Sie uns, was Sie brauchen. Wir antworten innerhalb von 24 Stunden mit einem Festpreis-Angebot.",
       links: [{ label: "Webentwicklung", path: "/services/web-development" }, { label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Geschäftsautomatisierung", path: "/services/automation" }, { label: "Unser Ablauf", path: "/process" }],
       footerNote: FOOTER_NOTE.de,
@@ -198,6 +219,14 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         },
         { lead: "Bizim cavablarımız:", text: "adı olan bir nəfər; sabit qiymət təklifi; son ödənişdən sonra hər şey sizindir; hər mərhələdə iki düzəliş raundu; hər paketdə dəstək müddəti; loqonuz, biznes məlumatınız və şəkilləriniz, əksər saytlar 1–2 həftəyə, chatbot və avtomatlaşdırmalar 1–3 həftəyə hazır olur." },
         { lead: "Freelancer və ya böyük agentlik nə vaxt daha uyğun ola bilər.", text: "Böyük və davamlı proqram üçün çox böyük komanda lazımdırsa və ya artıq etibar etdiyiniz bir nəfər varsa, bu düzgün seçim ola bilər." },
+      ],
+      faq: [
+        { q: "Layihəmi dəqiq kim quracaq və onunla birbaşa danışa bilərəm?", a: "Adı olan bir nəfər." },
+        { q: "Qiymət iş başlamazdan əvvəl yazılı sabitdir?", a: "Sabit qiymət təklifi." },
+        { q: "Sonda sayt, kod və domen kimə məxsusdur?", a: "Son ödənişdən sonra hər şey sizindir." },
+        { q: "Neçə düzəliş raundu daxildir?", a: "Hər mərhələdə iki düzəliş raundu." },
+        { q: "Buraxılışdan sonra nə olur: dəstək müddəti varmı?", a: "Hər paketdə dəstək müddəti." },
+        { q: "Məndən nə lazımdır və nə qədər çəkir?", a: "Loqonuz, biznes məlumatınız və şəkilləriniz, əksər saytlar 1–2 həftəyə, chatbot və avtomatlaşdırmalar 1–3 həftəyə hazır olur." },
       ],
       cta: "Nəyə ehtiyacınız olduğunu deyin. 24 saat ərzində sabit qiymət təklifi ilə cavab veririk.",
       links: [{ label: "Veb saytların hazırlanması", path: "/services/web-development" }, { label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Biznes avtomatlaşdırması", path: "/services/automation" }, { label: "Prosesimiz", path: "/process" }],
