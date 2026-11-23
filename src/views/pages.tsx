@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
-import { projectsCountLabel, t, type Lang } from "../i18n/strings";
+import { fromPriceLabel, projectsCountLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
-import { teamOffers, type Content, type Service } from "../models/content";
+import { priceText, teamOffers, type Content, type Price, type Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { focusTags } from "../models/team";
@@ -415,12 +415,24 @@ function ProjectModals({ lang, projects }: { lang: Lang; projects: Project[] }) 
   );
 }
 
-/** A member's own services, as plain links to each service's detail page — shown inside their profile modal. */
-function MemberServices({ lang, services }: { lang: Lang; services: Service[] }) {
+/** A member's own services, as links to each service's detail page — shown inside their profile
+ * modal. Also shows a starting-price hint next to the link when the member has active rates of
+ * their own, in the same "from $X [unit]" style as the /pricing teamOffers card, so /about surfaces
+ * the same price signal rather than a bare link. Attributing the cheapest overall rate to every one
+ * of the member's links is the same one-service-per-member assumption as teamOffers() in content.ts. */
+function MemberServices({ lang, services, prices }: { lang: Lang; services: Service[]; prices: Price[] }) {
   if (!services.length) return null;
+  const withAmount = prices.filter((p) => p.amount != null);
+  const cheapest = withAmount.length ? withAmount.reduce((a, b) => (b.amount! < a.amount! ? b : a)) : undefined;
+  const note = cheapest ? tr(cheapest, "note", lang) : "";
   return (
     <ul class="member-services reveal">
-      {services.map((s) => <li><a href={`/${lang}/services/${s.slug}`} class="text-link">{tr(s, "title", lang)}</a></li>)}
+      {services.map((s) => (
+        <li>
+          <a href={`/${lang}/services/${s.slug}`} class="text-link">{tr(s, "title", lang)}</a>
+          {cheapest ? <span class="member-service-price">{fromPriceLabel(lang, priceText(cheapest, lang))}{note ? ` ${note}` : ""}</span> : null}
+        </li>
+      ))}
     </ul>
   );
 }
@@ -435,9 +447,10 @@ function MemberServices({ lang, services }: { lang: Lang; services: Service[] })
  * a member with nothing further to show gets a plain, non-interactive card.
  */
 export function TeamPage(
-  { lang, team, projectsByMember, servicesByMember, h1, intro, cta }:
+  { lang, team, projectsByMember, servicesByMember, pricesByMember, h1, intro, cta }:
   {
     lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]>; servicesByMember: Map<number, Service[]>;
+    pricesByMember: Map<number, Price[]>;
     /** Admin-editable (via /admin/about), already resolved with the team.* i18n strings as fallback. */
     h1: string; intro: string; cta: string;
   },
@@ -500,7 +513,7 @@ export function TeamPage(
                     {tr(m, "bio", lang) ? <p class="about-built-intro reveal">{tr(m, "bio", lang)}</p> : null}
                     {services.length ? <>
                       <p class="pmodal-subhead reveal">{t(lang, "team.servicesHeading")}</p>
-                      <MemberServices lang={lang} services={services} />
+                      <MemberServices lang={lang} services={services} prices={pricesByMember.get(m.user_id) ?? []} />
                     </> : null}
                     {tr(m, "project_note", lang) ? <p class="about-built-intro reveal">{tr(m, "project_note", lang)}</p> : null}
                     {projects.length ? <>

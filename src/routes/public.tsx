@@ -3,7 +3,7 @@ import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { getCookie } from "hono/cookie";
 import type { AppEnv } from "../env";
 import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
-import { loadContent, quickItems, type Content, type Service } from "../models/content";
+import { loadContent, quickItems, type Content, type Price, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
@@ -236,6 +236,13 @@ page("/about", async (c, lang) => {
   for (const s of content.services) {
     if (s.owner_user_id != null && servicesByMember.has(s.owner_user_id)) servicesByMember.get(s.owner_user_id)!.push(s);
   }
+  // Same owner_user_id scoping as services, so a member's own rates show as a price hint next to
+  // their service link on this page (see MemberServices) rather than only on /pricing.
+  const pricesByMember = new Map<number, Price[]>();
+  for (const m of team) pricesByMember.set(m.user_id, []);
+  for (const p of content.prices) {
+    if (p.owner_user_id != null && pricesByMember.has(p.owner_user_id)) pricesByMember.get(p.owner_user_id)!.push(p);
+  }
   // h1/intro/pageCta/metaDescription are editable again via /admin/about (update_about), falling
   // back to the current team.* i18n strings — NOT the old single-founder ABOUT[] copy, which
   // doesn't match this page's team-grid layout. The <title> tag deliberately stays on the separate,
@@ -249,7 +256,7 @@ page("/about", async (c, lang) => {
   return render(
     c, lang, content,
     { path: "/about", title: siteTitle(lang, t(lang, "team.metaTitle")), description: metaDescription, nav: "about", scripts: ["/assets/about.js?v=20261113b"], jsonLd },
-    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} servicesByMember={servicesByMember} h1={h1} intro={intro} cta={pageCta} />,
+    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} servicesByMember={servicesByMember} pricesByMember={pricesByMember} h1={h1} intro={intro} cta={pageCta} />,
   );
 });
 

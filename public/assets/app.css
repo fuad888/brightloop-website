@@ -271,6 +271,7 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .member-services { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; padding: 0; list-style: none; }
 .member-services a { font: 600 14px var(--font-body); color: #22D3EE; padding: 6px 16px; border: 1px solid #22D3EE; border-radius: 999px; text-decoration: none; transition: background .2s ease, color .2s ease; }
 .member-services a:hover { background: #22D3EE; color: #0B1120; }
+.member-service-price { font-size: 12px; color: #94A3B8; margin-left: 8px; white-space: nowrap; }
 @media (max-width: 760px) {
   .about-teaser-card, .about-how { padding: 30px 24px; }
   .pmodal-head h2 { font-size: 26px; }
