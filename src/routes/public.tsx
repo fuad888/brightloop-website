@@ -150,14 +150,14 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
 // detected language; omitted for the real /en, /de, /az routes, which canonicalize to themselves as before.
 async function renderHome(c: Context<AppEnv>, lang: Lang, canonicalPath?: string) {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "", canonicalPath, title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} />);
+  return render(c, lang, content, { path: "", canonicalPath, title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", jsonLd: [faqSchema(content, lang), ...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} />);
 }
 
 page("", async (c, lang) => renderHome(c, lang));
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services", jsonLd: content.services.map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services", jsonLd: content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} />);
 });
 
 page("/services/:slug", async (c, lang) => {
