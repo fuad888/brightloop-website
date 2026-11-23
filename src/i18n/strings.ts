@@ -111,10 +111,13 @@ const en: Dict = {
   "pricing.popular": "Most popular",
   "pricing.seeFull": "See full pricing →",
   "pricing.teamTitle": "Team members' own services",
+  "pricing.teamSub": "Independent services from BrightLoop team members, each priced by the specialist.",
+  "pricing.fullDetails": "Full details",
 
   "faq.title": "Questions, answered",
   "pricing.faqTitle": "Pricing questions",
   "faq.seeAll": "See all FAQs →",
+  "faq.showAll": "Show all questions",
 
   "cta.title": "Ready to grow your business online?",
   "cta.sub": "Tell us what you need. We'll reply within 24 hours.",
@@ -272,9 +275,12 @@ const az: Dict = {
   "pricing.popular": "Ən populyar",
   "pricing.seeFull": "Tam qiymətlərə baxın →",
   "pricing.teamTitle": "Komanda üzvlərinin öz xidmətləri",
+  "pricing.teamSub": "BrightLoop komanda üzvlərinin müstəqil xidmətləri, hər birinin qiymətini mütəxəssisin özü müəyyən edir.",
+  "pricing.fullDetails": "Ətraflı",
 
   "faq.title": "Suallar və cavablar",
   "pricing.faqTitle": "Qiymətlə bağlı suallar",
+  "faq.showAll": "Bütün suallara bax",
   "faq.seeAll": "Bütün sualları görün →",
 
   "cta.title": "Biznesinizi onlayn böyütməyə hazırsınız?",
@@ -432,9 +438,12 @@ const de: Dict = {
   "pricing.popular": "Am beliebtesten",
   "pricing.seeFull": "Alle Preise ansehen →",
   "pricing.teamTitle": "Eigene Leistungen unserer Teammitglieder",
+  "pricing.teamSub": "Eigenständige Leistungen von BrightLoop-Teammitgliedern, jeweils vom Spezialisten selbst bepreist.",
+  "pricing.fullDetails": "Alle Details",
 
   "faq.title": "Fragen und Antworten",
   "pricing.faqTitle": "Fragen zu den Preisen",
+  "faq.showAll": "Alle Fragen anzeigen",
   "faq.seeAll": "Alle FAQs ansehen →",
 
   "cta.title": "Bereit, Ihr Geschäft online wachsen zu lassen?",

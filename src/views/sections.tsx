@@ -7,8 +7,9 @@ import { priceText, serviceOptions, type Content, type Faq, type Price, type Ser
 import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import type { AboutCopy } from "../content/about";
-import { PRICING_DETAILS, PRICING_FAQ, PRICING_INTRO, PRICING_LABELS, WHO_FOR_SHORT, type PriceSlug } from "../content/pricing-extra";
+import { PRICING_DETAILS, PRICING_FAQ, PRICING_LABELS, WHO_FOR_SHORT, type PriceSlug } from "../content/pricing-extra";
 import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/process-extra";
+import type { TeamMember } from "../models/team";
 
 // Short industry names reuse the approved band labels from the home page.
 const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
@@ -20,11 +21,30 @@ const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
 };
 export const industryLabel = (slug: IndustrySlug, lang: Lang) => t(lang, INDUSTRY_LABEL[slug]);
 
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return (parts[0]?.[0] ?? "").toUpperCase() + (parts.length > 1 ? (parts[parts.length - 1][0] ?? "").toUpperCase() : "");
+}
+
+/** A team member's profile photo, or initials on a muted circle with a cyan ring if they have none —
+ * shared between /about's team grid/modals and the /pricing team-offers row list. */
+export function TeamAvatar({ m }: { m: TeamMember }) {
+  return (
+    <div class="team-avatar">
+      {m.avatar_key ? (
+        <img src={`/media/${m.avatar_key}`} alt={m.display_name} loading="lazy" decoding="async" />
+      ) : (
+        <div class="team-avatar--initials"><span>{initials(m.display_name)}</span></div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Small, quiet "by {first name}" note on a service/project card. Only shown once 2+ distinct
  * people own content on the site (content.multiAuthor) — a single-author site would just be noise.
  * Never used on BrightLoop's own pricing cards (would wrongly imply one founder owns the pricing) —
- * but used on team-member offer cards (see TeamOfferCard below), where attribution is the point.
+ * but used on team-member offer cards (see TeamOfferRow below), where attribution is the point.
  */
 export function OwnerBadge({ name, lang }: { name: string | null | undefined; lang: Lang }) {
   if (!name) return null;
@@ -307,10 +327,15 @@ function WhoForChip({ slug, lang }: { slug: PriceSlug; lang: Lang }) {
 
 // Only rendered on the full /pricing page now — the homepage teaser uses PricingPills instead, with
 // no per-tier CTA (spec: no button-styled CTA inside the homepage teaser).
-function PriceCard({ p, pos, lang }: { p: Price; pos: "left" | "right" | "featured"; lang: Lang }) {
+function PriceCard({ p, pos, lang, details }: { p: Price; pos: "left" | "right" | "featured"; lang: Lang; details: boolean }) {
   const featured = pos === "featured";
   const cls = featured ? "glass-card glass-card--accent price-card price-card--featured reveal" : `glass-card price-card price-card--${pos} reveal`;
   const href = `/${lang}/contact?plan=${encodeURIComponent(p.slug)}`;
+  // Full-detail copy only exists for BrightLoop's 3 core slugs (see content/pricing-extra.ts) — a
+  // custom or team-member slug has no match, so `detail` is undefined and the disclosure just
+  // doesn't render, same as the old standalone PricingDetails block it replaces.
+  const detail = details ? PRICING_DETAILS[p.slug as PriceSlug]?.[lang] : undefined;
+  const labels = PRICING_LABELS[lang];
   return (
     <article class={cls}>
       <h3>
@@ -323,6 +348,17 @@ function PriceCard({ p, pos, lang }: { p: Price; pos: "left" | "right" | "featur
       <ul class="check-list">
         {linesOf(tr(p, "features", lang)).map((f) => <li>{f}</li>)}
       </ul>
+      {detail ? (
+        <details class="plan-details">
+          <summary>{t(lang, "pricing.fullDetails")}</summary>
+          <div class="plan-details-body">
+            <p>{labels.included}</p>
+            <ul class="check-list">{detail.included.map((i) => <li>{i}</li>)}</ul>
+            {detail.notIncluded ? <p><strong>{labels.notIncluded}</strong> {detail.notIncluded}</p> : null}
+            <p><strong>{detail.footLabel}</strong> {detail.footText}</p>
+          </div>
+        </details>
+      ) : null}
       <a href={href} class={featured ? "btn btn-primary" : "btn btn-glass"}>{tr(p, "cta", lang)}</a>
     </article>
   );
@@ -346,32 +382,6 @@ function PricingPills({ lang, prices }: { lang: Lang; prices: Price[] }) {
   );
 }
 
-/** The full tier detail block below the price grid, shown only on the full /pricing page (full=true):
- * what's (not) included beyond the feature bullets, and separate costs. "Who it's for" is shown as a
- * pill-chip on the price card itself instead (see WhoForChip below). Static copy keyed by the price
- * slug (see content/pricing-extra.ts), so an unrecognized/custom slug just renders without this extra
- * block rather than erroring. */
-function PricingDetails({ lang, prices }: { lang: Lang; prices: Price[] }) {
-  const labels = PRICING_LABELS[lang];
-  return (
-    <div class="pricing-details">
-      {prices.map((p) => {
-        const d = PRICING_DETAILS[p.slug as PriceSlug]?.[lang];
-        if (!d) return null;
-        return (
-          <article class="glass-card pricing-detail-card reveal">
-            <h3>{tr(p, "name", lang)}</h3>
-            <p>{labels.included}</p>
-            <ul class="check-list">{d.included.map((i) => <li>{i}</li>)}</ul>
-            {d.notIncluded ? <p><strong>{labels.notIncluded}</strong> {d.notIncluded}</p> : null}
-            <p><strong>{d.footLabel}</strong> {d.footText}</p>
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
 export function Pricing(
   { lang, prices, onHome, withTitle = true, full = false, title, sub, id = "pricing" }:
   { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean; full?: boolean; title?: string; sub?: string; id?: string },
@@ -386,54 +396,63 @@ export function Pricing(
             {(sub ?? t(lang, "pricing.sub")) ? <p class="section-sub reveal">{sub ?? t(lang, "pricing.sub")}</p> : null}
           </>
         ) : null}
-        {full ? <p class="section-sub reveal">{PRICING_INTRO[lang]}</p> : null}
         {onHome ? <PricingPills lang={lang} prices={prices} /> : (
-          <div class="price-grid">
+          <div class={full ? "price-grid price-grid--details" : "price-grid"}>
             {prices.map((p, i) => (
-              <PriceCard p={p} lang={lang} pos={i === fi ? "featured" : (fi < 0 ? i === 0 : i < fi) ? "left" : "right"} />
+              <PriceCard p={p} lang={lang} pos={i === fi ? "featured" : (fi < 0 ? i === 0 : i < fi) ? "left" : "right"} details={full} />
             ))}
           </div>
         )}
-        {full ? <PricingDetails lang={lang} prices={prices} /> : null}
       </div>
     </section>
   );
 }
 
-/** One team member's own personal service: a distinct, lighter card than BrightLoop's own price
- * cards (no feature list, no per-tier split) — a starting price and a link to their service page,
- * where the full rates and features live. Shown only on the full /pricing page. */
-function TeamOfferCard({ offer, lang }: { offer: TeamOffer; lang: Lang }) {
-  const { service, prices } = offer;
+/** One team member's own personal service, as a quiet row rather than a price card — deliberately
+ * lighter weight than BrightLoop's own plans (no glow, no pill button, no bio) so it reads as a
+ * secondary offer and keeps the same height regardless of bio length or price-unit text. The whole
+ * row is one link to the member's service page, where the full rates and features live. */
+function TeamOfferRow({ offer, lang }: { offer: TeamOffer; lang: Lang }) {
+  const { service, prices, member } = offer;
   const withAmount = prices.filter((p) => p.amount != null);
   const cheapest = withAmount.length ? withAmount.reduce((a, b) => (b.amount! < a.amount! ? b : a)) : prices[0];
   // The price's own note (e.g. "per m²") disambiguates unit-priced rates — dropping it would make
-  // "from $3" read as a flat total instead of Namina's actual per-square-meter starting rate.
+  // "from $3" read as a flat total instead of Namina's actual per-square-meter starting rate. It's
+  // wrapped in its own <small> so it can wrap/shrink independently without ever breaking the amount.
   const note = tr(cheapest, "note", lang);
   return (
-    <article class="glass-card price-card team-offer-card reveal">
-      <h3>
-        <span>{tr(service, "title", lang)}</span>
+    <a href={`/${lang}/services/${service.slug}`} class="team-offer-row reveal">
+      {member ? <TeamAvatar m={member} /> : (
+        <div class="team-avatar"><div class="team-avatar--initials"><span>{service.owner_name ? initials(service.owner_name) : ""}</span></div></div>
+      )}
+      <span class="team-offer-row-main">
+        <span class="team-offer-row-title">{tr(service, "title", lang)}</span>
         <OwnerBadge name={service.owner_name} lang={lang} />
-      </h3>
-      <p class="price">{fromPriceLabel(lang, priceText(cheapest, lang))}{note ? ` ${note}` : ""}</p>
-      <p class="price-note">{tr(service, "summary", lang)}</p>
-      <a href={`/${lang}/services/${service.slug}`} class="btn btn-glass">{t(lang, "services.more")}</a>
-    </article>
+      </span>
+      <span class="team-offer-row-end">
+        <span class="team-offer-row-price">
+          {fromPriceLabel(lang, priceText(cheapest, lang))}
+          {note ? <small> {note}</small> : null}
+        </span>
+        <span class="team-offer-row-view" aria-hidden="true">{t(lang, "services.more")}</span>
+      </span>
+    </a>
   );
 }
 
-/** Team members' own personal services/rates, in the same card format as BrightLoop's own plans but
- * under a distinct heading — generic over any number of owners, not a one-off patch for one member.
- * Renders nothing until a team member has at least one active, owner-scoped price row. */
+/** Team members' own personal services/rates: a quiet list of rows in one panel, under a heading
+ * distinct from (smaller + left-aligned than) BrightLoop's plans heading — generic over any number
+ * of owners, not a one-off patch for one member. Renders nothing until a team member has at least
+ * one active, owner-scoped price row. Switches to 2 columns of rows once there are 6+ (CSS only). */
 export function TeamOffers({ lang, offers }: { lang: Lang; offers: TeamOffer[] }) {
   if (!offers.length) return null;
   return (
-    <section class="pricing" id="team-pricing">
+    <section class="pricing team-offers" id="team-pricing">
       <div class="container">
-        <h2 class="section-title reveal">{t(lang, "pricing.teamTitle")}</h2>
-        <div class="price-grid">
-          {offers.map((offer) => <TeamOfferCard offer={offer} lang={lang} />)}
+        <h2 class="section-title section-title--left team-offers-title reveal">{t(lang, "pricing.teamTitle")}</h2>
+        <p class="team-offers-sub reveal">{t(lang, "pricing.teamSub")}</p>
+        <div class={offers.length >= 6 ? "team-offers-panel team-offers-panel--cols" : "team-offers-panel"}>
+          {offers.map((offer) => <TeamOfferRow offer={offer} lang={lang} />)}
         </div>
       </div>
     </section>
@@ -455,7 +474,15 @@ function FaqTeaserList({ lang, faqs }: { lang: Lang; faqs: Faq[] }) {
   );
 }
 
-export function FaqSection({ lang, faqs, withTitle = true, home = false }: { lang: Lang; faqs: Faq[]; withTitle?: boolean; home?: boolean }) {
+/** @param collapseAfter When set, only the first N items are visible and a "Show all questions"
+ * button (plain JS in script.js, data-faq-show-all) reveals the rest in place. Every item still
+ * renders (hidden, not omitted), so FAQ text stays in the HTML/crawlable either way — this only
+ * affects what's visible by default. Used on /pricing for the 14-item general FAQ; /faq itself and
+ * the industry pages' FAQs pass no limit and show everything, as before. */
+export function FaqSection(
+  { lang, faqs, withTitle = true, home = false, collapseAfter }:
+  { lang: Lang; faqs: Faq[]; withTitle?: boolean; home?: boolean; collapseAfter?: number },
+) {
   return (
     <section class="faq" id="faq">
       <div class="container faq-inner">
@@ -466,15 +493,18 @@ export function FaqSection({ lang, faqs, withTitle = true, home = false }: { lan
             <p class="section-teaser-link reveal"><a href={`/${lang}/faq`} class="text-link">{t(lang, "faq.seeAll")}</a></p>
           </>
         ) : (
-          <div class="faq-list">
+          <div class="faq-list" data-faq-list>
             {faqs.map((f, i) => (
-              <details class="glass-card faq-item reveal" id={`faq-${f.id}`} open={i === 0}>
+              <details class="glass-card faq-item reveal" id={`faq-${f.id}`} open={i === 0} hidden={collapseAfter != null && i >= collapseAfter}>
                 <summary>{tr(f, "question", lang)}</summary>
                 <p>{tr(f, "answer", lang)}</p>
               </details>
             ))}
           </div>
         )}
+        {!home && collapseAfter != null && faqs.length > collapseAfter ? (
+          <button type="button" class="btn btn-glass btn-sm faq-show-all" data-faq-show-all>{t(lang, "faq.showAll")}</button>
+        ) : null}
       </div>
     </section>
   );

@@ -157,6 +157,16 @@
     });
   }
 
+  // "Show all questions" on a collapsed FAQ list (e.g. /pricing's general FAQ): every item is
+  // already in the DOM (hidden), so this only removes the hidden attribute, nothing is fetched.
+  document.querySelectorAll("[data-faq-show-all]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var list = btn.parentElement ? btn.parentElement.querySelector("[data-faq-list]") : null;
+      if (list) list.querySelectorAll("[hidden]").forEach(function (el) { el.removeAttribute("hidden"); });
+      btn.remove();
+    });
+  });
+
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 })();

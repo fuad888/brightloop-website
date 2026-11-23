@@ -6,10 +6,11 @@ import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { focusTags } from "../models/team";
 import { isEmail, linesOf } from "../lib/validate";
-import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamOffers, Why, industriesForService, industryLabel } from "./sections";
+import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, TeamOffers, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
 import { SERVICE_EXTRA } from "../content/services-extra";
+import { PRICING_INTRO } from "../content/pricing-extra";
 import type { AboutCopy } from "../content/about";
 import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
@@ -111,11 +112,13 @@ export function ProcessPage({ lang }: { lang: Lang }) {
 export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
   return (
     <main id="top">
-      <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")} />
+      <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")}>
+        <p class="hero-sub">{PRICING_INTRO[lang]}</p>
+      </PageHero>
       <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full />
       <TeamOffers lang={lang} offers={teamOffers(c)} />
       <PricingFaq lang={lang} />
-      <FaqSection lang={lang} faqs={c.faqs} />
+      <FaqSection lang={lang} faqs={c.faqs} collapseAfter={5} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>
   );
@@ -346,23 +349,6 @@ export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: Compa
       </section>
       <Cta lang={lang} contactHref={`/${lang}/contact`} />
     </main>
-  );
-}
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return (parts[0]?.[0] ?? "").toUpperCase() + (parts.length > 1 ? (parts[parts.length - 1][0] ?? "").toUpperCase() : "");
-}
-
-function TeamAvatar({ m }: { m: TeamMember }) {
-  return (
-    <div class="team-avatar">
-      {m.avatar_key ? (
-        <img src={`/media/${m.avatar_key}`} alt={m.display_name} loading="lazy" decoding="async" />
-      ) : (
-        <div class="team-avatar--initials"><span>{initials(m.display_name)}</span></div>
-      )}
-    </div>
   );
 }
 

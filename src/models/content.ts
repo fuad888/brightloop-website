@@ -114,12 +114,16 @@ export function quickItems(c: Content, lang: Lang): { q: string; a: string }[] {
 export interface TeamOffer {
   service: Service;
   prices: Price[];
+  /** The matching published Team profile, for an avatar — undefined if the owner has no published
+   * profile (the team-offer still shows, just without a photo/initials). */
+  member?: TeamMember;
 }
 
 /** Groups team members' own price rows by owner, each paired with that owner's one published
- * service. Generic over any owner_user_id, not hardcoded to a specific member. Known limitation:
- * assumes one personal service per member, since a price row's owner_user_id alone can't say which
- * of 2+ services it belongs to — a member with a second personal service won't get a second card. */
+ * service (and their Team profile, if published). Generic over any owner_user_id, not hardcoded to
+ * a specific member. Sorted by the service's own sort, then title. Known limitation: assumes one
+ * personal service per member, since a price row's owner_user_id alone can't say which of 2+
+ * services it belongs to — a member with a second personal service won't get a second card. */
 export function teamOffers(c: Content): TeamOffer[] {
   const byOwner = new Map<number, Price[]>();
   for (const p of c.prices) {
@@ -131,9 +135,9 @@ export function teamOffers(c: Content): TeamOffer[] {
   const offers: TeamOffer[] = [];
   for (const [ownerId, prices] of byOwner) {
     const service = c.services.find((s) => s.owner_user_id === ownerId);
-    if (service) offers.push({ service, prices });
+    if (service) offers.push({ service, prices, member: c.team.find((m) => m.user_id === ownerId) });
   }
-  return offers;
+  return offers.sort((a, b) => a.service.sort - b.service.sort || tr(a.service, "title", "en").localeCompare(tr(b.service, "title", "en")));
 }
 
 /** Fixed options for the contact form "What do you need?" select — kept simple on purpose:
