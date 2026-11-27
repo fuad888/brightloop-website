@@ -350,6 +350,18 @@ misc.get("/robots.txt", (c) => {
   return c.text(body);
 });
 
+misc.get("/.well-known/security.txt", (c) => {
+  const base = c.env.SITE_URL;
+  const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const body =
+    `Contact: mailto:office@brightloop.live\n` +
+    `Expires: ${expires}\n` +
+    `Canonical: ${base}/.well-known/security.txt\n` +
+    `Preferred-Languages: en, de, az\n`;
+  c.header("Cache-Control", "public, max-age=3600");
+  return c.text(body);
+});
+
 misc.get("/sitemap.xml", async (c) => {
   const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true, "client")]);
   const paths = [
