@@ -395,7 +395,9 @@ function MemberProjectCards({ lang, projects }: { lang: Lang; projects: Project[
           <div class="pcard-img">
             {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p)} loading="lazy" decoding="async" /> : null}
           </div>
+          <div class="card-meta-row"><StatusBadge lang={lang} status={p.status} /></div>
           <h3>{tr(p, "title", lang)}</h3>
+          <ProgressBar lang={lang} value={p.progress} />
           <button type="button" class="pcard-btn" data-modal={`pm-${p.id}`} aria-haspopup="dialog">{t(lang, "about.details")}</button>
         </article>
       ))}
@@ -418,6 +420,10 @@ function ProjectModals({ lang, projects }: { lang: Lang; projects: Project[] }) 
               <button type="button" class="pmodal-x" data-close aria-label={t(lang, "about.close")}>×</button>
             </header>
             <div class="pmodal-body">
+              <div class="project-meta">
+                <StatusBadge lang={lang} status={p.status} />
+                <ProgressBar lang={lang} value={p.progress} />
+              </div>
               {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p)} loading="lazy" decoding="async" /> : null}
               {tr(p, "summary", lang) ? <p>{tr(p, "summary", lang)}</p> : null}
               <Paragraphs text={tr(p, "body", lang)} />

@@ -55,7 +55,7 @@ const en: Dict = {
   "metrics.n3": "1–2 wk",
   "metrics.l3": "Typical time to launch",
 
-  "services.title": "Three ways we grow your business",
+  "services.title": "How we help your business grow",
   "services.bot.try": "Try our demo bot →",
   "services.more": "Learn more →",
   "services.back": "← All services",
@@ -214,7 +214,7 @@ const az: Dict = {
   "metrics.n3": "1–2 həftə",
   "metrics.l3": "Orta hesabla işə düşmə müddəti",
 
-  "services.title": "Biznesinizi böyütməyin üç yolu",
+  "services.title": "Biznesinizə necə kömək edirik",
   "services.bot.try": "Demo botumuzu sınayın →",
   "services.more": "Ətraflı →",
   "services.back": "← Bütün xidmətlər",
@@ -371,7 +371,7 @@ const de: Dict = {
   "metrics.n3": "1–2 Wo.",
   "metrics.l3": "Übliche Zeit bis zum Launch",
 
-  "services.title": "Drei Wege, wie wir Ihr Geschäft voranbringen",
+  "services.title": "So bringen wir Ihr Geschäft voran",
   "services.bot.try": "Unseren Demo-Bot testen →",
   "services.more": "Mehr erfahren →",
   "services.back": "← Alle Leistungen",
