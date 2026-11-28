@@ -341,6 +341,9 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
 export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: CompareSlug; aboutLive: boolean }) {
   const copy = COMPARE[slug][lang];
   const links = copy.links.filter((l) => l.path !== "/about" || aboutLive);
+  // Rendered from the same copy.faq the FAQPage JSON-LD is built from (routes/public.tsx), so the
+  // visible text and the structured data match word for word by construction, not by discipline.
+  const faqs = copy.faq?.map((f, i) => ({ id: i, sort: i, active: 1, [`question_${lang}`]: f.q, [`answer_${lang}`]: f.a })) as unknown as Faq[] | undefined;
   return (
     <main id="top">
       <PageHero title={copy.h1} />
@@ -365,6 +368,7 @@ export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: Compa
         </div>
         <div class="container"><p class="compare-footnote reveal">{copy.footerNote}</p></div>
       </section>
+      {faqs ? <FaqSection lang={lang} faqs={faqs} /> : null}
       <Cta lang={lang} contactHref={`/${lang}/contact`} />
     </main>
   );
