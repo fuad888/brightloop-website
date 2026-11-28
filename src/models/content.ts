@@ -198,6 +198,29 @@ export function pricingLine(prices: Price[]): string {
   return `- Pricing (one-time projects, USD): ${parts.join(" ")}`;
 }
 
+/** A clearly-separate system-prompt block for every team member's own service/rates (owner:
+ * BrightLoop's chatbot should know everything on the site, including team members' own services).
+ * Reuses memberPricing(), so a future member's priced service appears here automatically — never
+ * merged into pricingLine() or quoted as a BrightLoop plan, same rule as the /pricing quick-answer
+ * for Namina's service. Empty string (no block) until a member has at least one active price. */
+export function teamServicesLine(c: Content): string {
+  const groups = memberPricing(c);
+  if (!groups.length) return "";
+  const lines = groups.map((g) => {
+    const owner = g.service.owner_name ?? tr(g.service, "title", "en");
+    const firstName = owner.trim().split(/\s+/)[0] ?? owner;
+    const rates = g.prices
+      .map((p) => {
+        const name = tr(p, "name", "en");
+        const summary = p.prompt_summary ? ` (${p.prompt_summary})` : "";
+        return p.amount == null ? `${name}: custom quote${summary}` : `${name} ${formatUsd(p.amount)}${p.featured ? ", most popular" : ""}${summary}`;
+      })
+      .join("; ");
+    return `  - ${owner} (${tr(g.service, "title", "en")}): ${rates}. This is ${firstName}'s own service, separate from BrightLoop's website, chatbot and automation packages — never present it as a BrightLoop plan.`;
+  });
+  return `\n- Team members' own services (each one is that person's own, not a BrightLoop plan — never merge these rates into BrightLoop's own pricing):\n${lines.join("\n")}`;
+}
+
 export function buildSystemPrompt(c: Content): string {
   // Never let the chatbot quote a team member's personal rates as BrightLoop's own pricing.
   const ownPrices = c.prices.filter((p) => p.owner_user_id == null);
@@ -207,5 +230,5 @@ export function buildSystemPrompt(c: Content): string {
         .map((x) => `  - "${tr(x, "question", "en")}": ${expandTokens(tr(x, "answer", "en"), ownPrices, "en")}`)
         .join("\n")
     : "";
-  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}\n${PROMPT_FACTS}${ready}\n\n${PROMPT_RULES}`;
+  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}${teamServicesLine(c)}\n${PROMPT_FACTS}${ready}\n\n${PROMPT_RULES}`;
 }
