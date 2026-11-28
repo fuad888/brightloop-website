@@ -19,7 +19,7 @@ import { ImpressumBody, PrivacyBody } from "./legal";
 export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: AboutCopy }) {
   return (
     <main id="top">
-      <Hero lang={lang} contactHref="#contact" />
+      <Hero lang={lang} contactHref="#contact" services={c.services} />
       <Band lang={lang} />
       <Metrics lang={lang} />
       <Services lang={lang} services={c.services} showOwner={c.multiAuthor} home />

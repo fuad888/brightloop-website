@@ -203,9 +203,21 @@ section { position: relative; padding: 112px 0; }
 .hero-sub { font-size: 19px; max-width: 540px; margin-bottom: 36px; }
 .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
 
-.hero-cards { position: relative; height: 520px; perspective: 1000px; }
+/* Height and card spacing scale with --hero-card-count (from a bounded .hero-cards--nN class, N = the
+ * real service count) and --hero-card-gap (responsive, see media queries below) — generic for any
+ * number of service cards, not hardcoded to 3. Positions come from bounded .float-card--iN classes
+ * below, not inline styles: the site's CSP (style-src 'self', no unsafe-inline) silently drops a
+ * style="..." attribute in every real browser, so this can't be computed per-request inline. */
+.hero-cards { position: relative; height: calc(220px + (var(--hero-card-count, 3) - 1) * var(--hero-card-gap, 170px)); perspective: 1000px; }
+.hero-cards--n1 { --hero-card-count: 1; }
+.hero-cards--n2 { --hero-card-count: 2; }
+.hero-cards--n3 { --hero-card-count: 3; }
+.hero-cards--n4 { --hero-card-count: 4; }
+.hero-cards--n5 { --hero-card-count: 5; }
+.hero-cards--n6 { --hero-card-count: 6; }
 .float-card {
   --r: 0deg;
+  --i: 0;
   position: absolute;
   width: min(380px, 90%);
   padding: 30px 32px;
@@ -218,14 +230,22 @@ section { position: relative; padding: 112px 0; }
   display: flex;
   flex-direction: column;
   gap: 10px;
+  top: calc(var(--i) * var(--hero-card-gap, 170px));
+  left: 0;
   transform: rotate(var(--r));
   animation: float 7s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -2.4s);
 }
+.float-card--i0 { --i: 0; --r: -9deg; }
+.float-card--i1 { --i: 1; --r: 6deg; }
+.float-card--i2 { --i: 2; --r: -4deg; }
+.float-card--i3 { --i: 3; --r: 8deg; }
+.float-card--i4 { --i: 4; --r: -7deg; }
+.float-card--i5 { --i: 5; --r: 5deg; }
+.float-card:nth-child(even) { left: auto; right: 0; }
+.float-card:nth-child(3) { left: 4%; right: auto; }
 .float-card strong { font-size: 18px; font-weight: 700; }
 .float-card span { font-size: 14px; color: var(--text-muted); }
-.float-card--1 { --r: -9deg; top: 0; left: 0; }
-.float-card--2 { --r: 6deg; top: 170px; right: 0; animation-delay: -2.4s; }
-.float-card--3 { --r: -4deg; bottom: 0; left: 4%; animation-delay: -4.8s; }
 .float-card--accent {
   background: rgba(34, 211, 238, .12);
   border-color: var(--cyan);
@@ -689,7 +709,7 @@ section { position: relative; padding: 112px 0; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .hero-inner { grid-template-columns: 1fr; gap: 56px; }
-  .hero-cards { height: 440px; max-width: 560px; }
+  .hero-cards { max-width: 560px; --hero-card-gap: 150px; }
   .tilted-grid { grid-template-columns: repeat(2, 1fr); }
   .tilted-grid > * { margin-top: 0 !important; }
   .price-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; gap: 32px; }
@@ -721,9 +741,8 @@ section { position: relative; padding: 112px 0; }
 
   .hero { min-height: auto; padding-top: calc(var(--header-h) + 48px); }
   .hero-sub { font-size: 17px; }
-  .hero-cards { height: 400px; }
+  .hero-cards { --hero-card-gap: 130px; }
   .float-card { padding: 22px 24px; }
-  .float-card--2 { top: 140px; }
 
   .metrics-grid { grid-template-columns: 1fr; gap: 28px; }
   .bento { grid-template-columns: 1fr; gap: 28px; }
