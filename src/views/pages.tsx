@@ -88,6 +88,12 @@ export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: S
               </ul>
             </div>
           ) : null}
+          <div class="related-links reveal">
+            <ul class="related-list">
+              <li><a href={`/${lang}/pricing`} class="text-link">{t(lang, "services.seePricing")}</a></li>
+              <li><a href={`/${lang}/faq`} class="text-link">{t(lang, "services.seeFaq")}</a></li>
+            </ul>
+          </div>
           <p class="back-link"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.back")}</a></p>
         </div>
       </section>

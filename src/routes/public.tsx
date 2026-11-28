@@ -5,6 +5,7 @@ import type { AppEnv } from "../env";
 import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
 import { loadContent, quickItems, type Content, type Price, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
+import { submitIndexNow } from "../lib/indexnow";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
 import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
@@ -146,6 +147,23 @@ export function notFound(c: Context<AppEnv>, lang: Lang, content: Content) {
 }
 
 export const site = new Hono<AppEnv>();
+
+// Workers has no deploy-time hook, so this approximates "ping once per deploy": every deploy gets
+// fresh isolates, and this fires once per isolate's first real page request. An isolate occasionally
+// spun up for other reasons (traffic scaling) can cause an extra fire, which is harmless — IndexNow
+// de-dupes submissions of URLs it already has. Mounted on both site and misc (not index.tsx) so it
+// fires regardless of whether the first request is a /:lang page or the bare "/" home route.
+let indexNowPinged = false;
+const pingIndexNowOnce: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (!indexNowPinged) {
+    indexNowPinged = true;
+    c.executionCtx.waitUntil(
+      sitePaths(c).then((paths) => submitIndexNow(c.env.SITE_URL, paths.flatMap((p) => LANGS.map((l) => `${c.env.SITE_URL}/${l}${p}`)))),
+    );
+  }
+  await next();
+};
+site.use("*", pingIndexNowOnce);
 
 /** Registers a GET route under /en, /de and /az. */
 function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Promise<Response>) {
@@ -322,6 +340,7 @@ page("/impressum", async (c, lang) => {
 // ---------- Redirects, robots, sitemap ----------
 
 export const misc = new Hono<AppEnv>();
+misc.use("*", pingIndexNowOnce);
 
 // Serves the home page directly at "/" (no redirect hop) in the negotiated (cookie/GeoIP/Accept-
 // Language) language. hreflang alternates still list /en, /de, /az for search engines, but the
@@ -365,9 +384,11 @@ misc.get("/.well-known/security.txt", (c) => {
   return c.text(body);
 });
 
-misc.get("/sitemap.xml", async (c) => {
+/** Every indexable path (without a language prefix) — the one source of truth for /sitemap.xml and
+ * the IndexNow ping below, so the two can't quietly drift apart. */
+async function sitePaths(c: Context<AppEnv>): Promise<string[]> {
   const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true, "client")]);
-  const paths = [
+  return [
     "", "/services", ...content.services.map((s) => `/services/${s.slug}`), "/process", "/pricing",
     ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
     ...COMPARE_SLUGS.map((s) => `/compare/${s}`),
@@ -375,6 +396,10 @@ misc.get("/sitemap.xml", async (c) => {
     // The projects list is only listed once something is published (it is noindex while empty).
     ...(projects.length ? ["/projects"] : []), ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",
   ];
+}
+
+misc.get("/sitemap.xml", async (c) => {
+  const paths = await sitePaths(c);
   const base = c.env.SITE_URL;
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const urls = paths.flatMap((p) =>
