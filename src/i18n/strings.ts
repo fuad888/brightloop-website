@@ -110,8 +110,6 @@ const en: Dict = {
   "pricing.once": "one-time project",
   "pricing.popular": "Most popular",
   "pricing.seeFull": "See full pricing →",
-  "pricing.teamTitle": "Team members' own services",
-  "pricing.teamSub": "Independent services from BrightLoop team members, each priced by the specialist.",
   "pricing.fullDetails": "Full details",
 
   "faq.title": "Questions, answered",
@@ -274,8 +272,6 @@ const az: Dict = {
   "pricing.once": "birdəfəlik layihə",
   "pricing.popular": "Ən populyar",
   "pricing.seeFull": "Tam qiymətlərə baxın →",
-  "pricing.teamTitle": "Komanda üzvlərinin öz xidmətləri",
-  "pricing.teamSub": "BrightLoop komanda üzvlərinin müstəqil xidmətləri, hər birinin qiymətini mütəxəssisin özü müəyyən edir.",
   "pricing.fullDetails": "Ətraflı",
 
   "faq.title": "Suallar və cavablar",
@@ -437,8 +433,6 @@ const de: Dict = {
   "pricing.once": "einmaliges Projekt",
   "pricing.popular": "Am beliebtesten",
   "pricing.seeFull": "Alle Preise ansehen →",
-  "pricing.teamTitle": "Eigene Leistungen unserer Teammitglieder",
-  "pricing.teamSub": "Eigenständige Leistungen von BrightLoop-Teammitgliedern, jeweils vom Spezialisten selbst bepreist.",
   "pricing.fullDetails": "Alle Details",
 
   "faq.title": "Fragen und Antworten",

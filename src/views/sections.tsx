@@ -3,7 +3,7 @@
 import type { Child } from "hono/jsx";
 import { attributionLabel, fromPriceLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
-import { priceText, serviceOptions, type Content, type Faq, type Price, type Service, type TeamOffer } from "../models/content";
+import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
 import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import type { AboutCopy } from "../content/about";
@@ -194,8 +194,10 @@ function ServiceCard({ s, i, lang, more, showOwner }: { s: Service; i: number; l
 }
 
 /** Homepage teaser: a borderless icon-strip (ring + icon, title, one line), not the boxed cards the
- * full /services page uses — the visual cue that this is a teaser, not a duplicate of the inner page. */
-function ServicesStrip({ lang, services }: { lang: Lang; services: Service[] }) {
+ * full /services page uses — the visual cue that this is a teaser, not a duplicate of the inner page.
+ * Same tile for every service, BrightLoop's own and every team member's (owner: equal weight) —
+ * `showOwner` adds the small "by {name}" attribution, same as the /services bento grid. */
+function ServicesStrip({ lang, services, showOwner }: { lang: Lang; services: Service[]; showOwner: boolean }) {
   return (
     <div class="services-strip reveal">
       {services.map((s) => (
@@ -203,6 +205,7 @@ function ServicesStrip({ lang, services }: { lang: Lang; services: Service[] }) 
           <div class="services-strip-ring" aria-hidden="true">{s.icon}</div>
           <h3>{tr(s, "title", lang)}</h3>
           <p>{tr(s, "summary", lang)}</p>
+          {showOwner ? <OwnerBadge name={s.owner_name} lang={lang} /> : null}
         </div>
       ))}
     </div>
@@ -219,10 +222,7 @@ export function Services(
         {withTitle ? <h2 class="section-title reveal">{t(lang, "services.title")}</h2> : null}
         {home ? (
           <>
-            {/* The "three ways we grow your business" strip is BrightLoop's own core offer — a team
-             * member's personal service (owner_user_id set) belongs on /services and their own
-             * profile, not mixed into this teaser. */}
-            <ServicesStrip lang={lang} services={services.filter((s) => s.owner_user_id == null)} />
+            <ServicesStrip lang={lang} services={services} showOwner={showOwner} />
             <p class="section-teaser-link reveal"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.seeAll")}</a></p>
           </>
         ) : (
@@ -365,8 +365,11 @@ function PriceCard({ p, pos, lang, details }: { p: Price; pos: "left" | "right" 
 }
 
 /** Homepage teaser: slim pill chips (name + starting price only), not the full feature-list cards
- * with CTA buttons the full /pricing page uses. One shared link replaces a CTA per tier. */
-function PricingPills({ lang, prices }: { lang: Lang; prices: Price[] }) {
+ * with CTA buttons the full /pricing page uses. One shared link replaces a CTA per tier. Shows
+ * every active price, BrightLoop's own and every team member's, as the same pill — `ownerNames`
+ * adds the small "by {name}" attribution to a team member's pill (owner: equal weight, no separate
+ * "team" list on the homepage). */
+function PricingPills({ lang, prices, ownerNames }: { lang: Lang; prices: Price[]; ownerNames: Map<number, string> }) {
   return (
     <>
       <div class="pricing-pills reveal">
@@ -374,6 +377,7 @@ function PricingPills({ lang, prices }: { lang: Lang; prices: Price[] }) {
           <span class="pricing-pill">
             <span class="pricing-pill-name">{tr(p, "name", lang)}</span>
             <span class="pricing-pill-price">{fromPriceLabel(lang, priceText(p, lang))}</span>
+            {p.owner_user_id != null ? <OwnerBadge name={ownerNames.get(p.owner_user_id)} lang={lang} /> : null}
           </span>
         ))}
       </div>
@@ -383,8 +387,8 @@ function PricingPills({ lang, prices }: { lang: Lang; prices: Price[] }) {
 }
 
 export function Pricing(
-  { lang, prices, onHome, withTitle = true, full = false, title, sub, id = "pricing" }:
-  { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean; full?: boolean; title?: string; sub?: string; id?: string },
+  { lang, prices, onHome, withTitle = true, full = false, title, sub, id = "pricing", ownerNames = new Map() }:
+  { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean; full?: boolean; title?: string; sub?: string; id?: string; ownerNames?: Map<number, string> },
 ) {
   const fi = prices.findIndex((p) => p.featured);
   return (
@@ -396,64 +400,13 @@ export function Pricing(
             {(sub ?? t(lang, "pricing.sub")) ? <p class="section-sub reveal">{sub ?? t(lang, "pricing.sub")}</p> : null}
           </>
         ) : null}
-        {onHome ? <PricingPills lang={lang} prices={prices} /> : (
+        {onHome ? <PricingPills lang={lang} prices={prices} ownerNames={ownerNames} /> : (
           <div class={full ? "price-grid price-grid--details" : "price-grid"}>
             {prices.map((p, i) => (
               <PriceCard p={p} lang={lang} pos={i === fi ? "featured" : (fi < 0 ? i === 0 : i < fi) ? "left" : "right"} details={full} />
             ))}
           </div>
         )}
-      </div>
-    </section>
-  );
-}
-
-/** One team member's own personal service, as a quiet row rather than a price card — deliberately
- * lighter weight than BrightLoop's own plans (no glow, no pill button, no bio) so it reads as a
- * secondary offer and keeps the same height regardless of bio length or price-unit text. The whole
- * row is one link to the member's service page, where the full rates and features live. */
-function TeamOfferRow({ offer, lang }: { offer: TeamOffer; lang: Lang }) {
-  const { service, prices, member } = offer;
-  const withAmount = prices.filter((p) => p.amount != null);
-  const cheapest = withAmount.length ? withAmount.reduce((a, b) => (b.amount! < a.amount! ? b : a)) : prices[0];
-  // The price's own note (e.g. "per m²") disambiguates unit-priced rates — dropping it would make
-  // "from $3" read as a flat total instead of Namina's actual per-square-meter starting rate. It's
-  // wrapped in its own <small> so it can wrap/shrink independently without ever breaking the amount.
-  const note = tr(cheapest, "note", lang);
-  return (
-    <a href={`/${lang}/services/${service.slug}`} class="team-offer-row reveal">
-      {member ? <TeamAvatar m={member} /> : (
-        <div class="team-avatar"><div class="team-avatar--initials"><span>{service.owner_name ? initials(service.owner_name) : ""}</span></div></div>
-      )}
-      <span class="team-offer-row-main">
-        <span class="team-offer-row-title">{tr(service, "title", lang)}</span>
-        <OwnerBadge name={service.owner_name} lang={lang} />
-      </span>
-      <span class="team-offer-row-end">
-        <span class="team-offer-row-price">
-          {fromPriceLabel(lang, priceText(cheapest, lang))}
-          {note ? <small> {note}</small> : null}
-        </span>
-        <span class="team-offer-row-view" aria-hidden="true">{t(lang, "services.more")}</span>
-      </span>
-    </a>
-  );
-}
-
-/** Team members' own personal services/rates: a quiet list of rows in one panel, under a heading
- * distinct from (smaller + left-aligned than) BrightLoop's plans heading — generic over any number
- * of owners, not a one-off patch for one member. Renders nothing until a team member has at least
- * one active, owner-scoped price row. Switches to 2 columns of rows once there are 6+ (CSS only). */
-export function TeamOffers({ lang, offers }: { lang: Lang; offers: TeamOffer[] }) {
-  if (!offers.length) return null;
-  return (
-    <section class="pricing team-offers" id="team-pricing">
-      <div class="container">
-        <h2 class="section-title section-title--left team-offers-title reveal">{t(lang, "pricing.teamTitle")}</h2>
-        <p class="team-offers-sub reveal">{t(lang, "pricing.teamSub")}</p>
-        <div class={offers.length >= 6 ? "team-offers-panel team-offers-panel--cols" : "team-offers-panel"}>
-          {offers.map((offer) => <TeamOfferRow offer={offer} lang={lang} />)}
-        </div>
       </div>
     </section>
   );

@@ -1,16 +1,17 @@
 /** @jsxImportSource hono/jsx */
 import { fromPriceLabel, projectsCountLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
-import { priceText, teamOffers, type Content, type Price, type Service } from "../models/content";
+import { memberPricing, ownerNames, priceText, type Content, type Price, type Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { focusTags } from "../models/team";
 import { isEmail, linesOf } from "../lib/validate";
-import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, TeamOffers, Why, industriesForService, industryLabel } from "./sections";
+import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
 import { SERVICE_EXTRA } from "../content/services-extra";
 import { PRICING_INTRO } from "../content/pricing-extra";
+import { MEMBER_PRICING_EXTRA } from "../content/member-pricing-extra";
 import type { AboutCopy } from "../content/about";
 import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
@@ -26,7 +27,7 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
       <Why lang={lang} />
       <Process lang={lang} home />
       {about ? <AboutTeaser lang={lang} copy={about} /> : null}
-      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome />
+      <Pricing lang={lang} prices={c.prices} onHome ownerNames={ownerNames(c)} />
       <DifferentTeaser lang={lang} />
       <FaqSection lang={lang} faqs={c.faqs} home />
       <Cta lang={lang} contactHref="#contact" />
@@ -116,7 +117,24 @@ export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
         <p class="hero-sub">{PRICING_INTRO[lang]}</p>
       </PageHero>
       <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full />
-      <TeamOffers lang={lang} offers={teamOffers(c)} />
+      {/* Each team member's own pricing gets the same full-weight Pricing section as BrightLoop's
+       * own plans above — same card style, same heading size — just under their own heading, not a
+       * separately-styled "team" list (owner: every member's pricing at the same level). */}
+      {memberPricing(c).map((g) => {
+        const extra = MEMBER_PRICING_EXTRA[g.service.slug];
+        const name = g.service.owner_name ?? "";
+        return (
+          <Pricing
+            lang={lang}
+            prices={g.prices}
+            onHome={false}
+            full
+            id={`pricing-${g.service.owner_user_id}`}
+            title={extra ? extra.heading[lang] : `${tr(g.service, "title", lang)} — ${name}`}
+            sub={extra ? extra.intro[lang] : ""}
+          />
+        );
+      })}
       <PricingFaq lang={lang} />
       <FaqSection lang={lang} faqs={c.faqs} collapseAfter={5} />
       <Cta lang={lang} contactHref={contactOf(lang)} />

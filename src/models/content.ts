@@ -111,20 +111,23 @@ export function quickItems(c: Content, lang: Lang): { q: string; a: string }[] {
   return c.quick.map((x) => ({ q: tr(x, "question", lang), a: expandTokens(tr(x, "answer", lang), ownPrices, lang) }));
 }
 
-export interface TeamOffer {
+export interface MemberPricing {
   service: Service;
   prices: Price[];
   /** The matching published Team profile, for an avatar — undefined if the owner has no published
-   * profile (the team-offer still shows, just without a photo/initials). */
+   * profile. */
   member?: TeamMember;
 }
 
 /** Groups team members' own price rows by owner, each paired with that owner's one published
  * service (and their Team profile, if published). Generic over any owner_user_id, not hardcoded to
- * a specific member. Sorted by the service's own sort, then title. Known limitation: assumes one
+ * a specific member. Sorted by the service's own sort, then title. Used to render each member's
+ * own prices in their own full-weight /pricing section — same `Pricing` component and card style as
+ * BrightLoop's own plans, just under their own heading, not a separate "team" hierarchy (owner:
+ * every member's pricing at the same level, founder included). Known limitation: assumes one
  * personal service per member, since a price row's owner_user_id alone can't say which of 2+
- * services it belongs to — a member with a second personal service won't get a second card. */
-export function teamOffers(c: Content): TeamOffer[] {
+ * services it belongs to — a member with a second personal service won't get a second group. */
+export function memberPricing(c: Content): MemberPricing[] {
   const byOwner = new Map<number, Price[]>();
   for (const p of c.prices) {
     if (p.owner_user_id == null) continue;
@@ -132,12 +135,24 @@ export function teamOffers(c: Content): TeamOffer[] {
     if (list) list.push(p);
     else byOwner.set(p.owner_user_id, [p]);
   }
-  const offers: TeamOffer[] = [];
+  const groups: MemberPricing[] = [];
   for (const [ownerId, prices] of byOwner) {
     const service = c.services.find((s) => s.owner_user_id === ownerId);
-    if (service) offers.push({ service, prices, member: c.team.find((m) => m.user_id === ownerId) });
+    if (service) groups.push({ service, prices, member: c.team.find((m) => m.user_id === ownerId) });
   }
-  return offers.sort((a, b) => a.service.sort - b.service.sort || tr(a.service, "title", "en").localeCompare(tr(b.service, "title", "en")));
+  return groups.sort((a, b) => a.service.sort - b.service.sort || tr(a.service, "title", "en").localeCompare(tr(b.service, "title", "en")));
+}
+
+/** Each team member's display name, keyed by their owner_user_id, from their published Service row
+ * (already joined to the owner's user record in loadContent). Lets a shared list (the homepage
+ * services strip, the homepage pricing teaser) attribute one item among many to its owner, without
+ * splitting that list into a separately-styled "team" section. */
+export function ownerNames(c: Content): Map<number, string> {
+  const m = new Map<number, string>();
+  for (const s of c.services) {
+    if (s.owner_user_id != null && s.owner_name) m.set(s.owner_user_id, s.owner_name);
+  }
+  return m;
 }
 
 /** Fixed options for the contact form "What do you need?" select — kept simple on purpose:

@@ -7,6 +7,7 @@ import { loadContent, quickItems, type Content, type Price, type Service } from 
 import { turnstileSiteKey } from "../lib/turnstile";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
+import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
@@ -170,11 +171,13 @@ page("/services/:slug", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   const s = content.services.find((x) => x.slug === (c.req.param("slug") ?? ""));
   if (!s) return notFound(c, lang, content);
+  const meta = SERVICE_META_EXTRA[s.slug];
   // A team member's own service is theirs, not a BrightLoop offering — no "— BrightLoop" suffix.
-  const title = s.owner_user_id != null && s.owner_name ? `${tr(s, "title", lang)} — ${s.owner_name}` : siteTitle(lang, tr(s, "title", lang));
+  const title = meta ? meta.title[lang] : s.owner_user_id != null && s.owner_name ? `${tr(s, "title", lang)} — ${s.owner_name}` : siteTitle(lang, tr(s, "title", lang));
+  const description = meta ? meta.description[lang] : tr(s, "summary", lang);
   return render(
     c, lang, content,
-    { path: `/services/${s.slug}`, title, description: tr(s, "summary", lang), nav: "services", jsonLd: [serviceSchema(c, s, lang)] },
+    { path: `/services/${s.slug}`, title, description, nav: "services", jsonLd: [serviceSchema(c, s, lang)] },
     <ServiceDetailPage lang={lang} c={content} s={s} />,
   );
 });
