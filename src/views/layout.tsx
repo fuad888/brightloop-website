@@ -4,7 +4,7 @@ import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, OG_LOCALE, t, type Lang } from "../i18n/strings";
 import { scriptJson } from "../lib/security";
 
-export type NavKey = "home" | "about" | "services" | "process" | "pricing" | "projects" | "faq" | "contact" | "legal" | "none";
+export type NavKey = "home" | "about" | "services" | "process" | "pricing" | "projects" | "blog" | "faq" | "contact" | "legal" | "none";
 
 export interface PageMeta {
   lang: Lang;
@@ -33,6 +33,13 @@ export interface PageMeta {
   canonicalPath?: string;
   /** Show the About link in the header and footer (ABOUT_LIVE). */
   aboutLive?: boolean;
+  /** Per-page og:image/twitter:image (absolute URL) — falls back to the generic site image. */
+  image?: string;
+  /** "article" for a blog post (adds article:published_time/modified_time); default "website". */
+  ogType?: "article";
+  /** ISO datetime; only meaningful with ogType "article". */
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
 const LOGO = "/assets/logo.svg";
@@ -97,17 +104,18 @@ export function Layout(props: PageMeta & { children: Child }) {
           : null}
         <meta property="og:title" content={isHome ? t(lang, "og.title") : props.title} />
         <meta property="og:description" content={isHome ? t(lang, "og.desc") : props.description} />
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content={props.ogType ?? "website"} />
+        {props.ogType === "article" && props.publishedTime ? <meta property="article:published_time" content={props.publishedTime} /> : null}
+        {props.ogType === "article" && props.modifiedTime ? <meta property="article:modified_time" content={props.modifiedTime} /> : null}
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content="BrightLoop" />
         <meta property="og:locale" content={OG_LOCALE[lang]} />
         {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
-        <meta property="og:image" content={`${siteUrl}/assets/og-image.png`} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" content={props.image ?? `${siteUrl}/assets/og-image.png`} />
+        {!props.image ? <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></> : null}
         <meta property="og:image:alt" content={t(lang, "og.imageAlt")} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content={`${siteUrl}/assets/og-image.png`} />
+        <meta name="twitter:image" content={props.image ?? `${siteUrl}/assets/og-image.png`} />
         <meta name="twitter:image:alt" content={t(lang, "og.imageAlt")} />
         <link rel="icon" type="image/svg+xml" href={LOGO} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -133,6 +141,7 @@ export function Layout(props: PageMeta & { children: Child }) {
               {navLink("process", L("/process"), t(lang, "nav.process"))}
               {navLink("pricing", L("/pricing"), t(lang, "nav.pricing"))}
               {navLink("projects", L("/projects"), t(lang, "nav.projects"))}
+              {navLink("blog", L("/blog"), t(lang, "nav.blog"))}
               {navLink("faq", L("/faq"), t(lang, "nav.faq"))}
               {props.aboutLive ? navLink("about", L("/about"), t(lang, "nav.about")) : null}
               <a href={contactHref} class="btn btn-primary btn-sm nav-cta-mobile">{t(lang, "nav.cta")}</a>
@@ -159,6 +168,7 @@ export function Layout(props: PageMeta & { children: Child }) {
             <span class="footer-copy">© <span id="year">{new Date().getFullYear()}</span> BrightLoop. <span>{t(lang, "footer.rights")}</span></span>
             <div class="footer-links">
               {props.aboutLive ? <a href={L("/about")}>{t(lang, "nav.about")}</a> : null}
+              <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
               <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>
               <a href={L("/impressum")}>{t(lang, "footer.impressum")}</a>
               <a href="https://instagram.com/brightloop.live" target="_blank" rel="noopener">Instagram</a>

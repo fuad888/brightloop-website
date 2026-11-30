@@ -18,6 +18,7 @@ import {
   RESOURCES, deleteRow, getRow, insertRow, listRows, parseForm, updateRow, type ResourceDef,
 } from "../../models/resource";
 import { listUsers, type AdminUser } from "../../models/users";
+import { listAllPosts } from "../../blog/model";
 import { Csrf, DeleteButton, FieldRow, I18nInputs, Notice, OwnerSelect, ResourceForm } from "../../views/admin";
 import { adminPage, back, formOf } from "./auth";
 import { ABOUT_FIELDS, aboutFormValues, aboutLinkErrors, readAboutRow, saveAboutRow } from "../../models/about";
@@ -36,14 +37,16 @@ async function contentChanged(c: Context<AppEnv>, def?: ResourceDef) {
 
 content.get("/", async (c) => {
   const user = c.get("user");
-  const [projects, leads] = await Promise.all([
+  const [projects, posts, leads] = await Promise.all([
     listProjects(c.env.DB, false),
+    listAllPosts(c.env.DB),
     user.role === "superadmin" ? openLeadCount(c.env.DB) : Promise.resolve(null),
   ]);
   return adminPage(c, "Dashboard", "/admin", (
     <>
       <div class="stat-grid">
         <a href="/admin/projects" class="glass-card stat-card"><span class="stat-num">{projects.length}</span><span>Projects</span></a>
+        <a href="/admin/blog" class="glass-card stat-card"><span class="stat-num">{posts.length}</span><span>Blog posts</span></a>
         {leads != null ? <a href="/admin/leads" class="glass-card stat-card"><span class="stat-num">{leads}</span><span>Open leads</span></a> : null}
         {RESOURCES.map((r) => <a href={`/admin/${r.key}`} class="glass-card stat-card"><span class="stat-icon">→</span><span>{r.title}</span></a>)}
       </div>

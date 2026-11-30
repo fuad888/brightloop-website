@@ -6,6 +6,7 @@ import { auth, requireAuth } from "./auth";
 import { content } from "./content";
 import { manage } from "./manage";
 import { my } from "./my";
+import { blogAdmin } from "../../blog/admin";
 
 export const admin = new Hono<AppEnv>();
 
@@ -36,3 +37,5 @@ admin.use("*", async (c, next) => {
 admin.route("/", my);
 admin.route("/", manage);
 admin.route("/", content);
+// All blog admin code lives in src/blog/ (model, public views/routes, and this admin CRUD).
+admin.route("/", blogAdmin);

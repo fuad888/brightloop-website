@@ -6,6 +6,7 @@ import { CLIENT_KEYS, LANGS, isLang, t, type Lang } from "../i18n/strings";
 import { loadContent, quickItems, type Content, type Price, type Service } from "../models/content";
 import { turnstileSiteKey } from "../lib/turnstile";
 import { submitIndexNow } from "../lib/indexnow";
+import { registerBlog, blogSitePaths } from "../blog/routes";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
 import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
@@ -82,7 +83,7 @@ function clientData(c: Context<AppEnv>, lang: Lang, content: Content) {
 
 type Meta = Omit<PageMeta, "lang" | "siteUrl" | "data">;
 
-async function render(c: Context<AppEnv>, lang: Lang, content: Content, meta: Meta, body: Child, status = 200) {
+export async function render(c: Context<AppEnv>, lang: Lang, content: Content, meta: Meta, body: Child, status = 200) {
   const html = (
     <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} aboutLive={c.env.ABOUT_LIVE === "true"} data={clientData(c, lang, content)}>
       {body}
@@ -179,6 +180,9 @@ async function renderHome(c: Context<AppEnv>, lang: Lang, canonicalPath?: string
 }
 
 page("", async (c, lang) => renderHome(c, lang));
+
+// Blog: all model/view/route code is in src/blog/ — see that folder for anything blog-related.
+registerBlog(site, { render, notFound });
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
@@ -387,7 +391,7 @@ misc.get("/.well-known/security.txt", (c) => {
 /** Every indexable path (without a language prefix) — the one source of truth for /sitemap.xml and
  * the IndexNow ping below, so the two can't quietly drift apart. */
 async function sitePaths(c: Context<AppEnv>): Promise<string[]> {
-  const [content, projects] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true, "client")]);
+  const [content, projects, blog] = await Promise.all([loadContent(c.env.DB), listProjects(c.env.DB, true, "client"), blogSitePaths(c.env.DB)]);
   return [
     "", "/services", ...content.services.map((s) => `/services/${s.slug}`), "/process", "/pricing",
     ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
@@ -395,6 +399,7 @@ async function sitePaths(c: Context<AppEnv>): Promise<string[]> {
     ...(aboutLive(c) ? ["/about"] : []),
     // The projects list is only listed once something is published (it is noindex while empty).
     ...(projects.length ? ["/projects"] : []), ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",
+    ...blog,
   ];
 }
 

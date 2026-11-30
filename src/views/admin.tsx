@@ -84,6 +84,7 @@ export function AuthShell({ title, children }: { title: string; children: Child 
 const NAV: { href: string; label: string; super?: boolean }[] = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/projects", label: "Projects" },
+  { href: "/admin/blog", label: "Blog" },
   { href: "/admin/services", label: "Services" },
   { href: "/admin/prices", label: "Prices" },
   { href: "/admin/faq", label: "FAQ" },
