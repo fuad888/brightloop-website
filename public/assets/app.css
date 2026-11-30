@@ -59,6 +59,8 @@ a.text-link { display: inline-block; }
 .prose ul, .prose ol { margin: 0 0 18px; padding-left: 22px; }
 .prose li { font-size: 17px; line-height: 1.75; margin-bottom: 8px; }
 .prose li:last-child { margin-bottom: 0; }
+.prose a { color: var(--cyan); text-decoration: underline; text-decoration-color: rgba(34, 211, 238, .4); }
+.prose a:hover { color: var(--cyan-light); }
 
 .pricing-blog-link { text-align: center; margin: 28px 0 0; }
 

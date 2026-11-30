@@ -59,12 +59,40 @@ export function BlogIndexPage({ lang, posts }: { lang: Lang; posts: Post[] }) {
 
 const NUM_RE = /^\d+\.\s+/;
 
+// "[text](url)" — url must be an internal path ("/..." but not the protocol-relative "//...")
+// or an absolute https link on our own domain. Anything else is left as literal text.
+const LINK_RE = /\[([^\]]+)\]\(([^\s()]+)\)/g;
+
+function isSafeLink(url: string): boolean {
+  if (url.startsWith("/") && !url.startsWith("//")) return true;
+  return /^https:\/\/(www\.)?brightloop\.live\//.test(url);
+}
+
+/** Renders "[text](url)" as a link within a block of text; everything else passes through as plain
+ * (auto-escaped) text, including bracket/paren text that isn't a recognised, safe link. */
+function renderInline(text: string): Child[] {
+  const nodes: Child[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  LINK_RE.lastIndex = 0;
+  while ((m = LINK_RE.exec(text))) {
+    const [full, label, url] = m;
+    if (!isSafeLink(url)) continue;
+    if (m.index > last) nodes.push(text.slice(last, m.index));
+    nodes.push(<a href={url}>{label}</a>);
+    last = m.index + full.length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return nodes;
+}
+
 /** Blog-only body renderer: plain text, blank line = paragraph (same convention as the shared
  * Paragraphs() in views/sections.tsx), plus the richer markup blog posts actually use — "- " lines
- * as a bullet list, consecutive "N. " lines as a numbered list, and a short standalone line with no
- * sentence-ending punctuation as an H2. Deliberately NOT folded into the shared Paragraphs(), which
- * services/projects/project-updates also use: running this heuristic there would risk silently
- * reformatting unrelated one-line body text sitewide (SEO review, 2026-11-30). */
+ * as a bullet list, consecutive "N. " lines as a numbered list, a short standalone line with no
+ * sentence-ending punctuation as an H2, and "[text](url)" as a link. Deliberately NOT folded into
+ * the shared Paragraphs(), which services/projects/project-updates also use: running this heuristic
+ * there would risk silently reformatting unrelated one-line body text sitewide (SEO review,
+ * 2026-11-30). */
 function BlogBody({ text }: { text: string }) {
   const blocks = paragraphs(text);
   const nodes: Child[] = [];
@@ -77,7 +105,7 @@ function BlogBody({ text }: { text: string }) {
         items.push(blocks[i].slice(2).trim());
         i++;
       }
-      nodes.push(<ul>{items.map((it) => <li>{it}</li>)}</ul>);
+      nodes.push(<ul>{items.map((it) => <li>{renderInline(it)}</li>)}</ul>);
       continue;
     }
     if (NUM_RE.test(b) && NUM_RE.test(blocks[i + 1] ?? "")) {
@@ -86,15 +114,15 @@ function BlogBody({ text }: { text: string }) {
         items.push(blocks[i].replace(NUM_RE, "").trim());
         i++;
       }
-      nodes.push(<ol>{items.map((it) => <li>{it}</li>)}</ol>);
+      nodes.push(<ol>{items.map((it) => <li>{renderInline(it)}</li>)}</ol>);
       continue;
     }
     if (!b.includes("\n") && b.length <= 90 && !/[.:?!]$/.test(b)) {
-      nodes.push(<h2>{b}</h2>);
+      nodes.push(<h2>{renderInline(b)}</h2>);
       i++;
       continue;
     }
-    nodes.push(<p>{b}</p>);
+    nodes.push(<p>{renderInline(b)}</p>);
     i++;
   }
   return <>{nodes}</>;
