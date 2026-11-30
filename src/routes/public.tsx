@@ -292,7 +292,9 @@ page("/process", async (c, lang) => {
 
 page("/pricing", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "nav.pricing")), description: t(lang, "pricing.sub"), nav: "pricing" }, <PricingPage lang={lang} c={content} />);
+  // PricingPage also renders the general FAQ block (collapsed after 5, still in the HTML — see
+  // FaqSection), so it gets the same FAQPage schema as /faq and home (SEO review, 2026-11-30).
+  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "nav.pricing")), description: t(lang, "pricing.sub"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} />);
 });
 
 page("/faq", async (c, lang) => {

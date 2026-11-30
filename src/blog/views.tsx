@@ -1,9 +1,11 @@
 /** @jsxImportSource hono/jsx */
 // Blog pages. Reuses the existing project-grid/project-card/prose classes (no new CSS needed) so the
 // blog looks like the rest of the site.
+import type { Child } from "hono/jsx";
 import { t, type Lang } from "../i18n/strings";
+import { paragraphs } from "../lib/validate";
 import { tr } from "../models/db";
-import { Cta, PageHero, Paragraphs } from "../views/sections";
+import { Cta, PageHero } from "../views/sections";
 import type { Post } from "./model";
 
 const contactOf = (lang: Lang) => `/${lang}/contact`;
@@ -55,6 +57,49 @@ export function BlogIndexPage({ lang, posts }: { lang: Lang; posts: Post[] }) {
   );
 }
 
+const NUM_RE = /^\d+\.\s+/;
+
+/** Blog-only body renderer: plain text, blank line = paragraph (same convention as the shared
+ * Paragraphs() in views/sections.tsx), plus the richer markup blog posts actually use — "- " lines
+ * as a bullet list, consecutive "N. " lines as a numbered list, and a short standalone line with no
+ * sentence-ending punctuation as an H2. Deliberately NOT folded into the shared Paragraphs(), which
+ * services/projects/project-updates also use: running this heuristic there would risk silently
+ * reformatting unrelated one-line body text sitewide (SEO review, 2026-11-30). */
+function BlogBody({ text }: { text: string }) {
+  const blocks = paragraphs(text);
+  const nodes: Child[] = [];
+  let i = 0;
+  while (i < blocks.length) {
+    const b = blocks[i];
+    if (b.startsWith("- ")) {
+      const items: string[] = [];
+      while (i < blocks.length && blocks[i].startsWith("- ")) {
+        items.push(blocks[i].slice(2).trim());
+        i++;
+      }
+      nodes.push(<ul>{items.map((it) => <li>{it}</li>)}</ul>);
+      continue;
+    }
+    if (NUM_RE.test(b) && NUM_RE.test(blocks[i + 1] ?? "")) {
+      const items: string[] = [];
+      while (i < blocks.length && NUM_RE.test(blocks[i])) {
+        items.push(blocks[i].replace(NUM_RE, "").trim());
+        i++;
+      }
+      nodes.push(<ol>{items.map((it) => <li>{it}</li>)}</ol>);
+      continue;
+    }
+    if (!b.includes("\n") && b.length <= 90 && !/[.:?!]$/.test(b)) {
+      nodes.push(<h2>{b}</h2>);
+      i++;
+      continue;
+    }
+    nodes.push(<p>{b}</p>);
+    i++;
+  }
+  return <>{nodes}</>;
+}
+
 export function BlogPostPage({ lang, post }: { lang: Lang; post: Post }) {
   return (
     <main id="top">
@@ -67,7 +112,7 @@ export function BlogPostPage({ lang, post }: { lang: Lang; post: Post }) {
             </figure>
           ) : null}
           <div class="prose reveal">
-            <Paragraphs text={tr(post, "body", lang)} />
+            <BlogBody text={tr(post, "body", lang)} />
           </div>
           <p class="reveal"><a href={`/${lang}/blog`} class="text-link">{t(lang, "blog.back")}</a></p>
         </div>

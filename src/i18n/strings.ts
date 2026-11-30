@@ -108,6 +108,7 @@ const en: Dict = {
   "pricing.popular": "Most popular",
   "pricing.seeFull": "See full pricing →",
   "pricing.fullDetails": "Full details",
+  "pricing.blogLink": "Want the full breakdown behind these numbers? Read our pricing guide →",
 
   "faq.title": "Questions, answered",
   "pricing.faqTitle": "Pricing questions",
@@ -275,6 +276,7 @@ const az: Dict = {
   "pricing.popular": "Ən populyar",
   "pricing.seeFull": "Tam qiymətlərə baxın →",
   "pricing.fullDetails": "Ətraflı",
+  "pricing.blogLink": "Bu rəqəmlərin arxasında nə olduğunu bilmək istəyirsiniz? Qiymət bələdçimizi oxuyun →",
 
   "faq.title": "Suallar və cavablar",
   "pricing.faqTitle": "Qiymətlə bağlı suallar",
@@ -441,6 +443,7 @@ const de: Dict = {
   "pricing.popular": "Am beliebtesten",
   "pricing.seeFull": "Alle Preise ansehen →",
   "pricing.fullDetails": "Alle Details",
+  "pricing.blogLink": "Was hinter diesen Zahlen steckt? Lesen Sie unseren Preis-Ratgeber →",
 
   "faq.title": "Fragen und Antworten",
   "pricing.faqTitle": "Fragen zu den Preisen",

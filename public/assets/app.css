@@ -54,6 +54,13 @@ a.text-link { display: inline-block; }
 .service-detail-card h2 { font-size: 24px; font-weight: 600; }
 .prose p { font-size: 17px; line-height: 1.75; margin-bottom: 18px; }
 .prose p:last-child { margin-bottom: 0; }
+.prose h2 { font-size: 24px; font-weight: 600; margin: 32px 0 14px; }
+.prose h2:first-child { margin-top: 0; }
+.prose ul, .prose ol { margin: 0 0 18px; padding-left: 22px; }
+.prose li { font-size: 17px; line-height: 1.75; margin-bottom: 8px; }
+.prose li:last-child { margin-bottom: 0; }
+
+.pricing-blog-link { text-align: center; margin: 28px 0 0; }
 
 /* ---------- Projects ---------- */
 .projects { background: linear-gradient(180deg, var(--bg-2), var(--bg)); }

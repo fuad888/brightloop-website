@@ -553,7 +553,7 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
               {options.map((o) => <option value={o.value}>{o.label}</option>)}
             </select>
           </label>
-          {planPrice ? <p class="contact-plan-note">{t(lang, "form.selectedPlan")} {tr(planPrice, "name", lang)}</p> : null}
+          {planPrice ? <p class="contact-plan-note">{t(lang, "form.selectedPlan")} {tr(planPrice, "form_label", lang) || tr(planPrice, "name", lang)}</p> : null}
           <label>
             <span>{t(lang, "form.message")}</span>
             <textarea name="message" rows={4} maxlength={3000} required></textarea>

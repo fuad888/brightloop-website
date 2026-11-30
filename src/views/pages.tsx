@@ -123,6 +123,9 @@ export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
         <p class="hero-sub">{PRICING_INTRO[lang]}</p>
       </PageHero>
       <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full />
+      <div class="container">
+        <p class="pricing-blog-link reveal"><a href={`/${lang}/blog/small-business-website-cost-2026`} class="text-link">{t(lang, "pricing.blogLink")}</a></p>
+      </div>
       {/* Each team member's own pricing gets the same full-weight Pricing section as BrightLoop's
        * own plans above — same card style, same heading size — just under their own heading, not a
        * separately-styled "team" list (owner: every member's pricing at the same level). */}
