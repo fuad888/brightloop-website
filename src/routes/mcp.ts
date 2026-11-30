@@ -10,7 +10,7 @@ import { audit } from "../models/audit";
 import { clearChatCache } from "../models/chat";
 import { invalidateContent } from "../models/content";
 import { listLeads, setHandled, type LeadFilter } from "../models/leads";
-import { MAX_UPLOAD_BYTES, uploadImage } from "../models/media";
+import { MAX_UPLOAD_BYTES, updateAlt, uploadImage } from "../models/media";
 import {
   STATUSES, KINDS, kindOf, addGalleryImage, addUpdateImage, createProject, createUpdate, editUpdate, getProjectById, listProjects,
   setCover, updateProject,
@@ -20,9 +20,13 @@ import {
   RESOURCES, columnsOf, getRow, insertRow, listRows, parseForm, updateRow, type Field, type ResourceDef,
 } from "../models/resource";
 import { listAudit } from "../models/audit";
-import { listUsers } from "../models/users";
+import { findById, listUsers } from "../models/users";
+import { ensureProfile, getProfileByUserId, parseProfileForm, setPublished, updateProfileText, type TeamMember } from "../models/team";
+import { mediaBelongsToProject } from "../models/projects";
 import { ABOUT_DEF, parseProject, parseUpdate } from "./admin/content";
 import { ABOUT_FIELDS, aboutFormValues, aboutLinkErrors, readAboutRow, saveAboutRow } from "../models/about";
+import { parsePost } from "../blog/admin";
+import { createPost, getPostById, listAllPosts, setCover as setPostCover, updatePost, type Post } from "../blog/model";
 
 const RATE_LIMIT = 60;
 const RATE_WINDOW_MS = 60_000;
@@ -214,6 +218,27 @@ function resourceTools(def: ResourceDef): Tool[] {
   ];
 }
 
+/** A project's owner must be an existing user (or null). */
+async function checkOwner(env: Env, owner: unknown) {
+  if (typeof owner === "number" && !(await findById(env.DB, owner))) fail(`No user with id ${owner}.`);
+}
+
+/** Decodes a base64 image argument, enforcing the same 5 MB limit as the admin upload. */
+function decodeBase64Image(raw: string): Uint8Array {
+  const b64 = raw.replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
+  if (b64.length > Math.ceil(MAX_UPLOAD_BYTES / 3) * 4) fail("Image is larger than 5 MB.");
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64)) fail("base64 is not valid.");
+  let bin: string;
+  try {
+    bin = atob(b64);
+  } catch {
+    return fail("base64 is not valid.");
+  }
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
 // ---------- Projects ----------
 
 const projectProps: Record<string, Schema> = {
@@ -223,6 +248,7 @@ const projectProps: Record<string, Schema> = {
   progress: I(0, 100, "Progress in percent"),
   sort: I(0, 9999, "Sort order (lower first)"),
   published: B("Visible on the public site"),
+  owner_user_id: { type: ["integer", "null"], minimum: 1, description: "Team member this project is attributed to (their user id), or null for none." },
   ...i18nProps("title", "Title", 160),
   ...i18nProps("summary", "Summary", 600),
   ...i18nProps("body", "Description; a blank line starts a new paragraph", 10000),
@@ -270,7 +296,7 @@ const projectTools: Tool[] = [
     inputSchema: obj({}),
     run: async (env) =>
       (await listProjects(env.DB, false)).map((p) => ({
-        id: p.id, slug: p.slug, kind: kindOf(p), status: p.status, progress: p.progress, sort: p.sort, published: !!p.published,
+        id: p.id, slug: p.slug, kind: kindOf(p), owner_user_id: p.owner_user_id ?? null, status: p.status, progress: p.progress, sort: p.sort, published: !!p.published,
         title_en: p.title_en, title_de: p.title_de, title_az: p.title_az, cover_url: mediaUrl(p.cover_key), updated_at: p.updated_at,
       })),
   },
@@ -286,6 +312,7 @@ const projectTools: Tool[] = [
     inputSchema: obj(projectProps, ["slug", "title_en"]),
     write: true,
     run: async (env, args) => {
+      await checkOwner(env, args.owner_user_id);
       const { input, errors } = parseProject(toForm({ status: "planned", kind: "client", progress: 0, sort: 0, published: false, ...args }));
       if (errors.length) fail(errors.join(" "));
       let id: number;
@@ -311,6 +338,7 @@ const projectTools: Tool[] = [
       const current = { ...pick(d!.project, PROJECT_COLS), kind: kindOf(d!.project), published: !!d!.project.published };
       const merged: Json = { ...current, ...args };
       delete merged.id;
+      await checkOwner(env, args.owner_user_id);
       const { input, errors } = parseProject(toForm(merged));
       if (errors.length) fail(errors.join(" "));
       try {
@@ -373,6 +401,7 @@ const projectTools: Tool[] = [
         update_id: { ...ID, description: "Required when target is 'update'" },
         base64: S("The image file, base64-encoded (no data: prefix)"),
         content_type: S("Optional; the type is detected from the file's bytes anyway"),
+        replace: B("Only for target 'cover': swap the current cover for this image. The old image is kept in the media library, not deleted."),
         ...i18nProps("alt", "Image description (alt text)", 200),
       },
       ["project_id", "target", "base64"],
@@ -388,26 +417,16 @@ const projectTools: Tool[] = [
         uid = intArg(args, "update_id");
         if (!d!.updates.some((u) => u.id === uid)) fail(`No update ${uid} in project ${pid}.`);
       }
-      if (target === "cover" && d!.project.cover_media_id) fail("This project already has a cover. Replace it in /admin (that deletes the old image, which this endpoint never does).");
+      if (target === "cover" && d!.project.cover_media_id && args.replace !== true) fail("This project already has a cover. Pass replace=true to swap it (the old image stays in the media library).");
 
-      const b64 = (args.base64 as string).replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
-      if (b64.length > Math.ceil(MAX_UPLOAD_BYTES / 3) * 4) fail("Image is larger than 5 MB.");
-      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64)) fail("base64 is not valid.");
-      let bytes: Uint8Array;
-      try {
-        const bin = atob(b64);
-        bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      } catch {
-        return fail("base64 is not valid.");
-      }
+      const bytes = decodeBase64Image(args.base64 as string);
       const alt = {
         en: String(args.alt_en ?? "").trim().slice(0, 200),
         de: String(args.alt_de ?? "").trim().slice(0, 200),
         az: String(args.alt_az ?? "").trim().slice(0, 200),
       };
       // Same path as the admin upload: size limit, magic-byte type detection, random R2 key.
-      const r = await uploadImage(env, new File([bytes!], "upload"), alt, 0);
+      const r = await uploadImage(env, new File([bytes], "upload"), alt, 0);
       if (!r.ok) fail(r.error);
       const media = (r as { ok: true; media: { id: number; key: string } }).media;
       if (target === "cover") await setCover(env.DB, pid, media.id);
@@ -415,6 +434,260 @@ const projectTools: Tool[] = [
       else await addGalleryImage(env.DB, pid, media.id);
       await audit(env.DB, ACTOR, `upload.${target}`, "projects", pid, media.key);
       return { media_id: media.id, url: mediaUrl(media.key), target, project_id: pid };
+    },
+  },
+];
+
+/** Alt text for one image: only the languages passed change, the rest keep the current value. */
+function mergeAlt(args: Json, current: { en?: unknown; de?: unknown; az?: unknown }) {
+  const pick1 = (lang: "en" | "de" | "az") =>
+    args[`alt_${lang}`] !== undefined ? String(args[`alt_${lang}`]).trim().slice(0, 200) : String(current[lang] ?? "");
+  return { en: pick1("en"), de: pick1("de"), az: pick1("az") };
+}
+
+const projectImageTools: Tool[] = [
+  {
+    name: "update_project_image_alt",
+    description: "Change the alt text of an image in a project (cover, gallery or timeline update image). Only the languages you pass change.",
+    inputSchema: obj({ project_id: ID, media_id: ID, ...i18nProps("alt", "Image description (alt text)", 200) }, ["project_id", "media_id"]),
+    write: true,
+    run: async (env, args) => {
+      const pid = intArg(args, "project_id");
+      const mid = intArg(args, "media_id");
+      const d = await getProjectById(env.DB, pid);
+      if (!d) fail(`No project with id ${pid}.`);
+      if (!(await mediaBelongsToProject(env.DB, pid, mid))) fail(`Image ${mid} is not in project ${pid}.`);
+      const cover = d!.project.cover_media_id === mid;
+      const cur = cover
+        ? { en: d!.project.cover_alt_en, de: d!.project.cover_alt_de, az: d!.project.cover_alt_az }
+        : (() => {
+            const g = d!.gallery.find((x) => x.media_id === mid);
+            return { en: g?.alt_en, de: g?.alt_de, az: g?.alt_az };
+          })();
+      await updateAlt(env.DB, mid, mergeAlt(args, cur));
+      await audit(env.DB, ACTOR, "update.image_alt", "projects", pid, `media ${mid}`);
+      return projectDetail(env, pid);
+    },
+  },
+];
+
+// ---------- Blog posts (src/blog/) ----------
+
+const POST_TEXT_COLS = ["title", "excerpt", "body", "meta_description"].flatMap((f) => LANGS.map((l) => `${f}_${l}`));
+
+const postProps: Record<string, Schema> = {
+  slug: S("URL slug, used in /blog/<slug>, the same in every language", { pattern: "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$" }),
+  published: B("Visible on the public site"),
+  published_at: S("Date shown on the post, YYYY-MM-DD (used for sorting)", { pattern: "^\\d{4}-\\d{2}-\\d{2}$" }),
+  ...i18nProps("title", "Title", 160),
+  ...i18nProps("excerpt", "Short excerpt for the blog index card", 300),
+  ...i18nProps("body", "Article text; a blank line starts a new paragraph", 20000),
+  ...i18nProps("meta_description", "Meta description for search results, about 155 characters", 200),
+};
+
+async function requirePost(env: Env, id: number): Promise<Post> {
+  const p = await getPostById(env.DB, id);
+  if (!p) fail(`No blog post with id ${id}.`);
+  return p!;
+}
+
+function postDetail(p: Post) {
+  const row = p as unknown as Json;
+  return {
+    ...pick(row, ["id", "slug", "published_at", "created_at", "updated_at", ...POST_TEXT_COLS]),
+    published: !!p.published,
+    cover: p.cover_media_id
+      ? { media_id: p.cover_media_id, url: mediaUrl(p.cover_key), alt_en: p.cover_alt_en ?? "", alt_de: p.cover_alt_de ?? "", alt_az: p.cover_alt_az ?? "" }
+      : null,
+  };
+}
+
+const blogTools: Tool[] = [
+  {
+    name: "list_posts",
+    description: "List all blog posts (published and drafts) with dates, status and titles.",
+    inputSchema: obj({}),
+    run: async (env) =>
+      (await listAllPosts(env.DB)).map((p) => ({
+        id: p.id, slug: p.slug, published: !!p.published, published_at: p.published_at,
+        title_en: p.title_en, title_de: p.title_de, title_az: p.title_az, cover_url: mediaUrl(p.cover_key), updated_at: p.updated_at,
+      })),
+  },
+  {
+    name: "get_post",
+    description: "Get one blog post with all texts (EN/DE/AZ) and its cover.",
+    inputSchema: obj({ id: ID }, ["id"]),
+    run: async (env, args) => postDetail(await requirePost(env, intArg(args, "id"))),
+  },
+  {
+    name: "create_post",
+    description: "Create a blog post. New posts are unpublished unless published=true. published_at defaults to today. Add the cover afterwards with upload_post_cover.",
+    inputSchema: obj(postProps, ["slug", "title_en", "body_en"]),
+    write: true,
+    run: async (env, args) => {
+      const today = new Date().toISOString().slice(0, 10);
+      const { input, errors } = parsePost(toForm({ published: false, published_at: today, ...args }));
+      if (errors.length) fail(errors.join(" "));
+      let id: number;
+      try {
+        id = await createPost(env.DB, input);
+      } catch (e) {
+        if (isUnique(e)) fail("That slug is already used.");
+        throw e;
+      }
+      await audit(env.DB, ACTOR, "create", "posts", id);
+      return postDetail(await requirePost(env, id));
+    },
+  },
+  {
+    name: "update_post",
+    description: "Update a blog post by id. Only the fields you pass change. The cover is changed with upload_post_cover.",
+    inputSchema: obj({ id: ID, ...postProps }, ["id"]),
+    write: true,
+    run: async (env, args) => {
+      const id = intArg(args, "id");
+      const current = await requirePost(env, id);
+      const merged: Json = {
+        slug: current.slug,
+        published: !!current.published,
+        published_at: current.published_at,
+        ...pick(current as unknown as Json, POST_TEXT_COLS),
+        ...args,
+      };
+      delete merged.id;
+      const { input, errors } = parsePost(toForm(merged));
+      if (errors.length) fail(errors.join(" "));
+      try {
+        await updatePost(env.DB, id, input);
+      } catch (e) {
+        if (isUnique(e)) fail("That slug is already used.");
+        throw e;
+      }
+      await audit(env.DB, ACTOR, "update", "posts", id);
+      return postDetail(await requirePost(env, id));
+    },
+  },
+  {
+    name: "upload_post_cover",
+    description:
+      "Set a blog post's cover image (JPEG, PNG, WebP, GIF or AVIF, max 5 MB, base64). It is the blog-index thumbnail and the social-share picture. " +
+      "Fails when the post already has a cover: replacing it would delete the old image, so that is done in /admin.",
+    inputSchema: obj(
+      {
+        post_id: ID,
+        base64: S("The image file, base64-encoded (no data: prefix)"),
+        replace: B("Replace the current cover. The old image stays in the media library, not deleted."),
+        ...i18nProps("alt", "Image description (alt text)", 200),
+      },
+      ["post_id", "base64"],
+    ),
+    write: true,
+    run: async (env, args) => {
+      const id = intArg(args, "post_id");
+      const current = await requirePost(env, id);
+      if (current.cover_media_id && args.replace !== true) fail("This post already has a cover. Pass replace=true to swap it (the old image stays in the media library).");
+      const bytes = decodeBase64Image(args.base64 as string);
+      const alt = {
+        en: String(args.alt_en ?? "").trim().slice(0, 200),
+        de: String(args.alt_de ?? "").trim().slice(0, 200),
+        az: String(args.alt_az ?? "").trim().slice(0, 200),
+      };
+      const r = await uploadImage(env, new File([bytes], "upload"), alt, 0);
+      if (!r.ok) fail(r.error);
+      const media = (r as { ok: true; media: { id: number; key: string } }).media;
+      await setPostCover(env.DB, id, media.id);
+      await audit(env.DB, ACTOR, "upload.cover", "posts", id, media.key);
+      return { media_id: media.id, url: mediaUrl(media.key), post_id: id };
+    },
+  },
+  {
+    name: "update_post_cover_alt",
+    description: "Change the alt text of a blog post's cover image. Only the languages you pass change.",
+    inputSchema: obj({ post_id: ID, ...i18nProps("alt", "Image description (alt text)", 200) }, ["post_id"]),
+    write: true,
+    run: async (env, args) => {
+      const id = intArg(args, "post_id");
+      const current = await requirePost(env, id);
+      if (!current.cover_media_id) fail(`Post ${id} has no cover image.`);
+      await updateAlt(env.DB, current.cover_media_id!, mergeAlt(args, { en: current.cover_alt_en, de: current.cover_alt_de, az: current.cover_alt_az }));
+      await audit(env.DB, ACTOR, "update.image_alt", "posts", id, `media ${current.cover_media_id}`);
+      return postDetail(await requirePost(env, id));
+    },
+  },
+];
+
+// ---------- Team profiles (/admin/my/profile, Team page) ----------
+
+const TEAM_TEXT_COLS = ["role", "bio", "focus", "project_note"].flatMap((f) => LANGS.map((l) => `${f}_${l}`));
+
+const teamProps: Record<string, Schema> = {
+  ...i18nProps("role", "Role, e.g. Founder · Python/Django developer", 60),
+  ...i18nProps("bio", "Short bio, 2–3 sentences, first person. Only true things", 300),
+  ...i18nProps("focus", "Focus areas, one per line, up to 3", 200),
+  ...i18nProps("project_note", "One real project, one sentence (optional)", 200),
+  contact_email: S("Contact email, shown only inside the member's own profile detail", { maxLength: 150 }),
+};
+
+/** Only team members (role "member") have a profile. */
+async function requireMember(env: Env, uid: number) {
+  const u = await findById(env.DB, uid);
+  if (!u || u.role !== "member") fail(`User ${uid} is not a team member.`);
+  return u!;
+}
+
+async function teamProfileDetail(env: Env, uid: number) {
+  const u = await requireMember(env, uid);
+  await ensureProfile(env.DB, uid);
+  const p = (await getProfileByUserId(env.DB, uid)) as TeamMember;
+  return {
+    user_id: uid,
+    username: u.username,
+    display_name: u.display_name,
+    published: !!p.published,
+    contact_email: p.contact_email,
+    avatar_url: mediaUrl(p.avatar_key),
+    ...pick(p as unknown as Json, TEAM_TEXT_COLS),
+  };
+}
+
+const teamTools: Tool[] = [
+  {
+    name: "get_team_profile",
+    description: "Get a team member's profile (role, bio, focus, project note in EN/DE/AZ, contact email, published flag).",
+    inputSchema: obj({ user_id: ID }, ["user_id"]),
+    run: async (env, args) => teamProfileDetail(env, intArg(args, "user_id")),
+  },
+  {
+    name: "update_team_profile",
+    description: "Update a team member's profile texts. Only the fields you pass change. Does not change whether the profile is published (use set_team_profile_published).",
+    inputSchema: obj({ user_id: ID, ...teamProps }, ["user_id"]),
+    write: true,
+    run: async (env, args) => {
+      const uid = intArg(args, "user_id");
+      await requireMember(env, uid);
+      await ensureProfile(env.DB, uid);
+      const current = (await getProfileByUserId(env.DB, uid)) as TeamMember;
+      const merged: Json = { ...pick(current as unknown as Json, [...TEAM_TEXT_COLS, "contact_email"]), ...args };
+      delete merged.user_id;
+      await updateProfileText(env.DB, uid, parseProfileForm(toForm(merged)));
+      await audit(env.DB, ACTOR, "update", "team_profiles", uid);
+      invalidateContent();
+      return teamProfileDetail(env, uid);
+    },
+  },
+  {
+    name: "set_team_profile_published",
+    description: "Show or hide a team member's profile on the public Team page. Hide it again if the profile is incomplete or wrong.",
+    inputSchema: obj({ user_id: ID, published: B("true = show on the Team page") }, ["user_id", "published"]),
+    write: true,
+    run: async (env, args) => {
+      const uid = intArg(args, "user_id");
+      await requireMember(env, uid);
+      const published = args.published === true;
+      await setPublished(env.DB, uid, published);
+      await audit(env.DB, ACTOR, published ? "team.publish" : "team.unpublish", "team_profiles", uid);
+      invalidateContent();
+      return teamProfileDetail(env, uid);
     },
   },
 ];
@@ -507,7 +780,7 @@ const aboutTools: Tool[] = [
   },
 ];
 
-const TOOLS: Tool[] = [...projectTools, ...RESOURCES.flatMap(resourceTools), ...aboutTools, ...otherTools];
+const TOOLS: Tool[] = [...projectTools, ...projectImageTools, ...RESOURCES.flatMap(resourceTools), ...aboutTools, ...blogTools, ...teamTools, ...otherTools];
 const TOOL_MAP = new Map(TOOLS.map((t) => [t.name, t]));
 
 async function callTool(env: Env, name: string, args: Json): Promise<ToolResult> {
@@ -592,7 +865,7 @@ mcp.post("/", async (c) => {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "brightloop", version: "1.0.0" },
         instructions:
-          "Manage the BrightLoop website content (projects, services, prices, FAQ, chat quick answers, leads). " +
+          "Manage the BrightLoop website content (projects, blog posts, team profiles, services, prices, FAQ, chat quick answers, leads). " +
           "Texts have _en, _de and _az variants. Create and update only: nothing can be deleted through this server. " +
           "Public pages are cached for about a minute after a change.",
       }));

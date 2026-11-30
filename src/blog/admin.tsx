@@ -18,7 +18,7 @@ export const blogAdmin = new Hono<AppEnv>();
 const idParam = (c: Context<AppEnv>) => Number(c.req.param("id")) || 0;
 const isUnique = (e: unknown) => String(e).includes("UNIQUE");
 
-function parsePost(form: FormData): { input: PostInput; errors: string[] } {
+export function parsePost(form: FormData): { input: PostInput; errors: string[] } {
   const errors: string[] = [];
   const slug = oneLine(form.get("slug"), 64).toLowerCase();
   if (!isSlug(slug)) errors.push("URL slug: use lowercase letters, digits and dashes.");

@@ -204,9 +204,11 @@ JSON configuration (`mcpServers`, for clients that read one):
 
 | Area | Tools |
 | --- | --- |
-| Projects | `list_projects`, `get_project`, `create_project`, `update_project` (status, progress, published, sort, slug, texts) |
+| Projects | `list_projects`, `get_project`, `create_project`, `update_project` (status, progress, published, sort, slug, texts, `owner_user_id` = the team member the project is attributed to) |
 | Project timeline | `add_project_update`, `update_project_update` |
-| Images | `upload_project_image` (base64, max 5 MB, JPEG/PNG/WebP/GIF/AVIF, type checked from the bytes, no SVG; targets: gallery, timeline update, or cover only when the project has none, because replacing a cover would delete the old image) |
+| Blog | `list_posts`, `get_post`, `create_post`, `update_post` (slug, published, published_at, title, excerpt, body, meta_description; `published_at` defaults to today on create), `upload_post_cover` (base64, same 5 MB limit; `replace=true` swaps an existing cover, the old image is kept), `update_post_cover_alt` |
+| Team profiles | `get_team_profile`, `update_team_profile` (role, bio, focus, project note, contact email; members only), `set_team_profile_published` (show or hide on the Team page) |
+| Images | `upload_project_image` (base64, max 5 MB, JPEG/PNG/WebP/GIF/AVIF, type checked from the bytes, no SVG; targets: gallery, timeline update, or cover; a cover that exists needs `replace=true`, the old image is kept in the media library, not deleted), `update_project_image_alt` (alt text of a cover, gallery or update image) |
 | Services | `list_services`, `create_service`, `update_service` |
 | Prices | `list_prices`, `create_price`, `update_price` (clears the chat reply cache) |
 | FAQ | `list_faq`, `create_faq`, `update_faq` |
