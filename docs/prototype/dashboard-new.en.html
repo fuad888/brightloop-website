@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Overview (new account) · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Services</a>
+      <a href="#">Process</a>
+      <a href="public-header.en.html">Pricing</a>
+      <a href="#">Projects</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.en.html" class="nav-mobile-only">My account</a><a href="login.en.html" class="nav-mobile-only">Log out</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Get in touch</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Change language">EN</summary>
+        <ul class="lang-list">
+          <li><a href="dashboard-new.en.html" hreflang="en" lang="en" aria-current="true"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="dashboard-new.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="dashboard-new.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.en.html" class="icon-btn icon-btn--on" aria-label="My account" title="My account"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Get in touch</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="My account">
+  <a href="dashboard.en.html" aria-current="page">Overview</a>
+  <a href="orders.en.html">Orders<span class="nav-badge" aria-label="2 unread">2</span></a>
+  <a href="messages.en.html">Messages<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="notifications.en.html">Notifications<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="payments.en.html">Payments</a>
+  <a href="support.en.html">Support<span class="nav-badge" aria-label="1 unread">1</span></a>
+  <a href="profile.en.html">Profile</a>
+  <a href="security.en.html">Security</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="dashboard-new.en.html" lang="en" aria-current="true">EN</a><a href="dashboard-new.de.html" lang="de">DE</a><a href="dashboard-new.az.html" lang="az">AZ</a></span>
+  <a href="login.en.html">Log out</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Welcome, Aysel</h1>
+<p class="acct-lead">Everything about your orders will live here.</p>
+<div class="notice notice--warn" role="status"><p><strong>Please verify your email.</strong> You need a verified email to place orders and send messages. We sent a link and a 6-digit code to aysel@example.com — check Spam too.</p>
+  <span class="cp-actions"><a class="btn btn-glass btn-sm" href="verify.en.html">Enter code</a><button type="button" class="btn btn-primary btn-sm">Resend email</button></span></div>
+<div class="cp-grid">
+  <div class="cp-stack">
+    <section class="glass-card cp-card" aria-labelledby="h-orders"><h2 id="h-orders">Active orders</h2>
+      <div class="cp-empty"><span class="big" aria-hidden="true">📦</span>No orders yet. Pick a service and your first order will show up here.<br><a class="btn btn-primary btn-sm" href="public-header.en.html">See services and pricing</a></div></section>
+    <section class="glass-card cp-card" aria-labelledby="h-how"><h2 id="h-how">How ordering works</h2>
+      <ol class="check-list is6"><li>Choose a service and add it to your cart.</li><li>Place the order. We contact you about the 50% deposit.</li><li>Fill in forms and chat with the seller about your order.</li><li>When the work is ready, pay the remaining 50% and get the final delivery.</li></ol></section>
+  </div>
+  <div class="cp-stack">
+    <section class="glass-card cp-card" aria-labelledby="h-msg"><h2 id="h-msg">Unread messages</h2><div class="cp-empty">No new messages.</div></section>
+    <section class="glass-card cp-card" aria-labelledby="h-pay"><h2 id="h-pay">Recent payments</h2><div class="cp-empty">No payments yet. Receipts will appear here.</div></section>
+    <section class="glass-card cp-card" aria-labelledby="h-not"><h2 id="h-not">Notifications</h2><div class="cp-empty">You’re all caught up.</div></section>
+  </div>
+</div>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>New, unverified account: banner with Resend + code entry, and friendly empty states with a next step (“No orders yet → see services”).</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.en.html">My account</a>
+      <a href="#">Terms</a>
+      <a href="#">Refund Policy</a>
+      <a href="#">Privacy</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

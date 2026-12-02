@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Form: Room details · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Services</a>
+      <a href="#">Process</a>
+      <a href="public-header.en.html">Pricing</a>
+      <a href="#">Projects</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.en.html" class="nav-mobile-only">My account</a><a href="login.en.html" class="nav-mobile-only">Log out</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Get in touch</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Change language">EN</summary>
+        <ul class="lang-list">
+          <li><a href="form.en.html" hreflang="en" lang="en" aria-current="true"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="form.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="form.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.en.html" class="icon-btn icon-btn--on" aria-label="My account" title="My account"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Get in touch</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="My account">
+  <a href="dashboard.en.html">Overview</a>
+  <a href="orders.en.html" aria-current="page">Orders<span class="nav-badge" aria-label="2 unread">2</span></a>
+  <a href="messages.en.html">Messages<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="notifications.en.html">Notifications<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="payments.en.html">Payments</a>
+  <a href="support.en.html">Support<span class="nav-badge" aria-label="1 unread">1</span></a>
+  <a href="profile.en.html">Profile</a>
+  <a href="security.en.html">Security</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="form.en.html" lang="en" aria-current="true">EN</a><a href="form.de.html" lang="de">DE</a><a href="form.az.html" lang="az">AZ</a></span>
+  <a href="login.en.html">Log out</a>
+</nav>
+<div class="acct-content">
+<a class="back-link-top" href="order.en.html">← Back to order ORD-9XJ3TA</a>
+<h1 class="acct-title">Room details</h1>
+<p class="acct-lead">From Namina — Interior Design. Answer what you can; you can come back later. Fields marked * are required.</p>
+<div class="form-top"><div class="progress-row"><progress class="progress" value="6" max="9" aria-label="Progress"></progress><span class="progress-num">6/9</span></div>
+  <span class="autosave" role="status">Draft saved automatically · 14:32</span></div>
+<form class="glass-card contact-form cp-form" method="post" action="#" enctype="multipart/form-data">
+  <label for="f1"><span class="lbl">Room name <span class="req" aria-hidden="true">*</span></span><input id="f1" type="text" value="Living room" required></label>
+  <label for="f2"><span class="lbl">Describe how you use the room <span class="req" aria-hidden="true">*</span></span><textarea id="f2" rows="4">Family evenings, reading, and guests on weekends.</textarea></label>
+  <div class="split">
+    <label for="f3">Contact email<input id="f3" type="email" value="aysel@example.com"></label>
+    <label for="f4">Phone<input id="f4" type="tel" value="+994 00 000 00 00"></label>
+  </div>
+  <label for="f5">Link to inspiration (URL)<input id="f5" type="url" value="www.example.com/ideas" aria-invalid="true" aria-describedby="f5e"><span class="field-error" id="f5e" role="alert">Please enter a full address starting with https://</span></label>
+  <fieldset><legend><span class="lbl">Preferred style <span class="req" aria-hidden="true">*</span></span></legend>
+    <label class="check"><input type="radio" name="style" checked> <span>Modern</span></label>
+    <label class="check"><input type="radio" name="style"> <span>Classic</span></label>
+    <label class="check"><input type="radio" name="style"> <span>Minimal</span></label></fieldset>
+  <fieldset><legend>What should we plan? (choose any)</legend>
+    <label class="check"><input type="checkbox" checked> <span>Lighting</span></label>
+    <label class="check"><input type="checkbox" checked> <span>Furniture layout</span></label>
+    <label class="check"><input type="checkbox"> <span>Color palette</span></label></fieldset>
+  <label for="f6">Desired start date<input id="f6" type="date" value="2026-12-15"></label>
+  <label for="f7">Photos or plans (optional)<input id="f7" type="file"><span class="hint">Max 25 MB per file. JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP. Larger files can’t be uploaded.</span></label>
+  <div class="btn-row"><button type="submit" class="btn btn-primary">Submit form</button><button type="button" class="btn btn-glass">Save draft and leave</button></div>
+  <p class="form-note">After you submit, the seller is notified. If they need changes, the form reopens for you.</p>
+</form>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Form filling: all field types (short/long text, email, phone, URL, single/multi select, date, file); required marks; error text next to the field; autosave draft indicator (risk #9); 25 MB limit message (risk #8, no external-link field).</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.en.html">My account</a>
+      <a href="#">Terms</a>
+      <a href="#">Refund Policy</a>
+      <a href="#">Privacy</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

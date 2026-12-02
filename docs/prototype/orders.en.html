@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>My orders · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Services</a>
+      <a href="#">Process</a>
+      <a href="public-header.en.html">Pricing</a>
+      <a href="#">Projects</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.en.html" class="nav-mobile-only">My account</a><a href="login.en.html" class="nav-mobile-only">Log out</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Get in touch</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Change language">EN</summary>
+        <ul class="lang-list">
+          <li><a href="orders.en.html" hreflang="en" lang="en" aria-current="true"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="orders.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="orders.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.en.html" class="icon-btn icon-btn--on" aria-label="My account" title="My account"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Get in touch</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="My account">
+  <a href="dashboard.en.html">Overview</a>
+  <a href="orders.en.html" aria-current="page">Orders<span class="nav-badge" aria-label="2 unread">2</span></a>
+  <a href="messages.en.html">Messages<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="notifications.en.html">Notifications<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="payments.en.html">Payments</a>
+  <a href="support.en.html">Support<span class="nav-badge" aria-label="1 unread">1</span></a>
+  <a href="profile.en.html">Profile</a>
+  <a href="security.en.html">Security</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="orders.en.html" lang="en" aria-current="true">EN</a><a href="orders.de.html" lang="de">DE</a><a href="orders.az.html" lang="az">AZ</a></span>
+  <a href="login.en.html">Log out</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">My orders</h1>
+<p class="acct-lead">Every order has one simple status. Open an order to chat with its seller, fill in forms and share files.</p>
+<div class="table-scroll"><table class="cp-table"><thead><tr><th>Order</th><th>Seller</th><th class="num">Total</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>
+<tr><td><strong>Business website</strong><br><small class="muted">ORD-4KQ7M2</small></td><td>BrightLoop</td><td class="num money">$1,200</td><td><span class="status-badge status-badge--input">Your input needed</span></td><td>30 Nov 2026</td><td><a class="link" href="order.en.html">Open</a></td></tr>
+<tr><td><strong>AI chatbot</strong><br><small class="muted">ORD-2MZ8RP</small></td><td>BrightLoop</td><td class="num money">$800</td><td><span class="status-badge status-badge--final">Final payment due</span></td><td>1 Dec 2026</td><td><a class="link" href="order.en.html">Open</a></td></tr>
+<tr><td><strong>Room design concept</strong><br><small class="muted">ORD-9XJ3TA</small></td><td>Namina</td><td class="num money">$300</td><td><span class="status-badge status-badge--in_progress">In progress</span></td><td>2 Dec 2026</td><td><a class="link" href="order.en.html">Open</a></td></tr>
+<tr><td><strong>Logo refresh</strong><br><small class="muted">ORD-5PA4EY</small></td><td>BrightLoop</td><td class="num money">$300</td><td><span class="status-badge status-badge--review">Awaiting your review</span></td><td>28 Nov 2026</td><td><a class="link" href="order.en.html">Open</a></td></tr>
+<tr><td><strong>Starter website</strong><br><small class="muted">ORD-6HT5CB</small></td><td>BrightLoop</td><td class="num money">$450</td><td><span class="status-badge status-badge--deposit">Deposit due</span></td><td>2 Dec 2026</td><td><a class="link" href="order.en.html">Open</a></td></tr>
+<tr><td><strong>Landing page</strong><br><small class="muted">ORD-3WD9LN</small></td><td>BrightLoop</td><td class="num money">$450</td><td><span class="status-badge status-badge--done">Completed</span></td><td>3 Oct 2026</td><td><a class="link" href="order.en.html">Open</a></td></tr>
+<tr><td><strong>Chatbot add-on</strong><br><small class="muted">ORD-8RF2VX</small></td><td>BrightLoop</td><td class="num money">$250</td><td><span class="status-badge status-badge--cancelled">Cancelled</span></td><td>12 Sep 2026</td><td><a class="link" href="order.en.html">Open</a></td></tr>
+</tbody></table></div>
+<section class="glass-card cp-card is16"><h2>What each status means</h2><ul class="cp-list">
+<li class="cp-row"><span><span class="status-badge status-badge--deposit">Deposit due</span></span><span class="is17">We are waiting for the 50% deposit. Unpaid orders are cancelled after 14 days.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--input">Your input needed</span></span><span class="is17">The seller needs something from you: a form to fill in or an answer in the chat.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--in_progress">In progress</span></span><span class="is17">The seller is working on it. Nothing to do on your side.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--review">Awaiting your review</span></span><span class="is17">The work is ready for your look. Approve it or ask for changes in the order chat.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--final">Final payment due</span></span><span class="is17">The work is ready. The remaining 50% is due, then you get the final delivery.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--done">Completed</span></span><span class="is17">Paid and delivered.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--cancelled">Cancelled</span></span><span class="is17">The order was cancelled.</span></li>
+</ul></section>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Orders list showing all 7 customer statuses, plus a status guide so every status has a plain meaning.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.en.html">My account</a>
+      <a href="#">Terms</a>
+      <a href="#">Refund Policy</a>
+      <a href="#">Privacy</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

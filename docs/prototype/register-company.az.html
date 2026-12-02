@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Hesab yaradın (şirkət) · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Xidmətlər</a>
+      <a href="#">Proses</a>
+      <a href="public-header.az.html">Qiymətlər</a>
+      <a href="#">Layihələr</a>
+      <a href="#">Bloq</a>
+      <a href="#">Suallar</a>
+      <a href="login.az.html" class="nav-mobile-only">Daxil ol / Qeydiyyat</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Əlaqə</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Dili dəyiş">AZ</summary>
+        <ul class="lang-list">
+          <li><a href="register-company.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="register-company.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="register-company.az.html" hreflang="az" lang="az" aria-current="true"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="login.az.html" class="icon-btn icon-btn--login" aria-label="Daxil ol"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__label">Daxil ol</span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Əlaqə</a>
+      <button class="menu-btn" type="button" aria-label="Menyunu aç" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="hero cp-auth"><div class="hero-bg" aria-hidden="true"><span class="rod rod--1"></span><span class="rod rod--3"></span><span class="rod rod--5"></span></div>
+<div class="cp-narrow">
+<form class="glass-card contact-form cp-form" method="post" action="#" novalidate>
+  <div>
+    <h1>Hesab yaradın</h1>
+    <p class="lead">Sifarişləriniz, mesajlarınız, fayllarınız və qaimələriniz üçün bir hesab.</p>
+  </div>
+  <div class="notice notice--info is1"><p>Səbətinizdə 2 məhsul var. Qeydiyyat və e-poçt təsdiqi zamanı səbət saxlanılır.</p></div>
+  <fieldset>
+    <legend>Hesab növü</legend>
+    <div class="type-pick">
+      <label class="type-card"><input type="radio" name="type" id="type-individual" value="individual"><span>Fərdi<small>Şəxsi istifadə üçün</small></span></label>
+      <label class="type-card"><input type="radio" name="type" id="type-company" value="company" checked><span>Şirkət<small>Qaimələrdə şirkət məlumatı olur</small></span></label>
+    </div>
+  </fieldset>
+  <label class="only-individual"><span class="lbl">Ad və soyad <span class="req" aria-hidden="true">*</span></span>
+    <input type="text" name="name" autocomplete="name" value=""></label>
+  <label class="only-company"><span class="lbl">Şirkətin hüquqi adı <span class="req" aria-hidden="true">*</span></span>
+    <input type="text" name="company" autocomplete="organization" value="Example LLC"></label>
+  <div class="only-company split">
+    <label>Qeydiyyat ölkəsi
+      <select name="country"><option>Azərbaycan</option><option>Almaniya</option><option>Digər</option></select></label>
+    <label>VÖEN
+      <input type="text" name="voen" inputmode="numeric" value="0000000000"><span class="hint">Qaimələrdə göstərilir.</span></label>
+  </div>
+  <label class="only-company"><span class="lbl">Əlaqə şəxsi <span class="req" aria-hidden="true">*</span></span>
+    <input type="text" name="contact" autocomplete="name" value="Aysel Məmmədova"></label>
+  <label><span class="lbl">E-poçt <span class="req" aria-hidden="true">*</span></span>
+    <input type="email" name="email" id="email" autocomplete="email" value="aysel@example.com">
+    </label>
+  <label><span class="lbl">Şifrə <span class="req" aria-hidden="true">*</span></span>
+    <input type="password" name="password" id="password" autocomplete="new-password" value="Brightloop" aria-describedby="pwRules"></label>
+  <ul class="pw-rules" id="pwRules" aria-live="polite" aria-label="Şifrə tələbləri">
+    <li data-rule="len" data-met="ödənilib" data-unmet="hələ ödənilməyib" class="ok"><span class="rule-mark" aria-hidden="true">✓</span>Ən azı 10 simvol <span class="sr-only">ödənilib</span></li>
+    <li data-rule="lower" data-met="ödənilib" data-unmet="hələ ödənilməyib" class="ok"><span class="rule-mark" aria-hidden="true">✓</span>Kiçik hərf <span class="sr-only">ödənilib</span></li>
+    <li data-rule="upper" data-met="ödənilib" data-unmet="hələ ödənilməyib" class="ok"><span class="rule-mark" aria-hidden="true">✓</span>Böyük hərf <span class="sr-only">ödənilib</span></li>
+    <li data-rule="special" data-met="ödənilib" data-unmet="hələ ödənilməyib"><span class="rule-mark" aria-hidden="true"></span>Xüsusi simvol (məsələn ! ? # $) <span class="sr-only">hələ ödənilməyib</span></li>
+  </ul>
+  <p class="pw-note">Şifrənin məlum məlumat sızmalarında olmadığını da yoxlayırıq.</p>
+  <label>Dil
+    <select name="lang"><option>English</option><option selected>Azərbaycanca</option><option>Deutsch</option></select>
+    <span class="hint">E-poçtlar və panel bu dildə olacaq.</span></label>
+  <label class="check"><input type="checkbox" name="agree" required> <span><a href="#">İstifadə Şərtləri</a> və <a href="#">Gizlilik Siyasəti</a> ilə razıyam.</span></label>
+  <button type="submit" class="btn btn-primary btn-block">Hesab yarat</button>
+  <p class="form-foot">Artıq hesabınız var? <a href="login.az.html">Daxil ol</a></p>
+</form>
+</div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototip qeydi (saytın hissəsi deyil)</strong><ul><li>Qeydiyyat: fərdi / şirkət seçimi (yalnız CSS), canlı şifrə checklist-i (prototype.js), məcburi Terms + Privacy checkbox-u, sahənin yanında neytral disposable e-poçt xətası. Səbət saxlanılır (risk #6).</li><li>Şirkət variantında hüquqi ad, ölkə, VÖEN, əlaqə şəxsi görünür (plan 5.1).</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Bütün hüquqlar qorunur.</span>
+    <div class="footer-links">
+      <a href="#">Bloq</a>
+      <a href="dashboard.az.html">Hesabım</a>
+      <a href="#">Şərtlər</a>
+      <a href="#">Geri ödəmə siyasəti</a>
+      <a href="#">Gizlilik</a>
+      <a href="#">Hüquqi məlumat</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

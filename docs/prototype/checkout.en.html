@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Review and place order · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Services</a>
+      <a href="#">Process</a>
+      <a href="public-header.en.html" aria-current="page">Pricing</a>
+      <a href="#">Projects</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.en.html" class="nav-mobile-only">My account</a><a href="login.en.html" class="nav-mobile-only">Log out</a>
+      <a href="cart.en.html" class="nav-mobile-only">Cart (2)</a>
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Get in touch</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Change language">EN</summary>
+        <ul class="lang-list">
+          <li><a href="checkout.en.html" hreflang="en" lang="en" aria-current="true"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="checkout.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="checkout.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.en.html" class="icon-btn icon-btn--on" aria-label="My account" title="My account"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      <a href="cart.en.html" class="icon-btn" aria-label="Cart, 2 items"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.1l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="icon-btn__count" aria-hidden="true">2</span></a>
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Get in touch</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="My account">
+  <a href="dashboard.en.html">Overview</a>
+  <a href="orders.en.html" aria-current="page">Orders<span class="nav-badge" aria-label="2 unread">2</span></a>
+  <a href="messages.en.html">Messages<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="notifications.en.html">Notifications<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="payments.en.html">Payments</a>
+  <a href="support.en.html">Support<span class="nav-badge" aria-label="1 unread">1</span></a>
+  <a href="profile.en.html">Profile</a>
+  <a href="security.en.html">Security</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="checkout.en.html" lang="en" aria-current="true">EN</a><a href="checkout.de.html" lang="de">DE</a><a href="checkout.az.html" lang="az">AZ</a></span>
+  <a href="login.en.html">Log out</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Review and place order</h1>
+<p class="acct-lead">You will not be charged on this page.</p>
+<div class="cp-grid">
+  <div class="cp-stack">
+    <section class="glass-card cp-card"><h2>Your orders</h2>
+      <ul class="cp-list">
+        <li class="cp-row"><span><strong>Starter website</strong><small>BrightLoop · total $450 · deposit $225</small></span><span class="money">$225.00</span></li>
+        <li class="cp-row"><span><strong>Lighting plan</strong><small>Namina — Interior Design · total $200 · deposit $100</small></span><span class="money">$100.00</span></li>
+      </ul></section>
+    <section class="glass-card cp-card"><h2>Invoice details</h2>
+      <dl class="kv"><dt>Company</dt><dd>Example LLC</dd><dt>VÖEN</dt><dd>0000000000</dd><dt>Contact person</dt><dd>Aysel Məmmədova</dd><dt>Email</dt><dd>aysel@example.com ✓</dd></dl>
+      <p class="is9"><a class="link" href="profile.en.html">Edit details</a></p></section>
+    <form class="glass-card contact-form cp-form" method="post" action="checkout-done.en.html" data-gate>
+      <h2>Before you place the order</h2>
+      <p class="card-hint">Final 50% will be requested when the work is ready. Both boxes below are required.</p>
+      <label class="check"><input type="checkbox" data-gate-req> <span>I agree to the <a href="#">Terms of Service</a><span class="lbl">. <span class="req" aria-hidden="true">*</span></span></span></label>
+      <label class="check"><input type="checkbox" data-gate-req> <span>I agree to the <a href="#">Refund Policy</a><span class="lbl">. <span class="req" aria-hidden="true">*</span></span></span></label>
+      <label class="check"><input type="checkbox"> <span>Optional: Please start the work immediately. I understand that if I withdraw within 14 days, I then pay for the work already done.</span></label>
+      <button type="submit" class="btn btn-primary" data-gate-btn disabled>Place order</button>
+      <p class="form-note is4">The button turns on when both required boxes are ticked.</p>
+    </form>
+  </div>
+  <aside class="glass-card cp-card sticky-card" aria-label="Order summary">
+    <h2>What happens next</h2>
+    <div class="sum-row"><span>Deposit due (50%)</span><span class="money">$325.00</span></div>
+    <div class="sum-row"><span>Remaining 50% later</span><span class="money">$325.00</span></div>
+    <div class="sum-row sum-row--total"><span>Total</span><span class="money">$650.00</span></div>
+    <p class="muted is10">Prices include VAT. You pay exactly the listed price, no extra fees.</p>
+    <div class="notice notice--info is11"><p>After you place the order, <strong>we will contact you for the deposit payment</strong>. There is no card form yet.</p></div>
+  </aside>
+</div>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Checkout: consents recorded (Terms + Refund Policy), invoice details with company name + VÖEN, 50/50 terms, and the Release 1 message: no card form, no Pay button.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.en.html">My account</a>
+      <a href="#">Terms</a>
+      <a href="#">Refund Policy</a>
+      <a href="#">Privacy</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

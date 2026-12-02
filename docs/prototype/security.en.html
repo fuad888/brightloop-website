@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Security · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Services</a>
+      <a href="#">Process</a>
+      <a href="public-header.en.html">Pricing</a>
+      <a href="#">Projects</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.en.html" class="nav-mobile-only">My account</a><a href="login.en.html" class="nav-mobile-only">Log out</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Get in touch</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Change language">EN</summary>
+        <ul class="lang-list">
+          <li><a href="security.en.html" hreflang="en" lang="en" aria-current="true"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="security.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="security.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.en.html" class="icon-btn icon-btn--on" aria-label="My account" title="My account"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Get in touch</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="My account">
+  <a href="dashboard.en.html">Overview</a>
+  <a href="orders.en.html">Orders<span class="nav-badge" aria-label="2 unread">2</span></a>
+  <a href="messages.en.html">Messages<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="notifications.en.html">Notifications<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="payments.en.html">Payments</a>
+  <a href="support.en.html">Support<span class="nav-badge" aria-label="1 unread">1</span></a>
+  <a href="profile.en.html">Profile</a>
+  <a href="security.en.html" aria-current="page">Security</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="security.en.html" lang="en" aria-current="true">EN</a><a href="security.de.html" lang="de">DE</a><a href="security.az.html" lang="az">AZ</a></span>
+  <a href="login.en.html">Log out</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Security</h1>
+<p class="acct-lead">Protect your account and manage your data.</p>
+<div class="cp-stack is22">
+<section class="glass-card cp-card" aria-labelledby="tfa-h"><h2 id="tfa-h">Two-step verification (optional)</h2>
+  <p class="card-hint">Use an authenticator app such as Google Authenticator or Microsoft Authenticator.</p>
+  <ol class="check-list is23"><li>Install an authenticator app.</li><li>Scan this QR code or type the key.</li><li>Enter the 6-digit code to turn it on.</li></ol>
+  <div class="setup-grid"><div class="qr" role="img" aria-label="QR code placeholder"><span>QR</span></div>
+    <div><p>Can’t scan? Enter this key:</p><p class="is24"><span class="key-box">JBSW Y3DP EHPK 3PXP</span></p>
+    <form class="contact-form is25" method="post" action="#"><label for="tfa">6-digit code<input id="tfa" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label><button class="btn btn-primary btn-sm" type="submit">Turn on</button></form></div></div>
+  <h3>Recovery codes</h3>
+  <p class="card-hint">Shown once, right after you turn on 2FA. Each code works one time. Store them safely.</p>
+  <ul class="codes"><li>k7f2-9qxa</li><li>m3zp-t84c</li><li>b6ve-1ndw</li><li>x9rh-5ljs</li><li>d2ya-o7ut</li><li>q4gc-w0em</li><li>h8ns-3fzk</li><li>v1bt-6pri</li><li>a5uo-e9yd</li><li>z0lj-c2xq</li></ul>
+  <div class="cp-actions"><button class="btn btn-glass btn-sm" type="button">Download</button><button class="btn btn-glass btn-sm" type="button" data-print>Print</button></div></section>
+<section class="glass-card cp-card" aria-labelledby="ses-h"><h2 id="ses-h">Active sessions</h2>
+  <ul class="cp-list">
+    <li class="cp-row"><span><strong>Chrome · Windows</strong><small>This device · active now</small></span><span class="status-badge status-badge--in_progress">Current</span></li>
+    <li class="cp-row"><span><strong>Safari · iPhone</strong><small>Last active 1 Dec 2026, 18:40</small></span><button type="button" class="btn btn-glass btn-sm">Sign out</button></li>
+  </ul>
+  <div class="cp-actions is5"><button type="button" class="btn btn-glass btn-sm">Sign out everywhere</button></div></section>
+<section class="glass-card cp-card" aria-labelledby="dl-h"><h2 id="dl-h">Your data</h2>
+  <p class="card-hint">Download a copy of the personal data we hold about you (JSON).</p>
+  <button type="button" class="btn btn-glass btn-sm">Download my data</button></section>
+<section class="glass-card cp-card danger-zone" aria-labelledby="del-h"><h2 id="del-h">Delete account</h2>
+  <div class="notice notice--warn"><p>You can delete your account only when all orders are completed or cancelled and nothing is due. You currently have <strong>1 open order and 1 unpaid balance</strong> — please settle them first. <a class="link" href="delete-blocked.en.html">See details</a></p></div>
+  <p class="card-hint">After deletion your personal data is erased or anonymised. We keep only the minimum payment records that the law requires.</p>
+  <form class="contact-form is25" method="post" action="#"><label for="del-pw">Confirm with your password<input id="del-pw" type="password" disabled></label><button class="btn btn-danger btn-sm" type="submit" disabled>Delete my account</button></form></section>
+</div>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Security: optional 2FA setup (QR placeholder, manual key, code, 10 recovery codes shown once), active sessions + sign out everywhere, data export, account deletion with the “settle open orders first” rule.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.en.html">My account</a>
+      <a href="#">Terms</a>
+      <a href="#">Refund Policy</a>
+      <a href="#">Privacy</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

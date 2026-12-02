@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Təhlükəsizlik · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Xidmətlər</a>
+      <a href="#">Proses</a>
+      <a href="public-header.az.html">Qiymətlər</a>
+      <a href="#">Layihələr</a>
+      <a href="#">Bloq</a>
+      <a href="#">Suallar</a>
+      <a href="dashboard.az.html" class="nav-mobile-only">Hesabım</a><a href="login.az.html" class="nav-mobile-only">Çıxış</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Əlaqə</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Dili dəyiş">AZ</summary>
+        <ul class="lang-list">
+          <li><a href="security.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="security.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="security.az.html" hreflang="az" lang="az" aria-current="true"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.az.html" class="icon-btn icon-btn--on" aria-label="Hesabım" title="Hesabım"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Əlaqə</a>
+      <button class="menu-btn" type="button" aria-label="Menyunu aç" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Hesabım">
+  <a href="dashboard.az.html">İcmal</a>
+  <a href="orders.az.html">Sifarişlər<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
+  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
+  <a href="payments.az.html">Ödənişlər</a>
+  <a href="support.az.html">Dəstək<span class="nav-badge" aria-label="1 oxunmamış">1</span></a>
+  <a href="profile.az.html">Profil</a>
+  <a href="security.az.html" aria-current="page">Təhlükəsizlik</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="security.en.html" lang="en">EN</a><a href="security.de.html" lang="de">DE</a><a href="security.az.html" lang="az" aria-current="true">AZ</a></span>
+  <a href="login.az.html">Çıxış</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Təhlükəsizlik</h1>
+<p class="acct-lead">Hesabınızı qoruyun və məlumatlarınızı idarə edin.</p>
+<div class="cp-stack is22">
+<section class="glass-card cp-card" aria-labelledby="tfa-h"><h2 id="tfa-h">İkiaddımlı doğrulama (istəyə görə)</h2>
+  <p class="card-hint">Google Authenticator və ya Microsoft Authenticator kimi tətbiqdən istifadə edin.</p>
+  <ol class="check-list is23"><li>Authenticator tətbiqini quraşdırın.</li><li>Bu QR kodu skan edin və ya açarı yazın.</li><li>Aktiv etmək üçün 6 rəqəmli kodu daxil edin.</li></ol>
+  <div class="setup-grid"><div class="qr" role="img" aria-label="QR code placeholder"><span>QR</span></div>
+    <div><p>Skan edə bilmirsiniz? Bu açarı daxil edin:</p><p class="is24"><span class="key-box">JBSW Y3DP EHPK 3PXP</span></p>
+    <form class="contact-form is25" method="post" action="#"><label for="tfa">6 rəqəmli kod<input id="tfa" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label><button class="btn btn-primary btn-sm" type="submit">Aktiv et</button></form></div></div>
+  <h3>Bərpa kodları</h3>
+  <p class="card-hint">2FA aktiv edildikdən dərhal sonra yalnız bir dəfə göstərilir. Hər kod bir dəfə işləyir. Təhlükəsiz yerdə saxlayın.</p>
+  <ul class="codes"><li>k7f2-9qxa</li><li>m3zp-t84c</li><li>b6ve-1ndw</li><li>x9rh-5ljs</li><li>d2ya-o7ut</li><li>q4gc-w0em</li><li>h8ns-3fzk</li><li>v1bt-6pri</li><li>a5uo-e9yd</li><li>z0lj-c2xq</li></ul>
+  <div class="cp-actions"><button class="btn btn-glass btn-sm" type="button">Yüklə</button><button class="btn btn-glass btn-sm" type="button" data-print>Çap et</button></div></section>
+<section class="glass-card cp-card" aria-labelledby="ses-h"><h2 id="ses-h">Aktiv sessiyalar</h2>
+  <ul class="cp-list">
+    <li class="cp-row"><span><strong>Chrome · Windows</strong><small>Bu cihaz · hazırda aktivdir</small></span><span class="status-badge status-badge--in_progress">Cari</span></li>
+    <li class="cp-row"><span><strong>Safari · iPhone</strong><small>Son aktivlik 1 dek 2026, 18:40</small></span><button type="button" class="btn btn-glass btn-sm">Çıx</button></li>
+  </ul>
+  <div class="cp-actions is5"><button type="button" class="btn btn-glass btn-sm">Hər yerdən çıx</button></div></section>
+<section class="glass-card cp-card" aria-labelledby="dl-h"><h2 id="dl-h">Məlumatlarınız</h2>
+  <p class="card-hint">Haqqınızda saxladığımız şəxsi məlumatların surətini yükləyin (JSON).</p>
+  <button type="button" class="btn btn-glass btn-sm">Məlumatlarımı yüklə</button></section>
+<section class="glass-card cp-card danger-zone" aria-labelledby="del-h"><h2 id="del-h">Hesabı sil</h2>
+  <div class="notice notice--warn"><p>Hesabı yalnız bütün sifarişlər tamamlandıqda və ya ləğv edildikdə və ödəniləcək məbləğ qalmadıqda silə bilərsiniz. Hazırda <strong>1 açıq sifarişiniz və 1 ödənilməmiş qalığınız</strong> var — əvvəlcə onları bağlayın. <a class="link" href="delete-blocked.az.html">Ətraflı</a></p></div>
+  <p class="card-hint">Silindikdən sonra şəxsi məlumatlarınız silinir və ya anonimləşdirilir. Yalnız qanunun tələb etdiyi minimum ödəniş qeydləri saxlanılır.</p>
+  <form class="contact-form is25" method="post" action="#"><label for="del-pw">Şifrənizlə təsdiqləyin<input id="del-pw" type="password" disabled></label><button class="btn btn-danger btn-sm" type="submit" disabled>Hesabımı sil</button></form></section>
+</div>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototip qeydi (saytın hissəsi deyil)</strong><ul><li>Təhlükəsizlik: opsional 2FA quraşdırma (QR yer tutucusu, əl ilə açar, kod, bir dəfə göstərilən 10 bərpa kodu), aktiv sessiyalar + hər yerdən çıxış, məlumat ixracı, “əvvəlcə açıq sifarişləri bağlayın” qaydası ilə hesabın silinməsi.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Bütün hüquqlar qorunur.</span>
+    <div class="footer-links">
+      <a href="#">Bloq</a>
+      <a href="dashboard.az.html">Hesabım</a>
+      <a href="#">Şərtlər</a>
+      <a href="#">Geri ödəmə siyasəti</a>
+      <a href="#">Gizlilik</a>
+      <a href="#">Hüquqi məlumat</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

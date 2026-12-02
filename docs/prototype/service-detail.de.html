@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Leistungsseite mit Paketen · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Leistungen</a>
+      <a href="#">Ablauf</a>
+      <a href="public-header.de.html">Preise</a>
+      <a href="#">Projekte</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="login.de.html" class="nav-mobile-only">Anmelden / Registrieren</a>
+      <a href="cart.de.html" class="nav-mobile-only">Warenkorb (3)</a>
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Kontakt aufnehmen</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
+        <ul class="lang-list">
+          <li><a href="service-detail.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="service-detail.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="service-detail.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="login.de.html" class="icon-btn icon-btn--login" aria-label="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__label">Anmelden</span></a>
+      <a href="cart.de.html" class="icon-btn" aria-label="Warenkorb, 3 Artikel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.1l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="icon-btn__count" aria-hidden="true">3</span></a>
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Kontakt aufnehmen</a>
+      <button class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="toast" role="status"><span aria-hidden="true">✓</span> In den Warenkorb gelegt · <a href="cart.de.html">Warenkorb ansehen</a></div>
+<section class="hero page-hero"><div class="hero-bg" aria-hidden="true"><span class="rod rod--1"></span><span class="rod rod--3"></span><span class="rod rod--5"></span></div><div class="container page-hero-inner"><h1 class="page-title">KI-Chatbots</h1><p class="hero-sub">Ein Chatbot, der Ihren Kunden rund um die Uhr auf Ihrer Website, bei WhatsApp und Instagram antwortet.</p></div></section>
+<section class="service-detail"><div class="container service-detail-inner"><div class="glass-card service-detail-card is36"><h2 class="is37">Das erhalten Sie</h2><ul class="check-list"><li>Antworten auf Englisch, Deutsch und Aserbaidschanisch</li><li>Erfasst Anfragen und Buchungen</li><li>Übergabe an einen Menschen, wenn nötig</li></ul></div></div></section>
+<section class="pricing is38" id="packages"><div class="container"><h2 class="section-title is39">Pakete für diese Leistung</h2>
+<div class="pkg-grid"><article class="glass-card pkg-card"><div><h3>Chatbot Starter</h3><p class="pkg-desc">Ein Kanal, bis zu 30 Antworten</p></div><div class="pkg-buy"><span class="price pkg-price">$450</span><span class="price-note">50% on order, 50% on delivery</span>
+  <a class="btn btn-primary btn-sm" href="cart.de.html">✓ Hinzugefügt · Warenkorb ansehen</a></div></article><article class="glass-card pkg-card"><div><h3>Chatbot Business</h3><p class="pkg-desc">Drei Kanäle, Lead-Erfassung</p></div><div class="pkg-buy"><span class="price pkg-price">$800</span><span class="price-note">50% on order, 50% on delivery</span>
+  <a class="btn btn-primary btn-sm" href="service-detail.de.html">In den Warenkorb</a></div></article>
+<article class="glass-card pkg-card"><div><h3>Individueller Chatbot</h3><p class="pkg-desc">Integrationen und besondere Abläufe</p></div><div class="pkg-buy"><span class="price pkg-price">Custom</span><a class="btn btn-glass btn-sm" href="#">Angebot anfragen</a></div></article></div></div></section>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Service detail now shows the packages linked to this service (service_prices) as compact cards: price, 50/50 note, “Add to cart”. Add to cart only adds (toast + header count 2 → 3), no redirect. Custom: quote button only.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.de.html">Mein Konto</a>
+      <a href="#">AGB</a>
+      <a href="#">Rückerstattungsrichtlinie</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>My payouts · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      
+      <span class="admin-user">Namina · member</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#">My orders</a>
+    <a href="#" aria-current="page">Payouts</a>
+    <a href="#">My services</a>
+    <a href="#">My profile</a>
+    <a href="#">My account</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">My payouts</h1>
+    <p class="admin-hint">BrightLoop commission: <strong>0%</strong> — we are a team.</p>
+<div class="stat-grid"><div class="glass-card stat-card"><span class="admin-hint is1">Collected from customers</span><span class="stat-num">$450</span></div><div class="glass-card stat-card"><span class="admin-hint is1">Paid out to you</span><span class="stat-num">$300</span></div><div class="glass-card stat-card"><span class="admin-hint is1">Awaiting payout</span><span class="stat-num">$150</span></div></div>
+<table class="admin-table"><thead><tr><th>Date</th><th>Order</th><th>Amount</th><th>Reference</th></tr></thead><tbody>
+<tr><td>15 Nov 2026</td><td>ORD-1AB2CD</td><td>$300.00</td><td>REF-0000</td></tr><tr><td>—</td><td>ORD-9XJ3TA</td><td>$150.00</td><td>pending</td></tr></tbody></table>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Member payouts: own data only; commission 0%; payout history with references.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

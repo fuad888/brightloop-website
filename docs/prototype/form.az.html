@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Forma: Otaq təfərrüatları · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Xidmətlər</a>
+      <a href="#">Proses</a>
+      <a href="public-header.az.html">Qiymətlər</a>
+      <a href="#">Layihələr</a>
+      <a href="#">Bloq</a>
+      <a href="#">Suallar</a>
+      <a href="dashboard.az.html" class="nav-mobile-only">Hesabım</a><a href="login.az.html" class="nav-mobile-only">Çıxış</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Əlaqə</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Dili dəyiş">AZ</summary>
+        <ul class="lang-list">
+          <li><a href="form.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="form.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="form.az.html" hreflang="az" lang="az" aria-current="true"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.az.html" class="icon-btn icon-btn--on" aria-label="Hesabım" title="Hesabım"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Əlaqə</a>
+      <button class="menu-btn" type="button" aria-label="Menyunu aç" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Hesabım">
+  <a href="dashboard.az.html">İcmal</a>
+  <a href="orders.az.html" aria-current="page">Sifarişlər<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
+  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
+  <a href="payments.az.html">Ödənişlər</a>
+  <a href="support.az.html">Dəstək<span class="nav-badge" aria-label="1 oxunmamış">1</span></a>
+  <a href="profile.az.html">Profil</a>
+  <a href="security.az.html">Təhlükəsizlik</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="form.en.html" lang="en">EN</a><a href="form.de.html" lang="de">DE</a><a href="form.az.html" lang="az" aria-current="true">AZ</a></span>
+  <a href="login.az.html">Çıxış</a>
+</nav>
+<div class="acct-content">
+<a class="back-link-top" href="order.az.html">← Sifariş ORD-9XJ3TA-ya qayıt</a>
+<h1 class="acct-title">Otaq təfərrüatları</h1>
+<p class="acct-lead">Namina — Interior Design-dan. Bildiklərinizi cavablayın, sonra qayıda bilərsiniz. * ilə işarələnmiş sahələr məcburidir.</p>
+<div class="form-top"><div class="progress-row"><progress class="progress" value="6" max="9" aria-label="Gedişat"></progress><span class="progress-num">6/9</span></div>
+  <span class="autosave" role="status">Qaralama avtomatik saxlanıldı · 14:32</span></div>
+<form class="glass-card contact-form cp-form" method="post" action="#" enctype="multipart/form-data">
+  <label for="f1"><span class="lbl">Otağın adı <span class="req" aria-hidden="true">*</span></span><input id="f1" type="text" value="Qonaq otağı" required></label>
+  <label for="f2"><span class="lbl">Otaqdan necə istifadə etdiyinizi təsvir edin <span class="req" aria-hidden="true">*</span></span><textarea id="f2" rows="4">Ailə axşamları, kitab oxumaq və həftə sonları qonaqlar.</textarea></label>
+  <div class="split">
+    <label for="f3">Əlaqə e-poçtu<input id="f3" type="email" value="aysel@example.com"></label>
+    <label for="f4">Telefon<input id="f4" type="tel" value="+994 00 000 00 00"></label>
+  </div>
+  <label for="f5">İlham mənbəyi (URL)<input id="f5" type="url" value="www.example.com/ideas" aria-invalid="true" aria-describedby="f5e"><span class="field-error" id="f5e" role="alert">Zəhmət olmasa https:// ilə başlayan tam ünvan daxil edin</span></label>
+  <fieldset><legend><span class="lbl">Üstünlük verilən üslub <span class="req" aria-hidden="true">*</span></span></legend>
+    <label class="check"><input type="radio" name="style" checked> <span>Müasir</span></label>
+    <label class="check"><input type="radio" name="style"> <span>Klassik</span></label>
+    <label class="check"><input type="radio" name="style"> <span>Minimalist</span></label></fieldset>
+  <fieldset><legend>Nəyi planlaşdıraq? (istədiyinizi seçin)</legend>
+    <label class="check"><input type="checkbox" checked> <span>İşıqlandırma</span></label>
+    <label class="check"><input type="checkbox" checked> <span>Mebel yerləşdirilməsi</span></label>
+    <label class="check"><input type="checkbox"> <span>Rəng palitrası</span></label></fieldset>
+  <label for="f6">İstədiyiniz başlama tarixi<input id="f6" type="date" value="2026-12-15"></label>
+  <label for="f7">Şəkillər və ya planlar (istəyə görə)<input id="f7" type="file"><span class="hint">Fayl başına maks. 25 MB. JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP. Daha böyük fayllar yüklənmir.</span></label>
+  <div class="btn-row"><button type="submit" class="btn btn-primary">Formanı göndər</button><button type="button" class="btn btn-glass">Qaralamanı saxla və çıx</button></div>
+  <p class="form-note">Göndərdikdən sonra satıcıya bildiriş gedir. Dəyişiklik lazım olsa, forma sizin üçün yenidən açılır.</p>
+</form>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototip qeydi (saytın hissəsi deyil)</strong><ul><li>Forma doldurma: bütün sahə tipləri (qısa/uzun mətn, e-poçt, telefon, URL, tək/çoxlu seçim, tarix, fayl); məcburi sahə işarəsi; xətanın sahənin yanında göstərilməsi; avtomatik qaralama göstəricisi (risk #9); 25 MB limit mesajı (risk #8, xarici link sahəsi yoxdur).</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Bütün hüquqlar qorunur.</span>
+    <div class="footer-links">
+      <a href="#">Bloq</a>
+      <a href="dashboard.az.html">Hesabım</a>
+      <a href="#">Şərtlər</a>
+      <a href="#">Geri ödəmə siyasəti</a>
+      <a href="#">Gizlilik</a>
+      <a href="#">Hüquqi məlumat</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

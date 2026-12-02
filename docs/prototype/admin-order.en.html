@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Order ORD-2MZ8RP · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 4 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">4</span></a>
+      <span class="admin-user">Owner · superadmin</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#">Customers</a>
+    <a href="#" aria-current="page">Orders</a>
+    <a href="#">Payments</a>
+    <a href="#">Payment requests</a>
+    <a href="#">Payouts</a>
+    <a href="#">Support</a>
+    <a href="#">Forms</a>
+    <a href="#">Audit log</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">Order ORD-2MZ8RP</h1>
+    <div class="admin-notice admin-notice--error" role="status"><p><strong>Customer reported a payment:</strong> “I have paid” on 2 Dec 2026, 17:10 · reference REF-0000 · file <a href="#">transfer-receipt.pdf</a>. Check your bank, then record it below. Nothing is marked as paid until you do.</p></div>
+<div class="stat-grid">
+  <div class="glass-card stat-card"><span class="admin-hint m-0">Status</span><span class="status-badge status-badge--final">Final payment due</span><span class="lead-meta">AI chatbot · BrightLoop</span></div>
+  <div class="glass-card stat-card"><span class="admin-hint m-0">Total</span><span class="stat-num">$800</span><span class="lead-meta">USD · snapshot 10 Nov 2026</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Paid</span><span class="stat-num">$400</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Due</span><span class="stat-num">$400</span><span class="lead-meta">customer reported</span></div></div>
+<div class="admin-grid">
+  <section class="glass-card admin-form"><h2 class="admin-subtitle m-0">Customer</h2><table class="admin-table"><tbody><tr><td>Company</td><td>Example LLC</td></tr><tr><td>Contact</td><td>Aysel Məmmədova · aysel@example.com</td></tr><tr><td>VÖEN</td><td><span class="mask">••••••0000</span> <button class="btn btn-glass btn-sm" type="button">Show (audited)</button></td></tr></tbody></table><h2 class="admin-subtitle m-0">Seller</h2><p>BrightLoop (owner)</p></section>
+  <section class="glass-card admin-form"><h2 class="admin-subtitle m-0">Status history</h2><table class="admin-table"><tbody>
+    <tr><td>2 Dec 2026, 17:10</td><td>Payment reported by customer</td><td>customer</td></tr>
+    <tr><td>1 Dec 2026, 16:05</td><td>Final payment due</td><td>seller (owner)</td></tr>
+    <tr><td>25 Nov 2026, 11:00</td><td>Awaiting your review</td><td>seller (owner)</td></tr>
+    <tr><td>10 Nov 2026, 15:12</td><td>In progress</td><td>system (deposit recorded)</td></tr>
+    <tr><td>9 Nov 2026, 09:30</td><td>Deposit due</td><td>customer (checkout)</td></tr></tbody></table></section></div>
+<h2 class="admin-subtitle">Record manual payment</h2>
+<form class="glass-card admin-form" method="post" action="#">
+  <div class="admin-notice admin-notice--error m-0"><p>Superadmin only. Audited. Saving creates the receipt number, emails the receipt, and for a final payment completes the order. Prefilled from the customer’s report.</p></div>
+  <fieldset class="field"><legend>This payment covers (tick the orders)</legend>
+    <label class="check-field pay-cover"><input type="checkbox" checked> <span>ORD-2MZ8RP · AI chatbot · final payment</span><strong>$400.00</strong></label>
+    <label class="check-field pay-cover"><input type="checkbox"> <span>ORD-6HT5CB · Starter website · deposit</span><strong>$225.00</strong></label>
+    <label class="check-field pay-cover"><input type="checkbox"> <span>ORD-7YC1QD · Lighting plan (Namina) · deposit</span><strong>$100.00</strong></label>
+    <span class="help">Selected: $400.00. If the amount below is smaller, the remainder of the selected orders stays unpaid (partial payment).</span></fieldset>
+  <div class="i18n-grid"><label class="field">Method<select><option>Bank transfer</option><option>Cash</option><option>Other</option></select></label><label class="field">Amount (USD)<input type="text" value="400.00"></label><label class="field">Reference<input type="text" value="REF-0000"></label></div>
+  <label class="field">Received on<input type="date" value="2026-12-02"></label>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Record payment</button></div></form>
+<h2 class="admin-subtitle">Payments and receipts</h2>
+<table class="admin-table"><thead><tr><th>Date</th><th>Receipt</th><th>Method</th><th>Covers</th><th>Amount</th><th>Recorded by</th></tr></thead><tbody>
+<tr><td>10 Nov 2026</td><td>BL-2026-000118</td><td>Bank transfer · manual</td><td>ORD-2MZ8RP deposit</td><td>$400.00</td><td>Owner</td></tr></tbody></table>
+<h2 class="admin-subtitle">Chat (you can read and join)</h2>
+<section class="glass-card cp-chat"><div class="chat-log pt-16" role="log"><div class="msg"><span class="msg-who">BrightLoop</span><div class="chat-msg chat-msg--bot">The chatbot is ready. Please test it and tell me if anything is off.</div><time class="msg-meta">25 Nov 2026, 11:02</time></div><div class="msg msg--me"><span class="msg-who">Aysel</span><div class="chat-msg chat-msg--user">Looks great, thank you!</div><time class="msg-meta">26 Nov 2026, 09:15</time></div></div>
+<form class="cp-composer" method="post" action="#"><label class="sr-only" for="am">Message</label><textarea id="am" rows="2" placeholder="Join the conversation as BrightLoop admin…"></textarea><div class="row"><span class="limits">Your replies are marked “BrightLoop admin”.</span><button class="btn btn-primary btn-sm" type="submit">Send</button></div></form></section>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Superadmin order view. The customer pressed “I have paid”, so a banner offers “Record manual payment” PREFILLED with the reported reference. One payment can cover several orders: tick the orders it covers (amounts shown); a smaller amount leaves the rest unpaid. Recording is audited, creates the receipt number and emails the receipt. This is the ONLY way an order becomes paid in Release 1.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

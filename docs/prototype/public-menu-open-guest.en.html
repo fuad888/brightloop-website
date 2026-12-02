@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Mobile menu open, logged out · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled nav-open" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Services</a>
+      <a href="#">Process</a>
+      <a href="public-header.en.html">Pricing</a>
+      <a href="#">Projects</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="login.en.html" class="nav-mobile-only">Log in / Register</a>
+      <a href="cart.en.html" class="nav-mobile-only">Cart (2)</a>
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Get in touch</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Change language">EN</summary>
+        <ul class="lang-list">
+          <li><a href="public-menu-open-guest.en.html" hreflang="en" lang="en" aria-current="true"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="public-menu-open-guest.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="public-menu-open-guest.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="login.en.html" class="icon-btn icon-btn--login" aria-label="Log in"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__label">Log in</span></a>
+      <a href="cart.en.html" class="icon-btn" aria-label="Cart, 2 items"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.1l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="icon-btn__count" aria-hidden="true">2</span></a>
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Get in touch</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="true" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<section class="hero page-hero"><div class="hero-bg" aria-hidden="true"><span class="rod rod--1"></span><span class="rod rod--3"></span><span class="rod rod--5"></span></div>
+  <div class="container page-hero-inner"><h1 class="page-title">Simple, transparent pricing</h1><p class="hero-sub">Fixed-price projects. No hidden fees.</p></div></section>
+  <section class="pricing" id="pricing"><div class="container"><div class="price-grid">
+    <article class="glass-card price-card price-card--left">
+      <h3><span>Starter website</span></h3>
+      <p class="price">$450</p>
+      <p class="price-note">one-time project</p>
+      <ul class="check-list"><li>1–3 pages</li><li>Mobile-friendly design</li><li>Contact form</li><li>Email support</li></ul>
+      <p class="price-split">50% on order, 50% on delivery</p>
+      <div class="btn-stack"><a href="public-header-added.en.html" class="btn btn-primary">Add to cart</a><a href="#" class="btn btn-glass">Ask a question</a></div>
+    </article>
+    <article class="glass-card glass-card--accent price-card price-card--featured">
+      <h3><span>Business website</span> <span class="price-tag">Most popular</span></h3>
+      <p class="price">$1,200</p>
+      <p class="price-note">one-time project</p>
+      <ul class="check-list"><li>Up to 10 pages</li><li>Multilingual (EN/DE/AZ)</li><li>AI chatbot included</li><li>30 days of support</li></ul>
+      <p class="price-split">50% on order, 50% on delivery</p>
+      <div class="btn-stack"><a href="public-header-added.en.html" class="btn btn-primary">Add to cart</a><a href="#" class="btn btn-glass">Ask a question</a></div>
+    </article>
+    <article class="glass-card price-card price-card--right price-card--custom">
+      <h3><span>Custom project</span></h3>
+      <p class="price">Custom</p>
+      <p class="price-note">scope agreed together</p>
+      <ul class="check-list"><li>Apps, portals, integrations</li><li>Quote first, then 50% / 50%</li><li>Dedicated project chat</li></ul>
+      <div class="btn-stack"><a href="#" class="btn btn-glass">Request a quote</a></div>
+    </article>
+  </div></div></section>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Header: round user icon between language switcher and “Get in touch”; cart icon with count only when the cart is not empty; on mobile both sit next to the hamburger and the menu has “My account”. Footer: My account, Terms, Refund Policy.</li><li>Pricing card: “Add to cart” is primary, “Ask a question” secondary, 50/50 note. Custom has only a quote button.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.en.html">My account</a>
+      <a href="#">Terms</a>
+      <a href="#">Refund Policy</a>
+      <a href="#">Privacy</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

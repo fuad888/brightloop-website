@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>My orders · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      
+      <span class="admin-user">Namina · member</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#" aria-current="page">My orders</a>
+    <a href="#">Payouts</a>
+    <a href="#">My services</a>
+    <a href="#">My profile</a>
+    <a href="#">My account</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">My orders</h1>
+    <div class="admin-notice admin-notice--ok"><p>You see only orders for your own services.</p></div>
+<div class="toolbar"><label class="sr-only" for="fs">Status</label><select id="fs" class="is32"><option>All statuses</option><option>In progress</option></select></div>
+<table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+<tr><td>ORD-9XJ3TA<br><small class="lead-meta">Room design concept</small></td><td>Aysel M.</td><td>$300</td><td>deposit paid</td><td><span class="status-badge status-badge--in_progress">In progress</span></td><td><a href="member-order.en.html">Open</a></td></tr>
+<tr><td>ORD-7YC1QD<br><small class="lead-meta">Lighting plan</small></td><td>Aysel M.</td><td>$200</td><td>pending</td><td><span class="status-badge status-badge--deposit">Deposit due</span></td><td><a href="member-order.en.html">Open</a></td></tr></tbody></table>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Member order list: only own orders (filter by status). No payment/card details, no other members’ orders.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

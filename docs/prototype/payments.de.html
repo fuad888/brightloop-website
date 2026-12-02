@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Zahlungen · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Leistungen</a>
+      <a href="#">Ablauf</a>
+      <a href="public-header.de.html">Preise</a>
+      <a href="#">Projekte</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.de.html" class="nav-mobile-only">Mein Konto</a><a href="login.de.html" class="nav-mobile-only">Abmelden</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Kontakt aufnehmen</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
+        <ul class="lang-list">
+          <li><a href="payments.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="payments.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="payments.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.de.html" class="icon-btn icon-btn--on" aria-label="Mein Konto" title="Mein Konto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Kontakt aufnehmen</a>
+      <button class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Mein Konto">
+  <a href="dashboard.de.html">Übersicht</a>
+  <a href="orders.de.html">Bestellungen<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="messages.de.html">Nachrichten<span class="nav-badge" aria-label="3 ungelesen">3</span></a>
+  <a href="notifications.de.html">Benachrichtigungen<span class="nav-badge" aria-label="3 ungelesen">3</span></a>
+  <a href="payments.de.html" aria-current="page">Zahlungen</a>
+  <a href="support.de.html">Support<span class="nav-badge" aria-label="1 ungelesen">1</span></a>
+  <a href="profile.de.html">Profil</a>
+  <a href="security.de.html">Sicherheit</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="payments.en.html" lang="en">EN</a><a href="payments.de.html" lang="de" aria-current="true">DE</a><a href="payments.az.html" lang="az">AZ</a></span>
+  <a href="login.de.html">Abmelden</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Zahlungen</h1>
+<p class="acct-lead">Zahlungen werden von unserem Team erfasst, sobald sie bei uns eingegangen sind, und Sie erhalten einen Beleg per E-Mail. Schon bezahlt? Klicken Sie auf „Ich habe bezahlt“ und sagen Sie uns Bescheid.</p>
+<section class="glass-card glass-card--accent cp-card" aria-labelledby="req-h"><h2 id="req-h">Zahlungsaufforderungen</h2>
+  <ul class="cp-list"><li class="cp-row"><span><strong>Anzahlung (50 %) — Starter-Website</strong><small>BrightLoop · ORD-6HT5CB · angefordert 2. Dez. 2026</small></span><span class="cp-actions"><span class="money money--big">$225.00</span><span class="status-badge status-badge--deposit">Anzahlung fällig</span><a class="btn btn-primary btn-sm" href="payment-deposit.de.html">Ich habe bezahlt</a></span></li><li class="cp-row"><span><strong>Schlusszahlung (50 %) — KI-Chatbot</strong><small>BrightLoop · ORD-2MZ8RP · angefordert 1. Dez. 2026 · fällig bis 15. Dez. 2026</small></span><span class="cp-actions"><span class="money money--big">$400.00</span><span class="status-badge status-badge--reported">Gemeldet — Bestätigung steht aus</span></span></li></ul>
+  <p class="muted is15">Ihre Arbeit ist fertig. Wir melden uns, um diese Zahlung zu vereinbaren; die endgültige Lieferung erfolgt nach Zahlungseingang.</p>
+  <p class="muted is9"><a class="link" href="payment-reported.de.html">Details öffnen</a> · <a class="link" href="order.de.html">Im Bestell-Chat fragen</a></p></section>
+<h2 class="acct-sub">Zahlungsverlauf</h2>
+<div class="table-scroll"><table class="cp-table pay-table"><thead><tr><th>Datum</th><th>Beleg-Nr.</th><th>Bestellung</th><th>Zahlungsart</th><th class="num">Betrag</th><th>Status</th><th></th></tr></thead><tbody>
+<tr><td>2. Dez. 2026</td><td>—</td><td>ORD-2MZ8RP<br><small class="muted">Schluss 50 %</small></td><td>Banküberweisung</td><td class="num money">$400.00</td><td><span class="status-badge status-badge--reported">Gemeldet — Bestätigung steht aus</span></td><td></td></tr>
+<tr><td>20. Nov. 2026</td><td>BL-2026-000131</td><td>ORD-9XJ3TA<br><small class="muted">Anzahlung 50 %</small></td><td>Banküberweisung</td><td class="num money">$150.00</td><td><span class="status-badge status-badge--done">Bezahlt</span></td><td><a class="link" href="receipt.de.html">Beleg</a></td></tr>
+<tr><td>14. Nov. 2026</td><td>BL-2026-000123</td><td>ORD-4KQ7M2<br><small class="muted">Anzahlung 50 %</small></td><td>Banküberweisung</td><td class="num money">$600.00</td><td><span class="status-badge status-badge--done">Bezahlt</span></td><td><a class="link" href="receipt.de.html">Beleg</a></td></tr>
+<tr><td>10. Nov. 2026</td><td>BL-2026-000118</td><td>ORD-2MZ8RP<br><small class="muted">Anzahlung 50 %</small></td><td>Banküberweisung</td><td class="num money">$400.00</td><td><span class="status-badge status-badge--done">Bezahlt</span></td><td><a class="link" href="receipt.de.html">Beleg</a></td></tr>
+</tbody></table></div>
+<p class="muted is6">Brauchen Sie für Ihr Unternehmen eine offizielle e-Qaimə? <a class="link" href="support.de.html">Fragen Sie den Support</a>, wir kümmern uns darum.</p>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Payments: open final-payment request (50/50, no Pay button in Release 1) and payment history with receipt numbers. Official e-qaimə only on request via Support (risk #5).</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.de.html">Mein Konto</a>
+      <a href="#">AGB</a>
+      <a href="#">Rückerstattungsrichtlinie</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

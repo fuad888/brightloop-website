@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Benachrichtigungen · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Leistungen</a>
+      <a href="#">Ablauf</a>
+      <a href="public-header.de.html">Preise</a>
+      <a href="#">Projekte</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.de.html" class="nav-mobile-only">Mein Konto</a><a href="login.de.html" class="nav-mobile-only">Abmelden</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Kontakt aufnehmen</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
+        <ul class="lang-list">
+          <li><a href="notifications.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="notifications.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="notifications.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.de.html" class="icon-btn icon-btn--on" aria-label="Mein Konto" title="Mein Konto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Kontakt aufnehmen</a>
+      <button class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Mein Konto">
+  <a href="dashboard.de.html">Übersicht</a>
+  <a href="orders.de.html">Bestellungen<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="messages.de.html">Nachrichten<span class="nav-badge" aria-label="3 ungelesen">3</span></a>
+  <a href="notifications.de.html" aria-current="page">Benachrichtigungen<span class="nav-badge" aria-label="3 ungelesen">3</span></a>
+  <a href="payments.de.html">Zahlungen</a>
+  <a href="support.de.html">Support<span class="nav-badge" aria-label="1 ungelesen">1</span></a>
+  <a href="profile.de.html">Profil</a>
+  <a href="security.de.html">Sicherheit</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="notifications.en.html" lang="en">EN</a><a href="notifications.de.html" lang="de" aria-current="true">DE</a><a href="notifications.az.html" lang="az">AZ</a></span>
+  <a href="login.de.html">Abmelden</a>
+</nav>
+<div class="acct-content">
+<div class="order-head"><div><h1 class="acct-title">Benachrichtigungen</h1><p class="acct-lead mb-0">3 ungelesen</p></div><button type="button" class="btn btn-glass btn-sm">Alle als gelesen markieren</button></div>
+<p class="cp-explain mw-720">Neuigkeiten von BrightLoop zu Ihren Bestellungen, Zahlungen und Ihrem Konto. Gespräche finden Sie unter Nachrichten.</p>
+<div class="btn-row mb-14"><span class="status-badge status-badge--in_progress">Alle</span><span class="status-badge status-badge--planned">Ungelesen · 3</span><span class="status-badge status-badge--planned">Zahlung</span><span class="status-badge status-badge--planned">Bestellstatus</span><span class="status-badge status-badge--planned">Konto</span><span class="status-badge status-badge--planned">Neuigkeiten</span></div>
+<section class="glass-card cp-card"><ul class="cp-list">
+<li class="cp-row notif notif--unread"><span><span class="dot" aria-hidden="true"></span><span class="sr-only">Ungelesen:</span><span class="status-badge status-badge--planned">Zahlung</span> Schlusszahlung angefordert: 400 $ für ORD-2MZ8RP. Fällig bis 15. Dez. 2026.<small>1. Dez. 2026, 16:05 Uhr</small></span><a class="link" href="payment-request.de.html">Öffnen</a></li>
+<li class="cp-row notif notif--unread"><span><span class="dot" aria-hidden="true"></span><span class="sr-only">Ungelesen:</span><span class="status-badge status-badge--planned">Bestellstatus</span> Neues Formular: Website-Briefing (ORD-4KQ7M2)<small>30. Nov. 2026, 11:20 Uhr</small></span><a class="link" href="form.de.html">Öffnen</a></li>
+<li class="cp-row notif notif--unread"><span><span class="dot" aria-hidden="true"></span><span class="sr-only">Ungelesen:</span><span class="status-badge status-badge--planned">Neuigkeiten</span> BrightLoop-Neuigkeit: Beleuchtungspläne für Innenräume gibt es jetzt mit Namina<small>29. Nov. 2026, 10:00 Uhr</small></span><a class="link" href="services-list.de.html">Öffnen</a></li>
+<li class="cp-row notif"><span><span class="status-badge status-badge--planned">Beleg</span> Zahlung erhalten, Beleg BL-2026-000131<small>20. Nov. 2026, 10:02 Uhr</small></span><a class="link" href="receipt.de.html">Öffnen</a></li>
+<li class="cp-row notif"><span><span class="status-badge status-badge--planned">Bestellstatus</span> Status geändert: In Bearbeitung (ORD-9XJ3TA)<small>21. Nov. 2026, 09:00 Uhr</small></span><a class="link" href="order.de.html">Öffnen</a></li>
+<li class="cp-row notif"><span><span class="status-badge status-badge--planned">Zahlung</span> Anzahlung fällig für ORD-6HT5CB: 225 $<small>2. Dez. 2026, 09:30 Uhr</small></span><a class="link" href="payment-deposit.de.html">Öffnen</a></li>
+<li class="cp-row notif"><span><span class="status-badge status-badge--planned">Konto</span> Ihr Passwort wurde geändert<small>12. Nov. 2026, 18:44 Uhr</small></span><a class="link" href="security.de.html">Öffnen</a></li>
+</ul></section>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Notifications = SYSTEM items only: subscription notices (Release 2), invoices and receipts, payment requests, deposit / final payment due, status changes, account and security notices, BrightLoop news. Read/unread, filters, “Mark all as read”. Chat messages are in Messages.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.de.html">Mein Konto</a>
+      <a href="#">AGB</a>
+      <a href="#">Rückerstattungsrichtlinie</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

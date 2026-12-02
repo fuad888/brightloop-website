@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Edit price (admin) · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 4 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">4</span></a>
+      <span class="admin-user">Owner · superadmin</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#">Services</a>
+    <a href="#" aria-current="page">Prices</a>
+    <a href="#">Customers</a>
+    <a href="#">Orders</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">Edit price (admin)</h1>
+    <form class="glass-card admin-form is18" method="post" action="#">
+<div class="i18n-grid"><label class="field"><span class="lang-tag">EN</span>Name<input type="text" value="Chatbot Starter"></label><label class="field"><span class="lang-tag">DE</span>Name<input type="text" value="Chatbot Starter"></label><label class="field"><span class="lang-tag">AZ</span>Name<input type="text" value="Çatbot Başlanğıc"></label></div>
+<div class="i18n-grid"><label class="field">Price (USD)<input type="text" value="450"></label><label class="check-field"><input type="checkbox"> Custom price (quote only, no cart)</label></div>
+<fieldset class="field"><legend>Belongs to service(s)</legend>
+<label class="check-field"><input type="checkbox"> Websites</label><label class="check-field"><input type="checkbox" checked> AI chatbots</label><label class="check-field"><input type="checkbox"> Automation</label>
+<span class="help">The package appears on those service pages with an “Add to cart” button. Leave empty to show it on Pricing only.</span></fieldset>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Save</button></div></form>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Small mock of the existing price form with the new field “Belongs to service(s)”, which fills the service_prices link table. Empty = shown on Pricing only.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>
