@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { Hono } from "hono";
+import { mountCustomer } from "./customer/public";
 import type { AppEnv } from "./env";
 import { LANGS, isLang } from "./i18n/strings";
 import { applySecurityHeaders } from "./lib/security";
@@ -36,6 +37,8 @@ app.route("/media", media);
 app.route("/mcp", mcp);
 app.route("/admin", admin);
 app.get("/admin/", (c) => c.redirect("/admin", 301));
+// Customer panel: /account/* (404 unless CUSTOMER_LIVE="true"). Deliberately NOT under /{lang}/, which is edge-cached.
+mountCustomer(app);
 
 for (const l of LANGS) {
   app.use(`/${l}`, edgeCache);

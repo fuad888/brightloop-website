@@ -1,0 +1,1074 @@
+// End-to-end smoke test of the Customer module, stage B (accounts, auth, profile, security).
+// Runs against a local `wrangler dev` started with a FRESH local database (see .claude/skills/verify/SKILL.md):
+//
+//   rm -rf .wrangler/state && npx wrangler d1 migrations apply brightloop --local
+//   npx wrangler dev --port 8787 > .wrangler/dev.log 2>&1 &
+//   node scripts/customer-smoke.mjs        (BASE=http://127.0.0.1:8787, DEV_LOG=.wrangler/dev.log)
+//
+// Required in .dev.vars (git-ignored, local only):
+//   CUSTOMER_LIVE=true, EMAIL_DEV_LOG=true, CUSTOMER_DATA_KEY=<base64 of 32 bytes>, CUSTOMER_NET_CHECKS=mock
+// EMAIL_DEV_LOG makes the Worker print every customer email (with links/codes) to its log; this script reads
+// the emails from DEV_LOG. CUSTOMER_NET_CHECKS=mock replaces the MX/HIBP network lookups with deterministic fakes
+// ("nomx." domains have no MX; the password "Password123!" counts as leaked).
+// It also starts two short-lived extra `wrangler dev` servers (flag off / migration missing) unless SKIP_SPAWN=1.
+import crypto from "node:crypto";
+import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+
+const BASE = process.env.BASE || "http://127.0.0.1:8787";
+const DEV_LOG = process.env.DEV_LOG || ".wrangler/dev.log";
+let failures = 0;
+let passes = 0;
+
+function check(name, cond, extra = "") {
+  if (cond) passes++;
+  else {
+    failures++;
+    console.log(`FAIL ${name} ${extra}`);
+  }
+}
+
+// Every client gets its own fake CF-Connecting-IP so per-IP rate limits never interact between tests or between runs.
+const ipPrefix = `10.${20 + Math.floor(Math.random() * 200)}`;
+let ipCounter = 0;
+const nextIp = () => `${ipPrefix}.${Math.floor(ipCounter / 250)}.${(ipCounter++ % 250) + 1}`;
+
+class Client {
+  constructor(ip = nextIp()) { this.jar = new Map(); this.ip = ip; }
+  cookieHeader() { return [...this.jar].map(([k, v]) => `${k}=${v}`).join("; "); }
+  store(res) {
+    for (const sc of res.headers.getSetCookie()) {
+      const [pair, ...attrs] = sc.split(";");
+      const i = pair.indexOf("=");
+      const name = pair.slice(0, i).trim(), value = pair.slice(i + 1).trim();
+      const expired = attrs.some((a) => /max-age=0/i.test(a)) || value === "";
+      if (expired) this.jar.delete(name); else this.jar.set(name, value);
+    }
+  }
+  async req(method, path, { form, origin = BASE, headers = {}, base = BASE, rawBody, noOrigin } = {}) {
+    const h = { "CF-Connecting-IP": this.ip, "User-Agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/120.0 Safari/537.36", ...headers };
+    if (this.jar.size) h.Cookie = this.cookieHeader();
+    if (method !== "GET" && origin && !noOrigin) h.Origin = origin;
+    let body;
+    if (form) { body = new URLSearchParams(form).toString(); h["Content-Type"] = "application/x-www-form-urlencoded"; }
+    if (rawBody !== undefined) { body = rawBody; h["Content-Type"] = "application/x-www-form-urlencoded"; }
+    const res = await fetch(base + path, { method, headers: h, body, redirect: "manual" });
+    this.store(res);
+    const text = await res.text();
+    return { status: res.status, location: res.headers.get("location") || "", text, headers: res.headers };
+  }
+  get(p, o) { return this.req("GET", p, o); }
+  post(p, o) { return this.req("POST", p, o); }
+}
+
+const csrfOf = (html) => (html.match(/name="_csrf" value="([^"]+)"/) || [])[1];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const noStore = (r) => (r.headers.get("cache-control") || "").includes("private") && (r.headers.get("cache-control") || "").includes("no-store");
+const textOf = (html) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");
+
+// ---------- emails (read from the dev server log) ----------
+function allMails(file = DEV_LOG) {
+  let log = "";
+  try { log = fs.readFileSync(file, "utf8"); } catch { return []; }
+  const out = [];
+  for (const line of log.split("\n")) {
+    const i = line.indexOf("[EMAIL-DEV] ");
+    if (i < 0) continue;
+    try { out.push(JSON.parse(line.slice(i + 12))); } catch { /* partial line */ }
+  }
+  return out;
+}
+const mailCount = () => allMails().length;
+async function waitMail(from, pred, ms = 10000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const m = allMails().slice(from).find(pred);
+    if (m) return m;
+    await sleep(150);
+  }
+  return null;
+}
+const mailTo = (to, subjectPart) => (m) => m.to === to && (!subjectPart || m.subject.includes(subjectPart));
+const linkOf = (m, kind) => (m.text.match(new RegExp(`https?://[^\\s]+/account/${kind}\\?token=[A-Za-z0-9_-]+`)) || [])[0];
+const pathOfLink = (l) => l.replace(/^https?:\/\/[^/]+/, "");
+const codeOfMail = (m) => (m.subject.match(/code: (\d{6})/) || m.text.match(/code on the site: (\d{6})/) || m.text.match(/new code: (\d{6})/) || [])[1];
+
+// ---------- database (local D1 through wrangler) ----------
+function dbq(sql, target) {
+  const where = target ? ["--config", target.config, "--persist-to", target.persist] : [];
+  const out = execFileSync("npx", ["wrangler", "d1", "execute", "brightloop", "--local", "--json", ...where, "--command", sql], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  const parsed = JSON.parse(out.slice(out.indexOf("[")));
+  return parsed[0].results;
+}
+
+// ---------- TOTP (RFC 6238) ----------
+function hotp(secretB32, counter) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const ch of secretB32.replace(/\s/g, "")) bits += alphabet.indexOf(ch).toString(2).padStart(5, "0");
+  const key = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  const msg = Buffer.alloc(8);
+  msg.writeBigUInt64BE(BigInt(counter));
+  const mac = crypto.createHmac("sha1", key).update(msg).digest();
+  const o = mac[mac.length - 1] & 15;
+  return String((mac.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, "0");
+}
+let lastStepUsed = 0;
+/** Next valid TOTP code whose 30 s step is newer than the last one this script used (the server blocks replays). */
+async function freshTotp(secret) {
+  for (;;) {
+    const cur = Math.floor(Date.now() / 30000);
+    for (const s of [cur - 1, cur, cur + 1]) {
+      if (s > lastStepUsed) { lastStepUsed = s; return hotp(secret, s); }
+    }
+    await sleep(1000);
+  }
+}
+
+// ---------- helpers for the flows ----------
+const PW = "Abcdefgh1!xyz";
+const uniq = Date.now().toString(36);
+const emailOf = (tag) => `${tag}.${uniq}@example.com`;
+
+async function register(client, v) {
+  const r = await client.get("/account/register");
+  const csrf = csrfOf(r.text);
+  return client.post("/account/register", { form: { _csrf: csrf, type: "individual", password: PW, lang: "en", agree: "1", ...v } });
+}
+
+async function login(client, email, password = PW, extra = {}) {
+  const r = await client.get("/account/login");
+  return client.post("/account/login", { form: { _csrf: csrfOf(r.text), email, password, ...extra } });
+}
+
+/** Registers + verifies by the emailed code + logs in. Returns the client (logged in). */
+async function makeAccount(tag, overrides = {}) {
+  const client = new Client();
+  const email = overrides.email || emailOf(tag);
+  const from = mailCount();
+  const r = await register(client, { name: `User ${tag}`, ...overrides, email });
+  if (r.status !== 303) throw new Error(`register ${tag} failed: ${r.status} ${textOf(r.text).slice(0, 200)}`);
+  const welcome = await waitMail(from, mailTo(email, "Welcome"));
+  if (!welcome) throw new Error(`no welcome email for ${tag}`);
+  const v = await client.post("/account/verify", { form: { _csrf: csrfOf((await client.get("/account/verify")).text), code: codeOfMail(welcome) } });
+  if (v.status !== 303) throw new Error(`verify ${tag} failed: ${v.status}`);
+  const l = await login(client, email);
+  if (l.status !== 303) throw new Error(`login ${tag} failed: ${l.status}`);
+  return { client, email, welcome };
+}
+
+/**
+ * Starts an extra `wrangler dev` from a generated config in .wrangler/ (so the repo's .dev.vars is NOT read; a
+ * .dev.vars value would override --var). `vars` become the Worker's environment; `persist` is its own empty D1.
+ */
+async function startServer(port, vars, persist, migrate = false) {
+  const dir = path.resolve(`.wrangler/smoke-${port}`);
+  fs.mkdirSync(dir, { recursive: true });
+  const config = {
+    name: `brightloop-smoke-${port}`,
+    main: path.resolve("src/index.tsx"),
+    compatibility_date: "2026-10-28",
+    compatibility_flags: ["nodejs_compat"],
+    assets: { directory: path.resolve("public"), binding: "ASSETS", html_handling: "none", not_found_handling: "none" },
+    d1_databases: [{ binding: "DB", database_name: "brightloop", database_id: "e2204717-5fed-4d8d-8a7d-942bb962ea1e", migrations_dir: path.resolve("migrations") }],
+    r2_buckets: [{ binding: "MEDIA", bucket_name: "brightloop-media" }],
+    vars: { SITE_URL: "https://brightloop.live", ...vars },
+  };
+  const cfg = path.join(dir, "wrangler.jsonc");
+  fs.writeFileSync(cfg, JSON.stringify(config));
+  fs.rmSync(path.resolve(persist), { recursive: true, force: true });
+  // The flag-off server needs the tables so the normal public 404 page can render; the "missing migration" server must not have them.
+  if (migrate) execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "brightloop", "--local", "--config", cfg, "--persist-to", path.resolve(persist)], { stdio: "ignore" });
+  const logPath = path.join(dir, "dev.log");
+  const logFd = fs.openSync(logPath, "w");
+  const child = spawn("npx", ["wrangler", "dev", "--config", cfg, "--port", String(port), "--inspector-port", String(port + 1000), "--persist-to", path.resolve(persist)], { stdio: ["ignore", logFd, logFd], detached: true });
+  child.logPath = logPath;
+  child.target = { config: cfg, persist: path.resolve(persist) };
+  child.stopGroup = () => { try { process.kill(-child.pid); } catch { /* already gone */ } };
+  for (let i = 0; i < 60; i++) {
+    await sleep(1000);
+    try { await fetch(`http://127.0.0.1:${port}/robots.txt`); return child; } catch { /* not up yet */ }
+  }
+  child.stopGroup();
+  return null;
+}
+
+async function main() {
+  // ================= flag off / migration missing =================
+  if (!process.env.SKIP_SPAWN) {
+    const off = await startServer(8788, { CUSTOMER_LIVE: "false" }, ".wrangler/state-flagoff", true);
+    if (!off) check("flag-off server starts", false);
+    else {
+      const c = new Client();
+      for (const p of ["/account", "/account/login", "/account/register", "/account/verify", "/account/forgot", "/account/anything"]) {
+        const r = await c.get(p, { base: "http://127.0.0.1:8788" });
+        check(`flag off: GET ${p} is 404`, r.status === 404, String(r.status));
+        check(`flag off: ${p} shows no customer page`, !r.text.includes("cp-auth") && !r.text.includes("acct-nav"));
+      }
+      const post = await c.post("/account/register", { base: "http://127.0.0.1:8788", form: { email: "x@example.com" } });
+      check("flag off: POST /account/register is 404", post.status === 404, String(post.status));
+      const pub = await c.get("/en", { base: "http://127.0.0.1:8788" });
+      check("flag off: public site unaffected", pub.status === 200, String(pub.status));
+      off.stopGroup();
+    }
+    const empty = await startServer(8789, { CUSTOMER_LIVE: "true", CUSTOMER_DATA_KEY: crypto.randomBytes(32).toString("base64") }, ".wrangler/state-empty");
+    if (!empty) check("no-tables server starts", false);
+    else {
+      const c = new Client();
+      const r = await c.get("/account/login", { base: "http://127.0.0.1:8789" });
+      check("migration missing: /account/login is 503 (not a crash)", r.status === 503, String(r.status));
+      check("migration missing: 503 is private no-store", noStore(r));
+      const rp = await c.post("/account/register", { base: "http://127.0.0.1:8789", form: { email: "x@example.com" } });
+      check("migration missing: POST is 503", rp.status === 503, String(rp.status));
+      empty.stopGroup();
+    }
+  }
+
+  // ================= basics: headers, no trackers =================
+  const anon = new Client();
+  let r = await anon.get("/account/login");
+  check("login page 200", r.status === 200);
+  check("login: private, no-store", noStore(r), r.headers.get("cache-control"));
+  check("login: X-Robots-Tag noindex", (r.headers.get("x-robots-tag") || "").includes("noindex"));
+  check("login: request id header", /^[0-9A-F]{6}$/.test(r.headers.get("x-request-id") || ""));
+  check("login: pre-login csrf cookie", [...anon.jar.keys()].includes("__Host-bl_cpre"));
+  const setCookie = r.headers.getSetCookie().join(" ");
+  check("pre cookie flags", /HttpOnly/i.test(setCookie) && /Secure/i.test(setCookie) && /SameSite=Lax/i.test(setCookie) && /Path=\//.test(setCookie));
+  check("login: noindex meta", r.text.includes('name="robots" content="noindex, nofollow"'));
+  check("login: no tracker/consent/chat", !/fbevents|googletagmanager|consent\.js|chat\.js|i18n\.js|chatWidget|consentBanner/.test(r.text));
+  check("login: no inline script", !/<script(?![^>]*\bsrc=)(?![^>]*application\/(?:ld\+)?json)[^>]*>/.test(r.text));
+  check("login: account.js linked", r.text.includes("/assets/account.js?v="));
+  check("login: csp header", (r.headers.get("content-security-policy") || "").includes("script-src 'self'"));
+  check("login: no-referrer policy", r.headers.get("referrer-policy") === "no-referrer");
+
+  for (const p of ["/account", "/account/register", "/account/forgot", "/account/verify", "/account/reset?token=bad", "/account/verify/confirm?token=bad", "/account/nonexistent", "/account/security", "/account/profile"]) {
+    const x = await new Client().get(p);
+    check(`no-store on GET ${p}`, noStore(x), `${x.status} ${x.headers.get("cache-control")}`);
+  }
+  r = await new Client().get("/account/nonexistent");
+  check("unknown /account path is a customer 404", r.status === 404 && r.text.includes("acct-title") && !r.text.includes("chatWidget"));
+  check("trailing slash redirects", (await new Client().get("/account/login/")).status === 301);
+  r = await new Client().get("/account");
+  check("anonymous /account redirects to login with next", r.status === 303 && r.location === "/account/login?next=%2Faccount", r.location);
+  const pubEn = await new Client().get("/en/pricing?smoke=cust");
+  check("public page is not private/no-store", pubEn.status === 200 && !noStore(pubEn));
+
+  // The local-testing switches (EMAIL_DEV_LOG / CUSTOMER_NET_CHECKS) must disable the module on a non-local host.
+  const status = await new Promise((resolve) => {
+    const u = new URL(BASE);
+    const rq = http.request({ host: u.hostname, port: u.port, path: "/account/login", headers: { Host: "brightloop.live" } }, (res) => { res.resume(); resolve(res.statusCode); });
+    rq.on("error", () => resolve(0));
+    rq.end();
+  });
+  check("test switches on a non-local host -> module refuses (503)", status === 503, String(status));
+
+  // ================= registration validation =================
+  const reg = new Client();
+  const regPage = await reg.get("/account/register");
+  const rcsrf = csrfOf(regPage.text);
+  check("register page has type picker and checklist", regPage.text.includes('id="type-company"') && regPage.text.includes('id="pwRules"') && regPage.text.includes("Terms of Service"));
+  const base = { _csrf: rcsrf, type: "individual", name: "Valid Person", email: emailOf("val"), password: PW, lang: "en", agree: "1" };
+  r = await reg.post("/account/register", { form: { ...base, password: "weakpassword" } });
+  check("weak password rejected", r.status === 400 && r.text.includes("does not meet all the requirements"), String(r.status));
+  r = await reg.post("/account/register", { form: { ...base, password: "Short1!a" } });
+  check("too short password rejected", r.status === 400);
+  r = await reg.post("/account/register", { form: { ...base, password: "NoSpecialChars1" } });
+  check("password without special character rejected", r.status === 400);
+  r = await reg.post("/account/register", { form: { ...base, password: "Password123!" } });
+  check("leaked password rejected (mock HIBP)", r.status === 400 && r.text.includes("known data leak"), String(r.status));
+  r = await reg.post("/account/register", { form: { ...base, agree: "" } });
+  check("missing consent rejected", r.status === 400 && r.text.includes("accept the Terms of Service"), String(r.status));
+  r = await reg.post("/account/register", { form: { ...base, email: "someone@mailinator.com" } });
+  check("disposable domain rejected", r.status === 400 && r.text.includes("permanent email"), String(r.status));
+  r = await reg.post("/account/register", { form: { ...base, email: "someone@foo.bar.mailinator.com" } });
+  check("disposable parent domain rejected", r.status === 400 && r.text.includes("permanent email"));
+  r = await reg.post("/account/register", { form: { ...base, email: "someone@nomx.example.org" } });
+  check("domain without MX rejected (mock)", r.status === 400 && r.text.includes("permanent email"));
+  r = await reg.post("/account/register", { form: { ...base, email: "not-an-email" } });
+  check("invalid email format rejected", r.status === 400 && r.text.includes("valid email address"));
+  r = await reg.post("/account/register", { form: { ...base, name: "" } });
+  check("individual without name rejected", r.status === 400);
+  for (const bad of ["Visit evil.com now", "a/b", "x@y", "Alice: Admin", "www.phish.net", "https://x"]) {
+    r = await reg.post("/account/register", { form: { ...base, name: bad } });
+    check(`link-like name rejected: ${bad}`, r.status === 400 && r.text.includes("plain letters"), String(r.status));
+  }
+  r = await reg.post("/account/register", { form: { ...base, type: "company", company: "evil.com Ltd", contact: "Bob" } });
+  check("link-like company name rejected", r.status === 400 && r.text.includes("plain letters"));
+  r = await reg.post("/account/register", { form: { ...base, type: "company", company: "Fine Ltd", contact: "see http://x" } });
+  check("link-like contact person rejected", r.status === 400 && r.text.includes("plain letters"));
+  r = await reg.post("/account/register", { form: { ...base, type: "company", company: "", contact: "" } });
+  check("company without name/contact rejected", r.status === 400);
+  r = await reg.post("/account/register", { form: { ...base, type: "company", company: "X LLC", contact: "Y", voen: "12ab" } });
+  check("invalid VOEN rejected", r.status === 400);
+  r = await reg.post("/account/register", { form: { ...base, _csrf: "wrong" } });
+  check("register with wrong csrf -> 403", r.status === 403);
+  r = await reg.post("/account/register", { form: base, origin: "https://evil.example" });
+  check("register from foreign Origin -> 403", r.status === 403);
+  r = await reg.post("/account/register", { form: base, noOrigin: true });
+  check("register without Origin/Referer -> 403", r.status === 403);
+  check("failed registrations created no account", dbq(`SELECT COUNT(*) AS n FROM customer_accounts WHERE email LIKE 'val.${uniq}%' OR email LIKE 'someone@%'`)[0].n === 0);
+
+  // ================= registration: new vs existing (no enumeration) =================
+  const A = { client: new Client(), email: emailOf("alice") };
+  let mailsFrom = mailCount();
+  const first = await register(A.client, { name: "Alice Example", email: A.email.toUpperCase() });
+  check("register A -> 303 /account/verify?s=1", first.status === 303 && first.location === "/account/verify?s=1", `${first.status} ${first.location}`);
+  check("register sets pending cookie", [...A.client.jar.keys()].includes("__Host-bl_cpend"));
+  const welcomeA = await waitMail(mailsFrom, mailTo(A.email, "Welcome"));
+  check("welcome email: no user-supplied name in the subject, neutral greeting", !!welcomeA && !welcomeA.subject.includes("Alice") && welcomeA.text.startsWith("Hi,\n") && !welcomeA.text.includes("Alice"), welcomeA ? welcomeA.subject : "none");
+  check("welcome email sent to the lower-cased address", !!welcomeA, JSON.stringify(allMails().slice(mailsFrom).map((m) => m.to)));
+  const verifyLinkA = welcomeA && linkOf(welcomeA, "verify/confirm");
+  const codeA = welcomeA && codeOfMail(welcomeA);
+  check("welcome email has link + 6-digit code + guide", !!verifyLinkA && /^\d{6}$/.test(codeA || "") && welcomeA.text.includes("HOW IT WORKS"));
+  check("welcome email is plain text with footer", welcomeA.text.includes("You are receiving this email because you have an account"));
+
+  const dupClient = new Client();
+  mailsFrom = mailCount();
+  const dup = await register(dupClient, { name: "Mallory", email: A.email, password: "Another1!password" });
+  check("duplicate email: same status", dup.status === first.status, `${dup.status} vs ${first.status}`);
+  check("duplicate email: same redirect", dup.location === first.location);
+  check("duplicate email: same body", dup.text === first.text);
+  const existsMail = await waitMail(mailsFrom, mailTo(A.email, "already have"));
+  check("duplicate email: 'you already have an account' email sent", !!existsMail);
+  check("duplicate email: no welcome/verification email", !allMails().slice(mailsFrom).some((m) => m.subject.includes("Welcome")));
+  check("duplicate email: still one account", dbq(`SELECT COUNT(*) AS n FROM customer_accounts WHERE email = '${A.email}'`)[0].n === 1);
+  check("duplicate email: original password untouched", (await login(new Client(), A.email, "Another1!password")).status === 401);
+  const dupVerifyPage = await dupClient.get("/account/verify");
+  const firstVerifyPage = await A.client.get("/account/verify");
+  check("verify page identical for new and existing", textOf(dupVerifyPage.text) === textOf(firstVerifyPage.text));
+  check("verify page shows the email + Spam hint", firstVerifyPage.text.includes(A.email) && firstVerifyPage.text.includes("Spam"));
+
+  // ================= verification by code: attempts, resend, reuse =================
+  const vcsrf = csrfOf(firstVerifyPage.text);
+  const wrong = codeA === "000000" ? "111111" : "000000";
+  r = await A.client.post("/account/verify", { form: { _csrf: vcsrf, code: wrong } });
+  check("wrong code rejected", r.status === 400 && r.text.includes("not correct"));
+  for (let i = 0; i < 4; i++) r = await A.client.post("/account/verify", { form: { _csrf: vcsrf, code: wrong } });
+  check("5th wrong code: 'too many'", r.status === 400 && r.text.includes("Too many wrong codes"), textOf(r.text).slice(0, 300));
+  r = await A.client.post("/account/verify", { form: { _csrf: vcsrf, code: codeA } });
+  check("correct code after 5 failures is rejected (needs a new code)", r.status === 400 && !r.location);
+  r = await A.client.post("/account/verify", { form: { _csrf: "bad", code: codeA } });
+  check("verify with bad csrf -> 403", r.status === 403);
+
+  mailsFrom = mailCount();
+  r = await A.client.post("/account/verify/resend", { form: { _csrf: vcsrf } });
+  check("resend -> 303 notice", r.status === 303 && r.location === "/account/verify?r=1", `${r.status} ${r.location}`);
+  const codeMail = await waitMail(mailsFrom, mailTo(A.email, "verification code"));
+  check("resent code email greets neutrally (address still unverified)", !!codeMail && codeMail.text.startsWith("Hi,\n") && !codeMail.text.includes("Alice") && !codeMail.subject.includes("Alice"));
+  check("resend email with new code + link", !!codeMail && /^\d{6}$/.test(codeOfMail(codeMail) || "") && !!linkOf(codeMail, "verify/confirm"));
+  r = await A.client.post("/account/verify/resend", { form: { _csrf: vcsrf } });
+  check("second resend within a minute is limited", r.status === 429, String(r.status));
+  check("old verification code no longer works", (await A.client.post("/account/verify", { form: { _csrf: vcsrf, code: codeA } })).status === 400);
+  check("old verification link no longer works", (await new Client().get(pathOfLink(verifyLinkA))).status === 400);
+  const pendingCookie = A.client.jar.get("__Host-bl_cpend");
+  r = await A.client.post("/account/verify", { form: { _csrf: vcsrf, code: codeOfMail(codeMail) } });
+  check("verify by code -> login?m=verified", r.status === 303 && r.location === "/account/login?m=verified", `${r.status} ${r.location}`);
+  check("verified_at set", dbq(`SELECT email_verified_at AS v FROM customer_accounts WHERE email = '${A.email}'`)[0].v > 0);
+  const replay = new Client();
+  replay.jar.set("__Host-bl_cpend", pendingCookie);
+  r = await replay.post("/account/verify", { form: { _csrf: csrfOf((await replay.get("/account/verify")).text), code: codeOfMail(codeMail) } });
+  check("a used code cannot be reused", r.status === 400 && !r.location);
+  r = await new Client().get(`/account/login?m=verified`);
+  check("login shows 'email is verified' notice", r.text.includes("Your email is verified"));
+
+  // ================= company account + link verification + encrypted fields =================
+  const B = { client: new Client(), email: emailOf("bob") };
+  mailsFrom = mailCount();
+  r = await register(B.client, { type: "company", company: "Bob Tools LLC", contact: "Bob Builder", country: "AZ", voen: "1234567890", email: B.email, lang: "az", name: "" });
+  check("register company -> 303", r.status === 303, `${r.status} ${textOf(r.text).slice(0, 200)}`);
+  const welcomeB = await waitMail(mailsFrom, mailTo(B.email, "xoş gəldiniz"));
+  check("welcome email in the account language (AZ)", !!welcomeB && welcomeB.text.includes("Necə işləyir".toUpperCase()), welcomeB ? welcomeB.subject : "none");
+  const linkB = welcomeB && linkOf(welcomeB, "verify/confirm");
+  const scanner = new Client();
+  r = await scanner.get(pathOfLink(linkB));
+  check("verify link GET only shows a 'Confirm my email' button (200)", r.status === 200 && r.text.includes("Confirm my email") && r.text.includes('name="token"') && r.text.includes('method="post"'), String(r.status));
+  r = await scanner.get(pathOfLink(linkB));
+  check("a scanner opening the link twice does not consume it", r.status === 200);
+  check("...and does not verify the account", dbq(`SELECT email_verified_at AS v FROM customer_accounts WHERE email = '${B.email}'`)[0].v === null);
+  const confirmCsrf = csrfOf(r.text);
+  r = await scanner.post("/account/verify/confirm", { form: { token: linkB.split("token=")[1] } });
+  check("confirm POST without csrf -> 403", r.status === 403);
+  r = await scanner.post("/account/verify/confirm", { form: { _csrf: confirmCsrf, token: linkB.split("token=")[1] }, origin: "https://evil.example" });
+  check("confirm POST from a foreign Origin -> 403", r.status === 403);
+  check("still not verified after rejected POSTs", dbq(`SELECT email_verified_at AS v FROM customer_accounts WHERE email = '${B.email}'`)[0].v === null);
+  r = await scanner.post("/account/verify/confirm", { form: { _csrf: confirmCsrf, token: linkB.split("token=")[1] } });
+  check("verify by link (button POST) -> login?m=verified", r.status === 303 && r.location === "/account/login?m=verified", `${r.status} ${r.location}`);
+  r = await new Client().get(pathOfLink(linkB));
+  check("verification link is single use", r.status === 400 && r.text.includes("not valid"));
+  const again = new Client();
+  r = await again.post("/account/verify/confirm", { form: { _csrf: csrfOf((await again.get("/account/forgot")).text), token: linkB.split("token=")[1] } });
+  check("verification link POST cannot be replayed", r.status === 400);
+  check("link with garbage token rejected", (await new Client().get("/account/verify/confirm?token=nope")).status === 400);
+  r = await login(B.client, B.email);
+  check("company login ok", r.status === 303 && r.location === "/account", `${r.status} ${r.location}`);
+  r = await B.client.get("/account");
+  check("overview greets the contact person", r.status === 200 && r.text.includes("Xoş gəldiniz, Bob<"), textOf(r.text).slice(0, 200));
+
+  const rows = dbq(`SELECT a.email, a.password_hash, a.account_type, p.company_name, p.tax_id_enc, p.phone_enc FROM customer_accounts a JOIN customer_profiles p ON p.account_id = a.id WHERE a.email = '${B.email}'`);
+  check("tax id is stored encrypted (v1. AES-GCM), not in clear", rows[0].tax_id_enc.startsWith("v1.") && !rows[0].tax_id_enc.includes("1234567890"), rows[0].tax_id_enc);
+  check("password stored as a hash only", /^[0-9a-f]{64}$/.test(rows[0].password_hash) && rows[0].password_hash !== PW);
+  check("consents recorded (terms + privacy)", dbq(`SELECT COUNT(*) AS n FROM consents c JOIN customer_accounts a ON a.id = c.account_id WHERE a.email = '${B.email}'`)[0].n === 2);
+  const tokRows = dbq(`SELECT token_hash FROM customer_tokens t JOIN customer_accounts a ON a.id = t.account_id WHERE a.email = '${B.email}'`);
+  const rawLinkToken = linkB.split("token=")[1];
+  check("tokens are stored hashed (no raw link token / code)", tokRows.length >= 2 && tokRows.every((t) => t.token_hash !== rawLinkToken && /^[0-9a-f]{64}$/.test(t.token_hash)));
+  const sessRows = dbq(`SELECT s.id FROM customer_sessions s JOIN customer_accounts a ON a.id = s.account_id WHERE a.email = '${B.email}'`);
+  const bSid = B.client.jar.get("__Host-bl_csid");
+  check("session id in DB is the SHA-256 of the cookie token", sessRows.length === 1 && sessRows[0].id === crypto.createHash("sha256").update(bSid).digest("hex") && sessRows[0].id !== bSid);
+
+  // ================= profile (encrypt/decrypt round trip, language) =================
+  r = await B.client.get("/account/profile");
+  const pcsrf = csrfOf(r.text);
+  check("profile page (company) shows company fields", r.status === 200 && r.text.includes("Bob Tools LLC") && r.text.includes("1234567890") && r.text.includes('name="voen"'));
+  r = await B.client.post("/account/profile", { form: { company: "Bob Tools LLC", contact: "Bob Builder", country: "AZ", voen: "1234567890", phone: "+994 50 123 45 67", lang: "az" } });
+  check("profile POST without csrf -> 403", r.status === 403);
+  r = await B.client.post("/account/profile", { form: { _csrf: "wrong", phone: "+994 50 123 45 67" } });
+  check("profile POST with wrong csrf -> 403", r.status === 403);
+  r = await B.client.post("/account/profile", { form: { _csrf: pcsrf, phone: "+994 50 123 45 67" }, origin: "https://evil.example" });
+  check("profile POST from foreign Origin -> 403", r.status === 403);
+  r = await B.client.post("/account/profile", { form: { _csrf: pcsrf, company: "Bob Tools LLC", contact: "Bob Builder", country: "AZ", voen: "12ab", phone: "+994 50 123 45 67", lang: "az" } });
+  check("profile: invalid VOEN rejected", r.status === 400);
+  r = await B.client.post("/account/profile", { form: { _csrf: pcsrf, company: "evil.com", contact: "Bob Builder", country: "AZ", voen: "1234567890", phone: "", lang: "az" } });
+  check("profile: link-like company name rejected", r.status === 400 && r.text.includes("Burada yalnız adi mətn"));
+  r = await B.client.post("/account/profile", { form: { _csrf: pcsrf, company: "Bob Tools LLC", contact: "Bob Builder", country: "AZ", voen: "1234567890", phone: "abc", lang: "az" } });
+  check("profile: invalid phone rejected", r.status === 400);
+  r = await B.client.post("/account/profile", { form: { _csrf: pcsrf, company: "", contact: "Bob Builder", country: "AZ", voen: "1234567890", phone: "", lang: "az" } });
+  check("profile: empty company name rejected", r.status === 400);
+  r = await B.client.post("/account/profile", { form: { _csrf: pcsrf, company: "Bob Tools LLC", contact: "Bob Builder", country: "AZ", voen: "1234567890", phone: "+994 50 123 45 67", lang: "de" } });
+  check("profile saved -> 303", r.status === 303 && r.location === "/account/profile?m=saved", `${r.status} ${r.location}`);
+  r = await B.client.get("/account/profile?m=saved");
+  check("language switched to German (profile language wins)", r.text.includes('<html lang="de">') && r.text.includes("Änderungen speichern") && r.text.includes("Ihre Änderungen wurden gespeichert"));
+  check("phone round-trips through encryption", r.text.includes("+994 50 123 45 67"));
+  const prof = dbq(`SELECT p.phone_enc, a.lang FROM customer_profiles p JOIN customer_accounts a ON a.id = p.account_id WHERE a.email = '${B.email}'`)[0];
+  check("phone stored encrypted", prof.phone_enc.startsWith("v1.") && !prof.phone_enc.includes("994") && !prof.phone_enc.includes("1234567"));
+  check("account language stored", prof.lang === "de");
+  r = await B.client.get("/account/security");
+  check("panel pages follow the profile language (DE)", r.text.includes("Sicherheit") && r.text.includes("Aktive Sitzungen"));
+
+  // language switch (panel POST and logged-out GET)
+  r = await B.client.post("/account/lang", { form: { _csrf: csrfOf(r.text), l: "en", next: "/account/security" } });
+  check("panel language switch -> redirect back", r.status === 303 && r.location === "/account/security");
+  check("panel language switch stored", dbq(`SELECT lang FROM customer_accounts WHERE email = '${B.email}'`)[0].lang === "en");
+  const langAnon = new Client();
+  r = await langAnon.get("/account/lang?l=de&next=%2Faccount%2Flogin");
+  check("logged-out language switch sets bl_lang", r.status === 303 && langAnon.jar.get("bl_lang") === "de");
+  r = await langAnon.get("/account/login");
+  check("login page in German after switch", r.text.includes('<html lang="de">') && r.text.includes("Passwort vergessen?"));
+  r = await new Client().get("/account/lang?l=de&next=//evil.com");
+  check("language switch ignores open-redirect next", r.location === "/account/login", r.location);
+
+  // ================= login: errors, next, rotation =================
+  const lc = new Client();
+  r = await login(lc, A.email, "WrongPassword1!");
+  const wrongText = textOf(r.text);
+  check("wrong password -> 401 generic", r.status === 401 && r.text.includes("email or password is not correct"));
+  r = await login(lc, `nobody.${uniq}@example.com`, "WrongPassword1!");
+  check("unknown email -> identical 401 message (no enumeration)", r.status === 401 && textOf(r.text).replace(/nobody[^ ]*/g, "") === wrongText.replace(/alice[^ ]*/g, ""), "");
+  const lcPage = await lc.get("/account/login");
+  r = await lc.post("/account/login", { form: { _csrf: "bad", email: A.email, password: PW } });
+  check("login with wrong csrf -> 403", r.status === 403);
+  r = await lc.post("/account/login", { form: { _csrf: csrfOf(lcPage.text), email: A.email, password: PW }, origin: "https://evil.example" });
+  check("login from foreign Origin -> 403", r.status === 403);
+
+  const nexts = [
+    ["/account/security", "/account/security"],
+    ["//evil.com", "/account"],
+    ["https://evil.com/account", "/account"],
+    ["/\\evil.com", "/account"],
+    ["/admin", "/account"],
+    ["/account/../admin", "/account"],
+    ["javascript:alert(1)", "/account"],
+    ["/accountevil", "/account"],
+  ];
+  for (const [n, want] of nexts) {
+    const c = new Client();
+    const got = await login(c, A.email, PW, { next: n });
+    check(`login next=${n} -> ${want}`, got.status === 303 && got.location === want, `${got.status} ${got.location}`);
+  }
+  const gotNextGet = await new Client().get("/account/login?next=%2F%2Fevil.com");
+  check("login page does not echo an unsafe next", !gotNextGet.text.includes("evil.com"));
+
+  const sessA1 = new Client(); // fresh login
+  const preCookie = (await sessA1.get("/account/login")) && sessA1.jar.get("__Host-bl_cpre");
+  r = await login(sessA1, A.email);
+  const sidA1 = sessA1.jar.get("__Host-bl_csid");
+  check("login sets session cookie, drops pre cookie", r.status === 303 && !!sidA1 && !sessA1.jar.has("__Host-bl_cpre") && !!preCookie);
+  const cookieFlags = (await fetch(BASE + "/account/login", { method: "POST", redirect: "manual", headers: { Origin: BASE, "Content-Type": "application/x-www-form-urlencoded", Cookie: `__Host-bl_cpre=${"x".repeat(43)}`, "CF-Connecting-IP": nextIp() }, body: new URLSearchParams({ _csrf: "x".repeat(43), email: A.email, password: PW }) })).headers.getSetCookie().join(" ");
+  check("session cookie: __Host-, HttpOnly, Secure, SameSite=Lax, Path=/", /__Host-bl_csid=/.test(cookieFlags) && /HttpOnly/i.test(cookieFlags) && /Secure/i.test(cookieFlags) && /SameSite=Lax/i.test(cookieFlags) && /Path=\//.test(cookieFlags) && !/Domain=/i.test(cookieFlags), cookieFlags);
+  r = await sessA1.get("/account");
+  check("overview 200 for logged-in customer", r.status === 200 && r.text.includes("Welcome, Alice<") && noStore(r));
+  check("verified customer sees no verify banner", !r.text.includes("Please verify your email"));
+  check("panel nav has Overview/Profile/Security/Log out", r.text.includes('class="acct-nav"') && r.text.includes("/account/profile") && r.text.includes("/account/security") && r.text.includes("Log out"));
+  r = await sessA1.get("/account/login");
+  check("logged-in GET /account/login redirects", r.status === 303 && r.location === "/account");
+  r = await sessA1.get("/account/register");
+  check("logged-in GET /account/register redirects", r.status === 303 && r.location === "/account");
+
+  // ================= account lockout (accounts and unknown emails behave the same) =================
+  const lockE = await makeAccount("lockme");
+  lockE.client.jar.clear();
+  const lockClient = new Client();
+  let lr;
+  for (let i = 1; i <= 5; i++) lr = await login(lockClient, lockE.email, `Wrong${i}Password!`);
+  check("5th wrong password locks the account (locked screen)", lr.status === 429 && lr.text.includes("locked for 15 minutes") && /<time datetime="[^"]+"/.test(lr.text), `${lr.status} ${textOf(lr.text).slice(0, 160)}`);
+  check("locked form is disabled", lr.text.includes("disabled") && !lr.text.includes('login.bad'));
+  lr = await login(lockClient, lockE.email, PW);
+  check("correct password is refused while locked", lr.status === 429 && lr.text.includes("locked for 15 minutes"));
+  // Without Turnstile the 5-failure lock is per (email, IP) pair: the attacker locks only himself.
+  check("pair lock: the account itself is NOT locked account-wide", dbq(`SELECT locked_until AS l FROM customer_accounts WHERE email = '${lockE.email}'`)[0].l === null);
+  const victim = new Client();
+  lr = await login(victim, lockE.email, PW);
+  check("lockout DoS: the real owner (other IP) can still log in during the attacker's lock", lr.status === 303 && lr.location === "/account", `${lr.status}`);
+  const ghost = `ghost.${uniq}@example.com`;
+  let gr;
+  for (let i = 1; i <= 5; i++) gr = await login(lockClient, ghost, `Wrong${i}Password!`);
+  check("unknown email shows the same locked screen after 5 attempts", gr.status === 429 && gr.text.includes("locked for 15 minutes"), `${gr.status}`);
+  check("unknown email: another IP is not locked either (same behaviour)", (await login(new Client(), ghost, "Wrong1Password!")).status === 401);
+  // expire the pair lock; the attacker's IP works again
+  const pairKeys = (email, ip) => ["cl_pair", "clockp"].map((b) => `${b}:${crypto.createHash("sha256").update(`${email}|${ip}`).digest("hex")}`);
+  dbq(`UPDATE rate_limits SET window_start = 1 WHERE key IN (${pairKeys(lockE.email, lockClient.ip).map((k) => `'${k}'`).join(",")})`);
+  lr = await login(lockClient, lockE.email, PW);
+  check("login works again after the pair lock expires", lr.status === 303, String(lr.status));
+
+  // Account-wide lock (no Turnstile): 25 failures from ANY addresses, with the same window semantics for real and unknown emails.
+  const winE = await makeAccount("window");
+  const winGhost = `winghost.${uniq}@example.com`;
+  const fails = async (email, n) => { let last; for (let i = 0; i < n; i++) last = await login(new Client(), email, `Wrong#Pass${i}`); return last; };
+  const trace = {};
+  for (const [label, email] of [["real", winE.email], ["ghost", winGhost]]) {
+    const t = (trace[label] = []);
+    let x = await fails(email, 24);
+    t.push(x.status);
+    // age the failure window by 16 minutes: the counter must start again from 1 (same rule for both)
+    if (label === "real") dbq(`UPDATE customer_accounts SET first_failed_at = ${Date.now() - 16 * 60_000} WHERE email = '${email}'`);
+    else dbq(`UPDATE rate_limits SET window_start = ${Date.now() - 16 * 60_000} WHERE key = 'cl_fail:${crypto.createHash("sha256").update(email).digest("hex")}'`);
+    x = await fails(email, 24);
+    t.push(x.status);
+    x = await fails(email, 1);
+    t.push(x.status, x.text.includes("locked for 15 minutes"));
+    x = await login(new Client(), email, PW);
+    t.push(x.status, x.text.includes("locked for 15 minutes"));
+  }
+  check("failure window: 24 failures, window expires, 24 more -> still unlocked; the 25th locks (real account)", JSON.stringify(trace.real) === JSON.stringify([401, 401, 429, true, 429, true]), JSON.stringify(trace.real));
+  check("lockout is identical for an unknown email (same statuses and messages)", JSON.stringify(trace.ghost) === JSON.stringify(trace.real), JSON.stringify(trace.ghost));
+  check("global lock is stored in the customer table", dbq(`SELECT locked_until AS l FROM customer_accounts WHERE email = '${winE.email}'`)[0].l > Date.now() + 14 * 60_000);
+
+  // per-IP limit
+  const ipClient = new Client(`172.16.${Math.floor(Math.random() * 250)}.7`);
+  let lim;
+  for (let i = 0; i < 21; i++) lim = await login(ipClient, `ip${i}.${uniq}@example.com`, "WrongPassword1!");
+  check("per-IP failed-login limit shows 'too many attempts'", lim.status === 429 && lim.text.includes("Too many attempts"), `${lim.status}`);
+  // registration per-IP limit
+  const regIp = new Client(`172.17.${Math.floor(Math.random() * 250)}.8`);
+  const pg = csrfOf((await regIp.get("/account/register")).text);
+  let rl;
+  for (let i = 0; i < 31; i++) rl = await regIp.post("/account/register", { form: { _csrf: pg, type: "individual", email: "bad", password: "x" } });
+  check("registration per-IP limit -> 429", rl.status === 429, String(rl.status));
+
+  // ================= parallel guesses: counters are COUNT-FIRST (no read-then-check race) =================
+  const rnd = () => Math.floor(Math.random() * 250);
+  const tally = (rs) => ({ n401: rs.filter((x) => x.status === 401).length, n429: rs.filter((x) => x.status === 429).length, n303: rs.filter((x) => x.status === 303).length });
+  // (a) password login, same IP: 20 concurrent wrong passwords -> 5 per (email, IP) pair at most are evaluated
+  const race1 = await makeAccount("race1");
+  const racer = new Client(`172.18.${rnd()}.9`);
+  const racerCsrf = csrfOf((await racer.get("/account/login")).text);
+  let rs = await Promise.all(Array.from({ length: 20 }, (_, i) => racer.post("/account/login", { form: { _csrf: racerCsrf, email: race1.email, password: `Wrong#Race${i}x` } })));
+  let t = tally(rs);
+  check("parallel password guesses (same IP): only 4 plain failures + the 5th that locks are evaluated, 15 refused unevaluated", t.n401 === 4 && t.n429 === 16 && t.n303 === 0, JSON.stringify(t));
+  check("parallel password guesses: all 20 were counted", dbq(`SELECT count AS c FROM rate_limits WHERE key = 'cl_pair:${crypto.createHash("sha256").update(`${race1.email}|${racer.ip}`).digest("hex")}'`)[0].c === 20);
+  // (b) account-wide counter (no Turnstile: 25), 30 concurrent guesses from 30 different IPs
+  const race2 = await makeAccount("race2");
+  const racers = await Promise.all(Array.from({ length: 30 }, async () => { const c = new Client(); return { c, csrf: csrfOf((await c.get("/account/login")).text) }; }));
+  rs = await Promise.all(racers.map((x, i) => x.c.post("/account/login", { form: { _csrf: x.csrf, email: race2.email, password: `Wrong#Glob${i}x` } })));
+  t = tally(rs);
+  check("parallel password guesses (30 IPs): at most 25 evaluated (24 failures + the locking 25th), the rest refused", t.n401 === 24 && t.n429 === 6 && t.n303 === 0, JSON.stringify(t));
+  check("...and the correct password is refused afterwards while the account is locked", (await login(new Client(), race2.email, PW)).status === 429);
+  // (c) 2FA step: 20 concurrent wrong codes, each on its own second-factor session
+  const race3 = await makeAccount("race3");
+  r = await race3.client.get("/account/security");
+  r = await race3.client.post("/account/security/2fa/start", { form: { _csrf: csrfOf(r.text) } });
+  r = await race3.client.get("/account/security/2fa");
+  const race3Secret = ((r.text.match(/class="key-box">([A-Z2-7 ]+)</) || [])[1] || "").replace(/\s/g, "");
+  r = await race3.client.post("/account/security/2fa/enable", { form: { _csrf: csrfOf(r.text), current: PW, code: await freshTotp(race3Secret) } });
+  check("race setup: 2FA enabled", r.status === 200 && r.text.includes("shown only once"));
+  const sessions = [];
+  for (let i = 0; i < 20; i++) {
+    const c = new Client();
+    const l = await login(c, race3.email);
+    sessions.push({ c, csrf: csrfOf((await c.get("/account/login/2fa")).text), ok: l.location === "/account/login/2fa" });
+  }
+  check("race setup: 20 second-factor sessions", sessions.every((x) => x.ok));
+  rs = await Promise.all(sessions.map((x) => x.c.post("/account/login/2fa", { form: { _csrf: x.csrf, code: "000000" } })));
+  t = tally(rs);
+  check("parallel 2FA guesses: only 4 wrong codes + the 5th (limit) are evaluated, 15 refused unevaluated", t.n401 === 4 && t.n429 === 16 && t.n303 === 0, JSON.stringify(t));
+  const race3Id = dbq(`SELECT id FROM customer_accounts WHERE email = '${race3.email}'`)[0].id;
+  check("parallel 2FA guesses: all 20 were counted", dbq(`SELECT count AS c FROM rate_limits WHERE key = 'mfa_fail:${crypto.createHash("sha256").update(String(race3Id)).digest("hex")}'`)[0].c === 20);
+  r = await login(new Client(), race3.email);
+  check("after the flood even the correct password cannot reach the 2FA step", r.status === 429 && r.text.includes("locked for 15 minutes"), String(r.status));
+
+  // ================= unverified account can log in; verify guard target =================
+  const E = { client: new Client(), email: emailOf("eve") };
+  mailsFrom = mailCount();
+  await register(E.client, { name: "Eve Unverified", email: E.email });
+  await waitMail(mailsFrom, mailTo(E.email, "Welcome"));
+  const eLogin = await login(E.client, E.email);
+  check("unverified account can log in", eLogin.status === 303 && eLogin.location === "/account");
+  r = await E.client.get("/account");
+  check("overview shows the verify-email banner", r.text.includes("Please verify your email.") && r.text.includes("Enter code"));
+  r = await E.client.get("/account/verify");
+  check("verify page for a logged-in unverified user", r.status === 200 && r.text.includes(E.email) && !r.text.includes("Change email"));
+  for (const [m, pth] of [["GET", "/account/security"], ["GET", "/account/security/2fa"], ["POST", "/account/security/2fa/start"], ["POST", "/account/security/2fa/enable"], ["POST", "/account/security/2fa/disable"], ["POST", "/account/security/password"]]) {
+    const x = m === "GET" ? await E.client.get(pth) : await E.client.post(pth, { form: { _csrf: csrfOf((await E.client.get("/account")).text), current: PW, password: PW, code: "123456" } });
+    check(`unverified: ${m} ${pth} is behind requireVerified`, x.status === 303 && x.location === "/account/verify?needed=1", `${x.status} ${x.location}`);
+  }
+  check("unverified: no 2FA row was created", dbq(`SELECT COUNT(*) AS n FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${E.email}'`)[0].n === 0);
+  r = await E.client.get("/account/verify?needed=1");
+  check("verify page explains why it is needed", r.text.includes("Please verify your email to continue."));
+  // expire the verification link in the DB: link must be refused
+  const eWelcome = allMails().slice(mailsFrom).find(mailTo(E.email, "Welcome"));
+  dbq(`UPDATE customer_tokens SET expires_at = 1 WHERE purpose = 'verify_link' AND account_id = (SELECT id FROM customer_accounts WHERE email = '${E.email}')`);
+  check("expired verification link rejected", (await new Client().get(pathOfLink(linkOf(eWelcome, "verify/confirm")))).status === 400);
+
+  // ================= verify-code attempt limit does not reveal account state =================
+  const codeSequence = async (email) => {
+    const c = new Client();
+    await register(c, { name: "Probe Person", email });
+    const csrf = csrfOf((await c.get("/account/verify")).text);
+    const seq = [];
+    for (let i = 0; i < 7; i++) {
+      const x = await c.post("/account/verify", { form: { _csrf: csrf, code: "000000" } });
+      seq.push(`${x.status}:${x.text.includes("Too many wrong codes") ? "many" : x.text.includes("not correct") ? "bad" : "other"}`);
+    }
+    return seq;
+  };
+  const seqUnverified = await codeSequence(E.email); // account exists, has a live code
+  const seqVerified = await codeSequence(B.email); // account exists, no live code
+  check("code attempts: unverified account -> 4 wrong, then 'too many'", JSON.stringify(seqUnverified) === JSON.stringify(["400:bad", "400:bad", "400:bad", "400:bad", "400:many", "400:many", "400:many"]), JSON.stringify(seqUnverified));
+  check("code attempts: verified account behaves identically (no enumeration)", JSON.stringify(seqVerified) === JSON.stringify(seqUnverified), JSON.stringify(seqVerified));
+
+  // ================= sessions list, revoke, IDOR =================
+  const A2 = new Client();
+  await login(A2, A.email);
+  r = await sessA1.get("/account/security");
+  const publicIds = [...r.text.matchAll(/name="sid" value="([0-9a-f]{16})"/g)].map((m) => m[1]);
+  check("security page lists the other session with a sign-out button", r.status === 200 && publicIds.length >= 1 && r.text.includes("Current"), String(publicIds.length));
+  check("session list shows browser · OS", r.text.includes("Chrome · Windows"));
+  const scsrf = csrfOf(r.text);
+  // customer B must not be able to revoke / see A's sessions
+  r = await B.client.get("/account/security");
+  const bcsrf = csrfOf(r.text);
+  check("B's security page shows none of A's session handles", publicIds.every((id) => !r.text.includes(id)) && !r.text.includes(A.email));
+  const attack = await B.client.post("/account/security/sessions/revoke", { form: { _csrf: bcsrf, sid: publicIds[0] } });
+  check("IDOR: revoking another customer's session -> 404", attack.status === 404, String(attack.status));
+  check("IDOR: A's session is still valid", (await A2.get("/account")).status === 200);
+  r = await B.client.get("/account/profile");
+  check("IDOR: B's profile never contains A's data", !r.text.includes("Alice") && !r.text.includes(A.email));
+  r = await sessA1.post("/account/security/sessions/revoke", { form: { _csrf: scsrf, sid: "zzzzzzzzzzzzzzzz" } });
+  check("revoke with a malformed handle -> 404", r.status === 404);
+  r = await sessA1.post("/account/security/sessions/revoke", { form: { _csrf: scsrf, sid: publicIds[0] } });
+  check("A revokes own other session", r.status === 303 && r.location === "/account/security?m=revoked");
+  r = await A2.get("/account");
+  check("revoked session is logged out", r.status === 303 && r.location.startsWith("/account/login"), `${r.status} ${r.location}`);
+  check("revoked session cookie -> 'session expired' notice", r.location.includes("m=expired"));
+  r = await A2.get("/account/login?m=expired");
+  check("session-expired screen", r.text.includes("Log in again") && r.text.includes("session expired"));
+
+  // absolute lifetime: expire the session in the DB
+  const exp = await makeAccount("expiry");
+  dbq(`UPDATE customer_sessions SET expires_at = ${Date.now() - 1000} WHERE account_id = (SELECT id FROM customer_accounts WHERE email = '${exp.email}')`);
+  r = await exp.client.get("/account/security");
+  check("expired session redirects to login (next kept)", r.status === 303 && r.location.includes("m=expired") && r.location.includes("next=%2Faccount%2Fsecurity"), r.location);
+  const life = dbq(`SELECT (expires_at - created_at) AS d FROM customer_sessions WHERE account_id = (SELECT id FROM customer_accounts WHERE email = '${A.email}') LIMIT 1`)[0];
+  check("session lifetime is 30 days", Math.abs(life.d - 30 * 86400000) < 1000, String(life.d));
+
+  // ================= password change =================
+  const A3 = new Client();
+  await login(A3, A.email);
+  r = await sessA1.get("/account/security");
+  const ccsrf = csrfOf(r.text);
+  r = await sessA1.post("/account/security/password", { form: { _csrf: ccsrf, current: "WrongCurrent1!", password: "NewPassw0rd!x", password2: "NewPassw0rd!x" } });
+  check("password change: wrong current password rejected", r.status === 400 && r.text.includes("current password is not correct"));
+  r = await sessA1.post("/account/security/password", { form: { _csrf: ccsrf, current: PW, password: "NewPassw0rd!x", password2: "different" } });
+  check("password change: mismatch rejected", r.status === 400);
+  r = await sessA1.post("/account/security/password", { form: { _csrf: ccsrf, current: PW, password: "weak", password2: "weak" } });
+  check("password change: weak password rejected", r.status === 400);
+  mailsFrom = mailCount();
+  r = await sessA1.post("/account/security/password", { form: { _csrf: ccsrf, current: PW, password: "NewPassw0rd!x", password2: "NewPassw0rd!x" } });
+  check("password changed -> 303", r.status === 303 && r.location === "/account/security?m=pw");
+  check("password change: current session stays", (await sessA1.get("/account")).status === 200);
+  check("password change: other sessions revoked", (await A3.get("/account")).status === 303);
+  const pwMail = await waitMail(mailsFrom, mailTo(A.email, "password was changed"));
+  check("password-changed email sent (other devices wording)", !!pwMail && pwMail.text.includes("all your other devices"));
+  check("old password no longer works", (await login(new Client(), A.email, PW)).status === 401);
+  check("new password works", (await login(new Client(), A.email, "NewPassw0rd!x")).status === 303);
+  A.password = "NewPassw0rd!x";
+
+  // ================= two-step verification =================
+  const T = await makeAccount("tfa");
+  const tOther = new Client();
+  await login(tOther, T.email); // a second device, signed in before 2FA exists
+  r = await T.client.get("/account/security");
+  check("2FA off: security page offers setup", r.text.includes("Set up two-step verification"));
+  const tcsrf = csrfOf(r.text);
+  r = await T.client.post("/account/security/2fa/start", { form: { _csrf: tcsrf } });
+  check("2FA start -> setup page", r.status === 303 && r.location === "/account/security/2fa");
+  r = await T.client.get("/account/security/2fa");
+  const secret = ((r.text.match(/class="key-box">([A-Z2-7 ]+)</) || [])[1] || "").replace(/\s/g, "");
+  check("setup page shows the key and an SVG QR code", /^[A-Z2-7]{32}$/.test(secret) && r.text.includes('<svg class="qr"') && r.text.includes("Can’t scan"), secret);
+  check("setup page does not leak the otpauth URI into scripts", !r.text.includes("<script>"));
+  const setupCsrf = csrfOf(r.text);
+  check("setup page asks for the current password", r.text.includes('name="current"'));
+  const wrongPwCode = await freshTotp(secret);
+  r = await T.client.post("/account/security/2fa/enable", { form: { _csrf: setupCsrf, current: "WrongPassword1!", code: wrongPwCode } });
+  check("2FA enable without the right password rejected (even with a valid code)", r.status === 400 && r.text.includes("current password is not correct"), String(r.status));
+  r = await T.client.post("/account/security/2fa/enable", { form: { _csrf: setupCsrf, code: wrongPwCode } });
+  check("2FA enable with no password field rejected", r.status === 400);
+  check("2FA still off after the password failures", dbq(`SELECT m.enabled AS e FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${T.email}'`)[0].e === 0);
+  r = await T.client.post("/account/security/2fa/enable", { form: { _csrf: setupCsrf, current: PW, code: "000000" } });
+  check("2FA enable with a wrong code rejected", r.status === 400 && r.text.includes("not correct"));
+  const mfaDb = dbq(`SELECT m.pending_secret_enc, m.secret_enc, m.enabled FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${T.email}'`)[0];
+  check("pending TOTP secret stored encrypted", mfaDb.pending_secret_enc.startsWith("v1.") && !mfaDb.pending_secret_enc.includes(secret) && mfaDb.enabled === 0);
+  mailsFrom = mailCount();
+  r = await T.client.post("/account/security/2fa/enable", { form: { _csrf: setupCsrf, current: PW, code: await freshTotp(secret) } });
+  const recovery = [...r.text.matchAll(/<li>([a-z0-9]{4}-[a-z0-9]{4})<\/li>/g)].map((m) => m[1]);
+  check("2FA enabled: 10 recovery codes shown once", r.status === 200 && recovery.length === 10 && r.text.includes("shown only once") && r.text.includes("Two-step verification is on"), `${r.status} ${recovery.length}`);
+  check("2FA enable revokes the other sessions (other device must sign in again)", (await tOther.get("/account")).status === 303 && (await T.client.get("/account")).status === 200);
+  check("2FA enabled email sent", !!(await waitMail(mailsFrom, mailTo(T.email, "Two-step verification is now on"))));
+  const mfaDb2 = dbq(`SELECT m.secret_enc, m.recovery_hashes, m.enabled FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${T.email}'`)[0];
+  check("TOTP secret + recovery codes are not stored in clear", mfaDb2.enabled === 1 && mfaDb2.secret_enc.startsWith("v1.") && !mfaDb2.secret_enc.includes(secret) && recovery.every((c) => !mfaDb2.recovery_hashes.includes(c)) && JSON.parse(mfaDb2.recovery_hashes).length === 10);
+  r = await T.client.get("/account/security");
+  check("recovery codes are not shown again", recovery.every((c) => !r.text.includes(c)) && r.text.includes("Two-step verification is on."));
+
+  // login now needs the second factor
+  const T2 = new Client();
+  r = await login(T2, T.email);
+  check("2FA login: password step redirects to /account/login/2fa", r.status === 303 && r.location === "/account/login/2fa", `${r.status} ${r.location}`);
+  check("2FA: mfa-stage session cannot open the panel", (await T2.get("/account")).location === "/account/login/2fa");
+  check("2FA: mfa-stage session cannot read security", (await T2.get("/account/security")).location === "/account/login/2fa");
+  r = await T2.get("/account/login/2fa");
+  const mcsrf = csrfOf(r.text);
+  check("2FA page 200", r.status === 200 && r.text.includes("Two-step verification") && r.text.includes("Use a recovery code instead"));
+  r = await T2.post("/account/login/2fa", { form: { _csrf: "bad", code: "123456" } });
+  check("2FA with wrong csrf -> 403", r.status === 403);
+  r = await T2.post("/account/login/2fa", { form: { _csrf: mcsrf, code: "000000" } });
+  check("2FA wrong code -> 401", r.status === 401 && r.text.includes("not correct"));
+  const goodCode = await freshTotp(secret);
+  r = await T2.post("/account/login/2fa", { form: { _csrf: mcsrf, code: goodCode, next: "/account/security" } });
+  check("2FA correct code -> logged in at next", r.status === 303 && r.location === "/account/security", `${r.status} ${r.location}`);
+  check("2FA: full session works", (await T2.get("/account")).status === 200);
+  // replay of the same code
+  const T3 = new Client();
+  await login(T3, T.email);
+  const m3 = csrfOf((await T3.get("/account/login/2fa")).text);
+  r = await T3.post("/account/login/2fa", { form: { _csrf: m3, code: goodCode } });
+  check("TOTP replay (same code again) rejected", r.status === 401);
+  // recovery code works once
+  r = await T3.get("/account/login/2fa?mode=recovery");
+  check("recovery-code form", r.text.includes("Recovery code") && r.text.includes("xxxx-xxxx"));
+  r = await T3.post("/account/login/2fa", { form: { _csrf: m3, mode: "recovery", code: recovery[0].toUpperCase() } });
+  check("recovery code logs in", r.status === 303 && r.location === "/account");
+  const T4 = new Client();
+  await login(T4, T.email);
+  const m4 = csrfOf((await T4.get("/account/login/2fa")).text);
+  r = await T4.post("/account/login/2fa", { form: { _csrf: m4, mode: "recovery", code: recovery[0] } });
+  check("recovery code works only once", r.status === 401);
+  r = await T4.post("/account/login/2fa", { form: { _csrf: m4, mode: "recovery", code: recovery[1] } });
+  check("a different recovery code works", r.status === 303);
+  check("recovery codes left: 8", JSON.parse(dbq(`SELECT m.recovery_hashes AS h FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${T.email}'`)[0].h).length === 8);
+
+  // disable needs password + code
+  r = await T.client.get("/account/security");
+  const dcsrf = csrfOf(r.text);
+  const disableCode = await freshTotp(secret);
+  r = await T.client.post("/account/security/2fa/disable", { form: { _csrf: dcsrf, password: "WrongPassword1!", code: disableCode } });
+  check("2FA disable: wrong password rejected", r.status === 400);
+  r = await T.client.post("/account/security/2fa/disable", { form: { _csrf: dcsrf, password: "WrongPassword1!", code: recovery[2] } });
+  check("2FA disable: wrong password with a valid recovery code rejected", r.status === 400);
+  check("2FA disable: a wrong password does NOT consume the recovery code (still 8 left)", JSON.parse(dbq(`SELECT m.recovery_hashes AS h FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${T.email}'`)[0].h).length === 8);
+  r = await T.client.post("/account/security/2fa/disable", { form: { _csrf: dcsrf, password: PW, code: "000000" } });
+  check("2FA disable: wrong code rejected", r.status === 400);
+  mailsFrom = mailCount();
+  r = await T.client.post("/account/security/2fa/disable", { form: { _csrf: dcsrf, password: PW, code: disableCode } });
+  check("2FA disabled (the TOTP code was not burnt by the wrong-password attempt)", r.status === 303 && r.location === "/account/security?m=2fa-off", `${r.status} ${r.location}`);
+  check("2FA disabled email sent", !!(await waitMail(mailsFrom, mailTo(T.email, "Two-step verification was turned off"))));
+  check("2FA disable revokes the other sessions", (await T2.get("/account")).status === 303 && (await T.client.get("/account")).status === 200);
+  check("2FA row removed", dbq(`SELECT COUNT(*) AS n FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${T.email}'`)[0].n === 0);
+  r = await login(new Client(), T.email);
+  check("login without 2FA again", r.status === 303 && r.location === "/account");
+
+  // ================= QR code never fails on long emails =================
+  const longEmail = `${"l".repeat(48)}.${uniq}@${"d".repeat(40)}.${"e".repeat(30)}.example.com`;
+  const L = await makeAccount("longmail", { email: longEmail });
+  r = await L.client.get("/account/security");
+  r = await L.client.post("/account/security/2fa/start", { form: { _csrf: csrfOf(r.text) } });
+  r = await L.client.get("/account/security/2fa");
+  check("2FA setup with a 140-character email renders a QR code (no 500)", longEmail.length > 130 && r.status === 200 && r.text.includes('<svg class="qr"'), `${longEmail.length} ${r.status}`);
+
+  // ================= password reset =================
+  const R = await makeAccount("reset");
+  const rSession = R.client; // logged in; must be signed out by the reset
+  const fc = new Client();
+  const fpage = await fc.get("/account/forgot");
+  mailsFrom = mailCount();
+  r = await fc.post("/account/forgot", { form: { _csrf: csrfOf(fpage.text), email: `nobody2.${uniq}@example.com` } });
+  const unknownText = textOf(r.text);
+  check("forgot: unknown email -> 200 neutral message", r.status === 200 && r.text.includes("If an account exists"));
+  r = await fc.post("/account/forgot", { form: { _csrf: "bad", email: R.email } });
+  check("forgot with wrong csrf -> 403", r.status === 403);
+  r = await fc.post("/account/forgot", { form: { _csrf: csrfOf(fpage.text), email: R.email.toUpperCase() } });
+  check("forgot: known email -> identical page", r.status === 200 && textOf(r.text) === unknownText);
+  const resetMail = await waitMail(mailsFrom, mailTo(R.email, "Reset your BrightLoop password"));
+  check("reset email sent to the known address only", !!resetMail && !allMails().slice(mailsFrom).some((m) => m.to.startsWith("nobody2")));
+  const resetLink = resetMail && linkOf(resetMail, "reset");
+  check("reset email contains a link (1 h, single use wording)", !!resetLink && resetMail.text.includes("expires in 1 hour"));
+  check("reset email for a verified address greets by name", resetMail.text.startsWith("Hi User reset,") && !resetMail.subject.includes("User"));
+  const rtoken = resetLink.split("token=")[1];
+  const rc = new Client();
+  r = await rc.get(pathOfLink(resetLink));
+  const rst = r.headers.getSetCookie().join(" ");
+  check("reset link: token moves into a 10-minute __Host- cookie and the URL is cleaned", r.status === 303 && r.location === "/account/reset" && /__Host-bl_crst=/.test(rst) && /Max-Age=600/.test(rst) && /HttpOnly/i.test(rst) && /Secure/i.test(rst) && !r.location.includes("token"), `${r.status} ${r.location} ${rst}`);
+  const rform = await rc.get("/account/reset");
+  check("clean reset page shows the form with the checklist and no token in the HTML", rform.status === 200 && rform.text.includes('id="pwRules"') && !rform.text.includes(rtoken) && !rform.text.includes('name="token"'));
+  const rcs = csrfOf(rform.text);
+  const noCookie = new Client();
+  r = await noCookie.post("/account/reset", { form: { _csrf: csrfOf((await noCookie.get("/account/forgot")).text), password: "Fresh#Password9", password2: "Fresh#Password9" } });
+  check("reset POST without the token cookie is refused", r.status === 400 && r.text.includes("not valid"));
+  r = await rc.post("/account/reset", { form: { _csrf: rcs, password: "Fresh#Password9", password2: "other" } });
+  check("reset: mismatch rejected, link still valid", r.status === 400 && (await new Client().get(pathOfLink(resetLink))).status === 303);
+  r = await rc.post("/account/reset", { form: { _csrf: rcs, password: "weak", password2: "weak" } });
+  check("reset: weak password rejected", r.status === 400);
+  r = await rc.post("/account/reset", { form: { _csrf: "bad", password: "Fresh#Password9", password2: "Fresh#Password9" } });
+  check("reset: wrong csrf -> 403", r.status === 403);
+  mailsFrom = mailCount();
+  r = await rc.post("/account/reset", { form: { _csrf: rcs, password: "Fresh#Password9", password2: "Fresh#Password9" } });
+  check("reset -> 303 login?m=reset", r.status === 303 && r.location === "/account/login?m=reset", `${r.status} ${r.location}`);
+  check("reset: token cookie cleared", !rc.jar.has("__Host-bl_crst"));
+  check("reset: all sessions deleted", (await rSession.get("/account")).status === 303);
+  check("reset: 'password changed' email (all devices)", !!(await waitMail(mailsFrom, (m) => m.to === R.email && m.text.includes("signed you out on all devices"))));
+  check("reset: link is single use (GET)", (await new Client().get(pathOfLink(resetLink))).status === 400);
+  const rc2 = new Client();
+  rc2.jar.set("__Host-bl_crst", rtoken);
+  r = await rc2.post("/account/reset", { form: { _csrf: csrfOf((await rc2.get("/account/forgot")).text), password: "Another#Password9", password2: "Another#Password9" } });
+  check("reset: link is single use (POST with a stolen cookie value)", r.status === 400 && r.text.includes("not valid"), String(r.status));
+  check("reset: old password rejected, new works", (await login(new Client(), R.email, PW)).status === 401 && (await login(new Client(), R.email, "Fresh#Password9")).status === 303);
+  // expired reset link
+  const fc2 = new Client();
+  mailsFrom = mailCount();
+  await fc2.post("/account/forgot", { form: { _csrf: csrfOf((await fc2.get("/account/forgot")).text), email: R.email } });
+  const resetMail2 = await waitMail(mailsFrom, mailTo(R.email, "Reset your BrightLoop password"));
+  dbq(`UPDATE customer_tokens SET expires_at = 1 WHERE purpose = 'reset' AND used_at IS NULL AND account_id = (SELECT id FROM customer_accounts WHERE email = '${R.email}')`);
+  check("expired reset link rejected", (await new Client().get(pathOfLink(linkOf(resetMail2, "reset")))).status === 400);
+  check("garbage reset token rejected", (await new Client().get("/account/reset?token=abc")).status === 400);
+
+  // ================= reset of an UNVERIFIED account: the planted 2FA is removed, the reset verifies the address =================
+  dbq(`INSERT INTO customer_mfa (account_id, secret_enc, enabled, last_step, recovery_hashes, enabled_at, updated_at) SELECT id, 'v1.planted.planted', 1, 0, '["deadbeef"]', ${Date.now()}, ${Date.now()} FROM customer_accounts WHERE email = '${E.email}'`);
+  check("setup for the hijack scenario: unverified account with a planted 2FA row", dbq(`SELECT COUNT(*) AS n FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${E.email}' AND a.email_verified_at IS NULL`)[0].n === 1);
+  const hj = new Client();
+  mailsFrom = mailCount();
+  await hj.post("/account/forgot", { form: { _csrf: csrfOf((await hj.get("/account/forgot")).text), email: E.email } });
+  const hjMail = await waitMail(mailsFrom, mailTo(E.email, "Reset your BrightLoop password"));
+  check("reset email to an unverified address greets neutrally", !!hjMail && hjMail.text.startsWith("Hi,\n") && !hjMail.text.includes("Eve"));
+  await hj.get(pathOfLink(linkOf(hjMail, "reset")));
+  const hjForm = await hj.get("/account/reset");
+  mailsFrom = mailCount();
+  r = await hj.post("/account/reset", { form: { _csrf: csrfOf(hjForm.text), password: "Hijack#Reset99", password2: "Hijack#Reset99" } });
+  check("reset of the unverified account succeeds", r.status === 303 && r.location === "/account/login?m=reset", `${r.status}`);
+  check("reset of an unverified account deletes its 2FA row (and recovery codes)", dbq(`SELECT COUNT(*) AS n FROM customer_mfa m JOIN customer_accounts a ON a.id = m.account_id WHERE a.email = '${E.email}'`)[0].n === 0);
+  check("the reset link itself marked the address verified", dbq(`SELECT email_verified_at AS v FROM customer_accounts WHERE email = '${E.email}'`)[0].v > 0);
+  const hjDone = await waitMail(mailsFrom, mailTo(E.email, "password was changed"));
+  check("password-changed email to a previously unverified address greets neutrally", !!hjDone && hjDone.text.startsWith("Hi,\n"));
+  check("the account owner can log in with the new password, without 2FA", (await login(new Client(), E.email, "Hijack#Reset99")).location === "/account");
+
+  // ================= the dev-log email sender refuses outside a local host =================
+  const guardRun = execFileSync(process.execPath, ["--experimental-transform-types", "--no-warnings", "--input-type=module", "-e", `
+    import { getEmailSender } from ${JSON.stringify(path.resolve("src/customer/notifications/email.ts"))};
+    const msg = { to: "a@b.co", subject: "s", text: "SECRET-LINK", html: "h" };
+    let refused = false;
+    try { await getEmailSender({ EMAIL_DEV_LOG: "true" }, false).send(msg); } catch { refused = true; }
+    console.log(refused ? "REFUSED" : "LOGGED");
+  `], { encoding: "utf8" });
+  check("DevLogSender.send throws unless isLocal is true (nothing logged)", guardRun.trim() === "REFUSED", guardRun.slice(0, 120));
+
+  // ================= other POST protections =================
+  const big = await new Client().post("/account/login", { rawBody: "email=" + "a".repeat(100_000) });
+  check("oversized body -> 413", big.status === 413, String(big.status));
+  r = await sessA1.post("/account/logout", { form: { _csrf: "bad" } });
+  check("logout with wrong csrf -> 403", r.status === 403);
+  check("logout did not end the session", (await sessA1.get("/account")).status === 200);
+
+  // ================= logout and sign out everywhere =================
+  const keepSid = sessA1.jar.get("__Host-bl_csid");
+  r = await sessA1.get("/account");
+  r = await sessA1.post("/account/logout", { form: { _csrf: csrfOf(r.text) } });
+  check("logout -> login page, cookie cleared", r.status === 303 && r.location === "/account/login" && !sessA1.jar.has("__Host-bl_csid"));
+  const stale = await fetch(BASE + "/account", { headers: { Cookie: `__Host-bl_csid=${keepSid}` }, redirect: "manual" });
+  check("old session cookie is invalid after logout", stale.status === 303 && stale.headers.get("location").startsWith("/account/login"));
+  const S1 = new Client(), S2 = new Client();
+  await login(S1, A.email, A.password);
+  await login(S2, A.email, A.password);
+  r = await S1.get("/account/security");
+  r = await S1.post("/account/security/sessions/revoke-all", { form: { _csrf: csrfOf(r.text) } });
+  check("sign out everywhere -> login", r.status === 303 && r.location === "/account/login");
+  check("sign out everywhere: other session gone too", (await S2.get("/account")).status === 303);
+
+  // ================= account deletion =================
+  const D = await makeAccount("delete", { type: "company", company: "Del Co", contact: "Dee Leet", voen: "9999999999", country: "AZ", name: "" });
+  r = await D.client.get("/account/security");
+  check("security page: delete card (nothing blocks)", r.text.includes("Delete account") && r.text.includes('href="/account/security/delete"'));
+  r = await D.client.get("/account/security/delete");
+  const delCsrf = csrfOf(r.text);
+  check("delete confirmation page", r.status === 200 && r.text.includes("This cannot be undone.") && r.text.includes("Type DELETE to confirm"));
+  r = await D.client.post("/account/security/delete", { form: { _csrf: delCsrf, password: "WrongPassword1!", confirm: "DELETE" } });
+  check("delete: wrong password rejected", r.status === 400);
+  r = await D.client.post("/account/security/delete", { form: { _csrf: delCsrf, password: PW, confirm: "nope" } });
+  check("delete: wrong confirmation word rejected", r.status === 400);
+  r = await D.client.post("/account/security/delete", { form: { _csrf: "bad", password: PW, confirm: "DELETE" } });
+  check("delete: wrong csrf -> 403", r.status === 403);
+  check("delete: account still active after failures", dbq(`SELECT status FROM customer_accounts WHERE email = '${D.email}'`)[0]?.status === "active");
+  mailsFrom = mailCount();
+  r = await D.client.post("/account/security/delete", { form: { _csrf: delCsrf, password: PW, confirm: "delete" } });
+  check("delete -> login?m=deleted", r.status === 303 && r.location === "/account/login?m=deleted", `${r.status} ${r.location}`);
+  check("delete: confirmation email", !!(await waitMail(mailsFrom, mailTo(D.email, "account was deleted"))));
+  const gone = dbq(`SELECT a.email, a.status, a.password_hash, p.company_name, p.contact_person, p.tax_id_enc FROM customer_accounts a JOIN customer_profiles p ON p.account_id = a.id WHERE a.public_no = (SELECT public_no FROM customer_accounts WHERE status = 'deleted' ORDER BY deleted_at DESC LIMIT 1)`)[0];
+  check("delete: personal data erased/anonymised", gone.status === "deleted" && gone.email.endsWith("@deleted.invalid") && gone.company_name === "" && gone.contact_person === "" && gone.tax_id_enc === "" && gone.password_hash === "");
+  check("delete: sessions, tokens and 2FA removed", dbq(`SELECT (SELECT COUNT(*) FROM customer_sessions s JOIN customer_accounts a ON a.id = s.account_id WHERE a.status = 'deleted') + (SELECT COUNT(*) FROM customer_tokens t JOIN customer_accounts a ON a.id = t.account_id WHERE a.status = 'deleted') AS n`)[0].n === 0);
+  check("delete: consents are kept as legal evidence", dbq(`SELECT COUNT(*) AS n FROM consents c JOIN customer_accounts a ON a.id = c.account_id WHERE a.status = 'deleted'`)[0].n >= 2);
+  check("delete: session no longer works", (await D.client.get("/account")).status === 303);
+  check("delete: cannot log in with the old email", (await login(new Client(), D.email)).status === 401);
+  r = await register(new Client(), { name: "Dee Again", email: D.email });
+  check("delete: the same email can register again", r.status === 303 && dbq(`SELECT COUNT(*) AS n FROM customer_accounts WHERE email = '${D.email}'`)[0].n === 1);
+
+  // ================= Turnstile configured: a locked account still accepts the right password + a fresh Turnstile pass =================
+  if (!process.env.SKIP_SPAWN) {
+    const capBase = "http://127.0.0.1:8790";
+    const cap = await startServer(8790, {
+      CUSTOMER_LIVE: "true", CUSTOMER_DATA_KEY: crypto.randomBytes(32).toString("base64"), CUSTOMER_NET_CHECKS: "mock", EMAIL_DEV_LOG: "true",
+      TURNSTILE_SITE_KEY: "1x00000000000000000000AA", TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
+    }, ".wrangler/state-captcha", true);
+    if (!cap) check("turnstile server starts", false);
+    else {
+      const cc = new Client();
+      const capEmail = emailOf("captcha");
+      const reg = await cc.get("/account/register", { base: capBase });
+      check("turnstile: register page mounts the widget", reg.text.includes("data-turnstile-action"));
+      const regForm = { _csrf: csrfOf(reg.text), type: "individual", name: "Cap Tcha", email: capEmail, password: PW, lang: "en", agree: "1" };
+      r = await cc.post("/account/register", { base: capBase, origin: capBase, form: regForm });
+      check("turnstile: register without a token is refused", r.status === 400 && r.text.includes("security check"), String(r.status));
+      r = await cc.post("/account/register", { base: capBase, origin: capBase, form: { ...regForm, "cf-turnstile-response": "mock-pass" } });
+      check("turnstile: register with a valid token works", r.status === 303, String(r.status));
+      const capLogin = async (password, token, client = cc) => {
+        const pg = await client.get("/account/login", { base: capBase });
+        return client.post("/account/login", { base: capBase, origin: capBase, form: { _csrf: csrfOf(pg.text), email: capEmail, password, ...(token ? { "cf-turnstile-response": token } : {}) } });
+      };
+      for (let i = 1; i <= 4; i++) r = await capLogin(`Wrong${i}Password!`, "mock-pass");
+      check("turnstile: 4 wrong passwords -> still 401", r.status === 401);
+      r = await capLogin("Wrong5Password!", "mock-pass");
+      check("turnstile: 5th wrong password locks the account", r.status === 429 && r.text.includes("locked for 15 minutes"), String(r.status));
+      r = await capLogin(PW, "mock-pass", new Client());
+      check("turnstile: while locked, the correct password + valid Turnstile still logs in (lockout DoS fix)", r.status === 303 && r.location === "/account", `${r.status} ${r.location}`);
+      r = await capLogin("Wrong6Password!", "mock-pass", new Client());
+      check("turnstile: the lock was lifted by that login (a wrong password is a normal failure again)", r.status === 401, String(r.status));
+      for (let i = 0; i < 4; i++) await capLogin(`Wrong${i}Again!`, "mock-pass", new Client());
+      r = await capLogin(PW, null, new Client());
+      check("turnstile: locked + correct password but NO Turnstile token -> refused", r.status === 400 && r.text.includes("security check"), String(r.status));
+      r = await capLogin(PW, "bad-token", new Client());
+      check("turnstile: locked + correct password + invalid token -> refused", r.status === 400, String(r.status));
+      r = await capLogin("Totally#Wrong1", "mock-pass", new Client());
+      check("turnstile: locked + WRONG password + valid token -> still locked", r.status === 429 && r.text.includes("locked for 15 minutes"), String(r.status));
+      // ---- N1: 2FA guesses have their own counter; password+Turnstile lock-lift never resets it ----
+      const capReq = (client, method, pth, form) => client.req(method, pth, { base: capBase, origin: capBase, form });
+      const capMail = async (pred) => { const end = Date.now() + 10000; while (Date.now() < end) { const m = allMails(cap.logPath).find(pred); if (m) return m; await sleep(200); } return null; };
+      const welcomeCap = await capMail((m) => m.to === capEmail && m.subject.includes("Welcome"));
+      const mfaClient = new Client();
+      r = await capLogin(PW, "mock-pass", mfaClient); // lifts the lock left by the tests above
+      check("N1 setup: logged in (lock lifted)", r.status === 303 && r.location === "/account", `${r.status}`);
+      r = await capReq(mfaClient, "GET", "/account/verify");
+      r = await capReq(mfaClient, "POST", "/account/verify", { _csrf: csrfOf(r.text), code: codeOfMail(welcomeCap) });
+      r = await capReq(mfaClient, "GET", "/account/security");
+      r = await capReq(mfaClient, "POST", "/account/security/2fa/start", { _csrf: csrfOf(r.text) });
+      r = await capReq(mfaClient, "GET", "/account/security/2fa");
+      const capSecret = ((r.text.match(/class="key-box">([A-Z2-7 ]+)</) || [])[1] || "").replace(/\s/g, "");
+      r = await capReq(mfaClient, "POST", "/account/security/2fa/enable", { _csrf: csrfOf(r.text), current: PW, code: await freshTotp(capSecret) });
+      check("N1 setup: 2FA enabled on the Turnstile server", r.status === 200 && r.text.includes("shown only once"), String(r.status));
+      const capId = dbq(`SELECT id FROM customer_accounts WHERE email = '${capEmail}'`, cap.target)[0].id;
+      const mfaKey = `mfa_fail:${crypto.createHash("sha256").update(String(capId)).digest("hex")}`;
+      const wrongMfa = async () => {
+        const x = new Client();
+        const l = await capLogin(PW, "mock-pass", x);
+        if (l.location !== "/account/login/2fa") return { login: l };
+        const pg = await capReq(x, "GET", "/account/login/2fa");
+        return { login: l, res: await capReq(x, "POST", "/account/login/2fa", { _csrf: csrfOf(pg.text), code: "000000" }) };
+      };
+      for (let i = 1; i <= 4; i++) r = (await wrongMfa()).res;
+      check("N1: 4 wrong 2FA codes -> still 401", r.status === 401, String(r.status));
+      for (let i = 1; i <= 5; i++) r = await capLogin(`Wrong${i}Pw#xx`, "mock-pass", new Client());
+      check("N1: account password-locked", r.status === 429 && r.text.includes("locked for 15 minutes"), String(r.status));
+      const lifted = new Client();
+      r = await capLogin(PW, "mock-pass", lifted);
+      check("N1: password + Turnstile lifts the password lock (2FA counter below its limit)", r.status === 303 && r.location === "/account/login/2fa", `${r.status} ${r.location}`);
+      const mailsBefore = allMails(cap.logPath).length;
+      const pg5 = await capReq(lifted, "GET", "/account/login/2fa");
+      r = await capReq(lifted, "POST", "/account/login/2fa", { _csrf: csrfOf(pg5.text), code: "000000" });
+      check("N1: the lock-lift did NOT reset the 2FA counter: the 5th wrong code (not the 1st) hits the limit", r.status === 429 && r.text.includes("locked for 15 minutes"), `${r.status}`);
+      const lockMail = await capMail((m) => m.to === capEmail && m.subject.includes("Several wrong verification codes"));
+      check("N1: owner gets the 'several wrong verification codes' email (neutral subject, no name)", !!lockMail && !lockMail.subject.includes("Cap") && lockMail.text.startsWith("Hi Cap Tcha,"), lockMail ? lockMail.subject : "no mail");
+      check("N1: the email is sent once", allMails(cap.logPath).filter((m) => m.subject.includes("Several wrong verification codes")).length === 1 && allMails(cap.logPath).length >= mailsBefore);
+      const blocked = new Client();
+      r = await capLogin(PW, "mock-pass", blocked);
+      check("N1: correct password + Turnstile no longer reaches the 2FA step while the 2FA window is full", r.status === 429 && r.text.includes("locked for 15 minutes") && !blocked.jar.has("__Host-bl_csid"), String(r.status));
+      for (let i = 1; i <= 5; i++) r = await capLogin(`Other${i}Pw#xx`, "mock-pass", new Client());
+      r = await capLogin(PW, "mock-pass", new Client());
+      check("N1: with 2FA limited, Turnstile does not lift the password lock either", r.status === 429, String(r.status));
+      dbq(`UPDATE rate_limits SET window_start = ${Date.now() - 16 * 60_000} WHERE key = '${mfaKey}'`, cap.target);
+      const okClient = new Client();
+      r = await capLogin(PW, "mock-pass", okClient);
+      check("N1: after the 2FA window expires the password lock can be lifted again", r.status === 303 && r.location === "/account/login/2fa", `${r.status} ${r.location}`);
+      const pgOk = await capReq(okClient, "GET", "/account/login/2fa");
+      r = await capReq(okClient, "POST", "/account/login/2fa", { _csrf: csrfOf(pgOk.text), code: await freshTotp(capSecret) });
+      check("N1: a correct code after the window works", r.status === 303 && r.location === "/account", `${r.status} ${r.location}`);
+      check("N1: a successful 2FA clears the 2FA counter", dbq(`SELECT COUNT(*) AS n FROM rate_limits WHERE key = '${mfaKey}'`, cap.target)[0].n === 0);
+      cap.stopGroup();
+    }
+  }
+
+  // ================= N2: Turnstile is mandatory on a non-local host =================
+  const key = crypto.randomBytes(32).toString("base64");
+  const ruleRun = execFileSync(process.execPath, ["--experimental-transform-types", "--no-warnings", "--input-type=module", "-e", `
+    import { moduleBlockReason } from ${JSON.stringify(path.resolve("src/customer/config.ts"))};
+    const k = ${JSON.stringify(key)}, both = { TURNSTILE_SITE_KEY: "s", TURNSTILE_SECRET_KEY: "x" };
+    console.log(JSON.stringify([
+      moduleBlockReason({ CUSTOMER_DATA_KEY: k }, "brightloop.live"),
+      moduleBlockReason({ CUSTOMER_DATA_KEY: k, ...both }, "brightloop.live"),
+      moduleBlockReason({ CUSTOMER_DATA_KEY: k, TURNSTILE_SITE_KEY: "s" }, "brightloop.live"),
+      moduleBlockReason({ CUSTOMER_DATA_KEY: k }, "brightloop.fuad-888.workers.dev"),
+      moduleBlockReason({ CUSTOMER_DATA_KEY: k }, "127.0.0.1"),
+      moduleBlockReason({ CUSTOMER_DATA_KEY: k, ...both, EMAIL_DEV_LOG: "true" }, "brightloop.live"),
+      moduleBlockReason({ ...both }, "brightloop.live"),
+    ]));
+  `], { encoding: "utf8" });
+  const rules = JSON.parse(ruleRun.trim());
+  check("N2: production host without Turnstile keys -> module blocked (503, 'turnstile')", rules[0] === "turnstile" && rules[3] === "turnstile", JSON.stringify(rules));
+  check("N2: production host with both Turnstile keys -> allowed", rules[1] === null);
+  check("N2: only one of the two Turnstile keys is not enough", rules[2] === "turnstile");
+  check("N2: local host without keys keeps working (development / tests)", rules[4] === null);
+  check("N2: test switches on a non-local host still block; missing data key still blocks", rules[5] === "test-switch" && rules[6] === "data-key", JSON.stringify(rules));
+
+  // ================= log hygiene =================
+  const log = fs.existsSync(DEV_LOG) ? fs.readFileSync(DEV_LOG, "utf8") : "";
+  if (log) {
+    const lines = log.split("\n");
+    check("log: no passwords", !log.includes(PW) && !log.includes("Fresh#Password9") && !log.includes("NewPassw0rd"));
+    check("log: tokens only inside [EMAIL-DEV] lines", !lines.some((l) => !l.includes("[EMAIL-DEV]") && (l.includes(rtoken) || l.includes(rawLinkToken))));
+    check("log: no session cookie values", !log.includes(sidA1) && !log.includes(bSid));
+    check("log: no unexpected 500 from the customer module", !/customer error/.test(log), (log.match(/customer error[^\n]*/) || [""])[0]);
+  }
+
+  console.log(`\n${passes} passed, ${failures} failed`);
+  process.exit(failures ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

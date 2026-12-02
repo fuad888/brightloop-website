@@ -1,0 +1,160 @@
+/* Customer panel browser code (no inline scripts: strict CSP). Data comes from <script type="application/json" id="bl-data">.
+   Loaded only on /account pages; it does NOT load any tracker, consent banner or chat widget. */
+(function () {
+  "use strict";
+
+  var data = {};
+  try {
+    var dataEl = document.getElementById("bl-data");
+    data = JSON.parse((dataEl && dataEl.textContent) || "{}");
+  } catch (e) { /* defaults */ }
+  var lang = data.lang || document.documentElement.lang || "en";
+  var locale = lang === "en" ? "en-GB" : lang === "de" ? "de-DE" : "az-AZ";
+
+  // ---------- header menu (same behaviour as the public site) ----------
+  var header = document.getElementById("siteHeader");
+  var menuBtn = document.getElementById("menuBtn");
+  var navLinks = document.getElementById("navLinks");
+  if (header && menuBtn && navLinks) {
+    var setMenu = function (open) {
+      header.classList.toggle("nav-open", open);
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+    menuBtn.addEventListener("click", function () { setMenu(!header.classList.contains("nav-open")); });
+    navLinks.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+  }
+  var langMenu = document.getElementById("langMenu");
+  if (langMenu) {
+    document.addEventListener("click", function (e) { if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && langMenu.open) langMenu.open = false; });
+  }
+
+  // ---------- live password checklist (same rules as the server: src/customer/common.ts) ----------
+  var pw = document.getElementById("password");
+  var rules = document.getElementById("pwRules");
+  if (pw && rules) {
+    // Unicode-aware like the server; an old browser without \p{..} support falls back to ASCII rules.
+    var re;
+    try {
+      re = { lower: new RegExp("\\p{Ll}", "u"), upper: new RegExp("\\p{Lu}", "u"), special: new RegExp("[^\\p{L}\\p{N}]", "u") };
+    } catch (e) {
+      re = { lower: /[a-z]/, upper: /[A-Z]/, special: /[^A-Za-z0-9]/ };
+    }
+    var tests = {
+      len: function (v) { return v.length >= 10; },
+      lower: function (v) { return re.lower.test(v); },
+      upper: function (v) { return re.upper.test(v); },
+      special: function (v) { return re.special.test(v); }
+    };
+    var updateRules = function () {
+      var v = pw.value;
+      Array.prototype.forEach.call(rules.querySelectorAll("li[data-rule]"), function (li) {
+        var ok = tests[li.getAttribute("data-rule")](v);
+        li.classList.toggle("ok", ok);
+        li.querySelector(".rule-mark").textContent = ok ? "✓" : "";
+        li.querySelector(".sr-only").textContent = ok ? li.getAttribute("data-met") : li.getAttribute("data-unmet");
+      });
+    };
+    pw.addEventListener("input", updateRules);
+    updateRules();
+  }
+
+  // ---------- one-time code inputs: digits only ----------
+  Array.prototype.forEach.call(document.querySelectorAll("input.code-input:not(.code-input--recovery)"), function (el) {
+    el.addEventListener("input", function () { el.value = el.value.replace(/\D/g, "").slice(0, 6); });
+  });
+
+  // ---------- "Resend email" cooldown ----------
+  var resend = document.getElementById("resendBtn");
+  var cool = document.getElementById("cool");
+  if (resend && cool) {
+    var left = parseInt(resend.getAttribute("data-cooldown") || "0", 10) || 0;
+    var template = cool.getAttribute("data-template") || "";
+    var tick = function () {
+      if (left <= 0) {
+        resend.disabled = false;
+        cool.textContent = "";
+        return;
+      }
+      cool.textContent = template.replace("{n}", String(left));
+      left -= 1;
+      setTimeout(tick, 1000);
+    };
+    if (left > 0) tick();
+  }
+
+  // ---------- times in the browser's time zone ----------
+  Array.prototype.forEach.call(document.querySelectorAll("time[data-local]"), function (el) {
+    var d = new Date(el.getAttribute("datetime"));
+    if (isNaN(d.getTime())) return;
+    var kind = el.getAttribute("data-local");
+    var opts = kind === "time"
+      ? { hour: "2-digit", minute: "2-digit" }
+      : { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" };
+    try {
+      el.textContent = d.toLocaleString(locale, opts) + (el.getAttribute("data-suffix") || "");
+    } catch (e) { /* keep the UTC fallback */ }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tz]"), function (el) {
+    try {
+      var zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      var off = -new Date().getTimezoneOffset();
+      var sign = off < 0 ? "-" : "+";
+      var abs = Math.abs(off);
+      var h = Math.floor(abs / 60), m = abs % 60;
+      el.textContent = zone + " (UTC" + sign + h + (m ? ":" + String(m).padStart(2, "0") : "") + ")";
+    } catch (e) { /* keep the fallback text */ }
+  });
+
+  // ---------- recovery codes: download / print ----------
+  Array.prototype.forEach.call(document.querySelectorAll("[data-print]"), function (b) {
+    b.addEventListener("click", function () { window.print(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-download]"), function (b) {
+    b.addEventListener("click", function () {
+      var list = document.getElementById(b.getAttribute("data-download"));
+      if (!list) return;
+      var lines = Array.prototype.map.call(list.querySelectorAll("li"), function (li) { return li.textContent; });
+      var blob = new Blob(["BrightLoop recovery codes\n\n" + lines.join("\n") + "\n"], { type: "text/plain" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = b.getAttribute("data-filename") || "recovery-codes.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+  });
+
+  // ---------- Cloudflare Turnstile (only when a site key is configured) ----------
+  var siteKey = data.turnstile || null;
+  var forms = siteKey ? document.querySelectorAll("form[data-turnstile-form]") : [];
+  if (forms.length) {
+    window.blCustomerTurnstile = function () {
+      Array.prototype.forEach.call(forms, function (form) {
+        var box = form.querySelector("[data-turnstile-action]");
+        if (!box || !window.turnstile) return;
+        var waiting = false;
+        window.turnstile.render(box, {
+          sitekey: siteKey,
+          action: box.getAttribute("data-turnstile-action"),
+          theme: "dark",
+          callback: function () {
+            if (waiting) { waiting = false; if (form.requestSubmit) form.requestSubmit(); else form.submit(); }
+          }
+        });
+        // If the visitor submits before the check finished, hold the submit until the token arrives.
+        form.addEventListener("submit", function (e) {
+          var tokenInput = form.querySelector('input[name="cf-turnstile-response"]');
+          if (tokenInput && !tokenInput.value) { e.preventDefault(); waiting = true; }
+        });
+      });
+    };
+    var s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=blCustomerTurnstile";
+    s.async = true;
+    document.head.appendChild(s);
+  }
+})();
