@@ -22,7 +22,7 @@ Bu şərtlər aylıq abunəliklərə (məsələn, hostinq, texniki xidmət, chat
 
 1. Aylıq qiymət hər ay eyni gündə (“ödəniş tarixi”) əvvəlcədən tutulur. Həmin gün ayda yoxdursa, ödəniş ayın son günü tutulur.
 2. Ödənişlər ödəniş provayderimiz Payriff vasitəsilə yadda saxladığınız kartdan avtomatik tutulur. BrightLoop kartınızın tam nömrəsini və təhlükəsizlik kodunu saxlamır; kart məlumatlarınızı yalnız provayder saxlayır.
-3. Hər uğurlu ödənişdən sonra sizə e-poçtla qəbz, hər ödəniş tarixindən [7] gün əvvəl isə xatırlatma göndəririk [tələb olunarsa, və ya illik/böyük məbləğlər üçün].
+3. Hər uğurlu ödənişdən sonra sizə e-poçtla qəbz, hər ödəniş tarixindən 7 gün əvvəl isə xatırlatma göndəririk.
 4. Növbəti ödəniş tarixi həmişə hesabınızda göstərilir.
 
 ## 3. Qiymət dəyişiklikləri

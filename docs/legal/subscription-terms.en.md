@@ -29,8 +29,7 @@ in addition to our [Terms of Service](/[lang]/terms) and [Refund Policy](/[lang]
    exist in a month, the charge is made on the last day of that month.
 2. Charges are made automatically to the card you saved, through our payment provider Payriff. BrightLoop does not
    store your full card number or security code; only the provider holds your card details.
-3. We email you a receipt after every successful charge, and a reminder [7] days before each billing date
-   [if required, or for annual/large amounts].
+3. We email you a receipt after every successful charge, and a reminder 7 days before each billing date.
 4. The next billing date is always shown in your account.
 
 ## 3. Price changes

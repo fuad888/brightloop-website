@@ -2,6 +2,7 @@
 
 **Qovluq:** `src/customer/` · **Flag:** `CUSTOMER_LIVE` · **Ödənişdən asılılıq:** yoxdur (yalnız `src/payments/api.ts`, `null` provayderlə)
 **Qərarlar mənbəyi:** `docs/customer-module-plan.md` (§1–§14, §17) · UX riskləri: `docs/customer-module-ux-risks.md`
+**Prototip məcburi spesifikasiyadır:** `docs/prototype/` (EN/DE/AZ ekranlar + `emails.md`) sahib tərəfindən təsdiqləndikdən sonra hər mərhələnin qəbul meyarına daxildir — kodlanan ekran, mətn və e-poçt prototipə uyğun olmalıdır; fərq yalnız sahibin razılığı ilə. Prototip qovluğu PR ilə `main`-ə birləşdirilir.
 **Qayda:** heç bir mərhələ buraxılmır. Hər mərhələ: icra → `/verify` → `security-reviewer` + `code-reviewer` → hesabat → sahibin icazəsi → növbəti mərhələ.
 
 ---
@@ -124,8 +125,9 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 
 **İşlər:**
 - layout: saytın header/footer-i, Pixel/GA/chat widget yüklənmir, `account.js`;
-- naviqasiya:
+- naviqasiya (sahibin qərarı):
   - header-də istifadəçi və səbət ikonları (`bl_cart_n` cookie);
+  - login vəziyyəti şəxsi məlumatsız `bl_li=1` cookie-si ilə JS tərəfindən göstərilir (HTML cache-də hamı üçün eyni qalır): login olmayan — ikon + “Daxil ol” (desktop), mobil menyuda “Daxil ol / Qeydiyyat”; login olan — ikonda yaşıl nöqtə, ipucu “Hesabım”, mobil menyuda “Hesabım” və “Çıxış”; cookie logout-da silinir, yalnız göstəriş üçündür (giriş hüququ vermir);
   - mobil menyuda “Hesabım”, footer link;
   - `src/views/layout.tsx`-də `customerLive` prop-u;
 - dashboard blokları: aktiv sifarişlər, “Sizin cavabınız lazımdır”, oxunmamış mesajlar, son ödənişlər, bildirişlər; boş vəziyyətlər; e-poçt təsdiqi banner-i;
@@ -165,12 +167,20 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 **Migration `0013_customer_finance.sql`:** `receipt_counters`, `member_payouts` (`fx_rates` Buraxılış 2-də istifadə olunur, cədvəl əvvəlcədən yaradıla bilər).
 
 **İşlər:**
+- paketlərin xidmətlərə bağlanması (sahibin qərarı, variant b):
+  - additive migration: `service_prices` (`service_id`, `price_id`, `sort`) — mövcud `services`/`prices` cədvəllərinə toxunulmur;
+  - admin-də paketin formunda “Aid olduğu xidmət(lər)” sahəsi;
+  - Services səhifəsində (`/{lang}/services` və xidmət detalı) həmin xidmətin paketləri “Səbətə əlavə et” düyməsi ilə; bağlı paket yoxdursa “Paketlərə bax” (Pricing) linki;
+- “Səbətə əlavə et” davranışı (sahibin qərarı):
+  - **yalnız səbətə əlavə edir, ödənişə və ya səbətə yönləndirmir**; səhifədə qısa təsdiq (“Səbətə əlavə olundu · Səbətə bax”) və header-də səbət sayı yenilənir;
+  - JS ilə `fetch` POST (same-origin) → JSON; JS olmadan form POST → eyni səhifəyə 303 qayıdış;
+  - müştəri səbətə özü keçir və sifarişi oradan verir;
 - Pricing:
   - `PriceCard`-da “Səbətə əlavə et” (əsas) və “Sual ver” (ikinci dərəcəli);
   - Custom paketdə yalnız əlaqə düyməsi;
   - kartda “50% sifarişdə, 50% təhvildə” qeydi;
 - səbət:
-  - anonim (`__Host-bl_cart` + DB), login-də birləşdirilir;
+  - anonim (`__Host-bl_cart` + DB); **login və ya qeydiyyatdan sonra səbət sıfırlanmır** — anonim səbət hesabın səbəti ilə birləşdirilir (eyni paket təkrarlanmır); e-poçt təsdiqi gözlənilərkən də saxlanılır;
   - satıcıya görə qruplaşdırılır; təsdiq gözlənilərkən səbət saxlanılır;
 - checkout:
   - qiymətlər serverdə yenidən oxunur (`loadContent`);

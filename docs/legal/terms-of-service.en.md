@@ -20,8 +20,7 @@ Email: office@brightloop.live · Phone / WhatsApp: +994 50 442 22 24
 
 **Team members' services.** Some services on the site are offered by individual members of the BrightLoop team
 under their own name (shown on the service and in your cart as "by Payriff"). For those services
-[the team member is the seller and BrightLoop acts as the platform and payment collector on their behalf /
-BrightLoop is the seller and the team member performs the work — **to be decided with legal counsel**].
+BrightLoop is the seller and the team member performs the work.
 The seller of each order is shown on the order page and the receipt.
 
 ## 2. Definitions
@@ -49,7 +48,7 @@ The seller of each order is shown on the order page and the receipt.
 1. Service descriptions and prices are shown on the Pricing page. Prices are in US dollars (USD).
    [If card payments are charged in AZN: the amount charged in Azerbaijani manat at the official Central Bank of
    Azerbaijan rate of the day is shown before you pay; your bank may charge its own conversion fee.]
-   [Taxes: state whether prices include VAT or other taxes — **to be decided with an accountant**.]
+   Prices include VAT where applicable. You pay exactly the price shown; we do not add payment fees.
 2. **Fixed-price packages** can be ordered directly from the cart. **Custom work** is priced individually: we
    send you a written quote in your account, and the order is formed when you accept it.
 3. The scope of each package is the one shown at the time of your order. We keep a copy of it with your order;
@@ -69,7 +68,7 @@ The seller of each order is shown on the order page and the receipt.
 1. **Deposit:** 50% of the order price is paid at checkout (or when you accept a quote).
 2. **Final payment:** when the work is ready, the seller marks it "ready for final payment". The remaining 50% then
    appears in the Payments section of your account and we send you an email. Please pay it within
-   [14] days.
+   14 days.
 3. **Delivery and ownership:** after the final payment, we hand over the finished work (for example source code,
    files, access to accounts and domains). Ownership of the deliverables and the rights described in section 9
    pass to you after full payment.
@@ -77,8 +76,8 @@ The seller of each order is shown on the order page and the receipt.
    entered on the provider's secure page; BrightLoop never receives or stores your full card number or security
    code. If you choose to save a card, the provider stores it and we keep only a reference (card brand, last four
    digits, expiry date).
-5. **Late final payment:** if the final payment is not made within [30] days of the request, we may pause
-   delivery and support for the order until it is paid. [Statutory late-payment interest, if any.]
+5. **Late final payment:** if the final payment is not made within 14 days of the request, we may pause
+   delivery and support for the order until it is paid.
 6. A payment is treated as completed only when our payment provider confirms it.
 
 ## 7. Carrying out the work
@@ -87,8 +86,8 @@ The seller of each order is shown on the order page and the receipt.
    requests. Forms we send you through the chat are part of the order.
 2. You agree to provide the information, content and access we need, on time. Delays in providing them extend
    the timeline accordingly.
-3. **Revisions:** each package includes [two] rounds of revisions per stage, unless the package says otherwise.
-   Additional revisions or changes in scope are quoted separately.
+3. **Revisions:** each stage includes two free rounds of revisions, unless the package says otherwise.
+   Additional revisions and changes in scope are paid and quoted separately.
 4. **Timelines** shown on the site are estimates. We will tell you promptly if a timeline changes.
 5. You can see the current status and history of your order at any time in your account.
 
@@ -100,8 +99,7 @@ The seller of each order is shown on the order page and the receipt.
 
 ## 9. Intellectual property
 
-1. After full payment you receive [ownership of / an exclusive, perpetual, worldwide licence to] the deliverables
-   created specifically for you.
+1. After full payment you receive full ownership of the deliverables created specifically for you.
 2. Third-party components (open-source libraries, fonts, stock images, plug-ins, hosting, AI or other services)
    remain subject to their own licences and fees.
 3. We may keep our general know-how, tools and code that are not specific to you, and — unless you object in

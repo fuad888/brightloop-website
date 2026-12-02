@@ -194,7 +194,9 @@ public/assets/account.js  public/assets/pay.js   (inline script yoxdur — CSP q
 ### 5.3. Pricing və səbət
 - **Sabit qiymətli paketdə iki düymə:** “Səbətə əlavə et” əsasdır (`btn-primary`), “Sual ver” (əlaqə formu) ikinci dərəcəlidir (`btn-glass`). Custom paketdə yalnız əlaqə və ya qiymət təklifi istəmək düyməsi var.
 - **Kartda qeyd:** “Sifarişdə 50%, iş tamamlananda 50%”.
-- **Login olmadan səbət:** `__Host-bl_cart` cookie + DB. Login və ya qeydiyyatdan sonra səbət hesaba birləşdirilir.
+- **Login olmadan səbət:** `__Host-bl_cart` cookie + DB. Login və ya qeydiyyatdan sonra səbət **sıfırlanmır**, hesaba birləşdirilir.
+- **“Səbətə əlavə et” yalnız əlavə edir** — ödənişə və ya səbətə yönləndirmir; qısa təsdiq mesajı və səbət sayı. Müştəri səbətə özü keçib sifariş verir.
+- **Services səhifəsində də** xidmətin paketləri “Səbətə əlavə et” ilə göstərilir (paketlər `service_prices` cədvəli ilə xidmətlərə bağlanır).
 - **Səbət səhifəsi:** paketlər satıcıya görə qruplaşdırılır (məs. “BrightLoop”, “Namina — Interior Design”) və izah olunur: “Hər satıcı üçün ayrıca sifariş yaranacaq”.
 
 ### 5.4. Dashboard
