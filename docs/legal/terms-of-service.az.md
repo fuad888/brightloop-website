@@ -1,0 +1,111 @@
+<!--
+QARALAMA — hüquqi baxış üçün, hələ dərc olunmayıb. 2026-12-02. İngilis versiyası (terms-of-service.en.md) əsasdır.
+-->
+
+# İstifadə şərtləri
+
+_Son yenilənmə: [dərc tarixi] · Versiya 1.0_
+
+## 1. Biz kimik
+
+Bu Şərtlər brightloop.live saytındakı müştəri hesabının istifadəsini və hesab vasitəsilə verilən hər sifarişi tənzimləyir.
+
+**Satıcı (BrightLoop):** Fuad Tanırverdiyev, fərdi sahibkar, BrightLoop adı ilə fəaliyyət göstərir
+Ünvan: Azərbaycan, Bakı, Binəqədi rayonu, Varovski qəsəbəsi, Sad Park 60
+VÖEN: 1605499562
+E-poçt: office@brightloop.live · Telefon / WhatsApp: +994 50 442 22 24
+
+**Komanda üzvlərinin xidmətləri.** Saytdakı bəzi xidmətləri BrightLoop komandasının üzvləri öz adları ilə təklif edir (xidmətdə və səbətdə “Payriff tərəfindən” kimi göstərilir). Bu xidmətlər üçün [satıcı komanda üzvüdür, BrightLoop isə platforma və onun adından ödəniş qəbul edən tərəfdir / satıcı BrightLoop-dur, işi komanda üzvü icra edir — **hüquqşünasla qərar veriləcək**]. Hər sifarişin satıcısı sifariş səhifəsində və qəbzdə göstərilir.
+
+## 2. Anlayışlar
+
+- **Müştəri / siz:** hesab sahibi olan fiziki şəxs və ya şirkət.
+- **İstehlakçı:** ticarət, biznes və ya peşə fəaliyyətindən kənar məqsədlə hərəkət edən müştəri.
+- **Sifariş:** bir satıcıdan bir və ya bir neçə xidmətin alınması.
+- **Depozit:** sifariş zamanı ödənilən sifariş qiymətinin 50%-i.
+- **Yekun ödəniş:** iş təhvilə hazır olduqda ödənilən qalan 50%.
+
+## 3. Hesabınız
+
+1. Ən azı 18 yaşınız olmalı və doğru, tam məlumat verməlisiniz. Şirkət hesabını şirkət adından hərəkət etməyə səlahiyyətli şəxs açmalıdır.
+2. Bir hesab bir müştəriyə məxsusdur. Şifrənizi gizli saxlayın; hesabınızdakı fəaliyyətə görə siz məsuliyyət daşıyırsınız. Sui-istifadədən şübhələnsəniz, dərhal office@brightloop.live ünvanına yazın.
+3. Müvəqqəti və ya birdəfəlik e-poçt ünvanları ilə qeydiyyatı rədd edə bilərik. Sifariş vermək, fayl yükləmək və mesaj göndərmək üçün e-poçtun təsdiqi tələb olunur.
+4. Hesab ayarlarında iki mərhələli təsdiqi (2FA) aktiv edə bilərsiniz. Bunu tövsiyə edirik.
+5. Qanunsuz, dələduzluq məqsədilə və ya bu Şərtlərin ciddi pozulması ilə istifadə olunan hesabı dayandıra bilərik. Qanun qadağan etmirsə, səbəbini sizə bildiririk.
+
+## 4. Xidmətlər və qiymətlər
+
+1. Xidmətlərin təsviri və qiymətləri Pricing səhifəsində göstərilir. Qiymətlər ABŞ dolları (USD) ilədir. [Kart ödənişi AZN ilə tutulursa: Azərbaycan Mərkəzi Bankının həmin günkü rəsmi məzənnəsi ilə manatla tutulacaq məbləğ ödənişdən əvvəl göstərilir; bankınız öz konvertasiya haqqını tuta bilər.] [Vergilər: qiymətlərə ƏDV və ya digər vergilərin daxil olub-olmaması — **mühasiblə qərar veriləcək**.]
+2. **Sabit qiymətli paketlər** birbaşa səbətdən sifariş edilə bilər. **Fərdi işlərin** qiyməti ayrıca müəyyən olunur: hesabınıza yazılı qiymət təklifi göndəririk, onu qəbul etdikdə sifariş yaranır.
+3. Hər paketin həcmi sifariş anında göstərilən kimidir. Onun surəti sifarişinizlə birlikdə saxlanılır; Pricing səhifəsindəki sonrakı dəyişikliklər sifarişinizə təsir etmir.
+
+## 5. Müqavilə necə bağlanır
+
+1. Səbəti rəsmiləşdirərək (və ya qiymət təklifini qəbul edərək) və bu Şərtlərlə və Geri qaytarma siyasəti ilə razılıq qutusunu işarələyərək sifariş verirsiniz.
+2. Səbətdə müxtəlif satıcıların xidmətləri varsa, hər satıcı üçün ayrıca sifariş yaranır.
+3. Müqavilə depozitiniz uğurla ödənildikdə və sifarişi e-poçtla təsdiqlədikdə bağlanmış sayılır. O vaxta qədər sifarişi rədd edə bilərik (məsələn, xidmət artıq mövcud deyilsə), bu halda tutulan məbləğ tam qaytarılır.
+
+## 6. Ödəniş — 50% depozit, 50% iş tamamlananda
+
+1. **Depozit:** sifariş qiymətinin 50%-i checkout zamanı (və ya qiymət təklifi qəbul edildikdə) ödənilir.
+2. **Yekun ödəniş:** iş hazır olduqda satıcı onu “yekun ödənişə hazırdır” kimi qeyd edir. Qalan 50% hesabınızın Ödənişlər bölməsində görünür və sizə e-poçt göndəririk. Zəhmət olmasa, onu [14] gün ərzində ödəyin.
+3. **Təhvil və mülkiyyət:** yekun ödənişdən sonra hazır işi təhvil veririk (məsələn, mənbə kodu, fayllar, hesablara və domenlərə giriş). Nəticələr üzərində mülkiyyət və 9-cu bənddə göstərilən hüquqlar tam ödənişdən sonra sizə keçir.
+4. **Ödənişin emalı:** kart ödənişlərini ödəniş provayderimiz Payriff emal edir. Kart məlumatlarınızı provayderin təhlükəsiz səhifəsində daxil edirsiniz; BrightLoop kartın tam nömrəsini və təhlükəsizlik kodunu heç vaxt almır və saxlamır. Kartı yadda saxlamağı seçsəniz, onu provayder saxlayır, biz isə yalnız istinad saxlayırıq (kart brendi, son dörd rəqəm, bitmə tarixi).
+5. **Gecikmiş yekun ödəniş:** yekun ödəniş tələbdən sonra [30] gün ərzində edilmədikdə, sifariş üzrə təhvili və dəstəyi ödənişə qədər dayandıra bilərik. [Qanunla nəzərdə tutulan gecikmə faizi, əgər varsa.]
+6. Ödəniş yalnız ödəniş provayderimiz təsdiqlədikdə tamamlanmış sayılır.
+
+## 7. İşin icrası
+
+1. Hər sifarişin hesabınızda öz çatı var. Suallar, fayllar, tələb etdiyimiz məlumatlar və revizya tələbləri üçün ondan istifadə edin. Çat vasitəsilə göndərdiyimiz formalar sifarişin bir hissəsidir.
+2. Lazım olan məlumatı, məzmunu və girişləri vaxtında təqdim etməyi öhdənizə götürürsünüz. Onların gecikməsi müddəti müvafiq olaraq uzadır.
+3. **Revizyalar:** paketdə başqa cür göstərilməyibsə, hər mərhələ üçün [iki] revizya daxildir. Əlavə revizyalar və həcm dəyişiklikləri ayrıca qiymətləndirilir.
+4. Saytda göstərilən **müddətlər** təxminidir. Müddət dəyişərsə, sizə dərhal bildiririk.
+5. Sifarişinizin cari statusunu və tarixçəsini istənilən vaxt hesabınızda görə bilərsiniz.
+
+## 8. Sizin məzmununuz
+
+1. Bizə verdiyiniz mətnlərə, şəkillərə, loqolara, məlumatlara və digər materiallara görə siz məsuliyyət daşıyır və onlardan istifadə hüququnuzun olduğunu təsdiq edirsiniz. Onlardan yalnız sifarişinizi icra etmək üçün istifadə etməyimizə icazə verirsiniz.
+2. Qanunsuz, hüquq pozan və ya zərərli məzmun (o cümlədən zərərli proqram) yükləməyin. Belə məzmunu silə bilərik.
+
+## 9. Əqli mülkiyyət
+
+1. Tam ödənişdən sonra məhz sizin üçün yaradılmış nəticələr üzərində [mülkiyyət hüququ / müstəsna, müddətsiz, dünya üzrə lisenziya] əldə edirsiniz.
+2. Üçüncü tərəf komponentləri (açıq mənbəli kitabxanalar, şriftlər, stok şəkillər, plaginlər, hostinq, AI və digər xidmətlər) öz lisenziya və ödənişlərinə tabe qalır.
+3. Sizə aid olmayan ümumi bilik, alət və kodlarımızı saxlaya bilərik. Yazılı etirazınız olmasa, hazır işi portfoliomuzda göstərə bilərik.
+
+## 10. İstehlakçılar üçün imtina hüququ
+
+İstehlakçısınızsa, məsafədən bağlanmış müqavilədən 14 gün ərzində imtina etmək üçün qanuni hüququnuz ola bilər. Bunun necə işlədiyi və işə dərhal başlamağı xahiş etdikdə necə bitdiyi [Geri qaytarma siyasətində](/[lang]/refund-policy) izah olunub. Bu Şərtlərdəki heç nə məcburi istehlakçı hüquqlarınızı məhdudlaşdırmır.
+
+## 11. Sifarişin sizin tərəfinizdən ləğvi
+
+Sifarişi istənilən vaxt sifariş çatında yazmaqla və ya office@brightloop.live ünvanına müraciət etməklə ləğv edə bilərsiniz. Nəyin qaytarılacağı işin nə qədər irəlilədiyindən asılıdır — bax: [Geri qaytarma siyasəti](/[lang]/refund-policy).
+
+## 12. Aylıq abunəliklər
+
+Aylıq abunəliklər (məsələn, hostinq, texniki xidmət və ya chatbot dəstəyi) fərdi təklif olunur və əlavə olaraq [Abunəlik şərtləri](/[lang]/subscription-terms) ilə tənzimlənir.
+
+## 13. Məsuliyyət
+
+1. Qəsdən və ya kobud ehtiyatsızlıqla vurulmuş zərərə, həyata, bədənə və sağlamlığa vurulan zərərə və məcburi qanunun tələb etdiyi hallarda məhdudiyyətsiz məsuliyyət daşıyırıq.
+2. Digər hallarda, yüngül ehtiyatsızlıq zamanı yalnız əsas müqavilə öhdəliklərinin pozulmasına görə, öncədən görülə bilən tipik zərər həddində və müvafiq sifariş üçün ödənilmiş məbləğ qədər məsuliyyət daşıyırıq.
+3. Nəzarət etmədiyimiz üçüncü tərəf xidmətlərinə (məsələn, hostinq provayderləri, domen qeydiyyatçıları, mesajlaşma platformaları və ya AI xidmətləri) və təqdim etdiyiniz məzmunun yaratdığı itkilərə görə məsuliyyət daşımırıq.
+4. Qüsurlara dair qanuni hüquqlarınız toxunulmaz qalır.
+
+## 14. Məxfilik
+
+Şəxsi məlumatlarınızı [Gizlilik siyasətində](/[lang]/privacy) təsvir olunduğu kimi emal edirik.
+
+## 15. Şərtlərin dəyişdirilməsi
+
+Bu Şərtləri gələcək sifarişlər üçün yeniləyə bilərik. Mövcud sifarişlərinizə qəbul etdiyiniz versiya tətbiq olunur. Hesabınıza və ya abunəliklərinizə təsir edən dəyişikliklər qüvvəyə minməzdən ən azı [30] gün əvvəl sizə e-poçtla bildiririk.
+
+## 16. Tətbiq olunan hüquq və mübahisələr
+
+1. Bu Şərtlər Azərbaycan Respublikasının qanunvericiliyi ilə tənzimlənir. İstehlakçısınızsa, yaşadığınız ölkənin məcburi qanunlarının müdafiəsi sizdə qalır.
+2. Zəhmət olmasa, əvvəlcə bizimlə əlaqə saxlayın — əksər məsələlər sifariş çatında və ya Support vasitəsilə tez həll olunur.
+3. Mübahisələrə Bakı məhkəmələri baxır; məcburi istehlakçı qanunu sizə öz ölkənizdə iddia qaldırmaq hüququ verdiyi hallar istisnadır.
+
+## 17. Əlaqə
+
+office@brightloop.live · +994 50 442 22 24 · [Hüquqi məlumat](/[lang]/impressum)
