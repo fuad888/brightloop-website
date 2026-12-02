@@ -63,23 +63,14 @@
 </nav>
 <div class="acct-content">
 <a class="back-link-top" href="payments.de.html">← Alle Zahlungen</a>
-<div class="order-head"><div><h1 class="acct-title">Schlusszahlung — KI-Chatbot</h1><p class="order-meta">PR-5N2K8D · angefordert 1. Dez. 2026</p></div><span class="status-badge status-badge--reported">Zahlung gemeldet — Bestätigung steht aus</span></div>
-<div class="cp-grid">
-  <section class="glass-card cp-card"><h2>Details</h2>
-    <dl class="kv"><dt>Betrag</dt><dd class="big">$400.00 USD</dd><dt>Grund</dt><dd>Ihre Arbeit ist fertig. Das sind die restlichen 50 % der Bestellung.</dd><dt>Fällig bis</dt><dd>15. Dez. 2026 <span class="muted">(14 Tage nach der Anforderung)</span></dd><dt>Sie zahlen</dt><dd>Genau den angezeigten Betrag. Keine Zusatzgebühren.</dd><dt>Bestellung</dt><dd><a class="link" href="order.de.html">ORD-2MZ8RP</a></dd><dt>Status</dt><dd>Zahlung gemeldet — Bestätigung steht aus</dd></dl></section>
-  <div class="cp-stack"><section class="glass-card glass-card--accent cp-card"><h2>Was Sie jetzt tun</h2>
-    <p>Nichts. Wir prüfen Ihre Zahlung.</p>
-    <p class="muted mt-10">Die Endlieferung erfolgt nach bestätigter Zahlung. <strong>Nach dieser Zahlung gehört Ihnen die Arbeit vollständig.</strong></p>
-    <a class="btn btn-glass btn-sm mt-14" href="order.de.html">Bestell-Chat öffnen</a></section>
-  <section class="glass-card glass-card--accent cp-card" role="status"><h2>Zahlung gemeldet — Bestätigung steht aus</h2>
-    <p>Vielen Dank. Wir wurden am 2. Dez. 2026, 17:10 Uhr benachrichtigt. <strong>Wir bestätigen innerhalb von 2 Werktagen.</strong> Den Beleg erhalten Sie per E-Mail.</p>
-    <p class="muted mt-10">Solange Ihre Zahlung gemeldet ist, wird Ihre Bestellung nicht automatisch storniert.</p>
-    <dl class="kv"><dt>Referenz</dt><dd>REF-0000</dd><dt>Datei</dt><dd>transfer-receipt.pdf</dd></dl>
-    <p class="muted mt-10">Sie erscheint bereits in Ihrem Zahlungsverlauf als „Gemeldet — Bestätigung steht aus“. Sobald wir sie bestätigen, wechselt sie zu „Bezahlt“ und Sie erhalten den Beleg. <a class="link" href="payments.de.html">Zahlungsverlauf</a></p>
-    <p class="muted mt-10">Fehler gemacht? Schreiben Sie im Bestell-Chat.</p></section></div>
-</div>
+<h1 class="acct-title">KI-Chatbot — Schlusszahlung</h1>
+<section class="glass-card cp-card pay-card"><div class="pay-amount"><span class="money money--big">$400.00</span></div>
+  <p class="pay-meta">Gemeldet 2. Dez. 2026, 17:10 Uhr · ORD-2MZ8RP</p>
+  <span class="status-badge status-badge--reported">Wartet auf Bestätigung</span>
+    <p class="mt-14">Vielen Dank. Wir bestätigen innerhalb von 2 Werktagen und senden Ihnen einen Beleg per E-Mail.</p>
+    <p class="muted mt-10">Solange die Zahlung gemeldet ist, wird Ihre Bestellung nicht storniert.</p></section>
 </div></div></main>
-<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Payment screens (Release 1): no Pay button. The customer always pays exactly the listed price (no provider fee shown). Final payment is due within 14 days of the request (“Due by {date}”); after it the work is fully the customer’s. Reported payments show in Payment history right away as “Reported — awaiting confirmation”, then “Paid” with the receipt. The customer can press “I have paid” (optional reference + optional receipt file). This only creates a notification for the superadmin and shows “Payment reported — awaiting confirmation”; it never marks anything as paid.</li></ul></aside></div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Payment screens (Release 1): no Pay button. The customer always pays exactly the listed price (no provider fee shown). Final payment is due within 14 days of the request (“Due by {date}”); after it the work is fully the customer’s. Reported payments show in Payment history right away as “Awaiting confirmation” in the history, then “Paid” with the receipt. Screens are deliberately minimal: one amount, one action, at most 2 short lines. The customer can press “I have paid” (optional reference + optional receipt file). This only creates a notification for the superadmin and shows “Awaiting confirmation”; it never marks anything as paid.</li></ul></aside></div>
 <footer class="site-footer">
   <div class="container footer-inner">
     <a href="#" class="brand brand--small" aria-label="BrightLoop">

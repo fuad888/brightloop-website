@@ -23,7 +23,7 @@
       <span class="admin-badge">admin</span>
     </a>
     <div class="nav-actions">
-      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 4 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">4</span></a>
+      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 6 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">6</span></a>
       <span class="admin-user">Owner · superadmin</span>
       <a href="index.html" class="btn btn-glass btn-sm">View site</a>
       <a href="#" class="btn btn-glass btn-sm">Log out</a>
@@ -45,16 +45,20 @@
   <main class="admin-main">
     <h1 class="admin-title">Order ORD-3WD9LN: handover</h1>
     <div class="stat-grid"><div class="glass-card stat-card"><span class="admin-hint m-0">Status</span><span class="status-badge status-badge--done">Completed</span><span class="lead-meta">Landing page · BrightLoop</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Total</span><span class="stat-num">$450</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Paid</span><span class="stat-num">$450</span><span class="lead-meta">in full</span></div></div><h2 class="admin-subtitle">Handover of the delivered work</h2>
-<section class="glass-card admin-form"><p class="admin-hint m-0">The customer owns the work. They create their own admin username and password via the handover link; after they confirm, BrightLoop’s managing user on the product is deleted.</p>
+<section class="glass-card admin-form"><p class="admin-hint m-0">The customer owns the work. You create the handover link yourself (for example the site admin login or the chatbot panel) and add it here; the system only tracks the steps.</p>
+<label class="field">Handover link<input type="text" value="https://example.com/admin/handover/…" placeholder="https://…"></label>
 <table class="admin-table"><thead><tr><th>#</th><th>Step</th><th>Status</th><th>Date</th></tr></thead><tbody>
 <tr><td>1</td><td>Handover link sent to the customer<br><small class="lead-meta">The customer gets the email “Your project is ready — create your admin account”.</small></td><td><span class="status-badge status-badge--done">Done</span></td><td>1 Dec 2026, 16:40</td></tr>
-<tr><td>2</td><td>Customer confirmed access<br><small class="lead-meta">The customer pressed “Confirm I have access”.</small></td><td><span class="status-badge status-badge--done">Done</span></td><td>2 Dec 2026, 09:12</td></tr>
-<tr><td>3</td><td>BrightLoop’s managing user deleted<br><small class="lead-meta">Only possible after step 2. Recorded with your name.</small></td><td><span class="status-badge status-badge--planned">Pending</span></td><td>—</td></tr></tbody></table>
-<div class="form-actions"><button class="btn btn-primary btn-sm" type="button">Resend handover link</button><button class="btn btn-glass btn-sm" type="button">Mark our user as deleted</button></div></section>
+<tr><td>2</td><td>Customer confirmed access<br><small class="lead-meta">The customer pressed “Confirm I have access”.</small></td><td><span class="status-badge status-badge--planned">Pending</span></td><td>—</td></tr>
+<tr><td>3</td><td>BrightLoop’s managing user deleted<br><small class="lead-meta">Only the superadmin deletes our user, and only after step 2. Recorded with their name.</small></td><td><span class="status-badge status-badge--planned">Pending</span></td><td>—</td></tr>
+<tr><td>⏱</td><td>Reminder email to the customer<br><small class="lead-meta">Sent automatically if access is not confirmed 7 days after the link.</small></td><td><span class="status-badge status-badge--open">Scheduled</span></td><td>8 Dec 2026</td></tr>
+<tr><td>⏱</td><td>Notification to the superadmin<br><small class="lead-meta">Raised automatically if access is still not confirmed 30 days after the link.</small></td><td><span class="status-badge status-badge--open">Scheduled</span></td><td>31 Dec 2026</td></tr></tbody></table>
+<div class="form-actions"><button class="btn btn-primary btn-sm" type="button">Resend link to customer</button><button class="btn btn-glass btn-sm" type="button" disabled>Mark our user as deleted</button></div>
+</section>
 <p class="admin-hint">The customer owns the delivered work after full payment.</p>
   </main>
 </div>
-<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Completed and fully paid order: handover checklist (link sent → customer confirmed access → BrightLoop’s managing user deleted), each step with its date. Deleting our user is only possible after the customer confirms.</li></ul></aside></div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Completed and fully paid order: handover checklist (link sent → customer confirmed access → BrightLoop’s managing user deleted), each step with its date. The seller creates the link manually; the system only tracks the steps. Automatic reminders: email to the customer after 7 days without confirmation, notification to the superadmin after 30 days. Only the superadmin deletes our user, only after the customer confirms.</li></ul></aside></div>
 <script src="prototype.js"></script>
 </body>
 </html>

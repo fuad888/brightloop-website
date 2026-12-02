@@ -63,27 +63,17 @@
 </nav>
 <div class="acct-content">
 <a class="back-link-top" href="payments.de.html">← Alle Zahlungen</a>
-<div class="order-head"><div><h1 class="acct-title">Anzahlung — Starter-Website</h1><p class="order-meta">PR-8T1V4M · angefordert 2. Dez. 2026</p></div><span class="status-badge status-badge--deposit">Anzahlung fällig</span></div>
-<div class="cp-grid">
-  <section class="glass-card cp-card"><h2>Details</h2>
-    <dl class="kv"><dt>Mindestbetrag (50 %)</dt><dd class="big">$225.00 USD</dd><dt>Gesamtsumme der Bestellung</dt><dd>$450.00 USD</dd><dt>Grund</dt><dd>50 % Anzahlung zum Start der Arbeit.</dd><dt>Fällig bis</dt><dd>16. Dez. 2026</dd><dt>Sie zahlen</dt><dd>Genau den angezeigten Betrag. Keine Zusatzgebühren.</dd><dt>Bestellung</dt><dd><a class="link" href="order.de.html">ORD-6HT5CB</a></dd><dt>Status</dt><dd>Wartet auf Zahlung</dd></dl></section>
-  <div class="cp-stack"><section class="glass-card glass-card--accent cp-card"><h2>Was Sie jetzt tun</h2>
-    <p><strong>Wir senden Ihnen die Zahlungsdetails.</strong> Achten Sie auf Ihre E-Mails (auch im Spam). Wenn Sie schon bezahlt haben, sagen Sie es uns unten.</p>
-    <p class="muted mt-10">Die Arbeit beginnt, sobald wir die Anzahlung bestätigt haben.</p>
-    <a class="btn btn-glass btn-sm mt-14" href="order.de.html">Bestell-Chat öffnen</a></section>
-  <section class="glass-card cp-card"><fieldset class="amount-pick"><legend><h2>Wie viel zahlen Sie?</h2></legend><p class="card-hint">Die Arbeit beginnt, sobald mindestens 50 % bezahlt sind. Sie können mehr zahlen; der Rest ist fällig, wenn die Arbeit fertig ist.</p>
-<label class="check opt"><input type="radio" name="d" checked> <span><strong>50%</strong> — $225.00 <small>Rest 225,00 $ später</small></span></label>
-<label class="check opt"><input type="radio" name="d"> <span><strong>100%</strong> — $450.00 <small>Kein Rest</small></span></label>
-<label class="check opt"><input type="radio" name="d"> <span><strong>Anderer Betrag</strong> <small>Mindestens 225,00 $, höchstens 450,00 $</small></span></label></fieldset></section><form class="glass-card contact-form cp-form" method="post" action="payment-reported.de.html" enctype="multipart/form-data">
-    <h2>Ich habe bezahlt</h2>
-    <p class="card-hint">Schon bezahlt? Sagen Sie uns Bescheid. Wir prüfen die Zahlung und bestätigen sie per E-Mail. Damit wird die Zahlung nicht als erhalten markiert; das kann nur BrightLoop.</p>
-    <label for="pr-amt">Gezahlter Betrag (USD)<input id="pr-amt" type="text" inputmode="decimal" value="225.00"><span class="hint">Mindestens 225,00 $ (50 %), höchstens 450,00 $.</span></label>
+<h1 class="acct-title">Starter-Website — Anzahlung</h1>
+<section class="glass-card cp-card pay-card"><div class="pay-amount"><span class="money money--big">$225.00</span><small class="muted">Minimum (50 %)</small></div>
+  <p class="pay-meta">Fällig bis 16. Dez. 2026 · ORD-6HT5CB</p>
+  <p class="mt-14">Wir senden Ihnen die Zahlungsdetails. Schon bezahlt? Sagen Sie es uns unten.</p>
+    <form class="contact-form plain-form pay-form" method="post" action="payment-reported.de.html" enctype="multipart/form-data"><div class="quick-btns"><button type="button" class="ghost-btn ghost-btn--on">50% · $225.00</button><button type="button" class="ghost-btn">100% · $450.00</button></div>
+    <label class="amt-input">Betrag, den Sie zahlen (USD)<input type="text" inputmode="decimal" value="225.00"><span class="hint">Mindestens 225,00 $ (50 %)</span></label>
     <label for="pr-ref">Zahlungsreferenz (optional)<input id="pr-ref" type="text" placeholder="REF-0000"></label>
-    <label for="pr-file">Beleg oder Screenshot (optional)<input id="pr-file" type="file"><span class="hint">Max. 25 MB. JPG, PNG, WebP, PDF.</span></label>
-    <button type="submit" class="btn btn-primary">Ich habe bezahlt</button></form></div>
-</div>
+    <label for="pr-file">Beleg oder Screenshot (optional)<input id="pr-file" type="file"></label>
+    <button type="submit" class="btn btn-primary btn-block">Ich habe bezahlt</button></form></section>
 </div></div></main>
-<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Payment screens (Release 1): no Pay button. The customer always pays exactly the listed price (no provider fee shown). Final payment is due within 14 days of the request (“Due by {date}”); after it the work is fully the customer’s. Reported payments show in Payment history right away as “Reported — awaiting confirmation”, then “Paid” with the receipt. The customer can press “I have paid” (optional reference + optional receipt file). This only creates a notification for the superadmin and shows “Payment reported — awaiting confirmation”; it never marks anything as paid.</li></ul></aside></div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Payment screens (Release 1): no Pay button. The customer always pays exactly the listed price (no provider fee shown). Final payment is due within 14 days of the request (“Due by {date}”); after it the work is fully the customer’s. Reported payments show in Payment history right away as “Awaiting confirmation” in the history, then “Paid” with the receipt. Screens are deliberately minimal: one amount, one action, at most 2 short lines. The customer can press “I have paid” (optional reference + optional receipt file). This only creates a notification for the superadmin and shows “Awaiting confirmation”; it never marks anything as paid.</li></ul></aside></div>
 <footer class="site-footer">
   <div class="container footer-inner">
     <a href="#" class="brand brand--small" aria-label="BrightLoop">

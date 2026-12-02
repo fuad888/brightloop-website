@@ -491,6 +491,54 @@ textarea.tb-input { width: 100%; }
 .from-chip { font-size: 13px; padding: 4px 12px; border: 1px solid var(--glass-border); border-radius: 999px; color: var(--text-muted); }
 
 
+
+/* ---------- Round 6: 2FA banner, quick amount buttons, refund proposal, simplified payments ---------- */
+.tfa-wrap { overflow: hidden; margin-bottom: 20px; border-radius: 14px; }
+.tfa-banner { position: relative; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 14px 54px 14px 16px; background: rgba(34, 211, 238, .1); border: 1px solid rgba(34, 211, 238, .4); border-radius: 14px; animation: tfa-in .4s ease-out both; }
+@keyframes tfa-in { from { transform: translateY(-110%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tfa-banner { animation: none; } }
+.tfa-banner svg { width: 28px; height: 28px; color: var(--cyan); flex: none; }
+.tfa-banner strong { flex: 1 1 240px; font-weight: 600; }
+.tfa-close { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .07); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+.tfa-close:hover { background: rgba(255, 255, 255, .14); }
+.quick-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.quick-btns .ghost-btn { padding: 10px 18px; font-size: 14.5px; }
+.refund-card { display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(253, 186, 116, .55); background: rgba(253, 186, 116, .1); max-width: 100%; }
+.refund-card .rf-tag { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #FDBA74; font-weight: 700; }
+.refund-card p { font-size: 14.5px; color: var(--text); }
+.msg--refund { align-self: stretch; max-width: 100%; }
+.msg--sys-w { align-self: stretch; max-width: 100%; display: flex; justify-content: center; }
+.fs-18 { font-size: 18px; }
+.pay-card { max-width: 560px; }
+.pay-amount { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.pay-meta { color: var(--text-faint); font-size: 14px; margin-top: 2px; }
+.pay-form { margin-top: 14px; display: grid; gap: 14px; padding: 0; background: none; border: 0; box-shadow: none; }
+.rc-ico { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--glass-border); color: var(--cyan); }
+.rc-ico:hover { border-color: var(--cyan); background: var(--cyan-tint); }
+.rc-ico svg { width: 18px; height: 18px; }
+.pay-hist td { vertical-align: middle; }
+.pay-hist .h-svc small { display: block; }
+.pay-hist .h-amt { text-align: right; }
+@media (max-width: 700px) {
+  .pay-hist { display: block; background: none; border: 0; }
+  .pay-hist thead { display: none; }
+  .pay-hist tbody { display: grid; gap: 10px; }
+  .pay-hist tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "svc amt" "date st" "rc rc"; gap: 6px 12px; padding: 14px 16px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; }
+  .pay-hist td { display: block; padding: 0; border: 0; }
+  .pay-hist .h-svc { grid-area: svc; }
+  .pay-hist .h-amt { grid-area: amt; }
+  .pay-hist .h-date { grid-area: date; color: var(--text-faint); font-size: 13.5px; }
+  .pay-hist .h-st { grid-area: st; justify-self: end; }
+  .pay-hist .h-rc { grid-area: rc; }
+}
+
+
+.pay-form { grid-template-columns: minmax(0, 1fr); }
+.pay-form > *, .pay-card { min-width: 0; }
+.pay-form input, .amt-input input { width: 100%; max-width: 100%; }
+
+@media (max-width: 700px) { .pay-hist .h-rc--none { display: none; } }
+
 /* BEGIN GENERATED inline-style classes (was style="..."; the real site's CSP blocks inline styles) */
 .is1.is1.is1 { margin:0 !important; }
 .is2.is2.is2 { display:flex !important; flex-direction:column !important; gap:18px !important; }

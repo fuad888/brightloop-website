@@ -23,7 +23,7 @@
       <span class="admin-badge">admin</span>
     </a>
     <div class="nav-actions">
-      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 4 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">4</span></a>
+      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 6 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">6</span></a>
       <span class="admin-user">Owner · superadmin</span>
       <a href="index.html" class="btn btn-glass btn-sm">View site</a>
       <a href="#" class="btn btn-glass btn-sm">Log out</a>
@@ -44,9 +44,11 @@
   </nav>
   <main class="admin-main">
     <h1 class="admin-title">Notifications</h1>
-    <div class="toolbar"><span class="status-badge status-badge--in_progress">All</span><span class="status-badge status-badge--planned">Unread · 4</span><button class="btn btn-glass btn-sm" type="button">Mark all as read</button></div>
+    <div class="toolbar"><span class="status-badge status-badge--in_progress">All</span><span class="status-badge status-badge--planned">Unread · 6</span><button class="btn btn-glass btn-sm" type="button">Mark all as read</button></div>
 <table class="admin-table"><thead><tr><th></th><th>Type</th><th>What happened</th><th></th></tr></thead><tbody>
 <tr class="row-unread"><td><span class="dot" aria-label="Unread"></span></td><td><span class="status-badge status-badge--planned">Payment</span><br><span class="status-badge status-badge--reported">Reported</span></td><td><dl class="kv kv--tight"><dt>Who</dt><dd>Aysel Məmmədova · Example LLC</dd><dt>When</dt><dd>2 Dec 2026, 17:10</dd><dt>Order(s)</dt><dd>ORD-2MZ8RP (final payment)</dd><dt>Amount</dt><dd>$400.00 USD</dd><dt>Method</dt><dd>Bank transfer (manual)</dd><dt>Reference</dt><dd>REF-0000</dd></dl></td><td><a href="admin-order.en.html">Open</a></td></tr>
+<tr class="row-unread"><td><span class="dot" aria-label="Unread"></span></td><td><span class="status-badge status-badge--planned">Payment</span><br><span class="status-badge status-badge--open">Reminder</span></td><td><dl class="kv kv--tight"><dt>Who</dt><dd>Aysel Məmmədova · Example LLC</dd><dt>When</dt><dd>4 Dec 2026, 09:00 (2 business days passed)</dd><dt>Order(s)</dt><dd>ORD-2MZ8RP (final payment)</dd><dt>Amount</dt><dd>$400.00 USD</dd><dt>Method</dt><dd>Bank transfer (manual)</dd><dt>Reference</dt><dd>REF-0000</dd></dl></td><td><a href="admin-order.en.html">Open</a></td></tr>
+<tr class="row-unread"><td><span class="dot" aria-label="Unread"></span></td><td><span class="status-badge status-badge--planned">Handover</span></td><td>Landing page ORD-3WD9LN: the customer has not confirmed access 30 days after the handover link.<br><small class="lead-meta">31 Dec 2026, 09:00</small></td><td><a href="admin-order-completed.en.html">Open</a></td></tr>
 <tr class="row-unread"><td><span class="dot" aria-label="Unread"></span></td><td><span class="status-badge status-badge--planned">New order</span></td><td>Example LLC placed ORD-6HT5CB (Starter website, $450) and ORD-7YC1QD (Lighting plan, $200).<br><small class="lead-meta">2 Dec 2026, 09:30</small></td><td><a href="admin-orders.en.html">Open</a></td></tr>
 <tr class="row-unread"><td><span class="dot" aria-label="Unread"></span></td><td><span class="status-badge status-badge--planned">New support ticket</span></td><td>Elvin Quliyev: Lost my 2FA device (SUP-4KD2NW).<br><small class="lead-meta">2 Dec 2026, 08:40</small></td><td><a href="admin-support-ticket.en.html">Open</a></td></tr>
 <tr class="row-unread"><td><span class="dot" aria-label="Unread"></span></td><td><span class="status-badge status-badge--planned">Form submitted</span></td><td>Example LLC submitted “Room details” for ORD-9XJ3TA.<br><small class="lead-meta">2 Dec 2026, 14:50</small></td><td><a href="admin-form-responses.en.html">Open</a></td></tr>
@@ -55,7 +57,7 @@
 </tbody></table>
   </main>
 </div>
-<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Superadmin notifications (bell icon with badge in the admin header): new order, payment reported by the customer, payment confirmed / failed, new support ticket, form submitted. Every payment item lists who, when, which orders, amount, method, reference and status. Email copies exist for: new order, payment reported, new support ticket.</li></ul></aside></div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Superadmin notifications (bell icon with badge in the admin header): new order, payment reported by the customer, payment confirmed / failed, new support ticket, form submitted. Every payment item lists who, when, which orders, amount, method, reference and status. Email copies exist for: new order, payment reported (and its repeat reminder if not confirmed within 2 business days), new support ticket. A reported payment is never auto-cancelled; a handover not confirmed for 30 days raises a notification.</li></ul></aside></div>
 <script src="prototype.js"></script>
 </body>
 </html>

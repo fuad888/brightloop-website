@@ -470,7 +470,7 @@ Salam {name},
 
 ### 11. Order cancelled by customer (with refund outcome)
 
-Work counts as started once the deposit (at least 50%) is paid. Before the deposit the order is simply cancelled (nothing to refund). After the deposit the refund (based on work done) is agreed between the customer and the seller in the order chat; BrightLoop records the agreed amount, and this email is sent after that.
+Work counts as started once the deposit (at least 50%) is paid. Before the deposit the order is simply cancelled (nothing to refund). After the deposit the seller posts a "Refund proposal" (amount and short reason) in the order chat; the customer presses "I agree" (or discusses it); BrightLoop records the agreed proposal, and this email is sent after that.
 
 **EN**
 Subject: Order {order_no} was cancelled
@@ -483,7 +483,7 @@ As you asked, we cancelled your order for **{service}**.
 
 How it is worked out:
 - Before your deposit was paid: the order is simply cancelled, there is nothing to refund.
-- After your deposit was paid (work started): the refund is agreed between you and the seller in the order chat, based on the work already done, and recorded by BrightLoop.
+- After your deposit was paid (work started): the seller proposes the refund in the order chat, based on the work already done; once you press "I agree", BrightLoop confirms and records it.
 - After "ready for final payment": the deposit is not refunded and the final payment is not charged.
 
 **We will contact you soon** about your refund. Questions? Write in the order chat or contact Support.
@@ -503,7 +503,7 @@ wie gewünscht haben wir Ihre Bestellung für **{service}** storniert.
 
 So wird sie berechnet:
 - Bevor Ihre Anzahlung bezahlt war: Die Bestellung wird einfach storniert, es gibt nichts zu erstatten.
-- Nachdem Ihre Anzahlung bezahlt war (Arbeit begonnen): Die Erstattung wird zwischen Ihnen und dem Anbieter im Bestell-Chat anhand der bereits erbrachten Arbeit vereinbart und von BrightLoop erfasst.
+- Nachdem Ihre Anzahlung bezahlt war (Arbeit begonnen): Der Anbieter schlägt die Erstattung im Bestell-Chat anhand der bereits erbrachten Arbeit vor; sobald Sie „Ich stimme zu“ klicken, bestätigt und erfasst BrightLoop sie.
 - Nach „bereit zur Schlusszahlung“: Die Anzahlung wird nicht erstattet und die Schlusszahlung nicht berechnet.
 
 **Wir melden uns in Kürze bei Ihnen** zu Ihrer Erstattung. Fragen? Schreiben Sie im Bestell-Chat oder wenden Sie sich an den Support.
@@ -523,7 +523,7 @@ Xahişinizə uyğun olaraq **{service}** üzrə sifarişinizi ləğv etdik.
 
 Necə hesablanır:
 - Depozit ödənilməmişdən əvvəl: sifariş sadəcə ləğv olunur, geri qaytarılacaq heç nə yoxdur.
-- Depozit ödənildikdən sonra (iş başlayıb): geri ödəmə artıq görülmüş işə görə sizinlə satıcı arasında sifariş çatında razılaşdırılır və BrightLoop tərəfindən qeyd olunur.
+- Depozit ödənildikdən sonra (iş başlayıb): satıcı görülmüş işə görə geri ödəməni sifariş çatında təklif edir; “Razıyam” düyməsini basdıqdan sonra BrightLoop onu təsdiq edir və qeyd edir.
 - “Yekun ödənişə hazırdır” mərhələsindən sonra: depozit geri qaytarılmır, yekun ödəniş tutulmur.
 
 **Geri ödəmə barədə tezliklə sizinlə əlaqə saxlayacağıq.** Sualınız var? Sifariş çatında yazın və ya Dəstək-ə müraciət edin.
@@ -904,7 +904,7 @@ Salam {member_name},
 
 ### 26. Project handover — create your admin account
 
-Sent by the seller (through BrightLoop) when the work is completed and fully paid. The link opens a secure page where the customer chooses their own admin username and password for the delivered product. After the customer confirms access, BrightLoop's managing user is deleted.
+Sent when the work is completed and fully paid. The seller creates the handover link manually (for example the site admin login or the chatbot panel) and adds it in the order; the system only tracks the steps. The link lets the customer choose their own admin username and password for the delivered product. After the customer confirms access, the superadmin deletes BrightLoop's managing user.
 
 **EN**
 Subject: Your project is ready — create your admin account
@@ -950,6 +950,49 @@ Son addım idarəetməni təhvil almaqdır. Layihəniz üçün öz admin istifad
 Sonra daxil olun, hər şeyin işlədiyini yoxlayın və sifariş səhifəsində **“Çıxışım olduğunu təsdiqləyirəm”** düyməsini basın. Bundan sonra BrightLoop-un çıxışını layihənizdən silirik, yalnız siz idarə edə bilərsiniz.
 
 Sualınız var? Sifariş çatında yazın.
+
+---
+
+### 27. Handover reminder (7 days after the link, if access is not confirmed)
+
+**EN**
+Subject: Reminder: create your admin account for {service}
+
+Hi {name},
+
+A week ago we sent you the link to take over **{service}**. You have not confirmed access yet.
+
+Please create your own admin account and press **"Confirm I have access"** on your order page. Until then, BrightLoop's access stays on your project.
+
+[Create your admin account]
+
+Stuck? Write in the order chat and we will help.
+
+**DE**
+Betreff: Erinnerung: Admin-Konto für {service} erstellen
+
+Guten Tag {name},
+
+vor einer Woche haben wir Ihnen den Link zur Übernahme von **{service}** gesendet. Sie haben den Zugang noch nicht bestätigt.
+
+Bitte erstellen Sie Ihr eigenes Admin-Konto und klicken Sie auf Ihrer Bestellseite auf **„Ich bestätige, dass ich Zugang habe“**. Bis dahin bleibt der Zugang von BrightLoop in Ihrem Projekt bestehen.
+
+[Admin-Konto erstellen]
+
+Hängen Sie fest? Schreiben Sie im Bestell-Chat, wir helfen Ihnen.
+
+**AZ**
+Mövzu: Xatırlatma: {service} üçün admin hesabınızı yaradın
+
+Salam {name},
+
+Bir həftə əvvəl **{service}** layihəsini təhvil almaq üçün sizə link göndərmişdik. Çıxışı hələ təsdiqləməmisiniz.
+
+Zəhmət olmasa öz admin hesabınızı yaradın və sifariş səhifəsində **“Çıxışım olduğunu təsdiqləyirəm”** düyməsini basın. Bu vaxta qədər BrightLoop-un çıxışı layihənizdə qalır.
+
+[Admin hesabımı yarat]
+
+Çətinlik var? Sifariş çatında yazın, kömək edək.
 
 ---
 
@@ -1028,3 +1071,18 @@ Subject: New support ticket: {ticket_subject}
 {customer_name} opened a support ticket: **{ticket_subject}** (topic: {topic}{linked_order}).
 
 [Open the ticket]
+
+### 28. Payment reported, not confirmed after 2 business days (repeat reminder)
+
+Subject: Reminder: payment from {customer_name} still unconfirmed
+
+{customer_name} ({company_name}) reported a payment {date_time}, and it has not been confirmed after 2 business days.
+
+- Order(s): {order_nos}
+- Amount: {amount} USD
+- Method: {method}
+- Reference: {reference}
+
+A reported payment is never cancelled automatically. The customer was told we confirm within 2 business days.
+
+[Check and record the payment]
