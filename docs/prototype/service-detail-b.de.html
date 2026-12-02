@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Leistungsseite mit Paketen · BrightLoop (prototype)</title>
+<title>Leistungsseite: Variante B, kompakte Chips · BrightLoop (prototype)</title>
 <link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,9 +35,9 @@
       <details class="lang-menu">
         <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
         <ul class="lang-list">
-          <li><a href="service-detail.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
-          <li><a href="service-detail.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
-          <li><a href="service-detail.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+          <li><a href="service-detail-b.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="service-detail-b.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="service-detail-b.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
         </ul>
       </details>
       <a href="login.de.html" class="icon-btn icon-btn--login" aria-label="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__label">Anmelden</span></a>
@@ -49,13 +49,8 @@
 </header>
 <div class="toast" role="status"><span aria-hidden="true">✓</span> In den Warenkorb gelegt · <a href="cart.de.html">Warenkorb ansehen</a></div>
 <section class="hero page-hero"><div class="hero-bg" aria-hidden="true"><span class="rod rod--1"></span><span class="rod rod--3"></span><span class="rod rod--5"></span></div><div class="container page-hero-inner"><h1 class="page-title">KI-Chatbots</h1><p class="hero-sub">Ein Chatbot, der Ihren Kunden rund um die Uhr auf Ihrer Website, bei WhatsApp und Instagram antwortet.</p></div></section>
-<section class="service-detail"><div class="container service-detail-inner"><div class="glass-card service-detail-card is36"><h2 class="is37">Das erhalten Sie</h2><ul class="check-list"><li>Antworten auf Englisch, Deutsch und Aserbaidschanisch</li><li>Erfasst Anfragen und Buchungen</li><li>Übergabe an einen Menschen, wenn nötig</li></ul></div></div></section>
-<section class="pricing is38" id="packages"><div class="container"><h2 class="section-title is39">Pakete für diese Leistung</h2>
-<div class="pkg-grid"><article class="glass-card pkg-card"><div><h3>Chatbot Starter</h3><p class="pkg-desc">Ein Kanal, bis zu 30 Antworten</p></div><div class="pkg-buy"><span class="price pkg-price">$450</span><span class="price-note">50% on order, 50% on delivery</span>
-  <a class="btn btn-primary btn-sm" href="cart.de.html">✓ Hinzugefügt · Warenkorb ansehen</a></div></article><article class="glass-card pkg-card"><div><h3>Chatbot Business</h3><p class="pkg-desc">Drei Kanäle, Lead-Erfassung</p></div><div class="pkg-buy"><span class="price pkg-price">$800</span><span class="price-note">50% on order, 50% on delivery</span>
-  <a class="btn btn-primary btn-sm" href="service-detail.de.html">In den Warenkorb</a></div></article>
-<article class="glass-card pkg-card"><div><h3>Individueller Chatbot</h3><p class="pkg-desc">Integrationen und besondere Abläufe</p></div><div class="pkg-buy"><span class="price pkg-price">Custom</span><a class="btn btn-glass btn-sm" href="#">Angebot anfragen</a></div></article></div></div></section>
-<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Service detail now shows the packages linked to this service (service_prices) as compact cards: price, 50/50 note, “Add to cart”. Add to cart only adds (toast + header count 2 → 3), no redirect. Custom: quote button only.</li></ul></aside></div>
+<section class="svc-detail-min"><div class="container svc-intro"><h2 class="svc-h">Das erhalten Sie</h2><ul class="check-list check-list--compact"><li>Antworten auf Englisch, Deutsch und Aserbaidschanisch</li><li>Erfasst Anfragen und Buchungen</li><li>Übergabe an einen Menschen, wenn nötig</li></ul><p class="pkg-label">Pakete</p><div class="pkg-pills"><span class="pkg-pill"><span class="nm">Starter</span> <span class="p">$450</span><a class="add add--on" href="cart.de.html" aria-label="Im Warenkorb. Warenkorb ansehen">✓ Im Warenkorb</a></span><span class="pkg-pill"><span class="nm">Business</span> <span class="p">$800</span><button type="button" class="add" aria-label="Chatbot Business in den Warenkorb legen">+</button></span><span class="pkg-pill pkg-pill--link"><span class="nm">Individuell</span> · <a class="link" href="#">Angebot anfragen</a></span></div><p class="pkg-note">50 % bei Bestellung, 50 % bei Lieferung</p></div></section>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Variant B (compact chips): one line of small pills under the description: “Starter · $450 [+]”, “Business · $800 [+]”, “Custom · Request a quote”. [+] adds to cart; the added pill shows “✓ In cart”. The 50/50 note appears once under the pills.</li></ul></aside></div>
 <footer class="site-footer">
   <div class="container footer-inner">
     <a href="#" class="brand brand--small" aria-label="BrightLoop">

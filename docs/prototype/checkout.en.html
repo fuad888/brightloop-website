@@ -51,8 +51,8 @@
 <nav class="acct-nav" aria-label="My account">
   <a href="dashboard.en.html">Overview</a>
   <a href="orders.en.html" aria-current="page">Orders<span class="nav-badge" aria-label="2 unread">2</span></a>
-  <a href="messages.en.html">Messages<span class="nav-badge" aria-label="3 unread">3</span></a>
-  <a href="notifications.en.html">Notifications<span class="nav-badge" aria-label="3 unread">3</span></a>
+  <a href="messages.en.html">Messages<span class="nav-badge" aria-label="2 unread">2</span></a>
+  <a href="notifications.en.html">Notifications<span class="nav-badge" aria-label="4 unread">4</span></a>
   <a href="payments.en.html">Payments</a>
   <a href="support.en.html">Support<span class="nav-badge" aria-label="1 unread">1</span></a>
   <a href="profile.en.html">Profile</a>
@@ -74,6 +74,12 @@
     <section class="glass-card cp-card"><h2>Invoice details</h2>
       <dl class="kv"><dt>Company</dt><dd>Example LLC</dd><dt>VÖEN</dt><dd>0000000000</dd><dt>Contact person</dt><dd>Aysel Məmmədova</dd><dt>Email</dt><dd>aysel@example.com ✓</dd></dl>
       <p class="is9"><a class="link" href="profile.en.html">Edit details</a></p></section>
+    <section class="glass-card cp-card"><fieldset class="amount-pick"><legend><h2>How much do you want to pay now?</h2></legend>
+      <p class="card-hint">Work starts once at least 50% is paid. You can pay more now; the rest is due when the work is ready.</p>
+      <label class="check opt"><input type="radio" name="amt" checked> <span><strong>50%</strong> — $325.00 <small>Remaining $325.00 later</small></span></label>
+      <label class="check opt"><input type="radio" name="amt"> <span><strong>100%</strong> — $650.00 <small>Nothing remaining</small></span></label>
+      <label class="check opt"><input type="radio" name="amt"> <span><strong>Other amount</strong> <small>At least $325.00, at most $650.00</small></span></label>
+      <label class="amt-input">Amount (USD)<input type="text" inputmode="decimal" value="325.00"><span class="hint">Between $325.00 and $650.00.</span></label></fieldset></section>
     <form class="glass-card contact-form cp-form" method="post" action="checkout-done.en.html" data-gate>
       <h2>Before you place the order</h2>
       <p class="card-hint">Final 50% will be requested when the work is ready. Both boxes below are required.</p>
@@ -86,8 +92,8 @@
   </div>
   <aside class="glass-card cp-card sticky-card" aria-label="Order summary">
     <h2>What happens next</h2>
-    <div class="sum-row"><span>Deposit due (50%)</span><span class="money">$325.00</span></div>
-    <div class="sum-row"><span>Remaining 50% later</span><span class="money">$325.00</span></div>
+    <div class="sum-row"><span>Due today (minimum 50%)</span><span class="money">$325.00</span></div>
+    <div class="sum-row"><span>Remaining later (if you pay the minimum)</span><span class="money">$325.00</span></div>
     <div class="sum-row sum-row--total"><span>Total</span><span class="money">$650.00</span></div>
     <p class="muted is10">Prices include VAT. You pay exactly the listed price, no extra fees.</p>
     <div class="notice notice--info is11"><p>After you place the order, <strong>we will contact you for the deposit payment</strong>. There is no card form yet.</p></div>

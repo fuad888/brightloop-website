@@ -45,18 +45,21 @@
   <main class="admin-main">
     <h1 class="admin-title">Order ORD-9XJ3TA: cancellation</h1>
     <div class="admin-notice admin-notice--error" role="status"><p><strong>Customer asked to cancel this order</strong> on 2 Dec 2026, 12:20. Reason: “Changed plans.” The deposit was paid, so work counts as started.</p></div>
-<div class="stat-grid"><div class="glass-card stat-card"><span class="admin-hint m-0">Status</span><span class="status-badge status-badge--in_progress">In progress</span><span class="lead-meta">Room design concept · Namina</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Order total</span><span class="stat-num">$300</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Deposit paid</span><span class="stat-num">$150</span></div></div>
-<form class="glass-card admin-form" method="post" action="#"><h2 class="admin-subtitle m-0">Refund</h2>
-<div class="i18n-grid"><label class="field">Work done, proposed by seller (%)<input type="text" value="40"><span class="help">Namina proposed this on 2 Dec 2026, 13:05.</span></label>
-<div class="field">Value of work done<strong class="calc">$120.00</strong><span class="help">40% × $300.00</span></div>
-<div class="field">Calculated refund<strong class="calc">$30.00</strong><span class="help">$150.00 deposit − $120.00</span></div></div>
-<label class="field">Approved refund (USD, you can adjust)<input type="text" value="30.00"></label>
+<div class="stat-grid"><div class="glass-card stat-card"><span class="admin-hint m-0">Status</span><span class="status-badge status-badge--in_progress">In progress</span><span class="lead-meta">Room design concept · Namina</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Order total</span><span class="stat-num">$300</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Deposit paid</span><span class="stat-num">$150</span><span class="lead-meta">maximum refund</span></div></div>
+<h2 class="admin-subtitle">Agreement in the order chat</h2>
+<section class="glass-card cp-chat"><div class="chat-log pt-16" role="log">
+  <div class="msg"><span class="msg-who">Namina</span><div class="chat-msg chat-msg--bot">I have done about 40% of the work, so I suggest refunding $30 of the $150 deposit.</div><time class="msg-meta">2 Dec 2026, 13:05</time></div>
+  <div class="msg msg--me"><span class="msg-who">Aysel</span><div class="chat-msg chat-msg--user">Agreed, thank you.</div><time class="msg-meta">2 Dec 2026, 13:40</time></div></div></section>
+<form class="glass-card admin-form" method="post" action="#"><h2 class="admin-subtitle m-0">Record the refund</h2>
+<p class="admin-hint m-0">You record what the customer and the seller agreed. The system does not calculate it.</p>
+<div class="i18n-grid"><label class="field">Agreed refund amount (USD)<input type="text" value="30.00"><span class="help">At most the deposit paid: $150.00.</span></label>
+<label class="field">Agreement reference in chat<input type="text" value="Order chat, 2 Dec 2026, 13:40 (Aysel: “Agreed”)"><span class="help">Message date or link where they agreed.</span></label></div>
 <label class="field" for="rf-n">Note for the customer (optional)</label><textarea id="rf-n" class="tb-input" rows="2"></textarea>
-<div class="admin-notice admin-notice--ok m-0"><p>On approval the customer gets an email with the amount. The refund itself is sent manually and recorded here with a reference. Audited.</p></div>
-<div class="form-actions"><button class="btn btn-primary" type="submit">Approve refund and cancel order</button><button class="btn btn-glass" type="button">Reject cancellation</button></div></form>
+<div class="admin-notice admin-notice--ok m-0"><p>On saving, the customer gets an email with the agreed amount. The refund itself is sent manually and recorded here with a reference. Audited.</p></div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Record agreed refund and cancel order</button><button class="btn btn-glass" type="button">Reject cancellation</button></div></form>
   </main>
 </div>
-<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Cancellation request (deposit already paid, so work counts as started; before the deposit an order is simply cancelled). The seller proposes the share of work done (0–100%); the system shows the amounts; the superadmin approves or adjusts the refund. Choice made: refund = deposit paid minus (work done % × order total), minimum 0.</li></ul></aside></div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Cancellation request after the deposit was paid (work counts as started; before the deposit an order is simply cancelled). The refund amount, based on the work done, is agreed between the customer and the seller in the order chat; the superadmin records the agreed amount and where it was agreed.</li></ul></aside></div>
 <script src="prototype.js"></script>
 </body>
 </html>

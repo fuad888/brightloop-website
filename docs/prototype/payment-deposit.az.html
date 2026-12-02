@@ -51,8 +51,8 @@
 <nav class="acct-nav" aria-label="Hesabım">
   <a href="dashboard.az.html">İcmal</a>
   <a href="orders.az.html">Sifarişlər<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
-  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
-  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
+  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="4 oxunmamış">4</span></a>
   <a href="payments.az.html" aria-current="page">Ödənişlər</a>
   <a href="support.az.html">Dəstək<span class="nav-badge" aria-label="1 oxunmamış">1</span></a>
   <a href="profile.az.html">Profil</a>
@@ -66,14 +66,18 @@
 <div class="order-head"><div><h1 class="acct-title">Depozit — Başlanğıc sayt</h1><p class="order-meta">PR-8T1V4M · tələb olunub 2 dek 2026</p></div><span class="status-badge status-badge--deposit">Depozit gözlənilir</span></div>
 <div class="cp-grid">
   <section class="glass-card cp-card"><h2>Təfərrüatlar</h2>
-    <dl class="kv"><dt>Məbləğ</dt><dd class="big">$225.00 USD</dd><dt>Səbəb</dt><dd>İşə başlamaq üçün 50% depozit.</dd><dt>Son tarix</dt><dd>16 dek 2026</dd><dt>Ödəyəcəyiniz məbləğ</dt><dd>Məhz göstərilən məbləğ. Əlavə haqq yoxdur.</dd><dt>Sifariş</dt><dd><a class="link" href="order.az.html">ORD-6HT5CB</a></dd><dt>Status</dt><dd>Ödəniş gözlənilir</dd></dl></section>
+    <dl class="kv"><dt>Minimum məbləğ (50%)</dt><dd class="big">$225.00 USD</dd><dt>Sifarişin cəmi</dt><dd>$450.00 USD</dd><dt>Səbəb</dt><dd>İşə başlamaq üçün 50% depozit.</dd><dt>Son tarix</dt><dd>16 dek 2026</dd><dt>Ödəyəcəyiniz məbləğ</dt><dd>Məhz göstərilən məbləğ. Əlavə haqq yoxdur.</dd><dt>Sifariş</dt><dd><a class="link" href="order.az.html">ORD-6HT5CB</a></dd><dt>Status</dt><dd>Ödəniş gözlənilir</dd></dl></section>
   <div class="cp-stack"><section class="glass-card glass-card--accent cp-card"><h2>İndi nə etməli</h2>
     <p><strong>Sizə ödəniş təfərrüatlarını göndərəcəyik.</strong> E-poçtunuzu (və Spam-ı) izləyin. Artıq ödəmisinizsə, aşağıda bildirin.</p>
     <p class="muted mt-10">İş depozit təsdiqləndikdən sonra başlayır.</p>
     <a class="btn btn-glass btn-sm mt-14" href="order.az.html">Sifariş çatını aç</a></section>
-  <form class="glass-card contact-form cp-form" method="post" action="payment-reported.az.html" enctype="multipart/form-data">
+  <section class="glass-card cp-card"><fieldset class="amount-pick"><legend><h2>Nə qədər ödəyəcəksiniz?</h2></legend><p class="card-hint">İş ən azı 50% ödənildikdən sonra başlayır. Daha çox ödəyə bilərsiniz; qalanı iş hazır olanda ödənilir.</p>
+<label class="check opt"><input type="radio" name="d" checked> <span><strong>50%</strong> — $225.00 <small>Sonra qalan $225.00</small></span></label>
+<label class="check opt"><input type="radio" name="d"> <span><strong>100%</strong> — $450.00 <small>Qalan heç nə yoxdur</small></span></label>
+<label class="check opt"><input type="radio" name="d"> <span><strong>Başqa məbləğ</strong> <small>Ən azı $225.00, ən çoxu $450.00</small></span></label></fieldset></section><form class="glass-card contact-form cp-form" method="post" action="payment-reported.az.html" enctype="multipart/form-data">
     <h2>Ödəniş etdim</h2>
     <p class="card-hint">Artıq ödəmisiniz? Bizə bildirin. Ödənişi yoxlayıb e-poçtla təsdiq edirik. Bu, ödənişi alınmış kimi qeyd etmir; bunu yalnız BrightLoop edə bilər.</p>
+    <label for="pr-amt">Ödədiyiniz məbləğ (USD)<input id="pr-amt" type="text" inputmode="decimal" value="225.00"><span class="hint">Ən azı $225.00 (50%), ən çoxu $450.00.</span></label>
     <label for="pr-ref">Ödəniş referansı (istəyə görə)<input id="pr-ref" type="text" placeholder="REF-0000"></label>
     <label for="pr-file">Qəbz və ya ekran şəkli (istəyə görə)<input id="pr-file" type="file"><span class="hint">Maks. 25 MB. JPG, PNG, WebP, PDF.</span></label>
     <button type="submit" class="btn btn-primary">Ödəniş etdim</button></form></div>

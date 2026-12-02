@@ -51,8 +51,8 @@
 <nav class="acct-nav" aria-label="Mein Konto">
   <a href="dashboard.de.html">Übersicht</a>
   <a href="orders.de.html" aria-current="page">Bestellungen<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
-  <a href="messages.de.html">Nachrichten<span class="nav-badge" aria-label="3 ungelesen">3</span></a>
-  <a href="notifications.de.html">Benachrichtigungen<span class="nav-badge" aria-label="3 ungelesen">3</span></a>
+  <a href="messages.de.html">Nachrichten<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="notifications.de.html">Benachrichtigungen<span class="nav-badge" aria-label="4 ungelesen">4</span></a>
   <a href="payments.de.html">Zahlungen</a>
   <a href="support.de.html">Support<span class="nav-badge" aria-label="1 ungelesen">1</span></a>
   <a href="profile.de.html">Profil</a>
@@ -74,6 +74,12 @@
     <section class="glass-card cp-card"><h2>Rechnungsdaten</h2>
       <dl class="kv"><dt>Unternehmen</dt><dd>Example LLC</dd><dt>VÖEN</dt><dd>0000000000</dd><dt>Ansprechperson</dt><dd>Aysel Məmmədova</dd><dt>E-Mail</dt><dd>aysel@example.com ✓</dd></dl>
       <p class="is9"><a class="link" href="profile.de.html">Daten ändern</a></p></section>
+    <section class="glass-card cp-card"><fieldset class="amount-pick"><legend><h2>Wie viel möchten Sie jetzt zahlen?</h2></legend>
+      <p class="card-hint">Die Arbeit beginnt, sobald mindestens 50 % bezahlt sind. Sie können jetzt mehr zahlen; der Rest ist fällig, wenn die Arbeit fertig ist.</p>
+      <label class="check opt"><input type="radio" name="amt" checked> <span><strong>50%</strong> — $325.00 <small>Rest 325,00 $ später</small></span></label>
+      <label class="check opt"><input type="radio" name="amt"> <span><strong>100%</strong> — $650.00 <small>Kein Rest</small></span></label>
+      <label class="check opt"><input type="radio" name="amt"> <span><strong>Anderer Betrag</strong> <small>Mindestens 325,00 $, höchstens 650,00 $</small></span></label>
+      <label class="amt-input">Betrag (USD)<input type="text" inputmode="decimal" value="325.00"><span class="hint">Zwischen 325,00 $ und 650,00 $.</span></label></fieldset></section>
     <form class="glass-card contact-form cp-form" method="post" action="checkout-done.de.html" data-gate>
       <h2>Bevor Sie bestellen</h2>
       <p class="card-hint">Die restlichen 50 % werden angefordert, wenn die Arbeit fertig ist. Beide Felder unten sind Pflicht.</p>
@@ -86,8 +92,8 @@
   </div>
   <aside class="glass-card cp-card sticky-card" aria-label="Bestellübersicht">
     <h2>Wie es weitergeht</h2>
-    <div class="sum-row"><span>Anzahlung fällig (50 %)</span><span class="money">$325.00</span></div>
-    <div class="sum-row"><span>Restliche 50 % später</span><span class="money">$325.00</span></div>
+    <div class="sum-row"><span>Heute fällig (mindestens 50 %)</span><span class="money">$325.00</span></div>
+    <div class="sum-row"><span>Rest später (bei Zahlung des Minimums)</span><span class="money">$325.00</span></div>
     <div class="sum-row sum-row--total"><span>Gesamt</span><span class="money">$650.00</span></div>
     <p class="muted is10">Preise inklusive MwSt. Sie zahlen genau den angegebenen Preis, ohne Zusatzgebühren.</p>
     <div class="notice notice--info is11"><p>Nach der Bestellung <strong>melden wir uns wegen der Anzahlung bei Ihnen</strong>. Ein Kartenformular gibt es noch nicht.</p></div>

@@ -51,8 +51,8 @@
 <nav class="acct-nav" aria-label="Hesabım">
   <a href="dashboard.az.html">İcmal</a>
   <a href="orders.az.html" aria-current="page">Sifarişlər<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
-  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
-  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
+  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="4 oxunmamış">4</span></a>
   <a href="payments.az.html">Ödənişlər</a>
   <a href="support.az.html">Dəstək<span class="nav-badge" aria-label="1 oxunmamış">1</span></a>
   <a href="profile.az.html">Profil</a>
@@ -69,15 +69,15 @@
   <p class="mb-10"><strong>Nə qədər geri alacağınız sifarişin hansı mərhələdə olmasından asılıdır. İş depozit (ən azı 50%) ödənildikdən sonra başlamış sayılır.</strong></p>
   <ul class="refund-rules">
     <li><strong>Depozit ödənilməmişdən əvvəl</strong><span>Sifariş sadəcə ləğv olunur. Geri qaytarılacaq heç nə yoxdur.</span></li>
-    <li class="now"><strong>Depozit ödənildikdən sonra (iş başlayıb) · sifarişiniz buradadır</strong><span>Satıcı işin nə qədərinin görüldüyünü (0–100%) bildirir. Geri ödəniş depozitdən həmin işin dəyəri çıxılmaqla hesablanır.</span></li>
+    <li class="now"><strong>Depozit ödənildikdən sonra (iş başlayıb) · sifarişiniz buradadır</strong><span>Geri ödəniş artıq görülmüş işdən asılıdır. Məbləği siz və satıcı sifariş çatında razılaşdırırsınız.</span></li>
     <li><strong>“Yekun ödənişə hazırdır” mərhələsindən sonra</strong><span>Depozit geri qaytarılmır. Yekun ödəniş tutulmur.</span></li>
   </ul>
-  <p class="cp-explain"><strong>Geri ödənişinizi BrightLoop təsdiq edəcək.</strong> Pul qaytarılmazdan əvvəl məbləği e-poçtla bildiririk.</p>
+  <p class="cp-explain"><strong>Geri ödəmə məbləği sizinlə sifariş çatında razılaşdırılır və BrightLoop tərəfindən təsdiq olunur.</strong> Pul qaytarılmazdan əvvəl məbləği e-poçtla bildiririk.</p>
   <form class="contact-form plain-form" method="post" action="#"><label for="cx-r">Səbəb (istəyə görə)<textarea id="cx-r" rows="3"></textarea></label>
     <div class="btn-row"><a class="btn btn-primary" href="order.az.html">Sifarişi saxla</a><button class="btn btn-danger" type="submit">Bəli, sifarişi ləğv et</button></div></form>
 </div></div>
 </div></div></main>
-<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototip qeydi (saytın hissəsi deyil)</strong><ul><li>Ləğv təsdiqi. İş depozit (ən azı 50%) ödənildikdən sonra başlamış sayılır. Bundan əvvəl sifariş sadəcə ləğv olunur. Bundan sonra satıcı görülmüş işin payını (0–100%) təklif edir, sistem məbləği göstərir, geri ödənişi BrightLoop (superadmin) təsdiq edir. Müştəriyə bu açıq deyilir.</li></ul></aside></div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototip qeydi (saytın hissəsi deyil)</strong><ul><li>Ləğv təsdiqi. İş depozit (ən azı 50%) ödənildikdən sonra başlamış sayılır. Bundan əvvəl sifariş sadəcə ləğv olunur. Bundan sonra geri ödəmə məbləğini (görülmüş işə görə) müştəri ilə satıcı sifariş çatında razılaşdırır, razılaşdırılmış məbləği BrightLoop (superadmin) qeyd edir. Müştəriyə bu açıq deyilir.</li></ul></aside></div>
 <footer class="site-footer">
   <div class="container footer-inner">
     <a href="#" class="brand brand--small" aria-label="BrightLoop">

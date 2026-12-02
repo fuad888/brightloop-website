@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>My order ORD-1AB2CD: handover · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      
+      <span class="admin-user">Namina · member</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#" aria-current="page">My orders</a>
+    <a href="#">Payouts</a>
+    <a href="#">My services</a>
+    <a href="#">My profile</a>
+    <a href="#">My account</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">My order ORD-1AB2CD: handover</h1>
+    <div class="admin-notice admin-notice--ok"><p>Completed and fully paid. You do not see payment or card details.</p></div>
+<div class="stat-grid"><div class="glass-card stat-card"><span class="admin-hint m-0">Order</span><strong>ORD-1AB2CD</strong><span class="status-badge status-badge--done">Completed</span></div><div class="glass-card stat-card"><span class="admin-hint m-0">Customer</span><strong>Elvin Q.</strong><span class="lead-meta">Individual account</span></div></div><h2 class="admin-subtitle">Handover of the delivered work</h2>
+<section class="glass-card admin-form"><p class="admin-hint m-0">The customer owns the work. They create their own admin username and password via the handover link; after they confirm, BrightLoop’s managing user on the product is deleted.</p>
+<table class="admin-table"><thead><tr><th>#</th><th>Step</th><th>Status</th><th>Date</th></tr></thead><tbody>
+<tr><td>1</td><td>Handover link sent to the customer<br><small class="lead-meta">The customer gets the email “Your project is ready — create your admin account”.</small></td><td><span class="status-badge status-badge--done">Done</span></td><td>1 Dec 2026, 16:40</td></tr>
+<tr><td>2</td><td>Customer confirmed access<br><small class="lead-meta">The customer pressed “Confirm I have access”.</small></td><td><span class="status-badge status-badge--planned">Pending</span></td><td>—</td></tr>
+<tr><td>3</td><td>BrightLoop’s managing user deleted<br><small class="lead-meta">Only possible after step 2. Recorded with your name.</small></td><td><span class="status-badge status-badge--planned">Pending</span></td><td>—</td></tr></tbody></table>
+<div class="form-actions"><button class="btn btn-primary btn-sm" type="button">Resend handover link</button><button class="btn btn-glass btn-sm" type="button" disabled>Mark our user as deleted</button></div></section>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Member view of a completed, fully paid order: the seller (member) sends the handover link and marks our user as deleted after the customer confirms. Payment details stay hidden from members.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

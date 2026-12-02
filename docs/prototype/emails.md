@@ -32,8 +32,8 @@ Or enter this code on the site: **{code}** (valid for 10 minutes).
 
 **How it works**
 1. **Choose a service and order.** Pick a package on the Pricing page, add it to your cart and place the order.
-2. **Pay 50% to start.** After you order, we contact you about the 50% deposit. You get a receipt by email.
-3. **Work together.** Fill in the forms your seller sends you, and use the order chat for questions, files and changes (2 free revision rounds per stage; extra revisions are paid). Every order shows one simple status: Deposit due, Your input needed, In progress, Awaiting your review, Final payment due, Completed.
+2. **Pay at least 50% to start.** After you order, we contact you about the deposit (at least 50%; you can pay more). You get a receipt by email.
+3. **Work together.** Fill in the forms your seller sends you, and use the order chat for questions, files and changes (2 revision rounds are free; extra revisions are agreed in the chat). Every order shows one simple status: Deposit due, Your input needed, In progress, Awaiting your review, Final payment due, Completed.
 4. **Final payment and delivery.** When the work is ready, we ask for the remaining 50%. After it is paid, you get the final delivery and the work is fully yours.
 
 Questions about your account or a payment? Open **Support** in your account. For questions about one order, use that order's chat.
@@ -54,8 +54,8 @@ Oder geben Sie diesen Code auf der Website ein: **{code}** (10 Minuten gültig).
 
 **So funktioniert es**
 1. **Leistung wählen und bestellen.** Wählen Sie auf der Seite „Preise“ ein Paket, legen Sie es in den Warenkorb und geben Sie die Bestellung auf.
-2. **Mit 50 % starten.** Nach Ihrer Bestellung melden wir uns wegen der Anzahlung von 50 %. Den Beleg erhalten Sie per E-Mail.
-3. **Gemeinsam arbeiten.** Füllen Sie die Formulare aus, die Ihr Anbieter Ihnen schickt, und nutzen Sie den Bestell-Chat für Fragen, Dateien und Änderungen (2 kostenlose Überarbeitungsrunden pro Phase, weitere sind kostenpflichtig). Jede Bestellung zeigt einen einfachen Status: Anzahlung fällig, Ihre Angaben werden benötigt, In Bearbeitung, Wartet auf Ihre Prüfung, Schlusszahlung fällig, Abgeschlossen.
+2. **Mit mindestens 50 % starten.** Nach Ihrer Bestellung melden wir uns wegen der Anzahlung (mindestens 50 %, Sie können auch mehr zahlen). Den Beleg erhalten Sie per E-Mail.
+3. **Gemeinsam arbeiten.** Füllen Sie die Formulare aus, die Ihr Anbieter Ihnen schickt, und nutzen Sie den Bestell-Chat für Fragen, Dateien und Änderungen (2 Überarbeitungsrunden sind kostenlos, weitere werden im Chat vereinbart). Jede Bestellung zeigt einen einfachen Status: Anzahlung fällig, Ihre Angaben werden benötigt, In Bearbeitung, Wartet auf Ihre Prüfung, Schlusszahlung fällig, Abgeschlossen.
 4. **Schlusszahlung und Lieferung.** Wenn die Arbeit fertig ist, bitten wir um die restlichen 50 %. Nach der Zahlung erhalten Sie die endgültige Lieferung, und die Arbeit gehört Ihnen vollständig.
 
 Fragen zu Ihrem Konto oder zu einer Zahlung? Öffnen Sie in Ihrem Konto den **Support**. Für Fragen zu einer einzelnen Bestellung nutzen Sie den Chat dieser Bestellung.
@@ -76,8 +76,8 @@ Və ya bu kodu saytda daxil edin: **{code}** (10 dəqiqə etibarlıdır).
 
 **Necə işləyir**
 1. **Xidmət seçin və sifariş verin.** Qiymətlər səhifəsindən paketi seçin, səbətə əlavə edin və sifariş verin.
-2. **Başlamaq üçün 50% ödəyin.** Sifarişdən sonra 50% depozit üçün sizinlə əlaqə saxlayırıq. Qaiməni e-poçtla alırsınız.
-3. **Birlikdə işləyin.** Satıcının göndərdiyi formaları doldurun, sual, fayl və düzəlişlər üçün sifariş çatından istifadə edin (hər mərhələdə 2 pulsuz revizya turu, əlavə revizyalar ödənişlidir). Hər sifarişin bir sadə statusu var: Depozit gözlənilir, Sizin cavabınız lazımdır, İş gedir, Baxışınızı gözləyir, Yekun ödəniş gözlənilir, Tamamlandı.
+2. **Başlamaq üçün ən azı 50% ödəyin.** Sifarişdən sonra depozit üçün (ən azı 50%, istəsəniz daha çox) sizinlə əlaqə saxlayırıq. Qaiməni e-poçtla alırsınız.
+3. **Birlikdə işləyin.** Satıcının göndərdiyi formaları doldurun, sual, fayl və düzəlişlər üçün sifariş çatından istifadə edin (2 revizya turu pulsuzdur, əlavə revizyalar çatda razılaşdırılır). Hər sifarişin bir sadə statusu var: Depozit gözlənilir, Sizin cavabınız lazımdır, İş gedir, Baxışınızı gözləyir, Yekun ödəniş gözlənilir, Tamamlandı.
 4. **Yekun ödəniş və təhvil.** İş hazır olanda qalan 50%-i istəyirik. Ödənişdən sonra yekun təhvili alırsınız və iş tam sizin olur.
 
 Hesab və ya ödənişlə bağlı sualınız var? Hesabınızda **Dəstək** bölməsini açın. Konkret sifariş haqqında suallar üçün həmin sifarişin çatından istifadə edin.
@@ -313,7 +313,7 @@ Thank you! We received your order for **{service}** from {seller}.
 
 - Order: {order_no}
 - Total: {amount}
-- Deposit (50%): {deposit}
+- Deposit (at least 50%): {deposit} (you can pay more)
 
 **We will contact you soon about the deposit payment.** Work starts after we confirm it. If the deposit is not paid within 14 days, the order is cancelled automatically (we remind you 3 days before).
 
@@ -330,7 +330,7 @@ vielen Dank! Wir haben Ihre Bestellung für **{service}** von {seller} erhalten.
 
 - Bestellung: {order_no}
 - Gesamt: {amount}
-- Anzahlung (50 %): {deposit}
+- Anzahlung (mindestens 50 %): {deposit} (Sie können auch mehr zahlen)
 
 **Wir melden uns in Kürze wegen der Anzahlung bei Ihnen.** Die Arbeit beginnt, sobald wir sie bestätigt haben. Wird die Anzahlung nicht innerhalb von 14 Tagen bezahlt, wird die Bestellung automatisch storniert (wir erinnern Sie 3 Tage vorher).
 
@@ -347,7 +347,7 @@ Təşəkkürlər! {seller} tərəfindən **{service}** üzrə sifarişinizi qəb
 
 - Sifariş: {order_no}
 - Cəmi: {amount}
-- Depozit (50%): {deposit}
+- Depozit (ən azı 50%): {deposit} (istəsəniz daha çox ödəyə bilərsiniz)
 
 **Depozit ödənişi üçün tezliklə sizinlə əlaqə saxlayacağıq.** Təsdiqdən sonra iş başlayır. Depozit 14 gün ərzində ödənilməzsə, sifariş avtomatik ləğv olunur (3 gün əvvəl xatırladırıq).
 
@@ -364,7 +364,7 @@ Subject: Deposit due for order {order_no}
 
 Hi {name},
 
-To start work on **{service}**, we need the 50% deposit: **{deposit}**.
+To start work on **{service}**, we need at least 50% to start: **{deposit}** (you can pay more).
 
 We will send you the payment details. Once we confirm the payment you get a receipt by email and the work begins.
 
@@ -375,7 +375,7 @@ Betreff: Anzahlung fällig für Bestellung {order_no}
 
 Guten Tag {name},
 
-um die Arbeit an **{service}** zu beginnen, benötigen wir die Anzahlung von 50 %: **{deposit}**.
+um die Arbeit an **{service}** zu beginnen, benötigen wir mindestens 50 % zum Start: **{deposit}** (Sie können auch mehr zahlen).
 
 Wir senden Ihnen die Zahlungsdetails. Sobald wir die Zahlung bestätigt haben, erhalten Sie einen Beleg per E-Mail und die Arbeit beginnt.
 
@@ -386,7 +386,7 @@ Mövzu: {order_no} sifarişi üçün depozit gözlənilir
 
 Salam {name},
 
-**{service}** üzərində işə başlamaq üçün 50% depozit lazımdır: **{deposit}**.
+**{service}** üzərində işə başlamaq üçün başlamaq üçün ən azı 50% lazımdır: **{deposit}** (istəsəniz daha çox ödəyə bilərsiniz).
 
 Ödəniş təfərrüatlarını sizə göndərəcəyik. Ödənişi təsdiq etdikdən sonra e-poçtla qaimə alırsınız və iş başlayır.
 
@@ -470,7 +470,7 @@ Salam {name},
 
 ### 11. Order cancelled by customer (with refund outcome)
 
-Work counts as started once the deposit (at least 50%) is paid. Before the deposit the order is simply cancelled (nothing to refund). After the deposit the seller reports how much of the work is done (0–100%), BrightLoop confirms the refund, and this email is sent after BrightLoop confirms.
+Work counts as started once the deposit (at least 50%) is paid. Before the deposit the order is simply cancelled (nothing to refund). After the deposit the refund (based on work done) is agreed between the customer and the seller in the order chat; BrightLoop records the agreed amount, and this email is sent after that.
 
 **EN**
 Subject: Order {order_no} was cancelled
@@ -483,7 +483,7 @@ As you asked, we cancelled your order for **{service}**.
 
 How it is worked out:
 - Before your deposit was paid: the order is simply cancelled, there is nothing to refund.
-- After your deposit was paid (work started): your deposit minus the value of the work already done, as confirmed by BrightLoop.
+- After your deposit was paid (work started): the refund is agreed between you and the seller in the order chat, based on the work already done, and recorded by BrightLoop.
 - After "ready for final payment": the deposit is not refunded and the final payment is not charged.
 
 **We will contact you soon** about your refund. Questions? Write in the order chat or contact Support.
@@ -503,7 +503,7 @@ wie gewünscht haben wir Ihre Bestellung für **{service}** storniert.
 
 So wird sie berechnet:
 - Bevor Ihre Anzahlung bezahlt war: Die Bestellung wird einfach storniert, es gibt nichts zu erstatten.
-- Nachdem Ihre Anzahlung bezahlt war (Arbeit begonnen): Ihre Anzahlung abzüglich des Werts der bereits erbrachten Arbeit, wie von BrightLoop bestätigt.
+- Nachdem Ihre Anzahlung bezahlt war (Arbeit begonnen): Die Erstattung wird zwischen Ihnen und dem Anbieter im Bestell-Chat anhand der bereits erbrachten Arbeit vereinbart und von BrightLoop erfasst.
 - Nach „bereit zur Schlusszahlung“: Die Anzahlung wird nicht erstattet und die Schlusszahlung nicht berechnet.
 
 **Wir melden uns in Kürze bei Ihnen** zu Ihrer Erstattung. Fragen? Schreiben Sie im Bestell-Chat oder wenden Sie sich an den Support.
@@ -523,7 +523,7 @@ Xahişinizə uyğun olaraq **{service}** üzrə sifarişinizi ləğv etdik.
 
 Necə hesablanır:
 - Depozit ödənilməmişdən əvvəl: sifariş sadəcə ləğv olunur, geri qaytarılacaq heç nə yoxdur.
-- Depozit ödənildikdən sonra (iş başlayıb): depozitdən görülmüş işin dəyəri çıxılır, məbləği BrightLoop təsdiq edir.
+- Depozit ödənildikdən sonra (iş başlayıb): geri ödəmə artıq görülmüş işə görə sizinlə satıcı arasında sifariş çatında razılaşdırılır və BrightLoop tərəfindən qeyd olunur.
 - “Yekun ödənişə hazırdır” mərhələsindən sonra: depozit geri qaytarılmır, yekun ödəniş tutulmur.
 
 **Geri ödəmə barədə tezliklə sizinlə əlaqə saxlayacağıq.** Sualınız var? Sifariş çatında yazın və ya Dəstək-ə müraciət edin.
@@ -902,6 +902,57 @@ Salam {member_name},
 
 ---
 
+### 26. Project handover — create your admin account
+
+Sent by the seller (through BrightLoop) when the work is completed and fully paid. The link opens a secure page where the customer chooses their own admin username and password for the delivered product. After the customer confirms access, BrightLoop's managing user is deleted.
+
+**EN**
+Subject: Your project is ready — create your admin account
+
+Hi {name},
+
+Congratulations: **{service}** is complete and fully paid. The work is fully yours.
+
+The last step is to take over the controls. Create your own admin username and password for your project:
+
+[Create your admin account]
+
+Then log in, check that everything works, and press **"Confirm I have access"** on your order page. After that, we remove BrightLoop's access from your project, so only you can manage it.
+
+Questions? Write in the order chat.
+
+**DE**
+Betreff: Ihr Projekt ist fertig — erstellen Sie Ihr Admin-Konto
+
+Guten Tag {name},
+
+herzlichen Glückwunsch: **{service}** ist abgeschlossen und vollständig bezahlt. Die Arbeit gehört Ihnen vollständig.
+
+Der letzte Schritt ist die Übernahme. Erstellen Sie Ihren eigenen Admin-Benutzernamen und Ihr Passwort für Ihr Projekt:
+
+[Admin-Konto erstellen]
+
+Melden Sie sich dann an, prüfen Sie, ob alles funktioniert, und klicken Sie auf Ihrer Bestellseite auf **„Ich bestätige, dass ich Zugang habe“**. Danach entfernen wir den Zugang von BrightLoop aus Ihrem Projekt, sodass nur Sie es verwalten können.
+
+Fragen? Schreiben Sie im Bestell-Chat.
+
+**AZ**
+Mövzu: Layihəniz hazırdır — admin hesabınızı yaradın
+
+Salam {name},
+
+Təbrik edirik: **{service}** tamamlandı və tam ödənildi. İş tam sizindir.
+
+Son addım idarəetməni təhvil almaqdır. Layihəniz üçün öz admin istifadəçi adınızı və şifrənizi yaradın:
+
+[Admin hesabımı yarat]
+
+Sonra daxil olun, hər şeyin işlədiyini yoxlayın və sifariş səhifəsində **“Çıxışım olduğunu təsdiqləyirəm”** düyməsini basın. Bundan sonra BrightLoop-un çıxışını layihənizdən silirik, yalnız siz idarə edə bilərsiniz.
+
+Sualınız var? Sifariş çatında yazın.
+
+---
+
 ## Part 3 — Release 2 drafts (not sent in Release 1)
 
 ### 22. Subscription payment reminder (7 days before the next payment)
@@ -938,3 +989,42 @@ Xatırlatma: **{service}** abunəliyiniz **{due_date}** tarixində yenilənir. M
 Dəyişmək və ya ləğv etmək istəyirsiniz? Yenilənmə tarixindən əvvəl hesabınızda edin.
 
 [Abunəliyi idarə et]
+
+---
+
+## Part 4 — Admin emails (English only, sent to the superadmin)
+
+The admin panel and these emails are English only. Each email also appears in the admin notification bell. No customer message text is included.
+
+### 23. New order
+
+Subject: New order {order_no} from {customer_name}
+
+{customer_name} placed an order: **{service}** ({seller}), total {amount}, deposit due {deposit}.
+
+[Open the order]
+
+### 24. Payment reported by a customer
+
+Subject: Payment reported: {customer_name}, {amount}
+
+{customer_name} ({company_name}) pressed "I have paid".
+
+- When: {date_time}
+- Order(s): {order_nos}
+- Amount: {amount} USD
+- Method: {method}
+- Reference: {reference}
+- Status: Reported (awaiting your confirmation)
+
+The customer was told you confirm within 2 business days. Orders with a reported payment are excluded from the 14-day auto-cancel.
+
+[Check and record the payment]
+
+### 25. New support ticket
+
+Subject: New support ticket: {ticket_subject}
+
+{customer_name} opened a support ticket: **{ticket_subject}** (topic: {topic}{linked_order}).
+
+[Open the ticket]

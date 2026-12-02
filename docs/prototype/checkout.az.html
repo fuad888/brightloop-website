@@ -51,8 +51,8 @@
 <nav class="acct-nav" aria-label="Hesabım">
   <a href="dashboard.az.html">İcmal</a>
   <a href="orders.az.html" aria-current="page">Sifarişlər<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
-  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
-  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="3 oxunmamış">3</span></a>
+  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="4 oxunmamış">4</span></a>
   <a href="payments.az.html">Ödənişlər</a>
   <a href="support.az.html">Dəstək<span class="nav-badge" aria-label="1 oxunmamış">1</span></a>
   <a href="profile.az.html">Profil</a>
@@ -74,6 +74,12 @@
     <section class="glass-card cp-card"><h2>Qaimə məlumatı</h2>
       <dl class="kv"><dt>Şirkət</dt><dd>Example LLC</dd><dt>VÖEN</dt><dd>0000000000</dd><dt>Əlaqə şəxsi</dt><dd>Aysel Məmmədova</dd><dt>E-poçt</dt><dd>aysel@example.com ✓</dd></dl>
       <p class="is9"><a class="link" href="profile.az.html">Məlumatı dəyiş</a></p></section>
+    <section class="glass-card cp-card"><fieldset class="amount-pick"><legend><h2>İndi nə qədər ödəmək istəyirsiniz?</h2></legend>
+      <p class="card-hint">İş ən azı 50% ödənildikdən sonra başlayır. İndi daha çox ödəyə bilərsiniz; qalanı iş hazır olanda ödənilir.</p>
+      <label class="check opt"><input type="radio" name="amt" checked> <span><strong>50%</strong> — $325.00 <small>Sonra qalan $325.00</small></span></label>
+      <label class="check opt"><input type="radio" name="amt"> <span><strong>100%</strong> — $650.00 <small>Qalan heç nə yoxdur</small></span></label>
+      <label class="check opt"><input type="radio" name="amt"> <span><strong>Başqa məbləğ</strong> <small>Ən azı $325.00, ən çoxu $650.00</small></span></label>
+      <label class="amt-input">Məbləğ (USD)<input type="text" inputmode="decimal" value="325.00"><span class="hint">$325.00 ilə $650.00 arasında.</span></label></fieldset></section>
     <form class="glass-card contact-form cp-form" method="post" action="checkout-done.az.html" data-gate>
       <h2>Sifarişdən əvvəl</h2>
       <p class="card-hint">Qalan 50% iş hazır olanda tələb olunacaq. Aşağıdakı hər iki xana məcburidir.</p>
@@ -86,8 +92,8 @@
   </div>
   <aside class="glass-card cp-card sticky-card" aria-label="Sifariş xülasəsi">
     <h2>Sonra nə baş verir</h2>
-    <div class="sum-row"><span>Depozit (50%)</span><span class="money">$325.00</span></div>
-    <div class="sum-row"><span>Qalan 50% sonra</span><span class="money">$325.00</span></div>
+    <div class="sum-row"><span>Bu gün ödənilən (minimum 50%)</span><span class="money">$325.00</span></div>
+    <div class="sum-row"><span>Sonra qalan (minimum ödəsəniz)</span><span class="money">$325.00</span></div>
     <div class="sum-row sum-row--total"><span>Cəmi</span><span class="money">$650.00</span></div>
     <p class="muted is10">Qiymətlərə ƏDV daxildir. Siz məhz göstərilən qiyməti ödəyirsiniz, əlavə haqq yoxdur.</p>
     <div class="notice notice--info is11"><p>Sifarişi verdikdən sonra <strong>depozit ödənişi üçün sizinlə əlaqə saxlayacağıq</strong>. Hələlik kart formu yoxdur.</p></div>
