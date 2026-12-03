@@ -99,7 +99,7 @@ cartApp.post("/remove", async (c) => {
 });
 
 const termsUrl = (lang: string) => `/${lang}/terms`;
-const refundUrl = (lang: string) => `/${lang}/refund`;
+const refundUrl = (lang: string) => `/${lang}/refund-policy`;
 
 async function checkoutView(c: CCtx, error?: string, chosen?: string, status: 200 | 422 = 200) {
   const a = c.get("acct");

@@ -18,6 +18,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import os from "node:os";
+import { pathToFileURL } from "node:url";
 
 const BASE = process.env.BASE || "http://127.0.0.1:8787";
 const DEV_LOG = process.env.DEV_LOG || ".wrangler/dev.log";
@@ -330,7 +331,7 @@ async function stageC() {
   r = await A.client.get("/account/notifications");
   check("notifications: A sees own items rendered in English", r.text.includes("Final payment requested: $400.00 for ORD-2MZ8RP. Due by") && r.text.includes("BrightLoop news: We now offer lighting plans") && r.text.includes("You have a new notification."));
   check("notifications: A does not see B's item", !r.text.includes("ORD-B0B0B0") && !r.text.includes("Website brief"));
-  check("notifications: unread badge in the navigation (3 of A's)", /class="nav-badge" aria-label="3 unread">3</.test(r.text), (r.text.match(/nav-badge[^<]*</) || [""])[0]);
+  check("notifications: unread badge in the navigation (3 of A's)", /class="nav-badge" role="img" aria-label="3 unread">3</.test(r.text), (r.text.match(/nav-badge[^<]*</) || [""])[0]);
   check("notifications: <time datetime> for the browser time zone", /<time datetime="[0-9T:.\-Z]+" data-local="datetime"/.test(r.text) && /<time datetime="2026-1[0-9]-[0-9T:.Z\-]+" data-local="date"/.test(r.text));
   check("notifications: filter chips are links", r.text.includes('href="/account/notifications?f=payment"') && r.text.includes("Unread · 3"));
   r = await A.client.get("/account/notifications?f=news");
@@ -370,7 +371,7 @@ async function stageC() {
   check("dashboard: A's notifications block shows A's items", r.text.includes("BrightLoop news: We now offer lighting plans") && r.text.includes("All notifications →"));
   check("dashboard: A sees nothing of B", !r.text.includes("BL-2026-B0B0B0") && !r.text.includes("ORD-B0B0B0") && !r.text.includes(B.email));
   r = await B.client.get("/account");
-  check("dashboard: B sees only B's items (+ unread badge)", r.text.includes("Payment received, receipt BL-2026-B0B0B0") && !r.text.includes("ORD-2MZ8RP") && !r.text.includes(A.email) && /nav-badge" aria-label="1 unread">1</.test(r.text));
+  check("dashboard: B sees only B's items (+ unread badge)", r.text.includes("Payment received, receipt BL-2026-B0B0B0") && !r.text.includes("ORD-2MZ8RP") && !r.text.includes(A.email) && /nav-badge" role="img" aria-label="1 unread">1</.test(r.text));
 
   // unverified account: verification banner, no 2FA reminder
   const U = new Client();
@@ -1931,7 +1932,244 @@ async function stageG() {
   }
 }
 
-// Optional stage filter: `node scripts/customer-smoke.mjs --stage=D1,E` or SMOKE_STAGE=D1,E (B = accounts/auth, C, D1, E, G).
+// ======================================================================================================
+// Stage H1: daily cron jobs, legal pages, privacy additions, pricing/chatbot wording, go-live files.
+// ======================================================================================================
+async function stageH1() {
+  let r;
+  console.log("-- stage H1");
+  const TOKEN = process.env.SETUP_TOKEN || "local-test-setup-token-123";
+  const cron = (c, { at, real, token = TOKEN, origin } = {}) =>
+    c.post(`/account/_dev/cron?${at ? `at=${at}&` : ""}${real ? "real=1" : ""}`, { headers: token ? { "x-dev-token": token } : {}, origin });
+  const n1 = (sql) => dbq(sql)[0].n;
+  const DAYMS = 86400000;
+
+  // ---------- the dev-only trigger is closed to everyone without the token ----------
+  const anon = new Client();
+  check("H1: cron route without a token is a plain 404", (await cron(anon, { token: "" })).status === 404);
+  check("H1: cron route with a wrong token is a plain 404", (await cron(anon, { token: "wrong" })).status === 404);
+  check("H1: cron route cannot be called cross-site (same-origin gate)", (await cron(anon, { origin: "https://evil.example" })).status === 403);
+  check("H1: cron route does not answer GET", (await anon.get("/account/_dev/cron", { headers: { "x-dev-token": TOKEN } })).status === 404);
+  r = await cron(anon);
+  const rep0 = r.status === 200 ? JSON.parse(r.text) : {};
+  check("H1: with the token the cron reports every job", r.status === 200 && ["paymentRequests", "unpaidOrders", "reportReminders", "handover", "blocklist", "cleanup", "outbox"].every((k) => k in rep0), r.text.slice(0, 200));
+  check("H1: no job failed on a fully migrated database", !Object.values(rep0).some((v) => v && typeof v === "object" && "error" in v), r.text.slice(0, 300));
+
+  // ---------- unpaid orders: reminder on day 11, cancel on day 14, idempotent ----------
+  const U = await makeAccount("hu"), V = await makeAccount("hv");
+  const uRow = accountRow(U.email), vRow = accountRow(V.email);
+  const [oU] = await placeOrders(U.client, uRow.id, [1], "225.00");
+  const [oV] = await placeOrders(V.client, vRow.id, [1], "225.00");
+  const st = (no) => dbq(`SELECT status, reminder_sent_at AS rem, cancel_reason AS why FROM orders WHERE public_no = '${no}'`)[0];
+  dbq(`UPDATE orders SET created_at = ${Date.now() - 20 * DAYMS} WHERE public_no = '${oV}'`); // V's order is old: the cron should cancel it at once
+  const m0 = mailCount();
+  r = await cron(anon, { at: Date.now() + Math.floor(11.5 * DAYMS) });
+  let rep = JSON.parse(r.text);
+  check("H1: day 11 -> the fresh order gets ONE reminder, is not cancelled", st(oU).rem != null && st(oU).status === "pending_payment", JSON.stringify(st(oU)));
+  check("H1: an order older than 14 days is cancelled by the cron with the right reason", st(oV).status === "cancelled" && st(oV).why === "unpaid_14_days", JSON.stringify(st(oV)));
+  check("H1: the customer is told by email in both cases", !!(await waitMail(m0, mailTo(U.email, ""))) && !!(await waitMail(m0, mailTo(V.email, ""))));
+  check("H1: the cron report counts them", rep.unpaidOrders.reminded >= 1 && rep.unpaidOrders.cancelled >= 1, JSON.stringify(rep.unpaidOrders));
+  const m1 = mailCount();
+  r = await cron(anon, { at: Date.now() + Math.floor(11.6 * DAYMS) });
+  rep = JSON.parse(r.text);
+  check("H1: running again sends no second reminder and no second cancellation (idempotent)", rep.unpaidOrders.cancelled === 0 && !allMails().slice(m1).some((m) => m.to === U.email || m.to === V.email), JSON.stringify(rep.unpaidOrders));
+  r = await cron(anon, { at: Date.now() + 15 * DAYMS });
+  check("H1: day 15 -> the second order is cancelled automatically", st(oU).status === "cancelled" && st(oU).why === "unpaid_14_days", JSON.stringify(st(oU)));
+  check("H1: cancelled orders carry a history entry from the system", n1(`SELECT COUNT(*) AS n FROM order_status_history WHERE order_id IN (SELECT id FROM orders WHERE public_no IN ('${oU}', '${oV}')) AND actor_type = 'system' AND status = 'cancelled'`) === 2);
+
+  // ---------- an order with a reported payment is never auto-cancelled ----------
+  const W = await makeAccount("hw");
+  const wRow = accountRow(W.email);
+  const [oW] = await placeOrders(W.client, wRow.id, [1], "225.00");
+  const wId = dbq(`SELECT id FROM orders WHERE public_no = '${oW}'`)[0].id;
+  const rp = await W.client.get(`/account/payments/order/${oW}`);
+  const rcsrf = csrfOf(rp.text);
+  const rr = await W.client.post("/account/payments/report", { form: { _csrf: rcsrf, order: oW, amount: "225.00", reference: "H1-REPORT" } });
+  const reported = n1(`SELECT COUNT(*) AS n FROM payment_reports WHERE order_id = ${wId} AND status = 'reported'`) === 1;
+  void rr;
+  if (reported) {
+    await cron(anon, { at: Date.now() + 40 * DAYMS });
+    check("H1: an order with an open 'I have paid' report survives the 14-day sweep", st(oW).status === "pending_payment");
+    check("H1: the superadmin is reminded once about the report after 2 business days", n1("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'payment.reminder'") >= 1);
+    const remBefore = n1("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'payment.reminder'");
+    await cron(anon, { at: Date.now() + 41 * DAYMS });
+    check("H1: that reminder is sent only once", n1("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'payment.reminder'") === remBefore);
+  } else {
+    check("H1: could not create a payment report in this test (route changed?)", false, String(rr.status));
+  }
+
+  // ---------- payment requests expire ----------
+  const t0 = Date.now();
+  const mkReq = (no, status, due) => dbq(`INSERT INTO payment_requests (public_no, account_id, kind, title, amount_cents, currency, due_at, status, created_at, sent_at) VALUES ('${no}', ${uRow.id}, 'custom', 'H1 test', 5000, 'USD', ${due}, '${status}', ${t0}, ${t0})`);
+  mkReq("REQ-HAAAA1", "sent", t0 - DAYMS); mkReq("REQ-HAAAA2", "viewed", t0 - DAYMS); mkReq("REQ-HAAAA3", "sent", t0 + 30 * DAYMS); mkReq("REQ-HAAAA4", "paid", t0 - DAYMS); mkReq("REQ-HAAAA5", "sent", "NULL");
+  r = await cron(anon, { at: t0 });
+  const rs = (no) => dbq(`SELECT status FROM payment_requests WHERE public_no = '${no}'`)[0].status;
+  check("H1: overdue sent/viewed payment requests expire", rs("REQ-HAAAA1") === "expired" && rs("REQ-HAAAA2") === "expired", `${rs("REQ-HAAAA1")} ${rs("REQ-HAAAA2")}`);
+  check("H1: requests that are not overdue, already paid or without a due date are untouched", rs("REQ-HAAAA3") === "sent" && rs("REQ-HAAAA4") === "paid" && rs("REQ-HAAAA5") === "sent");
+  check("H1: expiry is idempotent", JSON.parse((await cron(anon, { at: t0 })).text).paymentRequests.expired === 0);
+
+  // final-payment requests and requests with an open "I have paid" report must never expire
+  mkReq("REQ-HAAAA6", "sent", t0 - DAYMS); mkReq("REQ-HAAAA7", "sent", t0 - DAYMS); mkReq("REQ-HAAAA8", "viewed", t0 - DAYMS);
+  dbq(`UPDATE payment_requests SET kind = 'final' WHERE public_no = 'REQ-HAAAA6'`);
+  dbq(`INSERT INTO payment_reports (public_no, account_id, payment_request_id, amount_cents, status, created_at) SELECT 'RPT-HAAAA7', ${uRow.id}, id, 5000, 'reported', ${t0} FROM payment_requests WHERE public_no = 'REQ-HAAAA7'`);
+  dbq(`INSERT INTO payment_reports (public_no, account_id, payment_request_id, amount_cents, status, created_at) SELECT 'RPT-HAAAA8', ${uRow.id}, id, 5000, 'rejected', ${t0} FROM payment_requests WHERE public_no = 'REQ-HAAAA8'`);
+  await cron(anon, { at: t0 + 60 * DAYMS });
+  check("H1: a final-payment request stays open after the cron", rs("REQ-HAAAA6") === "sent", rs("REQ-HAAAA6"));
+  check("H1: a request with an open 'I have paid' report stays open after the cron", rs("REQ-HAAAA7") === "sent", rs("REQ-HAAAA7"));
+  check("H1: a plain overdue request (its report was rejected) still expires", rs("REQ-HAAAA8") === "expired", rs("REQ-HAAAA8"));
+
+  // ---------- audit rows of the customer module never reach the MCP endpoint ----------
+  const auditMod = await import(pathToFileURL(bundleTs("src/models/audit.ts")).href);
+  const inline = (sql, params) => { let i = 0; return sql.replace(/\?/g, () => { const v = params[i++]; return typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`; }); };
+  const fakeDb = { prepare: (sql) => ({ bind: (...p) => ({ all: async () => ({ results: dbq(inline(sql, p)) }) }) }) };
+  const aNow = Date.now();
+  dbq(`INSERT INTO audit_log (username, action, entity, entity_id, detail, created_at, actor_type) VALUES ('h1admin', 'order.deposit_email', 'order', 'ORD-H1AUD1', '', ${aNow}, 'admin'), ('h1admin', 'payout.recorded', 'member', '7', '', ${aNow}, 'admin'), ('h1admin', 'site.settings_saved', 'setting', '1', '', ${aNow}, 'admin'), ('h1cust', 'customer.login', 'customer_account', 'CUS-H1AUD', '', ${aNow}, 'customer')`);
+  const mcpRows = await auditMod.listAudit(fakeDb, 200, 0, { adminOnly: true });
+  const allRows = await auditMod.listAudit(fakeDb, 200, 0);
+  const sees = (rows, action) => rows.some((x) => x.action === action);
+  check("H1: MCP audit view leaves out admin-actor rows on customer data (order, payout, payment, customer)", !["order.deposit_email", "payout.recorded", "customer.login"].some((a) => sees(mcpRows, a)) && !mcpRows.some((x) => /^(order|payment|payout|customer)[._]/.test(x.action)), mcpRows.map((x) => x.action).slice(0, 8).join(","));
+  check("H1: MCP audit view still returns ordinary admin rows", sees(mcpRows, "site.settings_saved"));
+  check("H1: the superadmin audit page query still shows everything", ["order.deposit_email", "payout.recorded", "site.settings_saved", "customer.login"].every((a) => sees(allRows, a)));
+  const scanDirs = ["src/customer", "src/payments"];
+  const srcFiles = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? srcFiles(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
+  const ENT = auditMod.CUSTOMER_AUDIT_ENTITIES, PFX = auditMod.CUSTOMER_AUDIT_ACTION_PREFIXES;
+  const uncovered = []; let scanned = 0;
+  for (const f of scanDirs.flatMap(srcFiles)) {
+    const src = fs.readFileSync(f, "utf8");
+    const inserts = src.match(/INSERT INTO audit_log/g) || [];
+    const found = [...src.matchAll(/INSERT INTO audit_log[^`"]*?(?:SELECT|VALUES \()\s*\?, \?, (?:\?|'([^']+)'), '([a-z_]+)'/g)];
+    if (inserts.length !== found.length) uncovered.push(`${f}: ${inserts.length} inserts, ${found.length} parsed`);
+    for (const m of found) { scanned++; if (m[1] ? !(ENT.includes(m[2]) || PFX.some((p) => m[1].startsWith(p))) : !ENT.includes(m[2])) uncovered.push(`${f}: ${m[1] || "?"} / ${m[2]}`); }
+    for (const m of src.matchAll(/\baudit\(\s*c\.env\.DB,[^,]+,\s*"([^"]+)",\s*"([^"]+)"/g)) { scanned++; if (!ENT.includes(m[2]) || !PFX.some((p) => m[1].startsWith(p))) uncovered.push(`${f}: ${m[1]} / ${m[2]}`); }
+  }
+  check("H1: every audit insert in src/customer and src/payments is covered by CUSTOMER_AUDIT_ENTITIES / ACTION_PREFIXES", scanned >= 9 && uncovered.length === 0, uncovered.join("; ") || `scanned ${scanned}`);
+
+  // ---------- the verify link in a real browser (Chrome sends the real Origin; the token must not stay in the URL) ----------
+  if (process.env.SKIP_BROWSER || !fs.existsSync(process.env.CHROME || "/usr/bin/google-chrome")) {
+    console.log("   (skipped: no Chrome / SKIP_BROWSER)");
+  } else {
+    const bEmail = emailOf("hbr");
+    const bFrom = mailCount();
+    const bc = new Client();
+    await register(bc, { name: "Browser B", email: bEmail });
+    const bMail = await waitMail(bFrom, mailTo(bEmail, "Welcome"));
+    const bLink = bMail && pathOfLink(linkOf(bMail, "verify/confirm"));
+    let bOut = "", bOk = false;
+    try { bOut = execFileSync(process.execPath, ["scripts/customer-verify-browser.mjs"], { encoding: "utf8", env: { ...process.env, LINK: bLink, BASE }, stdio: ["ignore", "pipe", "pipe"] }); bOk = true; } catch (e) { bOut = String(e.stderr || e.message).slice(0, 300); }
+    check("H1: verify link in real Chrome -> clean URL, button works, login?m=verified", bOk && /\/account\/login\?m=verified/.test(bOut), bOut.trim());
+    check("H1: the browser-verified account is verified", !!dbq(`SELECT email_verified_at AS v FROM customer_accounts WHERE email = '${bEmail}'`)[0].v);
+  }
+
+  // ---------- checkout: terms and refund links resolve ----------
+  const L = await makeAccount("hl");
+  await L.client.post("/cart/add", { form: { price_id: "1" }, headers: { Accept: "application/json" } });
+  const lco = await L.client.get("/cart/checkout");
+  const lhrefs = [...lco.text.matchAll(/href="(\/en\/(?:terms|refund[^"]*))"/g)].map((m) => m[1]);
+  check("H1: checkout links to /en/terms and /en/refund-policy", lco.status === 200 && lhrefs.includes("/en/terms") && lhrefs.includes("/en/refund-policy") && lhrefs.every((h) => ["/en/terms", "/en/refund-policy"].includes(h)), `${lco.status} ${lhrefs.join(",")}`);
+  for (const h of ["/en/terms", "/en/refund-policy"]) check(`H1: checkout link ${h} returns 200 with the flag on`, (await L.client.get(h)).status === 200);
+
+  // ---------- cleanup ----------
+  const old = Date.now() - 5 * DAYMS;
+  dbq(`INSERT INTO customer_sessions (id, public_id, account_id, csrf, stage, ua_summary, created_at, last_seen_at, expires_at) VALUES ('h1-old-session', 'h1-old-pub', ${uRow.id}, 'x', 'full', '', ${old}, ${old}, ${old + 1000})`);
+  dbq(`INSERT INTO customer_sessions (id, public_id, account_id, csrf, stage, ua_summary, created_at, last_seen_at, expires_at) VALUES ('h1-new-session', 'h1-new-pub', ${uRow.id}, 'x', 'full', '', ${Date.now()}, ${Date.now()}, ${Date.now() + 10 * DAYMS})`);
+  dbq(`INSERT INTO customer_tokens (account_id, purpose, token_hash, created_at, expires_at) VALUES (${uRow.id}, 'reset', 'h1-old-token', ${old}, ${old + 1000})`);
+  dbq(`INSERT INTO customer_tokens (account_id, purpose, token_hash, created_at, expires_at) VALUES (${uRow.id}, 'reset', 'h1-new-token', ${Date.now()}, ${Date.now() + DAYMS})`);
+  dbq(`INSERT INTO rate_limits (key, window_start, count) VALUES ('h1:old', ${old}, 3), ('h1:new', ${Date.now()}, 3)`);
+  dbq(`INSERT INTO email_outbox (account_id, to_email, template, lang, origin, params, status, attempts, next_attempt_at, last_error, created_at) VALUES (NULL, '', 'chat', 'en', '${BASE}', '{}', 'failed', 6, 0, 'send_failed', ${Date.now() - 40 * DAYMS}), (NULL, '', 'chat', 'en', '${BASE}', '{}', 'failed', 6, 0, 'send_failed', ${Date.now()})`);
+  dbq(`INSERT INTO csp_reports (created_at, document_path, violated_directive, blocked_host) VALUES (${Date.now() - 40 * DAYMS}, '/account', 'script-src', 'x.example'), (${Date.now()}, '/account', 'script-src', 'y.example')`);
+  r = await cron(anon);
+  rep = JSON.parse(r.text);
+  const has = (sql) => n1(sql) > 0;
+  check("H1: expired sessions are deleted, live ones stay", !has("SELECT COUNT(*) AS n FROM customer_sessions WHERE id = 'h1-old-session'") && has("SELECT COUNT(*) AS n FROM customer_sessions WHERE id = 'h1-new-session'"));
+  check("H1: expired tokens are deleted, live ones stay", !has("SELECT COUNT(*) AS n FROM customer_tokens WHERE token_hash = 'h1-old-token'") && has("SELECT COUNT(*) AS n FROM customer_tokens WHERE token_hash = 'h1-new-token'"));
+  check("H1: stale rate-limit rows are deleted, current ones stay", !has("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'h1:old'") && has("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'h1:new'"));
+  check("H1: old failed outbox rows are deleted, recent ones stay", n1("SELECT COUNT(*) AS n FROM email_outbox WHERE status = 'failed'") >= 1 && n1(`SELECT COUNT(*) AS n FROM email_outbox WHERE status = 'failed' AND created_at < ${Date.now() - 30 * DAYMS}`) === 0);
+  check("H1: old CSP reports are deleted, recent ones stay", n1(`SELECT COUNT(*) AS n FROM csp_reports WHERE created_at < ${Date.now() - 30 * DAYMS}`) === 0 && n1("SELECT COUNT(*) AS n FROM csp_reports") === 1);
+  check("H1: the cleanup report holds counts only", rep.cleanup && typeof rep.cleanup.sessions === "number" && JSON.stringify(rep).indexOf("@") < 0, JSON.stringify(rep.cleanup));
+
+  // ---------- the email queue: the real cron has no host, so the local dev-log sender must refuse ----------
+  const qTo = `h1.queue.${uniq}@example.com`;
+  insertOutbox({ to: qTo, template: "chat", params: { order: "ORD-QUEUE1", seller: "Q", service: "Q" } });
+  const mq = mailCount();
+  r = await cron(anon, { real: true });
+  check("H1: with the dev-log guard (no local host) queued emails are NOT sent and stay queued", n1(`SELECT COUNT(*) AS n FROM email_outbox WHERE to_email = '${qTo}'`) === 1 && !allMails().slice(mq).some((m) => m.to === qTo), r.text.slice(0, 200));
+  dbq(`UPDATE email_outbox SET next_attempt_at = 0 WHERE to_email = '${qTo}'`);
+  r = await cron(anon);
+  check("H1: the same row is sent and removed when the sender is allowed (local run)", !!(await waitMail(mq, mailTo(qTo, ""))) && n1(`SELECT COUNT(*) AS n FROM email_outbox WHERE to_email = '${qTo}'`) === 0);
+
+  // ---------- handover reminders run from the cron too ----------
+  check("H1: the cron report includes the handover job", rep.handover && "reminded" in rep.handover && "alerted" in rep.handover);
+
+  // ---------- static wiring ----------
+  const jsonc = fs.readFileSync("wrangler.jsonc", "utf8");
+  const idx = fs.readFileSync("src/index.tsx", "utf8");
+  check("H1: wrangler.jsonc has the daily cron and the staging environment", /"crons":\s*\["17 3 \* \* \*"\]/.test(jsonc) && /"staging":/.test(jsonc) && jsonc.includes("brightloop-staging") && jsonc.includes('"PAYMENTS_LIVE": "false"'));
+  check("H1: production keeps the module hidden (CUSTOMER_LIVE=false in the main vars)", /"CUSTOMER_LIVE": "false"/.test(jsonc));
+  check("H1: the Worker exports fetch unchanged plus scheduled", idx.includes("fetch: app.fetch") && idx.includes("async scheduled("));
+  check("H1: no secret values in wrangler.jsonc", !/re_[A-Za-z0-9]{20,}|sk-ant-/.test(jsonc) && /REPLACE_WITH_STAGING_D1_ID/.test(jsonc));
+  check("H1: the chatbot and MCP know nothing about customers", !/customer/i.test(fs.readFileSync("src/routes/mcp.ts", "utf8").replace(/\/\/.*$/gm, "")) && !/from "\.\.\/customer/.test(fs.readFileSync("src/routes/api.ts", "utf8")));
+  check("H1: go-live checklist exists and lists the migrations, secrets and rollback", (() => { try { const d = fs.readFileSync("docs/customer-golive-checklist.md", "utf8"); return ["0009", "0014", "CUSTOMER_DATA_KEY", "TURNSTILE_SECRET_KEY", "RESEND_API_KEY", "EMAIL_FROM", "CUSTOMER_LIVE", "PAYMENTS_LIVE", "ADMIN_NOTIFY_EMAIL", "TERMS_VERSION", "Time Travel"].every((k) => d.includes(k)); } catch { return false; } })());
+
+  // ---------- legal pages ----------
+  const pub = new Client();
+  const TITLES = { en: ["Terms of Service", "Refund Policy"], de: ["Nutzungsbedingungen", "Rückerstattungsrichtlinie"], az: ["İstifadə şərtləri", "Geri qaytarma siyasəti"] };
+  for (const lang of ["en", "de", "az"]) {
+    const t = await pub.get(`/${lang}/terms`);
+    const f = await pub.get(`/${lang}/refund-policy`);
+    check(`H1: /${lang}/terms is public and titled`, t.status === 200 && t.text.includes(`<h1>${TITLES[lang][0]}</h1>`), String(t.status));
+    check(`H1: /${lang}/refund-policy is public and titled, with its table`, f.status === 200 && f.text.includes(`<h1>${TITLES[lang][1]}</h1>`) && f.text.includes("<table>"), String(f.status));
+    check(`H1: /${lang}/terms highlights the owner's placeholders`, (t.text.match(/class="legal-todo"/g) || []).length >= 3);
+    check(`H1: /${lang}/terms links to the refund policy and Impressum in the same language, never to subscription terms`, t.text.includes(`href="/${lang}/refund-policy"`) && t.text.includes(`href="/${lang}/impressum"`) && !t.text.includes("subscription-terms"));
+    check(`H1: /${lang}/terms is edge-cacheable and has no cookies`, (t.headers.get("cache-control") || "").includes("public") && !t.headers.get("set-cookie"));
+    check(`H1: /${lang}/terms footer links to both documents`, t.text.includes(`href="/${lang}/terms"`) && t.text.includes(`href="/${lang}/refund-policy"`));
+    check(`H1: /${lang}/terms has no leftover "by Payriff"`, !/by Payriff|Payriff tərəfindən/.test(t.text));
+  }
+  check("H1: the 14-day / 50% deposit terms are present in German", (await pub.get("/de/terms")).text.includes("50 % des Bestellpreises"));
+  check("H1: unknown legal slug stays a 404", (await pub.get("/en/subscription-terms")).status === 404);
+  const PRIV = { en: "Customer accounts", de: "Kundenkonten", az: "Müştəri hesabları" };
+  for (const lang of ["en", "de", "az"]) {
+    const p = await pub.get(`/${lang}/privacy`);
+    check(`H1: /${lang}/privacy carries the customer-account additions`, p.status === 200 && p.text.includes(`<h2>${PRIV[lang]}</h2>`) && p.text.includes("Payriff") && p.text.includes("Have I Been Pwned"), String(p.status));
+  }
+  const PD = { en: "deposit of at least 50%", de: "Anzahlung von mindestens 50 %", az: "ən azı 50% depozit" };
+  for (const lang of ["en", "de", "az"]) check(`H1: /${lang}/pricing explains the deposit`, (await pub.get(`/${lang}/pricing`)).text.includes(PD[lang]));
+
+  // ---------- flag off: the live site is unchanged ----------
+  const off = process.env.SKIP_SPAWN ? null : await startServer(8794, { CUSTOMER_LIVE: "false", EMAIL_DEV_LOG: "true", CUSTOMER_NET_CHECKS: "mock" }, ".wrangler/state-h1-off", true);
+  if (off) {
+    const O = "http://127.0.0.1:8794";
+    const c = new Client();
+    check("H1: flag off -> /en/terms and /de/refund-policy are 404", (await c.get("/en/terms", { base: O })).status === 404 && (await c.get("/de/refund-policy", { base: O })).status === 404);
+    const op = await c.get("/en/privacy", { base: O });
+    check("H1: flag off -> the Privacy page has no customer-account additions", op.status === 200 && !op.text.includes("Customer accounts") && !op.text.includes("Have I Been Pwned"));
+    const pr = await c.get("/en/pricing", { base: O });
+    check("H1: flag off -> pricing text and footer are unchanged", pr.status === 200 && !pr.text.includes("deposit of at least 50%") && !pr.text.includes("/en/terms") && !pr.text.includes("legal-todo"));
+    r = await c.post("/account/_dev/cron", { base: O, origin: O, headers: { "x-dev-token": TOKEN } });
+    check("H1: flag off -> the cron route does not exist either", r.status === 404);
+    off.stopGroup();
+  }
+
+  check("H1: a form post that a browser sends with 'Origin: null' is still refused (never trust it)", (await new Client().post("/account/login", { form: { email: "x@example.com", password: "x" }, origin: "null" })).status === 403);
+
+  // ---------- accessibility details ----------
+  const ownerAdm = await adminClient("owner", OWNER_PW);
+  if (ownerAdm.ok) {
+    dbq(`UPDATE users SET totp_secret = '${TOTP_SECRET}', totp_enabled = 1 WHERE username = 'owner'`);
+    const X = await makeAccount("hx");
+    const xRow = accountRow(X.email);
+    const [oX] = await placeOrders(X.client, xRow.id, [1], "225.00");
+    const adm = ownerAdm.c;
+    const oc = csrfOf((await adm.get("/admin/forms")).text);
+    await adm.post(`/admin/orders/${oX}/messages`, { multi: { fields: { _csrf: oc, body: "hello from the team" } } });
+    const dash = await X.client.get("/account");
+    check("H1: the unread-messages badge is exposed to screen readers (role=img + label)", /class="nav-badge" role="img" aria-label="1 unread"/.test(dash.text) || /class="nav-badge" role="img" aria-label="[^"]+"/.test(dash.text), dash.text.match(/class="nav-badge"[^>]*>/)?.[0] || "no badge");
+    const ord = await X.client.get(`/account/orders/${oX}`);
+    check("H1: the chat is a live log region with a labelled message box", ord.text.includes('role="log" aria-live="polite"') && /<label[^>]*>[\s\S]*?name="body"/.test(ord.text));
+    check("H1: customer pages announce changes politely and mark the current page", dash.text.includes('aria-current="page"'));
+  }
+}
+
+// Optional stage filter: `node scripts/customer-smoke.mjs --stage=D1,E` or SMOKE_STAGE=D1,E (B = accounts/auth, C, D1, E, G, H1).
 // No filter = everything (mandatory at the end of every stage). Each stage creates its own accounts and admin users.
 const STAGE_ARG = (process.argv.find((x) => x.startsWith("--stage=")) || "").slice(8) || process.env.SMOKE_STAGE || "";
 const WANT = STAGE_ARG ? new Set(STAGE_ARG.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean)) : null;
@@ -2024,7 +2262,7 @@ async function main() {
   check("login: no inline script", !/<script(?![^>]*\bsrc=)(?![^>]*application\/(?:ld\+)?json)[^>]*>/.test(r.text));
   check("login: account.js linked", r.text.includes("/assets/account.js?v="));
   check("login: csp header", (r.headers.get("content-security-policy") || "").includes("script-src 'self'"));
-  check("login: no-referrer policy", r.headers.get("referrer-policy") === "no-referrer");
+  check("login: referrer policy is same-origin (nothing leaves the site, and browsers still send the real Origin on form posts)", r.headers.get("referrer-policy") === "same-origin" && r.text.includes('<meta name="referrer" content="same-origin"'));
 
   for (const p of ["/account", "/account/register", "/account/forgot", "/account/verify", "/account/reset?token=bad", "/account/verify/confirm?token=bad", "/account/nonexistent", "/account/security", "/account/profile"]) {
     const x = await new Client().get(p);
@@ -2165,24 +2403,29 @@ async function main() {
   check("welcome email in the account language (AZ)", !!welcomeB && welcomeB.text.includes("Necə işləyir".toUpperCase()), welcomeB ? welcomeB.subject : "none");
   const linkB = welcomeB && linkOf(welcomeB, "verify/confirm");
   const scanner = new Client();
+  const tokenB = linkB.split("token=")[1];
   r = await scanner.get(pathOfLink(linkB));
-  check("verify link GET only shows a 'Confirm my email' button (200)", r.status === 200 && r.text.includes("Confirm my email") && r.text.includes('name="token"') && r.text.includes('method="post"'), String(r.status));
+  check("verify link GET parks the token in a __Host- cookie and redirects to a clean URL", r.status === 303 && r.location === "/account/verify/confirm" && scanner.jar.has("__Host-bl_cvfy") && !r.location.includes(tokenB), `${r.status} ${r.location}`);
+  r = await scanner.get(r.location);
+  check("verify page shows a 'Confirm my email' button and no token anywhere in the HTML", r.status === 200 && r.text.includes("Confirm my email") && r.text.includes('method="post"') && !r.text.includes(tokenB) && !r.text.includes('name="token"'), String(r.status));
   r = await scanner.get(pathOfLink(linkB));
-  check("a scanner opening the link twice does not consume it", r.status === 200);
+  check("a scanner opening the link twice does not consume it", r.status === 303);
+  r = await scanner.get("/account/verify/confirm");
   check("...and does not verify the account", dbq(`SELECT email_verified_at AS v FROM customer_accounts WHERE email = '${B.email}'`)[0].v === null);
   const confirmCsrf = csrfOf(r.text);
-  r = await scanner.post("/account/verify/confirm", { form: { token: linkB.split("token=")[1] } });
+  r = await scanner.post("/account/verify/confirm", { form: {} });
   check("confirm POST without csrf -> 403", r.status === 403);
-  r = await scanner.post("/account/verify/confirm", { form: { _csrf: confirmCsrf, token: linkB.split("token=")[1] }, origin: "https://evil.example" });
+  r = await scanner.post("/account/verify/confirm", { form: { _csrf: confirmCsrf }, origin: "https://evil.example" });
   check("confirm POST from a foreign Origin -> 403", r.status === 403);
   check("still not verified after rejected POSTs", dbq(`SELECT email_verified_at AS v FROM customer_accounts WHERE email = '${B.email}'`)[0].v === null);
-  r = await scanner.post("/account/verify/confirm", { form: { _csrf: confirmCsrf, token: linkB.split("token=")[1] } });
+  r = await scanner.post("/account/verify/confirm", { form: { _csrf: confirmCsrf } });
+  check("the cookie is cleared after the confirmation", !scanner.jar.has("__Host-bl_cvfy"));
   check("verify by link (button POST) -> login?m=verified", r.status === 303 && r.location === "/account/login?m=verified", `${r.status} ${r.location}`);
   r = await new Client().get(pathOfLink(linkB));
   check("verification link is single use", r.status === 400 && r.text.includes("not valid"));
   const again = new Client();
-  r = await again.post("/account/verify/confirm", { form: { _csrf: csrfOf((await again.get("/account/forgot")).text), token: linkB.split("token=")[1] } });
-  check("verification link POST cannot be replayed", r.status === 400);
+  r = await again.post("/account/verify/confirm", { form: { _csrf: csrfOf((await again.get("/account/forgot")).text), token: tokenB } });
+  check("verification link POST cannot be replayed (a token in the body is ignored)", r.status === 400);
   check("link with garbage token rejected", (await new Client().get("/account/verify/confirm?token=nope")).status === 400);
   r = await login(B.client, B.email);
   check("company login ok", r.status === 303 && r.location === "/account", `${r.status} ${r.location}`);
@@ -2854,6 +3097,7 @@ async function main() {
   if (want("D1")) await stageD1();
   if (typeof stageE === "function" && want("E")) await stageE();
   if (typeof stageG === "function" && want("G")) await stageG();
+  if (typeof stageH1 === "function" && want("H1")) await stageH1();
   if (hygiene) hygiene();
 
   console.log(`\n${passes} passed, ${failures} failed`);

@@ -84,7 +84,7 @@ export function ChatSection({ lang, csrf, order, messages, refunds, forms, canPo
       </div>
       {code && (code === "sent" || code === "empty" || code === "limit" || code === "closed" || (FILE_ERRS as readonly string[]).includes(code)) ? <Notice kind={code === "sent" ? "ok" : "error"} role="status">{ct(lang, (code === "sent" ? "chat.sent" : code === "empty" || code === "limit" || code === "closed" ? `chat.err.${code}` : `file.err.${code}`) as CKey)}</Notice> : null}
       {canPost ? (
-        <form method="post" action={`/account/orders/${order.publicNo}/messages`} enctype="multipart/form-data" class="cp-form chat-form">
+        <form method="post" action={`/account/orders/${order.publicNo}/messages`} enctype="multipart/form-data" class="cp-form collab-form chat-form">
           <Csrf token={csrf} />
           <label class="field">
             <span>{ct(lang, "chat.type")}</span>
@@ -171,7 +171,7 @@ export function MessagesPage({ lang, csrf, path, panel, rows }: Base & { rows: C
                     <small class="muted"> · {r.order.publicNo}{r.lastAt ? <> · <LocalTime ms={r.lastAt} lang={lang} kind="datetime" /></> : null}</small>
                   </span>
                   <span class="cp-actions">
-                    {r.unread > 0 ? <span class="nav-badge" aria-label={ct(lang, "msg.unread", { n: r.unread })}>{r.unread}</span> : null}
+                    {r.unread > 0 ? <span class="nav-badge" role="img" aria-label={ct(lang, "msg.unread", { n: r.unread })}>{r.unread}</span> : null}
                     <a class="btn btn-glass btn-sm" href={`/account/orders/${r.order.publicNo}#chat`}>{ct(lang, "msg.openChat")}</a>
                   </span>
                 </li>
@@ -277,7 +277,7 @@ export function FormPage({ lang, csrf, path, panel, resp, order, files, problems
             <p class="muted">{ct(lang, "form.lead", { seller })}</p>
             <p><progress class="progress" value={done} max={fields.length || 1} aria-label={ct(lang, "form.progress")}></progress> {done}/{fields.length}</p>
             <p class="muted" data-autosave-status="" aria-live="polite">{resp.savedAt ? <>{ct(lang, "form.savedAt", { time: "" })}<LocalTime ms={resp.savedAt} lang={lang} kind="time" /></> : ct(lang, "form.noDraft")}</p>
-            <form method="post" action={`/account/forms/${resp.publicNo}`} enctype="multipart/form-data" class="cp-form glass-card cp-card" data-autosave="">
+            <form method="post" action={`/account/forms/${resp.publicNo}`} enctype="multipart/form-data" class="cp-form collab-form glass-card cp-card" data-autosave="">
               <Csrf token={csrf} />
               {fields.map((f) => <FieldInput lang={lang} f={f} value={resp.answers[f.key]} problem={problems[f.key]} files={files.get(f.key) ?? []} />)}
               <div class="cp-actions">
@@ -326,7 +326,7 @@ export function SupportPage({ lang, csrf, path, panel, tickets, orders, error, n
         <h2 class="acct-sub">{ct(lang, "sup.new")}</h2>
         <section class="glass-card cp-card">
           {error ? <Notice kind="error" role="alert">{error}</Notice> : null}
-          <form method="post" action="/account/support" enctype="multipart/form-data" class="cp-form">
+          <form method="post" action="/account/support" enctype="multipart/form-data" class="cp-form collab-form">
             <Csrf token={csrf} />
             <label class="field">
               <span>{ct(lang, "sup.category")}</span>
@@ -379,7 +379,7 @@ export function TicketPage({ lang, csrf, path, panel, ticket, messages, error, n
           </div>
           {error ? <Notice kind="error" role="alert">{error}</Notice> : null}
           {ticket.status === "closed" ? <p class="muted">{ct(lang, "sup.closedNote")}</p> : null}
-          <form method="post" action={`/account/support/${ticket.publicNo}/reply`} enctype="multipart/form-data" class="cp-form">
+          <form method="post" action={`/account/support/${ticket.publicNo}/reply`} enctype="multipart/form-data" class="cp-form collab-form">
             <Csrf token={csrf} />
             <label class="field"><span>{ct(lang, "sup.reply")}</span><textarea name="body" rows={3} maxlength={4000} /></label>
             <label class="field">

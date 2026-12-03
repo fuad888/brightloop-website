@@ -48,7 +48,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 .btn-danger { background: rgba(248, 113, 113, .12); border-color: rgba(248, 113, 113, .5); color: #FECACA; font-weight: 600; }
 .btn-danger:hover { background: rgba(248, 113, 113, .22); }
 .btn-block { width: 100%; }
-.back-link-top { display: inline-block; margin-bottom: 14px; color: var(--text-faint); font-size: 14px; }
+.back-link-top { display: inline-block; padding: 6px 0; margin-bottom: 8px; min-height: 24px; color: var(--text-faint); font-size: 14px; }
 .back-link-top:hover { color: var(--cyan); }
 .money { font-family: var(--font-title); font-weight: 600; white-space: nowrap; }
 .money--big { font-size: 28px; }
@@ -391,6 +391,31 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 .chat-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .chat-file { display: inline-block; padding: 3px 8px; border-radius: 8px; background: rgba(255, 255, 255, .08); text-decoration: none; font-size: .85rem; }
 .chat-system { align-self: center; text-align: center; font-size: .85rem; opacity: .9; display: flex; flex-direction: column; gap: 4px; align-items: center; }
-.chat-form textarea { width: 100%; }
+
 .field-error { color: #ff9b9b; font-size: .85rem; }
 .check { display: block; margin: 2px 0; }
+
+/* Touch targets: small buttons/links keep at least 24px of height (WCAG 2.2 target size), checkbox-label links get padding. */
+.btn-sm { min-height: 32px; }
+.cp-form .check a, .check a { display: inline-block; padding: 3px 0; }
+.cp-row a { display: inline-block; padding: 3px 0; }
+
+/* Forms of stage G (chat, fillable forms, Support): stacked labelled fields in the same dark style as the profile forms. */
+.collab-form { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+.collab-form .field { display: flex; flex-direction: column; gap: 8px; margin: 0; font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.collab-form .muted { margin: 0; }
+.collab-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), .collab-form select, .collab-form textarea {
+  width: 100%; box-sizing: border-box; background: rgba(11, 17, 32, .7); border: 1px solid rgba(255, 255, 255, .1); border-radius: 12px;
+  padding: 12px 14px; color: var(--text); font: 15px var(--font-body);
+}
+.collab-form textarea { min-height: 96px; resize: vertical; }
+.collab-form select { max-width: 320px; }
+.collab-form input:focus, .collab-form select:focus, .collab-form textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .15); }
+.collab-form input[type="file"] { color: var(--text-muted); }
+.collab-form .req { color: #FCA5A5; }
+
+/* Plain data tables (Support list). */
+.cp-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cp-table th { text-align: left; font-size: 13px; font-weight: 600; color: var(--text-faint); padding: 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.cp-table td { padding: 12px; border-bottom: 1px solid rgba(255, 255, 255, .06); vertical-align: middle; }
+.cp-table tr:last-child td { border-bottom: 0; }

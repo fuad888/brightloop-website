@@ -12,8 +12,8 @@ import { Csrf } from "./ui";
 
 const LOGO = "/assets/logo.svg";
 // Bump a ?v= value whenever the matching file in public/assets/ changes.
-const CSS_V = "20261206";
-const JS_V = "20261206";
+const CSS_V = "20261208";
+const JS_V = "20261207";
 
 export type PanelKey = "overview" | "orders" | "messages" | "notifications" | "payments" | "support" | "profile" | "security";
 
@@ -39,7 +39,7 @@ export function Shell(props: ShellProps) {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="robots" content="noindex, nofollow" />
-        <meta name="referrer" content="no-referrer" />
+        <meta name="referrer" content="same-origin" />
         <meta name="theme-color" content="#0B1120" />
         <title>{props.title} · BrightLoop</title>
         <link rel="icon" type="image/svg+xml" href={LOGO} />
@@ -50,7 +50,7 @@ export function Shell(props: ShellProps) {
         <link rel="stylesheet" href="/assets/app.css?v=20261124" />
         <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} />
         <link rel="stylesheet" href={`/assets/account.css?v=${CSS_V}`} />
-        <script type="application/json" id="bl-data">{raw(scriptJson({ lang, turnstile: props.turnstile ?? null, pollMessages: !!props.account, fileTooBig: ct(lang, "file.err.toolarge"), autosave: { saving: ct(lang, "form.saving"), saved: ct(lang, "form.saved"), failed: ct(lang, "form.saveFailed") } }))}</script>
+        <script type="application/json" id="bl-data">{raw(scriptJson({ lang, turnstile: props.turnstile ?? null, pollMessages: !!props.account, fileTooBig: ct(lang, "file.err.toolarge"), unreadLabel: ct(lang, "nav.unread", { n: "{n}" }), autosave: { saving: ct(lang, "form.saving"), saved: ct(lang, "form.saved"), failed: ct(lang, "form.saveFailed") } }))}</script>
       </head>
       <body>
         <header class="site-header scrolled" id="siteHeader" data-solid="1">
@@ -142,7 +142,7 @@ export function PanelFrame({ lang, active, csrf, path, panel, children }: { lang
   const item = (key: PanelKey, href: string, label: string, badge = 0) => (
     <a href={href} aria-current={active === key ? "page" : undefined}>
       {label}
-      {badge > 0 ? <span class="nav-badge" aria-label={ct(lang, "nav.unread", { n: badge })}>{badge > 99 ? "99+" : badge}</span> : null}
+      {badge > 0 ? <span class="nav-badge" role="img" aria-label={ct(lang, "nav.unread", { n: badge })}>{badge > 99 ? "99+" : badge}</span> : null}
     </a>
   );
   return (

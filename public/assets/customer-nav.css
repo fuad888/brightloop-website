@@ -68,3 +68,17 @@
 .pkg-section { margin: 28px 0 8px; }
 .pkg-section h3 { font-size: 18px; margin-bottom: 12px; }
 .card-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Legal documents rendered from markdown (Terms, Refund Policy, privacy additions): tables, quotes, placeholders. */
+.legal ol { padding-left: 22px; margin: 8px 0 0; }
+.legal li { margin: 4px 0; }
+.legal-table { overflow-x: auto; margin: 14px 0; }
+.legal table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.legal th, .legal td { border: 1px solid var(--glass-border); padding: 8px 10px; text-align: left; vertical-align: top; color: var(--text-muted); }
+.legal th { color: var(--text); }
+.legal blockquote { margin: 14px 0; padding: 8px 16px; border-left: 3px solid var(--cyan); color: var(--text-muted); }
+.legal mark.legal-todo { background: rgba(255, 196, 0, .22); color: inherit; border-radius: 4px; padding: 0 3px; outline: 1px dashed rgba(255, 196, 0, .7); }
+
+/* The footer gains two links when the panel is live: let the row wrap instead of overflowing small screens. */
+.footer-links { flex-wrap: wrap; row-gap: 8px; }
+@media (max-width: 640px) { .footer-links { justify-content: center; gap: 8px 18px; } }

@@ -1,0 +1,57 @@
+<!--
+ENTWURF zur rechtlichen Prüfung — Deutsche Übersetzung von privacy-additions.en.md (Ergänzungen der Datenschutzerklärung für
+Kundenkonten). Bei Abweichungen gilt die englische Fassung. Platzhalter: [ ... ].
+-->
+
+## Kundenkonten
+
+Wenn Sie ein Konto eröffnen, verarbeiten wir:
+
+- **Kontodaten:** Name, E-Mail, Passwort (nur als Einweg-Hash gespeichert), Kontotyp (Privatperson oder Firma),
+  Sprache und — bei Firmenkonten — Firmenname, Registrierungsland, Steuernummer und Ansprechpartner.
+- **Kontakt- und Adressdaten:** Telefonnummer und Adresse. Steuernummer, Telefon und Adresse werden verschlüsselt gespeichert.
+- **Bestelldaten:** die bestellten Leistungen, Preise, Bestellstatus und -verlauf, Nachrichten in Bestell-Chats und Support-Tickets,
+  von Ihnen ausgefüllte Formulare und hochgeladene Dateien.
+- **Zahlungsdaten:** Zahlungsbeträge, Daten, Status, die Transaktions-ID des Zahlungsdienstleisters und — wenn Sie eine Karte speichern —
+  Kartenmarke, letzte vier Ziffern und Ablaufdatum. **Wir erhalten oder speichern niemals Ihre vollständige Kartennummer oder den
+  Sicherheitscode**; diese werden direkt bei unserem Zahlungsdienstleister Payriff eingegeben.
+- **Sicherheitsdaten:** Anmelde-Sitzungen, Geräte-/Browsertyp, eine gehashte Form Ihrer IP-Adresse zur Ratenbegrenzung und —
+  falls aktiviert — Ihre Einstellungen zur Zwei-Faktor-Authentifizierung.
+- **Einwilligungen:** wann und welche Version unserer Nutzungsbedingungen, Rückerstattungsrichtlinie, Abonnementbedingungen und dieser Erklärung Sie akzeptiert haben.
+
+**Warum (Rechtsgrundlage):** um Ihr Konto zu erstellen und zu betreiben und Ihre Bestellungen auszuführen (Vertrag), um den Dienst
+sicher zu halten und Betrug zu verhindern (berechtigtes Interesse) und um Buchhaltungsunterlagen zu führen (rechtliche Verpflichtung).
+
+## Wer Ihre Daten außerdem erhält
+
+- **Teammitglieder:** Bestellen Sie eine Leistung, die ein BrightLoop-Teammitglied anbietet, sieht dieses Teammitglied Ihren Namen,
+  Kontotyp und alles in dieser Bestellung (Chat, Formulare, Dateien) — nicht Ihre Zahlungsdaten oder andere Bestellungen.
+- **Cloudflare** (Hosting, Datenbank, Dateispeicher, Bot-Schutz).
+- **Payriff** (Kartenzahlungen, gespeicherte Karten, Abonnements) nach eigener Datenschutzerklärung und
+  PCI-DSS-Pflichten.
+- **Resend** (Versand von Konto- und Bestell-E-Mails).
+- **Have I Been Pwned (Pwned Passwords):** Wenn Sie ein Passwort festlegen, senden wir nur die ersten 5 Zeichen seines
+  Hashs, um zu prüfen, ob es in bekannten Datenlecks vorkam. Ihr Passwort wird nie gesendet.
+- **Cloudflare DNS:** Wir prüfen, ob Ihre E-Mail-Domain E-Mails empfangen kann.
+
+Einige dieser Anbieter verarbeiten Daten außerhalb Ihres Landes, auch in den Vereinigten Staaten, unter geeigneten
+Garantien wie den EU-Standardvertragsklauseln. Konto- und Zahlungsseiten laden **keine** Analyse- oder
+Werbeskripte.
+
+## Wie lange wir Kontodaten speichern
+
+Wir speichern Ihre Kontodaten, bis Sie Ihr Konto löschen. Das können Sie jederzeit in Ihren Kontoeinstellungen tun.
+Wenn Sie es löschen, löschen oder anonymisieren wir Ihr Profil, Nachrichten, Formulare und Dateien. Die nach Steuer- und
+Buchführungsrecht erforderlichen Mindestunterlagen (Beträge, Daten, Belegnummern, Referenzen des Zahlungsdienstleisters) bewahren wir für
+[die gesetzliche Frist] auf und löschen sie dann. Gelöschte Daten können bis zu [7] Tage im Backup-/Wiederherstellungszeitraum unserer Datenbank
+verbleiben, bevor sie endgültig entfernt werden.
+
+## E-Mails, die wir senden
+
+Wir senden E-Mails, die für Ihr Konto und Ihre Bestellungen nötig sind (Willkommens- und Einrichtungsanleitung, Bestätigung, Passwort-Zurücksetzen, Bestell-,
+Zahlungs- und Abonnementnachrichten, neue Chat-Nachrichten). Ohne Ihre Einwilligung senden wir keine Werbe-E-Mails.
+
+## Ihre Rechte
+
+Sie können Ihre Daten einsehen, berichtigen, exportieren oder löschen, der Verarbeitung widersprechen und Einwilligungen jederzeit widerrufen.
+Schreiben Sie an office@brightloop.live oder nutzen Sie den Support in Ihrem Konto. Sie können sich außerdem bei Ihrer Datenschutzbehörde beschweren.

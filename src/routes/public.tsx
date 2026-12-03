@@ -16,9 +16,9 @@ import { loadShop } from "../customer/shop";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { Layout, orgId, type PageMeta } from "../views/layout";
-import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
+import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE, REFUND_DESC, REFUND_TITLE, TERMS_DESC, TERMS_TITLE } from "../views/legal";
 import {
-  ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
+  ContactPage, FaqPage, HomePage, LegalDocPage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
   ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage, ComparePage,
 } from "../views/pages";
 import type { Child } from "hono/jsx";
@@ -336,8 +336,17 @@ page("/projects/:slug", async (c, lang) => {
 page("/privacy", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   // The original privacy page was noindex; that is kept.
-  return render(c, lang, content, { path: "/privacy", title: siteTitle(lang, PRIVACY_TITLE[lang]), description: PRIVACY_DESC[lang], nav: "legal", noindex: true, solidHeader: true }, <LegalPage lang={lang} kind="privacy" />);
+  return render(c, lang, content, { path: "/privacy", title: siteTitle(lang, PRIVACY_TITLE[lang]), description: PRIVACY_DESC[lang], nav: "legal", noindex: true, solidHeader: true }, <LegalPage lang={lang} kind="privacy" customerLive={c.env.CUSTOMER_LIVE === "true"} />);
 });
+
+// Terms of Service and Refund Policy belong to the customer panel: 404 (like any unknown page) until CUSTOMER_LIVE="true".
+for (const [slug, kind, title, desc] of [["/terms", "terms", TERMS_TITLE, TERMS_DESC], ["/refund-policy", "refund", REFUND_TITLE, REFUND_DESC]] as const) {
+  page(slug, async (c, lang) => {
+    const content = await loadContent(c.env.DB);
+    if (c.env.CUSTOMER_LIVE !== "true") return notFound(c, lang, content);
+    return render(c, lang, content, { path: slug, title: siteTitle(lang, title[lang]), description: desc[lang], nav: "legal", solidHeader: true }, <LegalDocPage lang={lang} kind={kind} />);
+  });
+}
 
 page("/impressum", async (c, lang) => {
   const content = await loadContent(c.env.DB);

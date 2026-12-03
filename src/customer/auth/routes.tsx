@@ -28,7 +28,7 @@ import { notify } from "../notifications/store";
 import { flushSoon, sendMail } from "../notifications/outbox";
 import type { EmailKind } from "../notifications/templates";
 import {
-  SID, clearLoggedInHint, clearPending, clearPre, clearResetCookie, clearSessionCookie, readResetCookie, setResetCookie, getBody, keyedHash, preCsrfOk, preToken, readPending, safeNext,
+  SID, clearLoggedInHint, clearPending, clearPre, clearResetCookie, clearSessionCookie, clearVerifyCookie, readResetCookie, readVerifyCookie, setResetCookie, setVerifyCookie, getBody, keyedHash, preCsrfOk, preToken, readPending, safeNext,
   sessionCsrfOk, setPending, setSessionCookie, siteOrigin, type CCtx, type CEnv,
 } from "../security";
 import { ConfirmEmailPage, ForgotPage, LinkInvalidPage, LoginPage, MfaPage, RegisterPage, ResetPage, VerifyPage, type RegisterValues } from "../views/auth";
@@ -262,17 +262,25 @@ authRoutes.post("/verify/resend", async (c) => {
  */
 authRoutes.get("/verify/confirm", async (c) => {
   const lang = c.get("lang");
-  const token = c.req.query("token") ?? "";
-  if (!(await peekLink(c.env.DB, "verify_link", token))) return page(c, <LinkInvalidPage lang={lang} turnstile={null} path={pathOf(c)} kind="verify" />, 400);
-  return page(c, <ConfirmEmailPage lang={lang} csrf={preToken(c)} path="/account/verify/confirm" token={token} />);
+  const queryToken = c.req.query("token");
+  if (queryToken !== undefined) {
+    // Emailed link: the secret is parked in a short-lived __Host- cookie and the browser continues on a clean URL, so it never
+    // sits in the address bar or in a Referer header of the confirmation page.
+    if (!(await peekLink(c.env.DB, "verify_link", queryToken))) return page(c, <LinkInvalidPage lang={lang} turnstile={null} path={pathOf(c)} kind="verify" />, 400);
+    setVerifyCookie(c, queryToken);
+    return c.redirect("/account/verify/confirm", 303);
+  }
+  if (!(await peekLink(c.env.DB, "verify_link", readVerifyCookie(c)))) return page(c, <LinkInvalidPage lang={lang} turnstile={null} path={pathOf(c)} kind="verify" />, 400);
+  return page(c, <ConfirmEmailPage lang={lang} csrf={preToken(c)} path="/account/verify/confirm" />);
 });
 
 authRoutes.post("/verify/confirm", async (c) => {
   const lang = c.get("lang");
   if (!(await preCsrfOk(c))) return errorPage(c, 403, "form");
   if ((await hit(c.env.DB, "c_confirm", clientIp(c.req.raw), 15 * 60_000)) > 30) return errorPage(c, 403, "form");
-  const token = (await getBody(c)).token ?? "";
-  const accountId = await consumeLink(c.env.DB, "verify_link", token);
+  const token = readVerifyCookie(c);
+  const accountId = token ? await consumeLink(c.env.DB, "verify_link", token) : null;
+  clearVerifyCookie(c);
   const acct = accountId ? await findById(c.env.DB, accountId) : null;
   if (!acct) return page(c, <LinkInvalidPage lang={lang} turnstile={null} path={pathOf(c)} kind="verify" />, 400);
   await markVerified(c.env.DB, acct.id);

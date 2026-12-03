@@ -51,14 +51,28 @@ export async function audit(
   }
 }
 
+/**
+ * Everything the customer module writes to audit_log, even when an admin or member did it (those rows carry actor_type
+ * 'admin'). The MCP endpoint must never return them (AGENTS.md rule 9), so listAudit({ adminOnly }) leaves out these entities
+ * and action prefixes. A NEW customer-module audit entity or action prefix MUST be added here; scripts/customer-smoke.mjs
+ * scans the customer and payments sources and fails when an audit insert is not covered.
+ */
+export const CUSTOMER_AUDIT_ENTITIES = ["order", "payment", "payment_request", "payment_report", "customer_account", "refund", "handover", "form", "ticket", "conversation", "file", "message", "support"] as const;
+export const CUSTOMER_AUDIT_ACTION_PREFIXES = ["order.", "payment.", "payment_", "payout.", "customer.", "refund.", "handover.", "form.", "support.", "ticket.", "file.", "chat."] as const;
+
 export async function listAudit(db: D1Database, limit: number, offset: number, opts: { adminOnly?: boolean } = {}) {
   if (opts.adminOnly) {
     // Customer events must never reach the MCP endpoint (AGENTS.md rule 9). Before migration 0010 there is no
     // actor_type column and therefore no customer rows, so the plain query is safe as a fallback.
     try {
       const { results } = await db
-        .prepare("SELECT * FROM audit_log WHERE actor_type = 'admin' ORDER BY id DESC LIMIT ? OFFSET ?")
-        .bind(limit, offset)
+        .prepare(
+          `SELECT * FROM audit_log WHERE actor_type = 'admin'
+             AND COALESCE(entity, '') NOT IN (${CUSTOMER_AUDIT_ENTITIES.map(() => "?").join(",")})
+             ${CUSTOMER_AUDIT_ACTION_PREFIXES.map(() => "AND action NOT LIKE ?").join(" ")}
+           ORDER BY id DESC LIMIT ? OFFSET ?`,
+        )
+        .bind(...CUSTOMER_AUDIT_ENTITIES, ...CUSTOMER_AUDIT_ACTION_PREFIXES.map((p) => `${p}%`), limit, offset)
         .all<AuditEntry>();
       return results;
     } catch (e) {

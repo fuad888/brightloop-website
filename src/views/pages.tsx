@@ -12,11 +12,13 @@ import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Ind
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
 import { SERVICE_EXTRA } from "../content/services-extra";
-import { PRICING_INTRO } from "../content/pricing-extra";
+import { PRICING_DEPOSIT, PRICING_INTRO } from "../content/pricing-extra";
 import { MEMBER_PRICING_EXTRA } from "../content/member-pricing-extra";
 import type { AboutCopy } from "../content/about";
 import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
+import { LEGAL_DOCS } from "./legal-docs";
+import { LegalMarkdown } from "./legal-md";
 
 export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: AboutCopy }) {
   return (
@@ -129,6 +131,7 @@ export function PricingPage({ lang, c, shop }: { lang: Lang; c: Content; shop?: 
     <main id="top">
       <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")}>
         <p class="hero-sub">{PRICING_INTRO[lang]}</p>
+        {shop ? <p class="hero-sub">{PRICING_DEPOSIT[lang]}</p> : null}
       </PageHero>
       <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full shop={shop} />
       <div class="container">
@@ -309,11 +312,24 @@ export function ProjectDetailPage({ lang, d }: { lang: Lang; d: ProjectDetail })
   );
 }
 
-export function LegalPage({ lang, kind }: { lang: Lang; kind: "privacy" | "impressum" }) {
+export function LegalPage({ lang, kind, customerLive = false }: { lang: Lang; kind: "privacy" | "impressum"; customerLive?: boolean }) {
   return (
     <main class="legal" id="top">
       <div class="container">
         {kind === "privacy" ? <PrivacyBody lang={lang} base="" /> : <ImpressumBody lang={lang} base="" />}
+        {/* Customer-account additions: only while the customer panel is live, so the current Privacy page is unchanged until launch. */}
+        {kind === "privacy" && customerLive ? <LegalMarkdown md={LEGAL_DOCS.privacy[lang]} lang={lang} /> : null}
+      </div>
+    </main>
+  );
+}
+
+/** Terms of Service / Refund Policy (rendered from docs/legal/*.md through src/views/legal-docs.ts). */
+export function LegalDocPage({ lang, kind }: { lang: Lang; kind: "terms" | "refund" }) {
+  return (
+    <main class="legal" id="top">
+      <div class="container">
+        <LegalMarkdown md={LEGAL_DOCS[kind][lang]} lang={lang} />
       </div>
     </main>
   );

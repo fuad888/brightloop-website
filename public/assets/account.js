@@ -237,8 +237,9 @@
     var setBadge = function (n) {
       var b = msgLink.querySelector(".nav-badge");
       if (n > 0) {
-        if (!b) { b = document.createElement("span"); b.className = "nav-badge"; msgLink.appendChild(b); }
+        if (!b) { b = document.createElement("span"); b.className = "nav-badge"; b.setAttribute("role", "img"); msgLink.appendChild(b); }
         b.textContent = n > 99 ? "99+" : String(n);
+        b.setAttribute("aria-label", (data.unreadLabel || "{n}").replace("{n}", String(n)));
       } else if (b) { b.remove(); }
     };
     var poll = function () {

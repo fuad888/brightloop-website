@@ -11,7 +11,7 @@ import type { Lang } from "../i18n/strings";
 import { ct } from "./i18n";
 
 /** Bump when public/assets/customer-nav.{css,js} change. */
-export const NAV_CSS_V = "20261204";
+export const NAV_CSS_V = "20261206";
 export const NAV_JS_V = "20261204";
 
 export function UserIcon() {
@@ -77,5 +77,11 @@ export function CustomerHeaderIcons({ lang, loggedIn }: { lang: Lang; loggedIn?:
 }
 
 export function CustomerFooterLink({ lang }: { lang: Lang }) {
-  return <a href="/account">{ct(lang, "nav.account")}</a>;
+  return (
+    <>
+      <a href="/account">{ct(lang, "nav.account")}</a>
+      <a href={`/${lang}/terms`}>{ct(lang, "footer.terms")}</a>
+      <a href={`/${lang}/refund-policy`}>{ct(lang, "footer.refund")}</a>
+    </>
+  );
 }

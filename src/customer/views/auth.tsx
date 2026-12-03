@@ -153,13 +153,12 @@ export function VerifyPage({ lang, csrf, turnstile, path, email, error, notice, 
 }
 
 /** "Confirm my email" step behind the emailed link (the link itself changes nothing). */
-export function ConfirmEmailPage({ lang, csrf, path, token }: Omit<Base, "turnstile"> & { token: string }) {
+export function ConfirmEmailPage({ lang, csrf, path }: Omit<Base, "turnstile">) {
   return (
     <Shell lang={lang} title={ct(lang, "verify.confirmTitle")} path={path}>
       <AuthFrame>
         <form class="glass-card contact-form cp-form" method="post" action="/account/verify/confirm">
           <Csrf token={csrf} />
-          <input type="hidden" name="token" value={token} />
           <div>
             <h1>{ct(lang, "verify.confirmTitle")}</h1>
             <p class="lead">{ct(lang, "verify.confirmLead")}</p>

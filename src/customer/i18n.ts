@@ -14,6 +14,8 @@ const S = {
   "nav.logout": ["Log out", "Abmelden", "Çıxış"],
   "nav.login": ["Log in", "Anmelden", "Daxil ol"],
   "nav.account": ["My account", "Mein Konto", "Hesabım"],
+  "footer.terms": ["Terms", "Bedingungen", "Şərtlər"],
+  "footer.refund": ["Refund policy", "Rückerstattung", "Geri qaytarma"],
   "nav.aria": ["My account", "Mein Konto", "Hesabım"],
   "nav.language": ["Language", "Sprache", "Dil"],
   "common.required": ["required", "erforderlich", "məcburi"],

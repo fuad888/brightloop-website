@@ -108,7 +108,7 @@ api.post("/chat", async (c) => {
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "low" },
-      system: buildSystemPrompt(content),
+      system: buildSystemPrompt(content, { panelLive: c.env.CUSTOMER_LIVE === "true" }),
       messages,
     });
 

@@ -244,6 +244,15 @@ export const readResetCookie = (c: CCtx): string => {
 };
 export const clearResetCookie = (c: CCtx) => deleteCookie(c, RST, { path: "/", secure: true, prefix: "host" });
 
+// ---------- email-verification link token cookie (same idea as the reset token) ----------
+const VFY = "bl_cvfy";
+export const setVerifyCookie = (c: CCtx, token: string) => setCookie(c, VFY, token, cookieOpts(600));
+export const readVerifyCookie = (c: CCtx): string => {
+  const v = getCookie(c, VFY, "host");
+  return v && /^[A-Za-z0-9_-]{43}$/.test(v) ? v : "";
+};
+export const clearVerifyCookie = (c: CCtx) => deleteCookie(c, VFY, { path: "/", secure: true, prefix: "host" });
+
 // ---------- 2FA reminder banner dismissal ----------
 /** Hides the reminder for THIS session only: the cookie holds the session's public handle, so a new login shows it again. */
 export function dismissTfaReminder(c: CCtx, sessionPublicId: string): void {

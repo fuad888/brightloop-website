@@ -282,6 +282,57 @@ applied, the site and the admin form use those built-in texts, and saving shows 
    Do not set it in the dashboard: plain variables there are replaced by `wrangler.jsonc` on every deploy.
 4. Public pages are cached for about a minute, so the page and teaser appear shortly after the deploy.
 
+## Customer module (accounts, cart, orders, chat, forms, files, Support)
+
+Code lives in `src/customer/`; the plan is `docs/customer-module-plan.md`, the step-by-step launch list is
+`docs/customer-golive-checklist.md`. The module is **hidden** until the flag is switched on: every `/account/*`, `/cart/*`
+URL, the Terms/Refund pages and the extra Privacy text answer 404 (or the old text) while `CUSTOMER_LIVE` is not `"true"`.
+
+**Flags (vars in `wrangler.jsonc`)**
+
+| Var | Meaning |
+| --- | --- |
+| `CUSTOMER_LIVE` | `"true"` opens the customer panel and its public pages. Production stays `"false"` until launch. |
+| `PAYMENTS_LIVE` | Online payments (Release 2). Keep `"false"`: Release 1 has manual payments only (superadmin records them). |
+| `ADMIN_NOTIFY_EMAIL` | Where new orders, reported payments and new tickets are emailed. Empty = the admin bell only. |
+
+**Secrets** (set one by one with the wrangler secret command, add the staging environment flag for staging):
+`CUSTOMER_DATA_KEY` (base64 of 32 random bytes; losing it makes encrypted phone/tax-ID/2FA data unreadable, so keep a copy),
+`TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`. The module answers 503 instead of running
+without them. `EMAIL_DEV_LOG`, `CUSTOMER_NET_CHECKS` and `SETUP_TOKEN`-guarded dev routes are for `.dev.vars` only, never production.
+
+**Migrations 0009-0014** are additive (new tables and columns only), so applying them early never breaks the live site:
+`0009` accounts/auth, `0010` notifications + email queue, `0011` cart/orders, `0012` payments/receipts/payouts,
+`0013` cancel/refund/handover, `0014` chat/forms/files/Support. They are not applied by the Workers Build; run them yourself:
+
+```bash
+npx wrangler d1 migrations apply brightloop-staging --env staging --remote   # staging first
+npx wrangler d1 migrations apply brightloop --remote                          # production
+```
+
+**Cron.** One daily trigger (`triggers.crons` in `wrangler.jsonc`, 03:17 UTC) runs `src/customer/cron.ts`: expires overdue
+payment requests, sends the unpaid-deposit reminder (day 11) and cancels unpaid orders after 14 days (never an order with an
+"I have paid" report or a partial payment), reminds the superadmin about reported payments after 2 business days, handover
+reminders (7 days) and alerts (30 days), retries the email queue, and cleans expired sessions/tokens, old rate-limit rows,
+failed queue rows and CSP reports. Every job is bounded, idempotent and isolated; it logs counts only. The superadmin can run the
+same sweep by hand with the "Run unpaid-order sweep now" button on Admin → Payments.
+
+**Staging.** `wrangler.jsonc` has an `env.staging` block (Worker `brightloop-staging`, D1 `brightloop-staging`, R2
+`brightloop-media-staging`, own secrets). Create the database and bucket once, put the printed D1 id and the workers.dev URL into the
+block (the two `REPLACE_WITH_...` values), set the secrets with the staging flag, apply the migrations, then deploy with the
+staging environment flag. Test the whole journey there before touching production (see the checklist).
+
+**Public pages.** `/{lang}/terms` and `/{lang}/refund-policy` render the drafts in `docs/legal/*.md` (EN/AZ as written, DE translation)
+through `src/views/legal-docs.ts`, which `node scripts/gen-legal.mjs` generates; edit the markdown, then re-run the script.
+Text in `[square brackets]` is a placeholder for you to fill in: it is highlighted on the page until you replace it. The
+customer-account additions to the Privacy page come from `docs/legal/privacy-additions.*.md` the same way and only appear while
+`CUSTOMER_LIVE` is on. When the final texts are published, bump `TERMS_VERSION` (two constants, in `src/customer/auth/routes.tsx` and
+`src/customer/commerce/routes.tsx`), so new consents are recorded against the new version.
+
+**Tests.** `node scripts/customer-smoke.mjs` (all stages) or `--stage=B|C|D1|E|G|H1`; run it after `node scripts/smoke.mjs` against a fresh
+local database (see "Local development"). `.dev.vars` needs `CUSTOMER_LIVE=true`, `EMAIL_DEV_LOG=true`, `CUSTOMER_DATA_KEY`,
+`CUSTOMER_NET_CHECKS=mock` and a `SETUP_TOKEN`.
+
 ## Local development
 
 ```bash

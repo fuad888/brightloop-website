@@ -31,7 +31,8 @@ async function tablesReady(db: D1Database): Promise<boolean> {
 export function harden(res: Response): void {
   res.headers.set("Cache-Control", "private, no-store");
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
-  res.headers.set("Referrer-Policy", "no-referrer");
+  // "same-origin" (not "no-referrer"): with no-referrer browsers send "Origin: null" on form POSTs, which the same-origin check rightly refuses.
+  res.headers.set("Referrer-Policy", "same-origin");
 }
 
 export const gate: MiddlewareHandler<CEnv> = async (c, next) => {
