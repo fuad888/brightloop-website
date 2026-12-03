@@ -446,10 +446,10 @@ Payriff-in Split Payment funksiyası API deyil: köçürmə dashboard-dan, OTP i
 | Fayl | Cədvəllər |
 | --- | --- |
 | `0009_customer_accounts.sql` | `customer_accounts`, `customer_profiles`, `customer_sessions`, `customer_tokens`, `customer_mfa` (TOTP, bərpa kodlarının hash-ləri), `email_domain_blocklist` |
-| `0010_customer_commerce.sql` | `consents`, `carts`, `cart_items`, `orders` (`seller_user_id`, `total/deposit/balance_cents`), `order_items`, `order_status_history`, `payment_requests`, `payments` (`provider` daxil `manual`), `payment_allocations`, `payment_events`, `payment_methods`, `refunds`, `subscription_offers`, `subscriptions`, `subscription_events` |
-| `0011_customer_collab.sql` | `conversations`, `messages`, `conversation_reads`, `forms`, `form_versions`, `form_responses`, `customer_files`, `support_tickets`, `notifications`, `csp_reports` |
-| `0012_audit_actor.sql` | `ALTER TABLE audit_log ADD COLUMN actor_type TEXT NOT NULL DEFAULT 'admin'` |
-| `0013_customer_finance.sql` | `fx_rates` (Variant 2 üçün), `receipt_counters`, `member_payouts`, `member_commission` |
+| `0010_customer_notifications.sql` | `audit_log.actor_type`, `notifications`, `email_outbox` (Mərhələ C, hazırdır) |
+| `0011_customer_commerce.sql` | `consents` (Stage B-də `0009`-dadır), `carts`, `cart_items`, `orders` (`seller_user_id`, `total/deposit/balance_cents`), `order_items`, `order_status_history`, `payment_requests`, `payments` (`provider` daxil `manual`), `payment_allocations`, `service_prices`; Buraxılış 2 cədvəlləri (`payment_events`, `payment_methods`, `refunds`, `subscription_*`) payments modulunun öz migration-unda |
+| `0012_customer_finance.sql` | `fx_rates` (Variant 2 üçün), `receipt_counters`, `member_payouts`, `member_commission` |
+| `0013_customer_collab.sql` | `conversations`, `messages`, `conversation_reads`, `forms`, `form_versions`, `form_responses`, `customer_files`, `support_tickets`, `csp_reports` |
 
 - Ətraflı sütunlar audit hesabatının §7-dəki kimidir.
 - Pul `amount_cents INTEGER` + `currency` sütunlarında saxlanılır; ödənişlərdə göstərilən və tutulan məbləğ/valyuta ayrıca saxlanılır (§6.6).
