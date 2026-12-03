@@ -121,7 +121,7 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 ## Mərhələ C — Dashboard, bildirişlər, e-poçt
 **Məqsəd:** müştəri öz panelini görür, bildiriş və e-poçtlar işləyir.
 
-**Migration `0012_audit_actor.sql`:** `audit_log.actor_type`.
+**Migration `0010_customer_notifications.sql`:** `audit_log.actor_type`, `notifications`, `email_outbox` (migration-lar mərhələ ardıcıllığı ilə nömrələnir).
 
 **İşlər:**
 - layout: saytın header/footer-i, Pixel/GA/chat widget yüklənmir, `account.js`;
@@ -151,20 +151,20 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 - ictimai səhifələrdə şəxsi məlumat yoxdur (cache təhlükəsizliyi).
 
 **Qəbul meyarı:** müştəri hesabına daxil olanda öz panelini 3 dildə görür. Staging-dən test e-poçtu gəlir.
-**Sahibin addımları:** `RESEND_API_KEY` (staging və canlı üçün ayrıca), `EMAIL_FROM`; Resend-də “Verified” statusu.
+**Sahibin addımları:** `0010` migration-unu tətbiq etmək; `RESEND_API_KEY` (staging və canlı üçün ayrıca), `EMAIL_FROM`; Resend-də “Verified” statusu.
 
 ---
 
 ## Mərhələ D1 — Səbət, sifariş, manual ödəniş
 **Məqsəd:** müştəri Pricing-dən sifariş verir, depozit manual qəbul olunur, qaimə avtomatik gedir.
 
-**Migration `0010_customer_commerce.sql`** (yalnız Buraxılış 1 üçün lazım olan cədvəllər):
+**Migration `0011_customer_commerce.sql`** (yalnız Buraxılış 1 üçün lazım olan cədvəllər):
 - `consents`, `carts`, `cart_items`;
 - `orders`: `public_no`, `seller_user_id`, status, `payment_status`, `total/deposit/balance_cents`, göstərilən/tutulan valyuta, `idempotency_key`;
 - `order_items` (snapshot), `order_status_history`, `payment_requests`;
 - `payments` (`provider`: `manual` | `payriff`), `payment_allocations`.
 
-**Migration `0013_customer_finance.sql`:** `receipt_counters`, `member_payouts` (`fx_rates` Buraxılış 2-də istifadə olunur, cədvəl əvvəlcədən yaradıla bilər).
+**Migration `0012_customer_finance.sql`:** `receipt_counters`, `member_payouts` (`fx_rates` Buraxılış 2-də istifadə olunur, cədvəl əvvəlcədən yaradıla bilər).
 
 **İşlər:**
 - paketlərin xidmətlərə bağlanması (sahibin qərarı, variant b):
@@ -209,7 +209,7 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 - `src/customer` yalnız `payments/api`-ni import edir.
 
 **Qəbul meyarı:** müştəri sifariş verir. Superadmin depoziti manual qeyd edir. Müştəri qaiməni e-poçtla alır və sifariş “İş gedir” olur.
-**Sahibin addımları:** `0010` və `0013` migration-larını tətbiq etmək.
+**Sahibin addımları:** `0011` və `0012` migration-larını tətbiq etmək.
 
 ---
 
@@ -254,7 +254,7 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 ## Mərhələ G — Əməkdaşlıq: çat, formalar, fayllar, Support
 **Məqsəd:** satıcı ilə müştəri sifariş üzrə yazışır, forma və fayl mübadiləsi aparır, ümumi suallar üçün Support var.
 
-**Migration `0011_customer_collab.sql`:** `conversations`, `messages`, `conversation_reads`, `forms`, `form_versions`, `form_responses`, `customer_files`, `support_tickets`, `notifications`, `csp_reports`.
+**Migration `0013_customer_collab.sql`:** `conversations`, `messages`, `conversation_reads`, `forms`, `form_versions`, `form_responses`, `customer_files`, `support_tickets`, `csp_reports` (`notifications` artıq `0010`-dadır).
 
 **İşlər:**
 - sifariş çatı:
@@ -283,7 +283,7 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 - mesajda `<script>` escape olunur.
 
 **Qəbul meyarı:** satıcı ilə müştəri sifariş üzrə iki tərəfli yazışır. Forma göndərilir və doldurulur, fayllar təhlükəsiz paylaşılır. Support işləyir.
-**Sahibin addımları:** `0011` migration-unu tətbiq etmək.
+**Sahibin addımları:** `0013` migration-unu tətbiq etmək.
 
 ---
 
