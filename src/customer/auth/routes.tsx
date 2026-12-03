@@ -9,6 +9,8 @@ import { hashPassword, randomBytes, sha256Hex } from "../../lib/crypto";
 import { clientIp } from "../../lib/security";
 import { turnstileSiteKey, verifyTurnstile } from "../../lib/turnstile";
 import { isEmail, oneLine } from "../../lib/validate";
+import { mergeAfterLogin } from "../commerce/cart";
+import { commerceReady } from "../commerce/ready";
 import { clear, hit } from "../../models/ratelimit";
 import { HOUR_MS, newPasswordProblem, page, passwordRulesOk, plainName } from "../common";
 import { ct } from "../i18n";
@@ -33,6 +35,15 @@ import { ConfirmEmailPage, ForgotPage, LinkInvalidPage, LoginPage, MfaPage, Regi
 import { errorPage } from "../views/errors";
 
 export const authRoutes = new Hono<CEnv>();
+
+/** Moves the browser's anonymous cart into the account cart. A cart problem (or migration 0011 not applied yet) never blocks a login. */
+async function mergeCartSafely(c: CCtx, accountId: number): Promise<void> {
+  try {
+    if (await commerceReady(c.env.DB)) await mergeAfterLogin(c, accountId);
+  } catch (e) {
+    console.error("cart merge failed", e instanceof Error ? e.message.slice(0, 120) : "error");
+  }
+}
 
 const TERMS_VERSION = "2026-12";
 const NO_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -381,6 +392,7 @@ authRoutes.post("/login", async (c) => {
   const { token } = await createSession(db, account.id, "full", ua);
   setSessionCookie(c, token, "full");
   clearPre(c);
+  await mergeCartSafely(c, account.id);
   flushSoon(c, c.env);
   return c.redirect(next, 303);
 });
@@ -437,6 +449,7 @@ authRoutes.post("/login/2fa", async (c) => {
   const created = await createSession(db, account.id, "full", c.req.header("User-Agent"));
   setSessionCookie(c, created.token, "full");
   clearPre(c);
+  await mergeCartSafely(c, account.id);
   flushSoon(c, c.env);
   return c.redirect(next, 303);
 });

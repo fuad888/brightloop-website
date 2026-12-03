@@ -7,6 +7,7 @@ import { content } from "./content";
 import { manage } from "./manage";
 import { my } from "./my";
 import { blogAdmin } from "../../blog/admin";
+import { customerAdmin, adminBellMiddleware } from "../../customer/admin/public";
 
 export const admin = new Hono<AppEnv>();
 
@@ -34,8 +35,11 @@ admin.use("*", async (c, next) => {
   await next();
 });
 
+// Customer module (superadmin bell + order/payment pages). Everything behind CUSTOMER_LIVE; see src/customer/admin/.
+admin.use("*", adminBellMiddleware);
 admin.route("/", my);
 admin.route("/", manage);
 admin.route("/", content);
 // All blog admin code lives in src/blog/ (model, public views/routes, and this admin CRUD).
 admin.route("/", blogAdmin);
+admin.route("/", customerAdmin);

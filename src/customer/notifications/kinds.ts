@@ -12,6 +12,11 @@ export const NOTIF_KINDS = {
   // Used by the order / payment / support / news stages (texts come from the approved prototype).
   "payment.final_requested": { category: "payment", key: "n.payment.final_requested" },
   "payment.deposit_due": { category: "payment", key: "n.payment.deposit_due" },
+  "payment.reported": { category: "payment", key: "n.payment.reported" },
+  "payment.rejected": { category: "payment", key: "n.payment.rejected" },
+  "payment.request": { category: "payment", key: "n.payment.request" },
+  "order.cancelled": { category: "order", key: "n.order.cancelled" },
+  "order.reminder": { category: "order", key: "n.order.reminder" },
   "receipt.payment_received": { category: "receipt", key: "n.receipt.payment_received" },
   "order.form_new": { category: "order", key: "n.order.form_new" },
   "order.status_changed": { category: "order", key: "n.order.status_changed" },

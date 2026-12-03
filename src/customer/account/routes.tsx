@@ -28,6 +28,7 @@ import { loadSession } from "../model/sessions";
 import { getCookie } from "hono/cookie";
 import { buildExport } from "./export";
 import { deletionBlockers } from "./deletion";
+import { commerceReady } from "../commerce/ready";
 
 export const accountRoutes = new Hono<CEnv>();
 
@@ -42,7 +43,7 @@ function mail(c: CCtx, kind: EmailKind, to: string, lang: Lang, vars: { name?: s
 
 accountRoutes.get("/", requireCustomer, async (c) => {
   const a = c.get("acct");
-  const [panel, data, profile] = await Promise.all([panelState(c), loadDashboard(c.env.DB, a.id), getProfile(c.env.DB, a.id)]);
+  const [panel, data, profile] = await Promise.all([panelState(c), loadDashboard(c.env.DB, a.id, a.lang), getProfile(c.env.DB, a.id)]);
   return page(c, (
     <OverviewPage
       lang={a.lang} csrf={c.get("cs").csrf} path="/account" panel={panel} name={a.displayName.split(/\s+/)[0]}
@@ -198,7 +199,7 @@ accountRoutes.post("/profile", requireCustomer, async (c) => {
 async function securityPage(c: CCtx, o: { recoveryCodes?: string[] | null; pwError?: string; offError?: string; exportError?: string; status?: number } = {}) {
   const a = c.get("acct");
   const s = c.get("cs");
-  const [mfa, sessions, blockers, panel] = await Promise.all([getMfa(c.env.DB, a.id), listSessions(c.env.DB, a.id, s.id), deletionBlockers(c.env.DB, a.id), panelState(c)]);
+  const [mfa, sessions, blockers, panel] = await Promise.all([getMfa(c.env.DB, a.id), listSessions(c.env.DB, a.id, s.id), deletionBlockers(c.env.DB, a.id, a.lang), panelState(c)]);
   return page(c, (
     <SecurityPage
       lang={a.lang} csrf={s.csrf} path="/account/security" panel={panel} mfaOn={mfaEnabled(mfa)} recoveryCodes={o.recoveryCodes ?? null}
@@ -348,7 +349,7 @@ accountRoutes.post("/security/export", requireCustomer, requireVerified, async (
 
 accountRoutes.get("/security/delete", requireCustomer, async (c) => {
   const a = c.get("acct");
-  const blockers = await deletionBlockers(c.env.DB, a.id);
+  const blockers = await deletionBlockers(c.env.DB, a.id, a.lang);
   const csrf = c.get("cs").csrf;
   const panel = await panelState(c);
   return page(c, blockers.length
@@ -360,7 +361,7 @@ accountRoutes.post("/security/delete", requireCustomer, async (c) => {
   const a = c.get("acct");
   const db = c.env.DB;
   const csrf = c.get("cs").csrf;
-  if ((await deletionBlockers(db, a.id)).length) return c.redirect("/account/security/delete", 303);
+  if ((await deletionBlockers(db, a.id, a.lang)).length) return c.redirect("/account/security/delete", 303);
   const again = async (error: string, status = 400) => page(c, <DeleteConfirmPage lang={a.lang} csrf={csrf} path={pathOf(c)} panel={await panelState(c)} error={error} />, status);
   if ((await hit(db, "c_delete", String(a.id), HOUR_MS)) > 8 || (await hit(db, "c_delete_ip", clientIp(c.req.raw), HOUR_MS)) > 20) return again(ct(a.lang, "form.rate"), 429);
 
@@ -376,6 +377,7 @@ accountRoutes.post("/security/delete", requireCustomer, async (c) => {
   const email = row.email;
   await anonymizeAccount(db, { id: a.id, public_no: a.publicNo });
   await purgeAccountMessages(db, a.id); // notifications and queued emails of the account
+  if (await commerceReady(db)) await db.prepare("DELETE FROM carts WHERE account_id = ?").bind(a.id).run(); // cart lines are not financial records
   await customerAudit(db, a.publicNo, "customer.account_deleted");
   clearSessionCookie(c); // also clears the bl_li header hint
   // No account id: this confirmation must survive the purge above if the provider is down and it has to be retried.

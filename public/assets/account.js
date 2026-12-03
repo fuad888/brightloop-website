@@ -173,4 +173,27 @@
     s.async = true;
     document.head.appendChild(s);
   }
+
+  // ---------- checkout / payment forms: quick amount buttons and the "both boxes ticked" gate ----------
+  Array.prototype.forEach.call(document.querySelectorAll("[data-amount]"), function (b) {
+    b.addEventListener("click", function () {
+      var form = b.closest("form");
+      var input = form && form.querySelector("input[name=amount]");
+      if (!input) return;
+      input.value = b.getAttribute("data-amount");
+      Array.prototype.forEach.call(form.querySelectorAll("[data-amount]"), function (o) { o.classList.toggle("ghost-btn--on", o === b); });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("form[data-gate]"), function (form) {
+    var btn = form.querySelector("[data-gate-btn]");
+    var req = form.querySelectorAll("[data-gate-req]");
+    if (!btn || !req.length) return;
+    var update = function () {
+      var ok = true;
+      Array.prototype.forEach.call(req, function (c) { if (!c.checked) ok = false; });
+      btn.disabled = !ok;
+    };
+    form.addEventListener("change", update);
+    update();
+  });
 })();

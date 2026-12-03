@@ -46,3 +46,25 @@
   .icon-btn, .icon-btn--login { width: 36px; height: 36px; }
   .icon-btn__count { top: -3px; right: -3px; }
 }
+
+/* ---------- stage D1: add to cart on the public pages ---------- */
+/* ---------- Pricing card (public) ---------- */
+.price-card .price-split { font-size: 13px; color: var(--text-muted); margin: -22px 0 22px; text-align: center; }
+.price-card .btn-stack { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.price-card .btn-stack .btn { align-self: stretch; }
+.toast { position: fixed; top: calc(var(--header-h) + 14px); right: 24px; z-index: 80; display: flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 14px; background: rgba(14, 21, 41, .96); border: 1px solid var(--cyan); box-shadow: 0 20px 50px rgba(34, 211, 238, .25); font-size: 14.5px; color: var(--text); }
+.toast a { color: var(--cyan); font-weight: 700; text-decoration: underline; }
+@media (max-width: 900px) { .pkg-grid, .svc-grid { grid-template-columns: 1fr; } .toast { right: 12px; left: 12px; } }
+.price-card .btn-stack .btn { white-space: normal; text-align: center; }
+.pkg-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pkg-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 14px; border: 1px solid var(--glass-border); border-radius: 999px; font-size: 14px; color: var(--text-muted); }
+.pkg-pill .p { color: var(--text); font-weight: 600; }
+.pkg-pill .add { min-width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--cyan); background: none; color: var(--cyan); font: 700 16px/1 var(--font-body); cursor: pointer; display: inline-grid; place-items: center; }
+.pkg-pill .add--on { padding: 0 12px; font-size: 12.5px; color: #86EFAC; border-color: rgba(134, 239, 172, .4); }
+.from-chip { font-size: 13px; padding: 4px 12px; border: 1px solid var(--glass-border); border-radius: 999px; color: var(--text-muted); }.pkg-pill--link { padding-right: 14px; }
+.cart-add { display: inline; margin: 0; }
+.price-card .btn-stack .cart-add { display: flex; flex-direction: column; }
+.price-card .btn-stack .cart-add .btn { width: 100%; }
+.pkg-section { margin: 28px 0 8px; }
+.pkg-section h3 { font-size: 18px; margin-bottom: 12px; }
+.card-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

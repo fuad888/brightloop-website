@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 // Admin content management: dashboard, simple resources, projects with images and updates.
+import { saveServiceLinks, serviceLinksField } from "../../customer/admin/links";
 import { Hono, type Context } from "hono";
 import type { AppEnv } from "../../env";
 import { LANGS } from "../../i18n/strings";
@@ -96,7 +97,8 @@ function registerResource(def: ResourceDef) {
 
   content.get(`${RES}/new`, async (c) => {
     const users = def.ownable ? await listUsers(c.env.DB) : undefined;
-    return adminPage(c, `New ${def.singular}`, `/admin/${def.key}`, <ResourceForm def={def} row={{ active: 1, sort: 0 }} action={`/admin/${def.key}`} csrf={c.get("session").csrf} users={users} />);
+    const extra = def.key === "prices" ? await serviceLinksField(c.env) : undefined;
+    return adminPage(c, `New ${def.singular}`, `/admin/${def.key}`, <ResourceForm def={def} row={{ active: 1, sort: 0 }} action={`/admin/${def.key}`} csrf={c.get("session").csrf} users={users} extra={extra} />);
   });
 
   content.post(RES, async (c) => {
@@ -109,6 +111,7 @@ function registerResource(def: ResourceDef) {
     if (errors.length) return again(errors);
     try {
       const id = await insertRow(c.env.DB, def, values, undefined, setOwnerUserId);
+      if (def.key === "prices") await saveServiceLinks(c.env, id, form);
       await audit(c.env.DB, c.get("user"), "create", def.table, id);
     } catch (e) {
       if (isUnique(e)) return again(["That key/slug is already used."]);
@@ -124,10 +127,11 @@ function registerResource(def: ResourceDef) {
     if (!row) return c.notFound();
     const csrf = c.get("session").csrf;
     const users = def.ownable ? await listUsers(c.env.DB) : undefined;
+    const extra = def.key === "prices" ? await serviceLinksField(c.env, id) : undefined;
     return adminPage(c, `Edit ${def.singular}`, `/admin/${def.key}`, (
       <>
         <Notice msg={c.req.query("msg")} />
-        <ResourceForm def={def} row={row} action={`/admin/${def.key}/${id}`} csrf={csrf} users={users} />
+        <ResourceForm def={def} row={row} action={`/admin/${def.key}/${id}`} csrf={csrf} users={users} extra={extra} />
         <div class="danger-zone"><DeleteButton action={`/admin/${def.key}/${id}/delete`} csrf={csrf} /></div>
       </>
     ));
@@ -145,6 +149,7 @@ function registerResource(def: ResourceDef) {
     if (errors.length) return again(errors);
     try {
       await updateRow(c.env.DB, def, id, values, undefined, setOwnerUserId);
+      if (def.key === "prices") await saveServiceLinks(c.env, id, form);
     } catch (e) {
       if (isUnique(e)) return again(["That key/slug is already used."]);
       throw e;

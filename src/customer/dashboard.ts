@@ -3,7 +3,12 @@
 // Orders, forms, messages and payments do not exist yet (their tables arrive with the commerce, forms, chat and payment
 // stages), so those loaders return empty lists and the overview shows its empty states. Each later stage fills in ITS
 // loader here and the page renders the result without further changes; the SQL must keep `WHERE account_id = ?`.
+import type { Lang } from "../i18n/strings";
+import { commerceReady } from "./commerce/ready";
+import { customerStatus, fmtDate, listOrders, orderTitle } from "./commerce/orders";
+import { listPayments } from "../payments/api";
 import type { CKey } from "./i18n";
+import { ct } from "./i18n";
 import type { NotificationItem } from "./notifications/store";
 import { listNotifications } from "./notifications/store";
 
@@ -27,16 +32,36 @@ export const STATUS_KEY: Record<OrderStatus, CKey> = {
   deposit: "st.deposit", input: "st.input", in_progress: "st.in_progress", review: "st.review", final: "st.final", done: "st.done", cancelled: "st.cancelled",
 };
 
-// Filled in by later stages (D1 orders and forms, E chat, payments). Empty until then.
-async function loadInputNeeded(_db: D1Database, _accountId: number): Promise<InputItem[]> { return []; }
-async function loadActiveOrders(_db: D1Database, _accountId: number): Promise<DashOrder[]> { return []; }
+// Orders and payments are real (stage D1); forms and messages arrive in later stages and stay empty until then.
+async function loadInputNeeded(db: D1Database, accountId: number, lang: Lang): Promise<InputItem[]> {
+  if (!(await commerceReady(db))) return [];
+  // "Your input needed" for now: a final payment that is due (forms are added by the forms stage).
+  const orders = (await listOrders(db, accountId, 50)).filter((o) => o.status === "final_payment_due");
+  return orders.map((o) => ({
+    title: orderTitle(o, lang),
+    sub: `${ct(lang, "st.final")} · ${o.publicNo}`,
+    action: "view" as const,
+    href: `/account/orders/${o.publicNo}`,
+  }));
+}
+async function loadActiveOrders(db: D1Database, accountId: number, lang: Lang): Promise<DashOrder[]> {
+  if (!(await commerceReady(db))) return [];
+  const orders = (await listOrders(db, accountId, 50)).filter((o) => o.status !== "cancelled").slice(0, 5);
+  return orders.map((o) => {
+    return { title: orderTitle(o, lang), sub: `${o.publicNo} · ${o.sellerName} · ${fmtDate(lang, o.updatedAt)}`, status: customerStatus(o.status), href: `/account/orders/${o.publicNo}` };
+  });
+}
 async function loadUnreadMessages(_db: D1Database, _accountId: number): Promise<DashMessage[]> { return []; }
-async function loadRecentPayments(_db: D1Database, _accountId: number): Promise<DashPayment[]> { return []; }
+async function loadRecentPayments(db: D1Database, accountId: number): Promise<DashPayment[]> {
+  if (!(await commerceReady(db))) return [];
+  const pays = await listPayments(db, accountId, 3);
+  return pays.map((p) => ({ amountCents: p.amountCents, currency: p.currency, paidAt: p.receivedAt, receiptNo: p.receiptNo, href: `/account/receipts/${p.receiptNo}` }));
+}
 
-export async function loadDashboard(db: D1Database, accountId: number): Promise<DashData> {
+export async function loadDashboard(db: D1Database, accountId: number, lang: Lang = "en"): Promise<DashData> {
   const [inputNeeded, orders, messages, payments, notifications] = await Promise.all([
-    loadInputNeeded(db, accountId),
-    loadActiveOrders(db, accountId),
+    loadInputNeeded(db, accountId, lang),
+    loadActiveOrders(db, accountId, lang),
     loadUnreadMessages(db, accountId),
     loadRecentPayments(db, accountId),
     listNotifications(db, accountId, "all", 3),

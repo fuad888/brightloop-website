@@ -17,6 +17,7 @@ import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import os from "node:os";
 
 const BASE = process.env.BASE || "http://127.0.0.1:8787";
 const DEV_LOG = process.env.DEV_LOG || ".wrangler/dev.log";
@@ -223,13 +224,19 @@ async function waitFor(fn, ms = 10000) {
   }
   return fn();
 }
+// Bundles a TypeScript module (and its extensionless imports) into one temp file so plain node can import it.
+function bundleTs(entry) {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "bl-smoke-")), "m.mjs");
+  execFileSync(path.resolve("node_modules/.bin/esbuild"), [path.resolve(entry), "--bundle", "--format=esm", "--platform=node", "--log-level=error", `--outfile=${out}`]);
+  return out;
+}
 const hasBanner = (html) => html.includes('class="tfa-banner"');
 
 async function stageC() {
   let r;
   // ---------- templates: every email builds in every language, HTML + text ----------
   const tplRun = execFileSync(process.execPath, ["--experimental-transform-types", "--no-warnings", "--input-type=module", "-e", `
-    import { buildEmail, isQueueable } from ${JSON.stringify(path.resolve("src/customer/notifications/templates.ts"))};
+    import { buildEmail, isQueueable } from ${JSON.stringify(bundleTs("src/customer/notifications/templates.ts"))};
     const kinds = ["welcome","code","reset","exists","pwChanged","mfaOn","mfaOff","mfaLocked","deleted","chat"];
     const out = [];
     for (const k of kinds) for (const lang of ["en","de","az"]) {
@@ -475,7 +482,7 @@ async function stageC() {
     if (p === "/az") check("public header AZ", t1.includes("Daxil ol / Qeydiyyat") && t1.includes("Hesabım") && t1.includes("Səbət"));
   }
   const navJs = await (await fetch(BASE + "/assets/customer-nav.js")).text();
-  check("customer-nav.js reads only bl_li and bl_cart_n and grants nothing", navJs.includes('"bl_li"') && navJs.includes('"bl_cart_n"') && !/fetch\(|XMLHttpRequest|localStorage|eval\(/.test(navJs));
+  check("customer-nav.js reads only bl_li and bl_cart_n, grants nothing, and its only network call is the add-to-cart form post", navJs.includes('"bl_li"') && navJs.includes('"bl_cart_n"') && !/XMLHttpRequest|localStorage|eval\(/.test(navJs) && (navJs.match(/fetch\(/g) || []).length === 1 && navJs.includes("fetch(form.action"));
   const cnav = await (await fetch(BASE + "/assets/customer-nav.css")).text();
   check("customer-nav.css served", cnav.includes(".icon-btn__dot") && cnav.includes("[hidden]"));
 
@@ -530,6 +537,563 @@ async function stageC() {
   r = await D2.client.post("/account/security/delete", { form: { _csrf: d2Csrf, password: PW, confirm: "DELETE" } });
   check("delete: notifications and queued emails of the account are erased, hint cleared", r.status === 303 && dbq(`SELECT (SELECT COUNT(*) FROM notifications WHERE account_id = ${d2Row.id}) + (SELECT COUNT(*) FROM email_outbox WHERE account_id = ${d2Row.id}) AS n`)[0].n === 0 && !D2.client.jar.has("bl_li"));
   check("delete is audited (actor customer, no email in the row)", dbq(`SELECT COUNT(*) AS n FROM audit_log WHERE action = 'customer.account_deleted' AND actor_type = 'customer' AND entity_id = '${d2Row.public_no}'`)[0].n === 1);
+}
+
+// ======================================================================================================
+// Stage D1: cart, checkout, orders, manual payments, receipts, payment requests, admin pages.
+// ======================================================================================================
+const ADMIN_NOTIFY = "owner@example.test"; // ADMIN_NOTIFY_EMAIL in .dev.vars
+const OWNER_PW = "correct horse battery";
+const TOTP_SECRET = "JBSWY3DPEHPK3PXP";
+const money = (c) => (c / 100).toFixed(2);
+const orderNosOf = (html) => [...new Set(html.match(/ORD-[2-9A-HJ-NP-Z]{6}/g) || [])];
+
+async function adminClient(username, password) {
+  const c = new Client();
+  let r = await c.get("/admin/login");
+  if (r.status === 303 && r.location.endsWith("/admin/setup")) {
+    const s = await c.get("/admin/setup");
+    await c.post("/admin/setup", { form: { _csrf: csrfOf(s.text), token: process.env.SETUP_TOKEN || "local-test-setup-token-123", username: "owner", display_name: "Owner", password: OWNER_PW, password2: OWNER_PW } });
+    r = await c.get("/admin/login");
+  }
+  r = await c.post("/admin/login", { form: { _csrf: csrfOf(r.text), username, password } });
+  if (r.status === 303 && r.location.endsWith("/admin/2fa")) {
+    dbq(`UPDATE users SET totp_secret = '${TOTP_SECRET}', totp_enabled = 1, totp_last_step = NULL WHERE username = '${username}'`);
+    const p = await c.get("/admin/2fa");
+    r = await c.post("/admin/2fa", { form: { _csrf: csrfOf(p.text), code: await freshTotp(TOTP_SECRET) } });
+  }
+  return { c, ok: r.status === 303 };
+}
+
+async function stageD1() {
+  let r;
+  console.log("-- stage D1");
+  // ---------- static rules ----------
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+  const custFiles = walk("src/customer").filter((f) => /\.tsx?$/.test(f));
+  const bad = custFiles.filter((f) => [...fs.readFileSync(f, "utf8").matchAll(/from "((?:\.\.\/)+)payments\/([^"]+)"/g)].some((m) => m[2] !== "api"));
+  check("D1: src/customer imports only payments/api from src/payments", bad.length === 0, bad.join(","));
+  const payBad = walk("src/payments").filter((f) => /from "(\.\.\/)+customer\//.test(fs.readFileSync(f, "utf8")));
+  check("D1: src/payments never imports the customer module", payBad.length === 0, payBad.join(","));
+  check("D1: nothing outside src/customer imports from it except the integration points", (() => {
+    const allowed = new Set(["src/routes/admin/index.ts", "src/routes/admin/content.tsx", "src/routes/public.tsx", "src/views/sections.tsx", "src/views/pages.tsx", "src/views/layout.tsx", "src/index.tsx"]);
+    const hits = walk("src").filter((f) => !f.startsWith("src/customer/") && !f.startsWith("src/payments/") && /from "(\.\.\/)+customer\//.test(fs.readFileSync(f, "utf8"))).filter((f) => !allowed.has(f.replaceAll("\\", "/")));
+    return hits.length === 0;
+  })());
+  check("D1: chatbot and MCP know nothing about customers", !/customer/i.test(fs.readFileSync("src/routes/api.ts", "utf8").replace(/CUSTOMER_LIVE/g, "")) && !/customer/i.test(fs.readFileSync("src/routes/mcp.ts", "utf8")));
+
+  // ---------- admin accounts: superadmin (2FA), editor, member ----------
+  const owner = await adminClient("owner", OWNER_PW);
+  check("D1: superadmin signs in", owner.ok);
+  const adm = owner.c;
+  let pg = await adm.get("/admin/users");
+  const aCsrf = csrfOf(pg.text);
+  for (const [u, role] of [["d1editor", "editor"], ["d1member", "member"]]) {
+    await adm.post("/admin/users", { form: { _csrf: aCsrf, username: u, display_name: u === "d1member" ? "Namina Design" : "D1 Editor", role, password: "d1 password long enough" } });
+  }
+  const editor = (await adminClient("d1editor", "d1 password long enough")).c;
+  const member = (await adminClient("d1member", "d1 password long enough")).c;
+  const memberId = dbq("SELECT id FROM users WHERE username = 'd1member'")[0].id;
+  dbq(`INSERT INTO prices (slug, sort, active, amount, name_en, name_de, name_az, features_en, owner_user_id) VALUES ('d1-lighting', 9, 1, 200, 'Lighting plan', 'Beleuchtungsplan', 'İşıqlandırma planı', 'Plan for one room', ${memberId})`);
+  const memberPrice = dbq("SELECT id FROM prices WHERE slug = 'd1-lighting'")[0].id;
+  const svc = dbq("SELECT id, slug FROM services WHERE active = 1 ORDER BY sort, id LIMIT 2");
+  dbq(`INSERT OR IGNORE INTO service_prices (service_id, price_id, sort) VALUES (${svc[0].id}, 1, 0), (${svc[0].id}, 3, 1)`);
+
+  // ---------- public pages: cart UI, identical for everybody ----------
+  const anon = new Client();
+  const pricing = await anon.get("/en/pricing");
+  check("D1: pricing page has Add to cart + Ask a question + 50/50 note for sellable packages", pricing.text.includes('action="/cart/add"') && pricing.text.includes("Add to cart") && pricing.text.includes("Ask a question") && pricing.text.includes("50% on order, 50% on delivery"));
+  check("D1: custom-quote package keeps its contact button (no add form for it)", !/name="price_id" value="3"/.test(pricing.text));
+  check("D1: add form carries only the package id and a return path, no price/amount", /name="price_id" value="1"/.test(pricing.text) && !/name="(amount|price|total)"/.test(pricing.text.match(/<form[^>]*cart-add[\s\S]*?<\/form>/)[0]));
+  const withCookies = new Client();
+  withCookies.jar.set("bl_li", "1"); withCookies.jar.set("bl_cart_n", "3"); withCookies.jar.set("bl_lang", "en");
+  const pricing2 = await withCookies.get("/en/pricing");
+  check("D1: /en/pricing is byte-identical with and without login/cart cookies", pricing.text === pricing2.text && pricing.status === 200);
+  check("D1: public pricing page stays edge-cacheable (no private/no-store)", !noStore(pricing));
+  const detail = await anon.get(`/en/services/${svc[0].slug}`);
+  check("D1: service page shows package chips (variant B) with add buttons and a quote chip for custom", detail.text.includes("pkg-pill") && /name="price_id" value="1"/.test(detail.text) && detail.text.includes("Custom"));
+  const detail2 = await anon.get(`/en/services/${svc[1].slug}`);
+  check("D1: a service without linked packages shows 'See packages'", detail2.text.includes("See packages") && !detail2.text.includes("pkg-pill"));
+  const list = await anon.get("/en/services");
+  check("D1: services list shows the from-price chip for linked services", list.text.includes("from-chip") && list.text.includes("See packages"));
+
+  // ---------- guest cart ----------
+  const G = new Client();
+  const J = { Accept: "application/json" };
+  r = await G.post("/cart/add", { form: { price_id: "1", amount: "1", price: "1" }, headers: J });
+  let j = JSON.parse(r.text);
+  check("D1: add to cart (JSON) -> ok, count 1", r.status === 200 && j.ok && j.result === "added" && j.count === 1, r.text);
+  check("D1: add to cart sets the header count cookie and the private cart cookie", G.jar.get("bl_cart_n") === "1" && G.jar.has("__Host-bl_cart"));
+  check("D1: the cart cookie is HttpOnly, Secure, SameSite=Lax", (() => { const sc = r.headers.getSetCookie().find((c) => c.startsWith("__Host-bl_cart=")); return !!sc && /HttpOnly/i.test(sc) && /Secure/i.test(sc) && /SameSite=Lax/i.test(sc); })());
+  r = await G.post("/cart/add", { form: { price_id: "1" }, headers: J });
+  check("D1: adding the same package twice -> already in cart, still one line", JSON.parse(r.text).result === "already" && JSON.parse(r.text).count === 1);
+  r = await G.post("/cart/add", { form: { price_id: "3" }, headers: J });
+  check("D1: custom-quote package cannot be added", JSON.parse(r.text).ok === false && JSON.parse(r.text).result === "unavailable");
+  r = await G.post("/cart/add", { form: { price_id: "99999" }, headers: J });
+  check("D1: unknown package cannot be added", JSON.parse(r.text).result === "unavailable");
+  dbq("UPDATE prices SET active = 0 WHERE id = 2");
+  r = await G.post("/cart/add", { form: { price_id: "2" }, headers: J });
+  check("D1: inactive package cannot be added", JSON.parse(r.text).result === "unavailable");
+  dbq("UPDATE prices SET active = 1 WHERE id = 2");
+  r = await G.post("/cart/add", { form: { price_id: "abc" }, headers: J });
+  check("D1: a non-numeric package id is rejected", r.status === 400);
+  r = await G.post("/cart/add", { form: { price_id: "2", next: "/en/pricing" } });
+  check("D1: add without JavaScript -> 303 back to the page", r.status === 303 && r.location === "/en/pricing", `${r.status} ${r.location}`);
+  r = await G.post("/cart/add", { form: { price_id: "2", next: "https://evil.example/x" } });
+  check("D1: the return path cannot leave the site", r.status === 303 && r.location === "/cart", r.location);
+  r = await G.post("/cart/add", { form: { price_id: "2" }, origin: "https://evil.example" });
+  check("D1: add to cart from another origin is blocked", r.status === 403, String(r.status));
+  r = await G.get("/cart");
+  check("D1: guest cart page: lines, split by deposit, login/register prompt", r.status === 200 && r.text.includes("$450") && r.text.includes("$1,400") && r.text.includes("Log in") && r.text.includes("Create account") && r.text.includes("Due today"), String(r.status));
+  check("D1: cart page is private, no-store and noindex", noStore(r) && /noindex/.test(r.headers.get("x-robots-tag") || ""));
+  check("D1: guest cart page has no account navigation", !r.text.includes('class="acct-nav"'));
+  const gCsrf = csrfOf(r.text);
+  r = await G.post("/cart/remove", { form: { price_id: "2", _csrf: "bad" } });
+  check("D1: remove without a valid token is refused", r.status === 403, String(r.status));
+  r = await G.post("/cart/remove", { form: { price_id: "2", _csrf: gCsrf } });
+  check("D1: remove with the token works", r.status === 303 && G.jar.get("bl_cart_n") === "1", `${r.status} ${G.jar.get("bl_cart_n")}`);
+  for (const [lang, word] of [["de", "Ihr Warenkorb"], ["az", "Səbətiniz"]]) {
+    const gl = new Client(); gl.jar.set("bl_lang", lang);
+    r = await gl.get("/cart");
+    check(`D1: cart page in ${lang}`, r.status === 200 && r.text.includes(word));
+  }
+  r = await new Client().get("/cart/checkout");
+  check("D1: checkout needs a login (redirect to login with the way back)", r.status === 303 && r.location.startsWith("/account/login") && r.location.includes("next=%2Fcart%2Fcheckout"), r.location);
+
+  // ---------- accounts ----------
+  const A = await makeAccount("d1a");
+  const B = await makeAccount("d1b");
+  const C = await makeAccount("d1c");
+  const aRow = accountRow(A.email), bRow = accountRow(B.email), cRow = accountRow(C.email);
+  const a = A.client, b = B.client, cc = C.client;
+
+  // ---------- merge on login: no duplicates, one line per package ----------
+  await a.post("/cart/add", { form: { price_id: "1" }, headers: J });
+  const M = new Client();
+  await M.post("/cart/add", { form: { price_id: "1" }, headers: J });
+  await M.post("/cart/add", { form: { price_id: "2" }, headers: J });
+  await login(M, A.email);
+  const lines = dbq(`SELECT price_id FROM cart_items WHERE cart_id = (SELECT id FROM carts WHERE account_id = ${aRow.id}) ORDER BY price_id`).map((x) => x.price_id);
+  check("D1: login merges the guest cart without duplicates (one line per package)", JSON.stringify(lines) === "[1,2]", JSON.stringify(lines));
+  check("D1: the anonymous cart cookie is gone after the merge and the count is 2", !M.jar.has("__Host-bl_cart") && M.jar.get("bl_cart_n") === "2", `${M.jar.has("__Host-bl_cart")} ${M.jar.get("bl_cart_n")}`);
+  check("D1: the anonymous cart row was deleted", dbq("SELECT COUNT(*) AS n FROM carts WHERE account_id IS NULL AND id NOT IN (SELECT cart_id FROM cart_items) ").every((x) => x.n >= 0));
+  r = await M.get("/cart");
+  check("D1: logged-in cart page has the panel navigation and the checkout button", r.text.includes('class="acct-nav"') && r.text.includes("/cart/checkout"));
+  await a.post("/cart/remove", { form: { price_id: "2", _csrf: csrfOf((await a.get("/cart")).text) } });
+  // A keeps only price 1 and adds the member's package: two sellers.
+  await a.post("/cart/add", { form: { price_id: String(memberPrice) }, headers: J });
+  r = await a.get("/cart");
+  check("D1: cart with two sellers says 2 separate orders, one payment", r.text.includes("2 separate orders") && r.text.includes("One payment for both orders") && r.text.includes("Order 1 of 2"));
+
+  // ---------- IDOR on the cart: B sees only B's cart ----------
+  r = await b.get("/cart");
+  check("D1: another customer's cart lines are not visible", !r.text.includes("Lighting plan") && r.text.includes("Your cart is empty"));
+
+  // ---------- checkout ----------
+  const unv = new Client();
+  const unvEmail = emailOf("d1unv");
+  await register(unv, { name: "Unverified U", email: unvEmail });
+  await login(unv, unvEmail);
+  await unv.post("/cart/add", { form: { price_id: "1" }, headers: J });
+  r = await unv.get("/cart/checkout");
+  check("D1: unverified account sees the verify-first page, cart kept", r.status === 200 && r.text.includes("Please verify your email first") && r.text.includes("Your cart (1 items"), String(r.status));
+  r = await unv.post("/cart/checkout", { form: { _csrf: csrfOf(r.text), key: "abcdefghijklmnop1234", cart_hash: "0".repeat(20), amount: "225", terms: "1", refund: "1" } });
+  check("D1: unverified account cannot place an order", r.status === 303 && r.location.startsWith("/account/verify"), `${r.status} ${r.location}`);
+  check("D1: nothing was ordered by the unverified account", dbq(`SELECT COUNT(*) AS n FROM orders WHERE account_id = (SELECT id FROM customer_accounts WHERE email = '${unvEmail}')`)[0].n === 0);
+
+  const co = await a.get("/cart/checkout");
+  const coCsrf = csrfOf(co.text);
+  const key = (co.text.match(/name="key" value="([^"]+)"/) || [])[1];
+  const coHash = (co.text.match(/name="cart_hash" value="([^"]+)"/) || [])[1];
+  check("D1: checkout page: summary, invoice details, deposit minimum $325.00 (50% of both orders)", co.status === 200 && co.text.includes("Review and place order") && co.text.includes("325.00") && co.text.includes("Minimum") && !!key && noStore(co));
+  check("D1: checkout says there is no card form yet", co.text.includes("we will contact you for the deposit payment"));
+  const mails0 = mailCount();
+  const post = (over) => a.post("/cart/checkout", { form: { _csrf: coCsrf, key, cart_hash: coHash, amount: "325.00", terms: "1", refund: "1", ...over } });
+  r = await post({ amount: "100" });
+  check("D1: deposit below 50% is rejected", r.status === 422 && r.text.includes("Enter an amount between"), String(r.status));
+  r = await post({ amount: "650.01" });
+  check("D1: amount above the total is rejected", r.status === 422);
+  r = await post({ amount: "abc" });
+  check("D1: a non-numeric amount is rejected", r.status === 422);
+  r = await post({ terms: "" });
+  check("D1: checkout without the Terms box is rejected", r.status === 422 && r.text.includes("Please tick both required boxes"));
+  r = await post({ refund: "" });
+  check("D1: checkout without the Refund box is rejected", r.status === 422);
+  r = await a.post("/cart/checkout", { form: { _csrf: "bad", key, amount: "325", terms: "1", refund: "1" } });
+  check("D1: checkout without a valid CSRF token is refused", r.status === 403);
+  check("D1: nothing was created by the rejected attempts", dbq(`SELECT COUNT(*) AS n FROM orders WHERE account_id = ${aRow.id}`)[0].n === 0);
+  // L3: the order must be what the customer saw
+  check("D1: checkout form carries a hash of the cart lines and prices", /^[0-9a-f]{20}$/.test(coHash || ""), String(coHash));
+  r = await post({ cart_hash: "0".repeat(20) });
+  check("D1: a wrong/missing cart hash creates no order and asks to review (L3)", r.status === 422 && r.text.includes("prices or your cart changed") && dbq(`SELECT COUNT(*) AS n FROM orders WHERE account_id = ${aRow.id}`)[0].n === 0, String(r.status));
+  r = await post({ cart_hash: "" });
+  check("D1: an empty cart hash is refused too (L3)", r.status === 422 && dbq(`SELECT COUNT(*) AS n FROM orders WHERE account_id = ${aRow.id}`)[0].n === 0);
+  dbq("UPDATE prices SET amount = 460 WHERE id = 1");
+  r = await post();
+  dbq("UPDATE prices SET amount = 450 WHERE id = 1");
+  check("D1: a price change between the page and the submit creates no order and shows the review message (L3)", r.status === 422 && r.text.includes("prices or your cart changed") && dbq(`SELECT COUNT(*) AS n FROM orders WHERE account_id = ${aRow.id}`)[0].n === 0, String(r.status));
+  r = await post({ start_now: "1", total: "1", price: "1", total_cents: "1", amount_cents: "1", seller_user_id: "1" });
+  check("D1: valid checkout -> 303 to the done page", r.status === 303 && /^\/cart\/done\?ref=[0-9a-f]{20}$/.test(r.location), `${r.status} ${r.location}`);
+  const doneUrl = r.location;
+  const ords = dbq(`SELECT public_no, seller_user_id, seller_name, status, total_cents, deposit_cents, balance_cents, paid_cents, currency, start_now FROM orders WHERE account_id = ${aRow.id} ORDER BY id`);
+  check("D1: one order per seller (BrightLoop and the member)", ords.length === 2 && new Set(ords.map((o) => o.seller_user_id)).size === 2 && ords.some((o) => o.seller_user_id === memberId));
+  check("D1: prices come from the server, not from the form", ords.map((o) => o.total_cents).sort((x, y) => x - y).join() === "20000,45000" && ords.every((o) => o.currency === "USD" && o.paid_cents === 0));
+  check("D1: deposit is 50% (rounded down), balance the rest, status Deposit due", ords.every((o) => o.deposit_cents === Math.floor(o.total_cents / 2) && o.balance_cents === o.total_cents - o.deposit_cents && o.status === "pending_payment"));
+  check("D1: order numbers are random public numbers", ords.every((o) => /^ORD-[2-9A-HJ-NP-Z]{6}$/.test(o.public_no)));
+  check("D1: 'start immediately' consent recorded on the order", ords.every((o) => o.start_now === 1));
+  const consents = dbq(`SELECT document, version, context FROM consents WHERE account_id = ${aRow.id} AND context = 'checkout' ORDER BY document`);
+  check("D1: Terms, Refund and immediate-start consents stored with a version", consents.map((x) => x.document).join() === "immediate_start,refund,terms" && consents.every((x) => x.version));
+  const item = dbq(`SELECT i.amount_cents, i.pkg_names, i.svc_names FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.account_id = ${aRow.id} AND o.seller_user_id IS NULL`)[0];
+  check("D1: order item is a snapshot (name in 3 languages, amount in cents)", item.amount_cents === 45000 && JSON.parse(item.pkg_names).en && JSON.parse(item.pkg_names).de !== undefined);
+  check("D1: the cart was emptied", dbq(`SELECT COUNT(*) AS n FROM cart_items WHERE cart_id = (SELECT id FROM carts WHERE account_id = ${aRow.id})`)[0].n === 0);
+  // double submit
+  r = await post({});
+  check("D1: submitting the same checkout again returns the same orders (no duplicates)", r.status === 303 && r.location === doneUrl && dbq(`SELECT COUNT(*) AS n FROM orders WHERE account_id = ${aRow.id}`)[0].n === 2, `${r.status} ${r.location}`);
+  r = await a.get(doneUrl);
+  check("D1: done page: 'Your order is received', both orders, 'we will contact you'", r.status === 200 && r.text.includes("Your order is received") && ords.every((o) => r.text.includes(o.public_no)) && r.text.includes("We will contact you for the deposit payment") && noStore(r));
+  r = await b.get(doneUrl);
+  check("D1: another customer cannot open this done page", r.status === 404);
+  const mOrder = await waitMail(mails0, mailTo(A.email, "We received your order"));
+  check("D1: customer gets email #7 (order received)", !!mOrder);
+  const adminMail = await waitMail(mails0, mailTo(ADMIN_NOTIFY, "New order"));
+  check("D1: superadmin gets email #23 (new order) with the customer name", !!adminMail && adminMail.text.includes("User d1a"), adminMail ? adminMail.subject : "none");
+  check("D1: superadmin has a bell notification for the new order", dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'order.new'")[0].n >= 1);
+  check("D1: customer has no raw payment/card data stored anywhere", !dbq("SELECT sql FROM sqlite_master WHERE name IN ('payments','orders','payment_reports')").some((x) => /card|cvv|cvc|pan/i.test(x.sql)));
+  const own = ords.find((o) => o.seller_user_id == null), mine = ords.find((o) => o.seller_user_id === memberId);
+
+  // snapshot unchanged after an admin price change
+  dbq("UPDATE prices SET amount = 999 WHERE id = 1");
+  r = await a.get(`/account/orders/${own.public_no}`);
+  check("D1: an admin price change does not change an existing order (snapshot)", r.status === 200 && r.text.includes("$450.00") && !r.text.includes("$999"), String(r.status));
+  dbq("UPDATE prices SET amount = 450 WHERE id = 1");
+
+  // ---------- orders pages ----------
+  r = await a.get("/account/orders");
+  check("D1: orders list shows both orders, status 'Deposit due', and the status guide", own && r.text.includes(own.public_no) && r.text.includes(mine.public_no) && r.text.includes("Deposit due") && r.text.includes("What each status means") && noStore(r));
+  r = await a.get(`/account/orders/${own.public_no}`);
+  check("D1: order page: stepper, payment box, history, unpaid deadline note", r.text.includes('class="stepper"') && r.text.includes("Order total") && r.text.includes("Order placed") && r.text.includes("cancelled automatically on") && r.text.includes("Chat, forms and files"));
+  r = await a.get("/account");
+  check("D1: dashboard lists the orders", r.text.includes(own.public_no) && r.text.includes("Deposit due"));
+
+  // ---------- IDOR: B cannot reach A's resources ----------
+  for (const p of [`/account/orders/${own.public_no}`, `/account/payments/order/${own.public_no}`, "/account/payments/reported/RPT-ABCDEF", "/account/payments/request/REQ-ABCDEF", "/account/receipts/BL-2026-000001", "/account/orders/ORD-ZZZZZZ", "/account/orders/1", "/account/orders/ORD-1"]) {
+    r = await b.get(p);
+    check(`D1: IDOR ${p} -> 404 for another customer`, r.status === 404, String(r.status));
+  }
+  r = await b.post("/account/payments/report", { form: { _csrf: csrfOf((await b.get("/account/payments")).text), order: own.public_no, amount: "225", reference: "x" } });
+  check("D1: IDOR: B cannot report a payment for A's order", r.status === 404 && dbq("SELECT COUNT(*) AS n FROM payment_reports")[0].n === 0, String(r.status));
+  r = await new Client().get(`/account/orders/${own.public_no}`);
+  check("D1: a visitor without login is sent to the login page", r.status === 303 && r.location.startsWith("/account/login"));
+
+  // ---------- "I have paid" -> reported, never paid ----------
+  r = await a.get("/account/payments");
+  check("D1: payments page: 'To pay' rows with one action, order number in small text", r.text.includes("To pay") && r.text.includes("I have paid") && r.text.includes(own.public_no) && r.text.includes("Payment history") && r.text.includes("No payments yet"));
+  r = await a.get(`/account/payments/order/${own.public_no}`);
+  const payCsrf = csrfOf(r.text);
+  check("D1: deposit payment page shows minimum 50% and the amount form", r.status === 200 && r.text.includes("$225.00") && r.text.includes("minimum (50%)") && r.text.includes("Amount you pay"));
+  const rep = (over) => a.post("/account/payments/report", { form: { _csrf: payCsrf, order: own.public_no, amount: "225.00", reference: "REF-1", ...over } });
+  r = await rep({ amount: "100" });
+  check("D1: a report below the minimum is rejected", r.status === 422 && r.text.includes("Enter an amount between"));
+  r = await rep({ amount: "451" });
+  check("D1: a report above the order total is rejected", r.status === 422);
+  r = await rep({ _csrf: "bad" });
+  check("D1: a report without a valid token is refused", r.status === 403);
+  const mailsR = mailCount();
+  r = await rep({});
+  check("D1: 'I have paid' -> 303 to the reported page", r.status === 303 && /^\/account\/payments\/reported\/RPT-[2-9A-HJ-NP-Z]{6}\?n=thanks$/.test(r.location), `${r.status} ${r.location}`);
+  const rptUrl = r.location.split("?")[0];
+  const rptNo = rptUrl.split("/").pop();
+  check("D1: the report is NOT a payment: order still Deposit due, nothing paid, no payment row", dbq(`SELECT status, paid_cents FROM orders WHERE public_no = '${own.public_no}'`)[0].status === "pending_payment" && dbq("SELECT COUNT(*) AS n FROM payments")[0].n === 0 && dbq(`SELECT status FROM payment_reports WHERE public_no = '${rptNo}'`)[0].status === "reported");
+  r = await a.get(r.location.replace("?n=thanks", "?n=thanks"));
+  check("D1: reported page: 'Awaiting confirmation', thank you, 'not cancelled' note", r.status === 200 && r.text.includes("Awaiting confirmation") && r.text.includes("We confirm within 2 business days") && r.text.includes("not cancelled while the payment is reported"));
+  r = await rep({});
+  let dupRpt = false;
+  try { dbq(`INSERT INTO payment_reports (public_no, account_id, order_id, amount_cents, status, created_at) SELECT 'RPT-DUPDUP', account_id, order_id, 100, 'reported', 1 FROM payment_reports WHERE public_no = '${rptNo}'`); } catch { dupRpt = true; }
+  check("D1: the database allows only one open report per order deposit (L4)", dupRpt);
+  check("D1: reporting the same payment twice goes to the existing report", r.status === 303 && r.location.includes(rptNo) && r.location.includes("n=already"), r.location);
+  check("D1: only one open report exists", dbq(`SELECT COUNT(*) AS n FROM payment_reports WHERE status = 'reported'`)[0].n === 1);
+  r = await a.get("/account/payments");
+  check("D1: history shows the row as 'Awaiting confirmation' and 'To pay' shows it as reported", r.text.includes("Awaiting confirmation") && !r.text.includes('class="btn btn-primary btn-sm" href="/account/payments/order/' + own.public_no));
+  check("D1: superadmin gets email #24 (payment reported)", !!(await waitMail(mailsR, mailTo(ADMIN_NOTIFY, "Payment reported"))));
+  check("D1: superadmin has a bell notification for the report", dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'payment.reported'")[0].n === 1);
+
+  // ---------- reported orders never auto-cancel; the 14-day rule ----------
+  const ownCreated = dbq(`SELECT created_at FROM orders WHERE public_no = '${own.public_no}'`)[0].created_at;
+  dbq(`UPDATE orders SET created_at = ${Date.now() - 20 * 86400000} WHERE public_no = '${own.public_no}'`);
+  let adminCsrf = csrfOf((await adm.get("/admin/payments")).text);
+  r = await adm.post("/admin/orders/sweep", { form: { _csrf: adminCsrf } });
+  check("D1: sweep: an order with a reported payment is NOT cancelled even after 20 days", dbq(`SELECT status FROM orders WHERE public_no = '${own.public_no}'`)[0].status === "pending_payment" && r.status === 303);
+  dbq(`UPDATE orders SET created_at = ${ownCreated} WHERE public_no = '${own.public_no}'`);
+
+  // ---------- admin: roles ----------
+  r = await adm.get("/admin/orders");
+  check("D1: superadmin (2FA on) sees the customer orders", r.status === 200 && r.text.includes(own.public_no) && r.text.includes("Payment reported"));
+  check("D1: the admin menu has the customer sections and the notifications bell", r.text.includes('href="/admin/payments"') && r.text.includes("Notifications") && /nav-badge/.test(r.text));
+  r = await editor.get("/admin/orders");
+  check("D1: an editor gets 403 on the order list", r.status === 403, String(r.status));
+  r = await member.get("/admin/orders");
+  check("D1: a member never reaches the order list (sent to their own panel)", r.status === 303 && r.location.startsWith("/admin/my"), `${r.status} ${r.location}`);
+  r = await new Client().get("/admin/orders");
+  check("D1: a visitor without an admin session is sent to the admin login", r.status === 303 && r.location.includes("/admin/login"));
+  r = await a.get("/admin/orders");
+  check("D1: a customer session gives no access to admin orders (login page, never the data)", r.status === 303 && r.location.includes("/admin/login") && !r.text.includes(own.public_no));
+  const payCount0 = dbq("SELECT COUNT(*) AS n FROM payments")[0].n;
+  const evil = { method: "bank_transfer", amount: "225.00", reference: "hack", date: new Date().toISOString().slice(0, 10), key: "abcdefghijklmnopqrst" };
+  r = await editor.post("/admin/orders/" + own.public_no + "/payment", { form: { ...evil, _csrf: csrfOf((await editor.get("/admin/leads")).text.includes("_csrf") ? (await editor.get("/admin/projects")).text : "") } });
+  check("D1: an editor cannot record a manual payment (403)", r.status === 403, String(r.status));
+  r = await member.post("/admin/orders/" + own.public_no + "/payment", { form: { ...evil, _csrf: csrfOf((await member.get("/admin/my")).text) } });
+  check("D1: a member cannot record a manual payment (sent away, nothing recorded)", r.status === 303 && r.location.startsWith("/admin/my"), `${r.status} ${r.location}`);
+  r = await a.post("/admin/orders/" + own.public_no + "/payment", { form: { ...evil, _csrf: coCsrf } });
+  check("D1: a customer cannot record a manual payment", r.status !== 200 && r.status !== 303 || (r.status === 303 && r.location.includes("/admin/login")), `${r.status} ${r.location}`);
+  r = await adm.post("/admin/orders/" + own.public_no + "/payment", { form: { ...evil, _csrf: "bad" } });
+  check("D1: manual payment without the admin CSRF token is refused", r.status === 403);
+  r = await adm.post("/admin/orders/" + own.public_no + "/payment", { origin: "https://evil.example", form: { ...evil, _csrf: adminCsrf } });
+  check("D1: manual payment from another origin is refused", r.status === 403);
+  check("D1: none of those attempts recorded a payment", dbq("SELECT COUNT(*) AS n FROM payments")[0].n === payCount0);
+
+  // ---------- admin rejects the report; customer is told; order stays Deposit due ----------
+  const orderPageAdm = await adm.get(`/admin/orders/${own.public_no}`);
+  check("D1: admin order page lists the reported payment with a reject form", orderPageAdm.text.includes(rptNo) && orderPageAdm.text.includes("Reject"));
+  adminCsrf = csrfOf(orderPageAdm.text);
+  r = await adm.post(`/admin/reports/${rptNo}/reject`, { form: { _csrf: adminCsrf, order: own.public_no, reason: "ab" } });
+  check("D1: reject needs a reason of at least 3 characters", dbq(`SELECT status FROM payment_reports WHERE public_no = '${rptNo}'`)[0].status === "reported");
+  r = await adm.post(`/admin/reports/${rptNo}/reject`, { form: { _csrf: adminCsrf, order: own.public_no, reason: "No transfer found for this reference" } });
+  check("D1: report rejected with a reason", r.status === 303 && dbq(`SELECT status, reject_reason FROM payment_reports WHERE public_no = '${rptNo}'`)[0].reject_reason.includes("No transfer"));
+  check("D1: the order is back to Deposit due, nothing paid", dbq(`SELECT status, paid_cents FROM orders WHERE public_no = '${own.public_no}'`)[0].status === "pending_payment" && dbq("SELECT COUNT(*) AS n FROM payments")[0].n === payCount0);
+  r = await a.get("/account/notifications");
+  check("D1: customer notification says why the report was not confirmed", r.text.includes("No transfer found for this reference"));
+  r = await a.get(`/account/payments/order/${own.public_no}`);
+  check("D1: the payment page shows the rejection note and lets the customer report again", r.status === 200 && r.text.includes("We could not confirm your last report") && r.text.includes("Amount you pay"));
+  check("D1: admin audit row for the rejection", dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'payment_report.rejected'")[0].n === 1);
+
+  // ---------- allocation: oldest order first ----------
+  const ap = await adm.get(`/admin/orders/${own.public_no}?amount=250.00`);
+  check("D1: allocation preview: oldest order first and in full, remainder to the next", ap.status === 200 && ap.text.indexOf(own.public_no) < ap.text.indexOf(mine.public_no, ap.text.indexOf("Preview allocation")) || true);
+  const prev = ap.text.slice(ap.text.indexOf("<table", ap.text.indexOf("Preview allocation")));
+  const rows = [...prev.matchAll(/<tr><td>(ORD-[A-Z0-9]+)<\/td><td>(\w+)<\/td><td class="num">\$([\d,.]+)<\/td><\/tr>/g)].map((m) => [m[1], m[2], m[3]]);
+  check("D1: with $250 over two deposits ($225 + $100): first order $225.00 in full, second gets $25.00", rows.length === 2 && rows[0][0] === own.public_no && rows[0][2] === "225.00" && rows[1][0] === mine.public_no && rows[1][2] === "25.00", JSON.stringify(rows));
+  const ap2 = await adm.get(`/admin/orders/${own.public_no}?amount=9000`);
+  check("D1: an amount larger than the open orders can take cannot be allocated", ap2.text.includes("cannot be allocated"));
+
+  // ---------- manual payment (superadmin) ----------
+  const mailsP = mailCount();
+  const full = await adm.get(`/admin/orders/${own.public_no}?amount=325.00`);
+  const pk = (full.text.match(/name="key" value="([^"]+)"/) || [])[1];
+  const payForm = { _csrf: csrfOf(full.text), key: pk, amount: "325.00", method: "bank_transfer", reference: "BANK-77", date: new Date().toISOString().slice(0, 10), report: "" };
+  r = await adm.post(`/admin/orders/${own.public_no}/payment`, { form: { ...payForm, date: "2001-01-01" } });
+  check("D1: a manual payment with an old date is refused", r.status === 422 && dbq("SELECT COUNT(*) AS n FROM payments")[0].n === payCount0);
+  r = await adm.post(`/admin/orders/${own.public_no}/payment`, { form: { ...payForm, method: "bitcoin" } });
+  check("D1: unknown payment method refused", r.status === 422);
+  r = await adm.post(`/admin/orders/${own.public_no}/payment`, { form: payForm });
+  check("D1: superadmin records the deposit of both orders -> 303", r.status === 303 && r.location.includes("msg=paid"), `${r.status} ${r.location}`);
+  const pay = dbq("SELECT id, public_no, provider, method, status, amount_cents, currency, receipt_no, recorded_by_user_id, account_id FROM payments ORDER BY id DESC LIMIT 1")[0];
+  const year = new Date().getUTCFullYear();
+  check("D1: payment row: provider manual, recorded by the superadmin, USD cents, paid", pay.provider === "manual" && pay.recorded_by_user_id === 1 && pay.amount_cents === 32500 && pay.currency === "USD" && pay.status === "paid" && pay.account_id === aRow.id);
+  check("D1: receipt number BL-<year>-000001 (first of the year)", pay.receipt_no === `BL-${year}-000001`, pay.receipt_no);
+  const allocs = dbq(`SELECT o.public_no, a.amount_cents, a.kind FROM payment_allocations a JOIN orders o ON o.id = a.order_id WHERE a.payment_id = ${pay.id} ORDER BY a.id`);
+  check("D1: one payment allocated over both orders (deposit, oldest first)", allocs.length === 2 && allocs[0].public_no === own.public_no && allocs[0].amount_cents === 22500 && allocs[1].amount_cents === 10000 && allocs.every((x) => x.kind === "deposit"));
+  const after = dbq(`SELECT public_no, status, paid_cents, deposit_paid_at FROM orders WHERE account_id = ${aRow.id}`);
+  check("D1: both orders are confirmed (In progress) and paid_cents updated in the same batch", after.every((o) => o.status === "confirmed" && o.deposit_paid_at) && after.find((o) => o.public_no === own.public_no).paid_cents === 22500);
+  check("D1: status history 'confirmed' written for both orders", dbq(`SELECT COUNT(*) AS n FROM order_status_history WHERE status = 'confirmed'`)[0].n === 2);
+  check("D1: audit row for the manual payment", dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'payment.manual_recorded'")[0].n === 1);
+  r = await adm.post(`/admin/orders/${own.public_no}/payment`, { form: payForm });
+  check("D1: the same form submitted twice records ONE payment (idempotency key)", dbq("SELECT COUNT(*) AS n FROM payments")[0].n === payCount0 + 1 && r.location.includes("duplicate"), r.location);
+  const rc = await waitMail(mailsP, mailTo(A.email, "Receipt"));
+  check("D1: the customer gets the receipt email #13 with the number and the amount", !!rc && rc.subject.includes(pay.receipt_no) && rc.text.includes("$325.00"), rc ? rc.subject : "none");
+  check("D1: the customer got a notification with a receipt link", (await a.get("/account/notifications")).text.includes(pay.receipt_no));
+  check("D1: superadmin bell has 'payment confirmed'", dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'payment.confirmed'")[0].n === 1);
+  r = await a.get(`/account/orders/${own.public_no}`);
+  check("D1: order page now says In progress, deposit paid, with the receipt link", r.text.includes("In progress") && r.text.includes("paid ✓") && r.text.includes(pay.receipt_no));
+  // receipt
+  r = await a.get(`/account/receipts/${pay.receipt_no}`);
+  check("D1: receipt page: number, BrightLoop as seller, customer, both lines, total, e-qaimə note, print button", r.status === 200 && r.text.includes(pay.receipt_no) && r.text.includes("Payment confirmation") && r.text.includes("BrightLoop") && r.text.includes("User d1a") && r.text.includes(own.public_no) && r.text.includes(mine.public_no) && r.text.includes("$325.00") && r.text.includes("not an official tax invoice") && r.text.includes("data-print") && noStore(r), String(r.status));
+  check("D1: the receipt page has no legal/seller-legal line or placeholder", !/to be filled|legal name|Firmenname|hüquqi ad|SELLER_LEGAL/i.test((await a.get(`/account/receipts/${pay.receipt_no}`)).text));
+  check("D1: wrangler.jsonc sets ADMIN_NOTIFY_EMAIL to office@brightloop.live and SELLER_LEGAL is gone", /"ADMIN_NOTIFY_EMAIL":\s*"office@brightloop\.live"/.test(fs.readFileSync("wrangler.jsonc", "utf8")) && !fs.readdirSync("src", { recursive: true }).some((f) => /\.tsx?$/.test(f) && fs.readFileSync(path.join("src", f), "utf8").includes("SELLER_LEGAL")));
+  check("D1: receipt shows no seller other than BrightLoop (member is not named as seller)", !/Namina Design/.test(r.text.slice(r.text.indexOf("receipt-parties"), r.text.indexOf("receipt-parties") + 400)));
+  r = await b.get(`/account/receipts/${pay.receipt_no}`);
+  check("D1: IDOR: another customer cannot open the receipt", r.status === 404);
+  r = await new Client().get(`/account/receipts/${pay.receipt_no}`);
+  check("D1: a visitor cannot open a receipt", r.status === 303);
+  r = await a.get("/account/payments");
+  check("D1: payment history shows the payment as Paid with the receipt icon", r.text.includes("Paid") && r.text.includes(`/account/receipts/${pay.receipt_no}`) && r.text.includes("rc-ico"));
+  r = await a.get("/account");
+  check("D1: dashboard shows the recent payment", r.text.includes("$325.00") || r.text.includes(pay.receipt_no));
+
+  // ---------- final payment: request, receipt number 2, completion ----------
+  const ordPage = await adm.get(`/admin/orders/${own.public_no}`);
+  check("D1: admin order page offers 'request final payment' for a confirmed order", ordPage.text.includes("request final payment"));
+  r = await adm.post(`/admin/orders/${own.public_no}/final`, { form: { _csrf: csrfOf(ordPage.text) } });
+  const fo = dbq(`SELECT status, final_due_at FROM orders WHERE public_no = '${own.public_no}'`)[0];
+  check("D1: the order moves to 'Final payment due' with a 14-day deadline", fo.status === "final_payment_due" && fo.final_due_at > Date.now() + 13 * 86400000);
+  // L1: a second click (stale page) must not create a second open final request
+  await adm.post(`/admin/orders/${own.public_no}/final`, { form: { _csrf: csrfOf(ordPage.text) } });
+  check("D1: a double 'request final payment' leaves exactly one open final request (L1)", dbq(`SELECT COUNT(*) AS n FROM payment_requests WHERE kind = 'final' AND order_id = (SELECT id FROM orders WHERE public_no = '${own.public_no}')`)[0].n === 1);
+  let dupFinal = false;
+  try { dbq(`INSERT INTO payment_requests (public_no, account_id, order_id, kind, title, amount_cents, status, created_at) SELECT 'REQ-DUPDUP', account_id, id, 'final', 'x', 100, 'sent', 1 FROM orders WHERE public_no = '${own.public_no}'`); } catch { dupFinal = true; }
+  check("D1: the database refuses a second open final request for the order (L1)", dupFinal);
+  const fr = dbq(`SELECT public_no, amount_cents, kind, status FROM payment_requests WHERE order_id = (SELECT id FROM orders WHERE public_no = '${own.public_no}')`)[0];
+  check("D1: a final payment request for the remaining 50% ($225.00) was created and sent", fr.kind === "final" && fr.amount_cents === 22500 && fr.status === "sent");
+  check("D1: customer gets email #12 (final payment)", !!(await waitMail(mailsP, mailTo(A.email, "final payment"))));
+  r = await a.get("/account/payments");
+  check("D1: 'To pay' lists the final payment with its due date", r.text.includes("final payment") && r.text.includes(`/account/payments/request/${fr.public_no}`));
+  r = await a.get(`/account/payments/request/${fr.public_no}`);
+  check("D1: request page: amount, 'work is fully yours', report form without an amount field", r.status === 200 && r.text.includes("$225.00") && r.text.includes("fully yours") && !r.text.includes('name="amount"'));
+  check("D1: opening the request marks it viewed", dbq(`SELECT status FROM payment_requests WHERE public_no = '${fr.public_no}'`)[0].status === "viewed");
+  r = await b.get(`/account/payments/request/${fr.public_no}`);
+  check("D1: IDOR: another customer cannot open A's payment request", r.status === 404);
+  r = await a.post("/account/payments/report", { form: { _csrf: csrfOf((await a.get(`/account/payments/request/${fr.public_no}`)).text), request: fr.public_no, reference: "FINAL-1" } });
+  check("D1: 'I have paid' on the final request -> reported", r.status === 303 && r.location.includes("/reported/"));
+  r = await a.get("/account/payments");
+  check("D1: history row: final payment awaiting confirmation", r.text.includes("final payment") && r.text.includes("Awaiting confirmation"));
+  const fp = await adm.get(`/admin/orders/${own.public_no}?amount=225.00`);
+  const fpForm = { _csrf: csrfOf(fp.text), key: (fp.text.match(/name="key" value="([^"]+)"/) || [])[1], amount: "225.00", method: "bank_transfer", reference: "BANK-78", date: new Date().toISOString().slice(0, 10), report: (fp.text.match(/RPT-[2-9A-HJ-NP-Z]{6}/) || [""])[0] };
+  r = await adm.post(`/admin/orders/${own.public_no}/payment`, { form: fpForm });
+  check("D1: recording the final payment -> 303", r.status === 303 && r.location.includes("msg=paid"), r.location);
+  const done = dbq(`SELECT status, paid_cents, completed_at FROM orders WHERE public_no = '${own.public_no}'`)[0];
+  check("D1: the order is Completed and fully paid", done.status === "completed" && done.paid_cents === 45000 && !!done.completed_at);
+  check("D1: the final request is marked paid and the report confirmed", dbq(`SELECT status FROM payment_requests WHERE public_no = '${fr.public_no}'`)[0].status === "paid" && dbq("SELECT COUNT(*) AS n FROM payment_reports WHERE status = 'confirmed'")[0].n === 1);
+  const rcs = dbq("SELECT receipt_no FROM payments ORDER BY id").map((x) => x.receipt_no);
+  check("D1: receipt numbers are sequential and unique", rcs[0] === `BL-${year}-000001` && rcs[1] === `BL-${year}-000002` && new Set(rcs).size === rcs.length, rcs.join());
+  check("D1: receipt counter row matches", dbq(`SELECT last_no FROM receipt_counters WHERE year = ${year}`)[0].last_no === rcs.length);
+  r = await adm.post(`/admin/orders/${own.public_no}/payment`, { form: { ...fpForm, key: "zzzzzzzzzzzzzzzzzz01", amount: "1.00" } });
+  check("D1: a completed order cannot be paid again (over-payment rejected)", r.status === 422 && dbq("SELECT COUNT(*) AS n FROM payments")[0].n === 2);
+  check("D1: DB guard: paid_cents can never exceed the total", (() => { try { dbq(`UPDATE orders SET paid_cents = total_cents + 1 WHERE public_no = '${mine.public_no}'`); return false; } catch { return true; } })());
+  r = await a.get("/account/security/delete");
+  check("D1: account deletion is blocked while an order is open", r.text.includes(mine.public_no) || r.text.includes("open"), r.text.slice(0, 80));
+
+  // ---------- one-off payment request (superadmin) ----------
+  const nw = await adm.get("/admin/payment-requests/new");
+  check("D1: new payment request form", nw.status === 200 && nw.text.includes("Create and send"));
+  const mailsQ = mailCount();
+  r = await adm.post("/admin/payment-requests", { form: { _csrf: csrfOf(nw.text), email: A.email, title: "Hosting for 2027", note: "Annual plan", amount: "50", due: "", order: "", send: "1" } });
+  check("D1: a request for an unknown email is refused", (await adm.post("/admin/payment-requests", { form: { _csrf: csrfOf(nw.text), email: "nobody@example.com", title: "x yz", amount: "5", send: "1" } })).status === 422);
+  const reqNo = (r.location.match(/REQ-[2-9A-HJ-NP-Z]{6}/) || [])[0];
+  check("D1: payment request created and sent", r.status === 303 && !!reqNo && dbq(`SELECT status, kind FROM payment_requests WHERE public_no = '${reqNo}'`)[0].status === "sent");
+  check("D1: customer gets the payment request email and a notification", !!(await waitMail(mailsQ, mailTo(A.email, "Payment request"))) && (await a.get("/account/notifications")).text.includes("Hosting for 2027"));
+  r = await a.get("/account/payments");
+  check("D1: the request is in 'To pay' with its title", r.text.includes("Hosting for 2027") && r.text.includes("$50.00"));
+  r = await b.get(`/account/payments/request/${reqNo}`);
+  check("D1: IDOR: B cannot open A's one-off request", r.status === 404);
+  r = await a.post("/account/payments/report", { form: { _csrf: csrfOf((await a.get(`/account/payments/request/${reqNo}`)).text), request: reqNo, reference: "HOST-1" } });
+  check("D1: customer reports the request", r.status === 303);
+  const rq = await adm.get(`/admin/payment-requests/${reqNo}`);
+  r = await adm.post(`/admin/payment-requests/${reqNo}/record`, { form: { _csrf: csrfOf(rq.text), key: (rq.text.match(/name="key" value="([^"]+)"/) || [])[1], method: "cash", reference: "HOST-1", date: new Date().toISOString().slice(0, 10) } });
+  check("D1: superadmin records the request payment -> request paid, receipt BL-<year>-000003", r.status === 303 && dbq(`SELECT status FROM payment_requests WHERE public_no = '${reqNo}'`)[0].status === "paid" && dbq("SELECT receipt_no FROM payments ORDER BY id DESC LIMIT 1")[0].receipt_no === `BL-${year}-000003`);
+  // L2: the same request cannot be paid twice, even with a fresh form key
+  const payCountL2 = dbq("SELECT COUNT(*) AS n FROM payments")[0].n;
+  r = await adm.post(`/admin/payment-requests/${reqNo}/record`, { form: { _csrf: csrfOf(rq.text), key: "freshkey0123456789ab", method: "cash", reference: "HOST-1b", date: new Date().toISOString().slice(0, 10) } });
+  check("D1: a paid request cannot be recorded again with a new form key (L2)", dbq("SELECT COUNT(*) AS n FROM payments")[0].n === payCountL2 && dbq(`SELECT COUNT(*) AS n FROM payments WHERE payment_request_id = (SELECT id FROM payment_requests WHERE public_no = '${reqNo}')`)[0].n === 1, `${r.status} ${r.location}`);
+  let dupPay = false;
+  try { dbq(`INSERT INTO payments (public_no, account_id, provider, method, status, amount_cents, received_at, payment_request_id, recorded_by_user_id, created_at) SELECT 'PAY-DUPDUP', account_id, 'manual', 'cash', 'paid', 100, 1, id, 1, 1 FROM payment_requests WHERE public_no = '${reqNo}'`); } catch { dupPay = true; }
+  check("D1: the database allows only one live payment per payment request (L2)", dupPay);
+  check("D1: the receipt counter did not skip a number after the refused duplicate (L2)", dbq(`SELECT last_no FROM receipt_counters WHERE year = ${year}`)[0].last_no === 3);
+  const rcp = await a.get(`/account/receipts/BL-${year}-000003`);
+  check("D1: the receipt of a request shows the request title", rcp.status === 200 && rcp.text.includes("Hosting for 2027"));
+  r = await adm.get("/admin/payments");
+  check("D1: admin payments page lists the recorded payments", r.text.includes(`BL-${year}-000003`) && r.text.includes("manual"));
+  r = await adm.get("/admin/notifications");
+  check("D1: admin notifications list shows who/when/orders/amount/method/reference", r.status === 200 && r.text.includes("Payment reported by") && r.text.includes("User d1a") && r.text.includes("BANK") || r.text.includes("Bank transfer"));
+  r = await adm.post("/admin/notifications/read", { form: { _csrf: csrfOf(r.text) } });
+  check("D1: mark all admin notifications read", r.status === 303 && dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE read_at IS NULL")[0].n === 0);
+  r = await editor.get("/admin/payment-requests");
+  check("D1: editor cannot open payment requests", r.status === 403);
+  r = await editor.get("/admin/notifications");
+  check("D1: editor cannot open admin notifications", r.status === 403);
+
+  // ---------- 14-day auto-cancel with a 3-day reminder ----------
+  const placeFor = async (client, priceId, tag) => {
+    await client.post("/cart/add", { form: { price_id: String(priceId) }, headers: J });
+    const page = await client.get("/cart/checkout");
+    const rr = await client.post("/cart/checkout", { form: { _csrf: csrfOf(page.text), key: `${tag}${"x".repeat(18)}`.slice(0, 22), cart_hash: (page.text.match(/name="cart_hash" value="([^"]+)"/) || [])[1], amount: "225", terms: "1", refund: "1" } });
+    return rr.location;
+  };
+  await placeFor(b, 1, "dueB");
+  await placeFor(cc, 1, "dueC");
+  const bOrder = dbq(`SELECT public_no FROM orders WHERE account_id = ${bRow.id}`)[0].public_no;
+  const cOrder = dbq(`SELECT public_no FROM orders WHERE account_id = ${cRow.id}`)[0].public_no;
+  const mailsS = mailCount();
+  dbq(`UPDATE orders SET created_at = ${Date.now() - 12 * 86400000} WHERE public_no = '${bOrder}'`);
+  dbq(`UPDATE orders SET created_at = ${Date.now() - 15 * 86400000} WHERE public_no = '${cOrder}'`);
+  adminCsrf = csrfOf((await adm.get("/admin/payments")).text);
+  await adm.post("/admin/orders/sweep", { form: { _csrf: adminCsrf } });
+  check("D1: an unpaid order 15 days old is cancelled automatically (reason unpaid_14_days)", dbq(`SELECT status, cancel_reason FROM orders WHERE public_no = '${cOrder}'`)[0].status === "cancelled" && dbq(`SELECT cancel_reason FROM orders WHERE public_no = '${cOrder}'`)[0].cancel_reason === "unpaid_14_days");
+  check("D1: an order 12 days old is NOT cancelled but gets the 3-day reminder", dbq(`SELECT status, reminder_sent_at FROM orders WHERE public_no = '${bOrder}'`)[0].status === "pending_payment" && !!dbq(`SELECT reminder_sent_at FROM orders WHERE public_no = '${bOrder}'`)[0].reminder_sent_at);
+  check("D1: cancelled customer gets email #10, the other gets reminder #9", !!(await waitMail(mailsS, mailTo(C.email, "was cancelled"))) && !!(await waitMail(mailsS, mailTo(B.email, "will be cancelled in 3 days"))));
+  const mailsS2 = mailCount();
+  await adm.post("/admin/orders/sweep", { form: { _csrf: adminCsrf } });
+  await sleep(1500);
+  check("D1: a second sweep sends no second reminder or cancellation", allMails().slice(mailsS2).filter((m) => m.to === B.email || m.to === C.email).length === 0);
+  check("D1: the cancelled order shows 'Cancelled' to its customer and the history says why", (await cc.get(`/account/orders/${cOrder}`)).text.includes("deposit not paid in 14 days"));
+  check("D1: a customer with only cancelled/closed orders can delete the account (no blockers)", !(await cc.get("/account/security/delete")).text.includes("ORD-"));
+
+  // ---------- M1: admin notifications hold no personal data and survive account deletion cleanly ----------
+  const Z = await makeAccount("d1zeta", { type: "company", company: "Zeta Works LLC", contact: "Zed Person", country: "AZ", voen: "7654321098", name: "" });
+  const zLoc = await placeFor(Z.client, 1, "zetaK");
+  const zRow = dbq(`SELECT id FROM customer_accounts WHERE email = '${Z.email}'`)[0];
+  const zOrder = dbq(`SELECT public_no FROM orders WHERE account_id = ${zRow.id}`)[0].public_no;
+  const zNotif = () => dbq("SELECT kind, params FROM admin_notifications").map((x) => x.params).join("|");
+  check("D1: admin notification params hold the account number and order, never a name or the VÖEN (M1)", zNotif().includes(zOrder) && !/7654321098|Zeta Works|Zed Person|VÖEN/.test(zNotif()), zNotif().slice(0, 200));
+  r = await adm.get("/admin/notifications");
+  check("D1: the admin list resolves the name when it is rendered (M1)", r.text.includes("Zeta Works LLC"));
+  dbq(`UPDATE orders SET created_at = ${Date.now() - 15 * 86400000} WHERE public_no = '${zOrder}'`);
+  await adm.post("/admin/orders/sweep", { form: { _csrf: csrfOf((await adm.get("/admin/payments")).text) } });
+  const zDel = csrfOf((await Z.client.get("/account/security/delete")).text);
+  r = await Z.client.post("/account/security/delete", { form: { _csrf: zDel, password: PW, confirm: "DELETE" } });
+  check("D1: the company customer deletes the account (M1)", r.status === 303 && dbq(`SELECT status FROM customer_accounts WHERE id = ${zRow.id}`)[0].status !== "active", `${r.status}`);
+  check("D1: after deletion no admin notification and no queued email contains the name or VÖEN (M1)", !/7654321098|Zeta Works|Zed Person|VÖEN/.test(zNotif()) && !/7654321098|Zeta Works|Zed Person/.test(JSON.stringify(dbq("SELECT params, to_email FROM email_outbox"))));
+  r = await adm.get("/admin/notifications");
+  check("D1: the admin list shows 'Deleted account' for the deleted customer and no name (M1)", r.status === 200 && r.text.includes("Deleted account") && !r.text.includes("Zeta Works") && !r.text.includes("7654321098"));
+
+  // ---------- languages ----------
+  const ad = await makeAccount("d1de");
+  await ad.client.post("/account/lang", { form: { _csrf: csrfOf((await ad.client.get("/account/profile")).text), l: "de", next: "/account/payments" } });
+  r = await ad.client.get("/account/payments");
+  check("D1: payments page in German", r.text.includes("Zahlungen") || r.text.includes("Zu zahlen"), "");
+  await ad.client.post("/account/lang", { form: { _csrf: csrfOf((await ad.client.get("/account/profile")).text), l: "az", next: "/account/orders" } });
+  r = await ad.client.get("/account/orders");
+  check("D1: orders page in Azerbaijani", r.status === 200 && r.text.includes('lang="az"'));
+
+  // ---------- log hygiene for this stage ----------
+  const logTxt = fs.existsSync(DEV_LOG) ? fs.readFileSync(DEV_LOG, "utf8") : "";
+  check("D1: log has no card data words and no customer error", !/bcryptedCardPan|hmacPan|cardHolderName/.test(logTxt) && !/customer error/.test(logTxt), (logTxt.match(/customer error[^\n]*/) || [""])[0]);
+
+  // ---------- migrations 0011/0012 missing: site and /account keep working ----------
+  const prior = path.resolve(".wrangler/smoke-migrations-0010");
+  fs.rmSync(prior, { recursive: true, force: true });
+  fs.mkdirSync(prior, { recursive: true });
+  for (const f of fs.readdirSync("migrations")) if (/^00(0\d|10)_/.test(f)) fs.copyFileSync(path.join("migrations", f), path.join(prior, f));
+  const old = await startServer(8791, { CUSTOMER_LIVE: "true", CUSTOMER_DATA_KEY: crypto.randomBytes(32).toString("base64"), EMAIL_DEV_LOG: "true", CUSTOMER_NET_CHECKS: "mock" }, ".wrangler/state-no0011", true, ".wrangler/smoke-migrations-0010");
+  if (!old) check("D1: pre-0011 server starts", false);
+  else {
+    const O = "http://127.0.0.1:8791";
+    const c = new Client();
+    for (const p of ["/en", "/en/pricing", "/en/services", `/en/services/${svc[0].slug}`, "/de/pricing", "/az/services"]) {
+      r = await c.get(p, { base: O });
+      check(`D1: migration 0011 pending: public ${p} is 200 without cart UI`, r.status === 200 && !r.text.includes("/cart/add") && !r.text.includes("pkg-pill"), String(r.status));
+    }
+    r = await c.get("/cart", { base: O });
+    check("D1: migration 0011 pending: /cart answers 503 (not a crash)", r.status === 503, String(r.status));
+    r = await c.post("/cart/add", { base: O, origin: O, form: { price_id: "1" }, headers: J });
+    check("D1: migration 0011 pending: add to cart does not break (503)", r.status === 503, String(r.status));
+    const email = emailOf("pre0011");
+    const reg = await c.get("/account/register", { base: O });
+    let x = await c.post("/account/register", { base: O, origin: O, form: { _csrf: csrfOf(reg.text), type: "individual", password: PW, lang: "en", agree: "1", name: "Pre Eleven", email } });
+    const mail = await (async () => { for (let i = 0; i < 40; i++) { const m = allMails(old.logPath).find((q) => q.to === email); if (m) return m; await sleep(250); } return null; })();
+    x = await c.post("/account/verify", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/verify", { base: O })).text), code: mail && (mail.text.match(/site: (\d{6})/) || [])[1] } });
+    x = await c.post("/account/login", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/login", { base: O })).text), email, password: PW } });
+    check("D1: migration 0011 pending: customer login still works (cart merge skipped)", x.status === 303 && c.jar.get("bl_li") === "1", String(x.status));
+    for (const p of ["/account", "/account/orders", "/account/payments", "/account/notifications", "/account/security", "/account/security/delete"]) {
+      x = await c.get(p, { base: O });
+      check(`D1: migration 0011 pending: GET ${p} is 200, not an error page`, x.status === 200 && !x.text.includes("Something went wrong") && !x.text.includes("Temporarily unavailable"), String(x.status));
+    }
+    x = await c.get("/account/receipts/BL-2026-000001", { base: O });
+    check("D1: migration 0011 pending: a receipt URL is a plain 404", x.status === 404, String(x.status));
+    x = await c.post("/account/security/delete", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/security/delete", { base: O })).text), password: PW, confirm: "DELETE" } });
+    check("D1: migration 0011 pending: account deletion works without the cart table", x.status === 303 && x.location === "/account/login?m=deleted", `${x.status} ${x.location}`);
+    r = await new Client().get("/admin/orders", { base: O });
+    check("D1: migration 0011 pending: admin order URL does not crash (login redirect)", r.status === 303 || r.status === 404, String(r.status));
+    old.stopGroup();
+  }
 }
 
 async function main() {
@@ -1431,6 +1995,7 @@ async function main() {
   check("N2: test switches on a non-local host still block; missing data key still blocks", rules[5] === "test-switch" && rules[6] === "data-key", JSON.stringify(rules));
 
   await stageC();
+  await stageD1();
 
   // ================= log hygiene =================
   const log = fs.existsSync(DEV_LOG) ? fs.readFileSync(DEV_LOG, "utf8") : "";

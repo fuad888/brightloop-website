@@ -25,12 +25,20 @@ export interface Env {
   EMAIL_DEV_LOG?: string;
   /** LOCAL TESTING ONLY ("off" or "mock" replaces the MX/HIBP network checks). Never set outside .dev.vars. */
   CUSTOMER_NET_CHECKS?: string;
+  /** Online payments switch ("true" only when the payments module is ready; Release 1 has none). */
+  PAYMENTS_LIVE?: string;
+  /** Payment provider name ("payriff", or "fake" locally). Unused in Release 1 (manual payments only). */
+  PAYMENT_PROVIDER?: string;
+  /** Address that gets the superadmin emails (new order, payment reported). Without it only the admin bell is used. */
+  ADMIN_NOTIFY_EMAIL?: string;
 }
 
 export type Vars = {
   lang: Lang;
   user: AdminUser;
   session: Session;
+  /** Superadmin bell (customer module): unread admin notifications. Undefined when the customer module is off. */
+  adminBell?: { unread: number };
 };
 
 export type AppEnv = { Bindings: Env; Variables: Vars };

@@ -1,7 +1,12 @@
 // Email delivery. The rest of the customer module only knows the EmailSender interface, so the provider
 // (Resend today) can be swapped without touching callers.
-import type { Context } from "hono";
 import type { Env } from "../../env";
+
+/** What sending needs from a request: its URL (local-host check) and waitUntil. A Hono Context satisfies it; so does a plain object. */
+export interface MailCtx {
+  req: { url: string };
+  executionCtx: { waitUntil(p: Promise<unknown>): void };
+}
 
 export interface EmailMessage {
   to: string;
@@ -80,7 +85,7 @@ export function emailConfigured(env: Env): boolean {
 }
 
 /** Sends after the response is returned, so response time does not depend on the email provider. */
-export function sendLater(c: Context, env: Env, msg: EmailMessage): void {
+export function sendLater(c: MailCtx, env: Env, msg: EmailMessage): void {
   const sender = getEmailSender(env, isLocalHost(new URL(c.req.url).hostname));
   c.executionCtx.waitUntil(
     sender.send(msg).then(

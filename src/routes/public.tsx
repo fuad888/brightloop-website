@@ -12,6 +12,7 @@ import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
 import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
+import { loadShop } from "../customer/shop";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { Layout, orgId, type PageMeta } from "../views/layout";
@@ -186,7 +187,7 @@ registerBlog(site, { render, notFound });
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services", jsonLd: content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services", jsonLd: content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} />);
 });
 
 page("/services/:slug", async (c, lang) => {
@@ -200,7 +201,7 @@ page("/services/:slug", async (c, lang) => {
   return render(
     c, lang, content,
     { path: `/services/${s.slug}`, title, description, nav: "services", jsonLd: [serviceSchema(c, s, lang)] },
-    <ServiceDetailPage lang={lang} c={content} s={s} />,
+    <ServiceDetailPage lang={lang} c={content} s={s} shop={await loadShop(c.env)} />,
   );
 });
 
@@ -294,7 +295,7 @@ page("/pricing", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   // PricingPage also renders the general FAQ block (collapsed after 5, still in the HTML — see
   // FaqSection), so it gets the same FAQPage schema as /faq and home (SEO review, 2026-11-30).
-  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "nav.pricing")), description: t(lang, "pricing.sub"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "nav.pricing")), description: t(lang, "pricing.sub"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} shop={await loadShop(c.env)} />);
 });
 
 page("/faq", async (c, lang) => {

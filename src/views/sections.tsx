@@ -11,6 +11,8 @@ import { PRICING_DETAILS, PRICING_FAQ, PRICING_LABELS, WHO_FOR_SHORT, type Price
 import { HERO_CARD_EXTRA } from "../content/hero-card-extra";
 import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/process-extra";
 import type { TeamMember } from "../models/team";
+import type { Shop } from "../customer/shop";
+import { PriceCardActions, ServiceFrom } from "../customer/views/shop";
 
 // Short industry names reuse the approved band labels from the home page.
 const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
@@ -175,7 +177,7 @@ export function Metrics({ lang }: { lang: Lang }) {
 
 const CHATBOT_SLUG = "ai-chatbots";
 
-function ServiceCard({ s, i, lang, more, showOwner }: { s: Service; i: number; lang: Lang; more: boolean; showOwner: boolean }) {
+function ServiceCard({ s, i, lang, more, showOwner, shop }: { s: Service; i: number; lang: Lang; more: boolean; showOwner: boolean; shop?: Shop | null }) {
   const main = i === 0;
   const accent = i === 1;
   const cls = main ? "glass-card bento-main tilt reveal" : `glass-card${accent ? " glass-card--accent" : ""} bento-side tilt reveal`;
@@ -197,6 +199,7 @@ function ServiceCard({ s, i, lang, more, showOwner }: { s: Service; i: number; l
         ) : null}
         {showOwner ? <OwnerBadge name={s.owner_name} lang={lang} /> : null}
       </div>
+      {shop ? <ServiceFrom lang={lang} ids={shop.byService.get(s.id) ?? []} shop={shop} /> : null}
     </article>
   );
 }
@@ -221,8 +224,8 @@ function ServicesStrip({ lang, services, showOwner }: { lang: Lang; services: Se
 }
 
 export function Services(
-  { lang, services, more = false, withTitle = true, showOwner = false, home = false }:
-  { lang: Lang; services: Service[]; more?: boolean; withTitle?: boolean; showOwner?: boolean; home?: boolean },
+  { lang, services, more = false, withTitle = true, showOwner = false, home = false, shop }:
+  { lang: Lang; services: Service[]; more?: boolean; withTitle?: boolean; showOwner?: boolean; home?: boolean; shop?: Shop | null },
 ) {
   return (
     <section class="services" id="services">
@@ -235,7 +238,7 @@ export function Services(
           </>
         ) : (
           <div class="bento">
-            {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} showOwner={showOwner} />)}
+            {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} showOwner={showOwner} shop={shop} />)}
           </div>
         )}
       </div>
@@ -335,7 +338,7 @@ function WhoForChip({ slug, lang }: { slug: PriceSlug; lang: Lang }) {
 
 // Only rendered on the full /pricing page now — the homepage teaser uses PricingPills instead, with
 // no per-tier CTA (spec: no button-styled CTA inside the homepage teaser).
-function PriceCard({ p, pos, lang, details }: { p: Price; pos: "left" | "right" | "featured"; lang: Lang; details: boolean }) {
+function PriceCard({ p, pos, lang, details, shop }: { p: Price; pos: "left" | "right" | "featured"; lang: Lang; details: boolean; shop?: Shop | null }) {
   const featured = pos === "featured";
   const cls = featured ? "glass-card glass-card--accent price-card price-card--featured reveal" : `glass-card price-card price-card--${pos} reveal`;
   const href = `/${lang}/contact?plan=${encodeURIComponent(p.slug)}`;
@@ -367,7 +370,11 @@ function PriceCard({ p, pos, lang, details }: { p: Price; pos: "left" | "right" 
           </div>
         </details>
       ) : null}
-      <a href={href} class={featured ? "btn btn-primary" : "btn btn-glass"}>{tr(p, "cta", lang)}</a>
+      {shop?.sellable.has(p.id) ? (
+        <PriceCardActions lang={lang} priceId={p.id} name={tr(p, "name", lang)} ask={href} />
+      ) : (
+        <a href={href} class={featured ? "btn btn-primary" : "btn btn-glass"}>{tr(p, "cta", lang)}</a>
+      )}
     </article>
   );
 }
@@ -395,8 +402,8 @@ function PricingPills({ lang, prices, ownerNames }: { lang: Lang; prices: Price[
 }
 
 export function Pricing(
-  { lang, prices, onHome, withTitle = true, full = false, title, sub, id = "pricing", ownerNames = new Map() }:
-  { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean; full?: boolean; title?: string; sub?: string; id?: string; ownerNames?: Map<number, string> },
+  { lang, prices, onHome, withTitle = true, full = false, title, sub, id = "pricing", ownerNames = new Map(), shop }:
+  { lang: Lang; prices: Price[]; onHome: boolean; withTitle?: boolean; full?: boolean; title?: string; sub?: string; id?: string; ownerNames?: Map<number, string>; shop?: Shop | null },
 ) {
   const fi = prices.findIndex((p) => p.featured);
   return (
@@ -411,7 +418,7 @@ export function Pricing(
         {onHome ? <PricingPills lang={lang} prices={prices} ownerNames={ownerNames} /> : (
           <div class={full ? "price-grid price-grid--details" : "price-grid"}>
             {prices.map((p, i) => (
-              <PriceCard p={p} lang={lang} pos={i === fi ? "featured" : (fi < 0 ? i === 0 : i < fi) ? "left" : "right"} details={full} />
+              <PriceCard p={p} lang={lang} pos={i === fi ? "featured" : (fi < 0 ? i === 0 : i < fi) ? "left" : "right"} details={full} shop={shop} />
             ))}
           </div>
         )}

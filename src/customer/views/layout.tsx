@@ -12,8 +12,8 @@ import { Csrf } from "./ui";
 
 const LOGO = "/assets/logo.svg";
 // Bump a ?v= value whenever the matching file in public/assets/ changes.
-const CSS_V = "20261203";
-const JS_V = "20261203";
+const CSS_V = "20261204";
+const JS_V = "20261204";
 
 export type PanelKey = "overview" | "orders" | "messages" | "notifications" | "payments" | "support" | "profile" | "security";
 

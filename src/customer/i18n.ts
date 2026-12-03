@@ -654,6 +654,358 @@ const S = {
     "Bu cihazda BrightLoop hesabınızdan çıxmaq istəyirsiniz?",
   ], // not in prototype
   "logout.stay": ["Stay logged in", "Angemeldet bleiben", "Daxil qal"], // not in prototype
+
+  // ---------- stage D1: cart, checkout, orders, payments, receipts (texts from docs/prototype; "(not in prototype)" = needs the owner's review) ----------
+  "cart.title": ["Your cart", "Ihr Warenkorb", "Səbətiniz"],
+  "cart.lead": ["Prices in USD.", "Preise in USD.", "Qiymətlər ABŞ dolları ilə."],
+  "cart.empty": ["Your cart is empty.", "Ihr Warenkorb ist leer.", "Səbətiniz boşdur."], // not in prototype
+  "cart.guest": [
+    "Log in or create an account to place your order — your cart will be kept.",
+    "Melden Sie sich an oder erstellen Sie ein Konto, um Ihre Bestellung aufzugeben — Ihr Warenkorb bleibt erhalten.",
+    "Sifariş vermək üçün daxil olun və ya hesab yaradın — səbətiniz saxlanılacaq.",
+  ],
+  "cart.logIn": ["Log in", "Anmelden", "Daxil ol"],
+  "cart.create": ["Create account", "Konto erstellen", "Hesab yarat"],
+  "cart.split": [
+    "You will get {orders}, one for each seller, but you pay {once}.",
+    "Sie erhalten {orders}, eine je Anbieter, zahlen aber {once}.",
+    "Hər satıcı üçün {orders} yaranacaq, amma ödənişi {once} edirsiniz.",
+  ],
+  "cart.splitOrders": ["{n} separate orders", "{n} getrennte Bestellungen", "{n} ayrı sifariş"],
+  "cart.splitOnce": ["once", "nur einmal", "bir dəfə"],
+  "cart.orderOf": ["Order {i} of {n}", "Bestellung {i} von {n}", "Sifariş {i}/{n}"],
+  "cart.package": ["Package — {desc}", "Paket — {desc}", "Paket — {desc}"],
+  "cart.depositNow": ["Deposit {amount} now", "Anzahlung {amount} jetzt", "Depozit {amount} indi"],
+  "cart.remove": ["Remove", "Entfernen", "Sil"],
+  "cart.removeAria": ["Remove {name} from the cart", "{name} aus dem Warenkorb entfernen", "{name} paketini səbətdən sil"], // not in prototype
+  "cart.once": [
+    "Each package appears once in the cart, even if it belongs to several services. Adding it again shows “Already in cart”.",
+    "Jedes Paket erscheint nur einmal im Warenkorb, auch wenn es zu mehreren Leistungen gehört. Wenn Sie es erneut hinzufügen, sehen Sie „Bereits im Warenkorb“.",
+    "Hər paket səbətdə bir dəfə görünür, hətta bir neçə xidmətə aid olsa belə. Yenidən əlavə etsəniz “Artıq səbətdədir” göstərilir.",
+  ],
+  "cart.bigger": ["Need something bigger?", "Brauchen Sie etwas Größeres?", "Daha böyük layihə lazımdır?"],
+  "cart.quote": ["Request a quote", "Angebot anfragen", "Qiymət təklifi istəyin"],
+  "cart.quoteNote": ["— custom projects are not added to the cart.", "— individuelle Projekte werden nicht in den Warenkorb gelegt.", "— fərdi layihələr səbətə əlavə olunmur."],
+  "cart.summary": ["Summary", "Zusammenfassung", "Xülasə"],
+  "cart.items": ["Items total", "Summe der Artikel", "Məhsulların cəmi"],
+  "cart.dueToday": ["Due today (minimum 50%)", "Heute fällig (mindestens 50 %)", "Bu gün ödənilən (minimum 50%)"],
+  "cart.remaining": ["Remaining balance", "Restbetrag", "Qalan məbləğ"],
+  "cart.remainingHint": [
+    "Requested when your work is ready — final delivery after it is paid.",
+    "Wird angefordert, wenn Ihre Arbeit fertig ist — die endgültige Lieferung erfolgt nach Zahlung.",
+    "İş hazır olanda tələb olunur — yekun təhvil ödənişdən sonra.",
+  ],
+  "cart.total": ["Total", "Gesamt", "Cəmi"],
+  "cart.onePay2": ["One payment for both orders.", "Eine Zahlung für beide Bestellungen.", "Hər iki sifariş üçün bir ödəniş."],
+  "cart.onePayN": ["One payment for all orders.", "Eine Zahlung für alle Bestellungen.", "Bütün sifarişlər üçün bir ödəniş."], // not in prototype (3+ sellers)
+  "cart.vat": [
+    "Prices include VAT. You pay exactly the listed price, no extra fees.",
+    "Preise inklusive MwSt. Sie zahlen genau den angegebenen Preis, ohne Zusatzgebühren.",
+    "Qiymətlərə ƏDV daxildir. Siz məhz göstərilən qiyməti ödəyirsiniz, əlavə haqq yoxdur.",
+  ],
+  "cart.checkout": ["Continue to checkout", "Weiter zur Kasse", "Sifarişi rəsmiləşdirməyə keç"],
+  "cart.loginToOrder": ["Log in to place order", "Zum Bestellen anmelden", "Sifariş üçün daxil ol"],
+  "cart.stale": [
+    "Some packages in your cart can no longer be ordered and were left out.",
+    "Einige Pakete in Ihrem Warenkorb können nicht mehr bestellt werden und wurden weggelassen.",
+    "Səbətinizdəki bəzi paketlər artıq sifariş edilə bilmir və kənarda qoyuldu.",
+  ], // not in prototype
+  "cart.added": ["Added to cart", "In den Warenkorb gelegt", "Səbətə əlavə edildi"],
+  "cart.view": ["View cart", "Warenkorb ansehen", "Səbətə bax"],
+  "cart.already": ["Already in cart", "Bereits im Warenkorb", "Artıq səbətdədir"],
+  "cart.full": ["Your cart is full (20 packages).", "Ihr Warenkorb ist voll (20 Pakete).", "Səbətiniz doludur (20 paket)."], // not in prototype
+  "cart.unavailable": ["This package cannot be added to the cart.", "Dieses Paket kann nicht in den Warenkorb gelegt werden.", "Bu paketi səbətə əlavə etmək olmur."], // not in prototype
+  "cart.busy": ["Too many requests. Please try again in a minute.", "Zu viele Anfragen. Bitte versuchen Sie es in einer Minute erneut.", "Çox sorğu. Bir dəqiqə sonra yenidən cəhd edin."], // not in prototype
+  "cart.add": ["Add to cart", "In den Warenkorb", "Səbətə əlavə et"],
+  "cart.addedBtn": ["✓ Added · View cart", "✓ Hinzugefügt · Warenkorb ansehen", "✓ Əlavə edildi · Səbətə bax"],
+  "cart.ask": ["Ask a question", "Frage stellen", "Sual ver"],
+  "cart.split5050": ["50% on order, 50% on delivery", "50 % bei Bestellung, 50 % bei Lieferung", "Sifarişdə 50%, təhvildə 50%"],
+  "cart.addAria": ["Add {name} to cart", "{name} in den Warenkorb legen", "{name} paketini səbətə əlavə et"],
+  "cart.inCart": ["✓ In cart", "✓ Im Warenkorb", "✓ Səbətdə"],
+  "cart.inCartAria": ["In cart. View cart", "Im Warenkorb. Warenkorb ansehen", "Səbətdə. Səbətə bax"],
+  "cart.packages": ["Packages", "Pakete", "Paketlər"],
+  "cart.custom": ["Custom", "Individuell", "Fərdi"],
+  "cart.fromPrice": ["from {price}", "ab {price}", "başlayan {price}"],
+  "cart.seePackages": ["See packages", "Pakete ansehen", "Paketlərə bax"],
+  "cart.learnMore": ["Learn more →", "Mehr erfahren →", "Ətraflı →"],
+
+  "co.title": ["Review and place order", "Bestellung prüfen und aufgeben", "Sifarişi yoxlayın və təsdiqləyin"],
+  "co.lead": ["You will not be charged on this page.", "Auf dieser Seite wird nichts abgebucht.", "Bu səhifədə sizdən ödəniş tutulmur."],
+  "co.orders": ["Your orders", "Ihre Bestellungen", "Sifarişləriniz"],
+  "co.rowSub": ["{seller} · total {total} · deposit {deposit}", "{seller} · gesamt {total} · Anzahlung {deposit}", "{seller} · cəmi {total} · depozit {deposit}"],
+  "co.invoice": ["Invoice details", "Rechnungsdaten", "Qaimə məlumatı"],
+  "co.name": ["Name", "Name", "Ad"], // not in prototype (individual accounts)
+  "co.company": ["Company", "Unternehmen", "Şirkət"],
+  "co.voen": ["VÖEN", "VÖEN", "VÖEN"],
+  "co.contact": ["Contact person", "Ansprechperson", "Əlaqə şəxsi"],
+  "co.email": ["Email", "E-Mail", "E-poçt"],
+  "co.edit": ["Edit details", "Daten ändern", "Məlumatı dəyiş"],
+  "co.howMuch": ["How much do you want to pay now?", "Wie viel möchten Sie jetzt zahlen?", "İndi nə qədər ödəmək istəyirsiniz?"],
+  "co.howMuchHint": [
+    "Work starts once at least 50% is paid. The rest is due when the work is ready.",
+    "Die Arbeit beginnt, sobald mindestens 50 % bezahlt sind. Der Rest ist fällig, wenn die Arbeit fertig ist.",
+    "İş ən azı 50% ödənildikdən sonra başlayır. Qalanı iş hazır olanda ödənilir.",
+  ],
+  "co.pct": ["{p}% · {amount}", "{p}% · {amount}", "{p}% · {amount}"],
+  "co.amount": ["Amount (USD)", "Betrag (USD)", "Məbləğ (USD)"],
+  "co.min": ["Minimum {amount} (50%)", "Mindestens {amount} (50 %)", "Minimum {amount} (50%)"],
+  "co.amountBad": ["Enter an amount between {min} and {max}.", "Geben Sie einen Betrag zwischen {min} und {max} ein.", "{min} ilə {max} arasında məbləğ daxil edin."], // not in prototype
+  "co.before": ["Before you place the order", "Bevor Sie bestellen", "Sifarişdən əvvəl"],
+  "co.beforeHint": [
+    "Final 50% will be requested when the work is ready. Both boxes below are required.",
+    "Die restlichen 50 % werden angefordert, wenn die Arbeit fertig ist. Beide Felder unten sind Pflicht.",
+    "Qalan 50% iş hazır olanda tələb olunacaq. Aşağıdakı hər iki xana məcburidir.",
+  ],
+  "co.agreeTerms": ["I agree to the {link}.", "Ich stimme den {link} zu.", "{link} ilə razıyam."],
+  "co.agreeRefund": ["I agree to the {link}.", "Ich stimme der {link} zu.", "{link} ilə razıyam."],
+  "co.terms": ["Terms of Service", "Nutzungsbedingungen", "İstifadə Şərtləri"],
+  "co.refund": ["Refund Policy", "Rückerstattungsrichtlinie", "Geri ödəmə siyasəti"],
+  "co.startNow": [
+    "Optional: Please start the work immediately. I understand that if I withdraw within 14 days, I then pay for the work already done.",
+    "Optional: Bitte beginnen Sie sofort mit der Arbeit. Mir ist bewusst, dass ich bei einem Widerruf innerhalb von 14 Tagen die bereits erbrachte Arbeit bezahle.",
+    "İstəyə görə: Zəhmət olmasa işə dərhal başlayın. 14 gün ərzində imtina etsəm, artıq görülmüş işin haqqını ödəyəcəyimi başa düşürəm.",
+  ],
+  "co.place": ["Place order", "Bestellung aufgeben", "Sifarişi təsdiqlə"],
+  "co.gateNote": [
+    "The button turns on when both required boxes are ticked.",
+    "Die Schaltfläche wird aktiv, sobald beide Pflichtfelder angekreuzt sind.",
+    "Düymə hər iki məcburi xana işarələnəndə aktiv olur.",
+  ],
+  "co.changed": ["The prices or your cart changed. Please review the order below and confirm again.", "Preise oder Warenkorb haben sich geändert. Bitte prüfen Sie die Bestellung unten und bestätigen Sie erneut.", "Qiymətlər və ya səbət dəyişib. Zəhmət olmasa sifarişi aşağıda yoxlayın və yenidən təsdiqləyin."], // not in prototype
+  "co.consentMissing": ["Please tick both required boxes.", "Bitte kreuzen Sie beide Pflichtfelder an.", "Zəhmət olmasa hər iki məcburi xananı işarələyin."], // not in prototype
+  "co.next": ["What happens next", "Wie es weitergeht", "Sonra nə baş verir"],
+  "co.laterIfMin": ["Remaining later (if you pay the minimum)", "Rest später (bei Zahlung des Minimums)", "Sonra qalan (minimum ödəsəniz)"],
+  "co.noCard": [
+    "After you place the order, {contact}. There is no card form yet.",
+    "Nach der Bestellung {contact}. Ein Kartenformular gibt es noch nicht.",
+    "Sifarişi verdikdən sonra {contact}. Hələlik kart formu yoxdur.",
+  ],
+  "co.noCardContact": ["we will contact you for the deposit payment", "melden wir uns wegen der Anzahlung bei Ihnen", "depozit ödənişi üçün sizinlə əlaqə saxlayacağıq"],
+  "co.unverifiedTitle": ["Please verify your email first.", "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.", "Əvvəlcə e-poçtunuzu təsdiqləyin."],
+  "co.unverifiedText": [
+    "We need a verified email to place an order. Enter the 6-digit code we sent to {email}, or resend it. Your cart is saved — nothing is lost.",
+    "Für eine Bestellung brauchen wir eine bestätigte E-Mail-Adresse. Geben Sie den 6-stelligen Code ein, den wir an {email} gesendet haben, oder senden Sie ihn erneut. Ihr Warenkorb ist gespeichert — nichts geht verloren.",
+    "Sifariş üçün təsdiqlənmiş e-poçt lazımdır. {email} ünvanına göndərdiyimiz 6 rəqəmli kodu daxil edin və ya yenidən göndərin. Səbətiniz saxlanılıb — heç nə itmir.",
+  ],
+  "co.enterCode": ["Enter code", "Code eingeben", "Kodu daxil et"],
+  "co.resend": ["Resend email", "E-Mail erneut senden", "Yenidən göndər"],
+  "co.cartWaiting": ["Your cart ({n} items, {total})", "Ihr Warenkorb ({n} Artikel, {total})", "Səbətiniz ({n} məhsul, {total})"],
+  "co.cartWaitingHint": [
+    "Waiting for you. Deposit due after you place the order: {deposit}.",
+    "Er wartet auf Sie. Nach der Bestellung fällige Anzahlung: {deposit}.",
+    "Sizi gözləyir. Sifarişdən sonra ödənilən depozit: {deposit}.",
+  ],
+  "done.title": ["Your order is received", "Ihre Bestellung ist eingegangen", "Sifarişiniz qəbul olundu"],
+  "done.lead": ["We will contact you for the deposit payment.", "Wir melden uns wegen der Anzahlung bei Ihnen.", "Depozit ödənişi üçün sizinlə əlaqə saxlayacağıq."],
+  "done.sent": ["A confirmation was sent to {email}.", "Eine Bestätigung wurde an {email} gesendet.", "Təsdiq {email} ünvanına göndərildi."],
+  "done.your": ["Your {n} orders", "Ihre {n} Bestellungen", "{n} sifarişiniz"],
+  "done.your1": ["Your order", "Ihre Bestellung", "Sifarişiniz"], // not in prototype (single order)
+  "done.next1": [
+    "We email you the payment details (at least {amount} in total, more if you choose).",
+    "Wir senden Ihnen die Zahlungsdetails per E-Mail (insgesamt mindestens {amount}, mehr nach Ihrer Wahl).",
+    "Ödəniş təfərrüatlarını e-poçtla göndəririk (cəmi ən azı {amount}, istəsəniz daha çox).",
+  ],
+  "done.next2": [
+    "When we confirm at least 50% of the total, you get a receipt by email and the work starts.",
+    "Sobald wir mindestens 50 % der Gesamtsumme bestätigt haben, erhalten Sie einen Beleg per E-Mail und die Arbeit beginnt.",
+    "Cəmin ən azı 50%-ni təsdiqlədikdə e-poçtla qaimə alırsınız və iş başlayır.",
+  ],
+  "done.next3": [
+    "Orders without a deposit are cancelled automatically after 14 days — we remind you 3 days before.",
+    "Bestellungen ohne Anzahlung werden nach 14 Tagen automatisch storniert — wir erinnern Sie 3 Tage vorher.",
+    "Depozitsiz sifarişlər 14 gündən sonra avtomatik ləğv olunur — 3 gün əvvəl xatırladırıq.",
+  ],
+  "done.viewOrders": ["View my orders", "Meine Bestellungen ansehen", "Sifarişlərimə bax"],
+  "done.backServices": ["Back to services", "Zurück zu den Leistungen", "Xidmətlərə qayıt"],
+
+  "ord.thOrder": ["Order", "Bestellung", "Sifariş"],
+  "ord.thSeller": ["Seller", "Anbieter", "Satıcı"],
+  "ord.thTotal": ["Total", "Gesamt", "Cəmi"],
+  "ord.thStatus": ["Status", "Status", "Status"],
+  "ord.thUpdated": ["Updated", "Aktualisiert", "Yenilənib"],
+  "ord.open": ["Open", "Öffnen", "Aç"],
+  "ord.more": ["+{n} more", "+{n} weitere", "+{n} daha"], // not in prototype
+  "ord.guide": ["What each status means", "Was jeder Status bedeutet", "Hər statusun mənası"],
+  "ord.g.deposit": [
+    "We are waiting for the 50% deposit. Unpaid orders are cancelled after 14 days.",
+    "Wir warten auf die Anzahlung von 50 %. Unbezahlte Bestellungen werden nach 14 Tagen storniert.",
+    "50% depozit gözlənilir. Ödənilməyən sifarişlər 14 gündən sonra ləğv olunur.",
+  ],
+  "ord.g.input": [
+    "The seller needs something from you: a form to fill in or an answer in the chat.",
+    "Der Anbieter braucht etwas von Ihnen: ein auszufüllendes Formular oder eine Antwort im Chat.",
+    "Satıcıya sizdən nə isə lazımdır: doldurulacaq forma və ya çatda cavab.",
+  ],
+  "ord.g.in_progress": [
+    "The seller is working on it. Nothing to do on your side.",
+    "Der Anbieter arbeitet daran. Auf Ihrer Seite ist nichts zu tun.",
+    "Satıcı üzərində işləyir. Sizdən heç nə tələb olunmur.",
+  ],
+  "ord.g.review": [
+    "The work is ready for your look. Approve it or ask for changes in the order chat.",
+    "Die Arbeit ist bereit für Ihre Prüfung. Geben Sie sie frei oder bitten Sie im Bestell-Chat um Änderungen.",
+    "İş baxışınıza hazırdır. Təsdiqləyin və ya sifariş çatında düzəliş istəyin.",
+  ],
+  "ord.g.final": [
+    "The work is ready. The remaining 50% is due, then you get the final delivery.",
+    "Die Arbeit ist fertig. Die restlichen 50 % sind fällig, danach erhalten Sie die endgültige Lieferung.",
+    "İş hazırdır. Qalan 50% ödənilməlidir, sonra yekun təhvil alırsınız.",
+  ],
+  "ord.g.done": ["Paid and delivered.", "Bezahlt und geliefert.", "Ödənilib və təhvil verilib."],
+  "ord.g.cancelled": ["The order was cancelled.", "Die Bestellung wurde storniert.", "Sifariş ləğv edilib."],
+  "ord.back": ["← All orders", "← Alle Bestellungen", "← Bütün sifarişlər"],
+  "ord.meta": ["{order} · {seller} · ordered {date}", "{order} · {seller} · bestellt am {date}", "{order} · {seller} · sifariş tarixi {date}"],
+  "ord.progress": ["Progress", "Fortschritt", "Gediş"],
+  "ord.step.deposit": ["Deposit", "Anzahlung", "Depozit"],
+  "ord.step.progress": ["In progress", "In Bearbeitung", "İş gedir"],
+  "ord.step.review": ["Your review", "Ihre Prüfung", "Sizin baxışınız"],
+  "ord.step.final": ["Final payment", "Schlusszahlung", "Yekun ödəniş"],
+  "ord.step.done": ["Completed", "Abgeschlossen", "Tamamlandı"],
+  "ord.payment": ["Payment", "Zahlung", "Ödəniş"],
+  "ord.orderTotal": ["Order total", "Bestellsumme", "Sifarişin cəmi"],
+  "ord.depositRow": ["Deposit (50%)", "Anzahlung (50 %)", "Depozit (50%)"],
+  "ord.paidMark": ["paid ✓", "bezahlt ✓", "ödənilib ✓"],
+  "ord.paidSoFar": ["Paid so far", "Bisher bezahlt", "İndiyədək ödənilib"],
+  "ord.remainingRow": ["Remaining (50%)", "Rest (50 %)", "Qalan (50%)"],
+  "ord.remainingNote": [
+    "requested when work is ready; due within 14 days of the request",
+    "wird angefordert, wenn die Arbeit fertig ist; fällig innerhalb von 14 Tagen nach der Anforderung",
+    "iş hazır olanda tələb olunur; tələbdən sonra 14 gün ərzində ödənilməlidir",
+  ],
+  "ord.payNow": ["Pay or report a payment", "Zahlen oder Zahlung melden", "Ödə və ya ödənişi bildir"], // not in prototype
+  "ord.receipt": ["Receipt {no}", "Beleg {no}", "Qaimə {no}"],
+  "ord.details": ["Order details", "Bestelldetails", "Sifariş təfərrüatları"],
+  "ord.service": ["Service", "Leistung", "Xidmət"],
+  "ord.package": ["Package", "Paket", "Paket"],
+  "ord.priceAtOrder": ["Price at order", "Preis bei Bestellung", "Sifariş zamanı qiymət"],
+  "ord.history": ["Status history", "Statusverlauf", "Status tarixçəsi"], // not in prototype
+  "ord.later": [
+    "Chat, forms and files for this order arrive in a later update. Until then, write to us through Support.",
+    "Chat, Formulare und Dateien für diese Bestellung folgen in einem späteren Update. Bis dahin schreiben Sie uns über den Support.",
+    "Bu sifarişin çatı, formaları və faylları sonrakı yenilənmədə əlavə olunur. O vaxta qədər Support vasitəsilə yazın.",
+  ], // not in prototype
+  "ord.unpaidNote": [
+    "Unpaid orders are cancelled automatically on {date}.",
+    "Unbezahlte Bestellungen werden am {date} automatisch storniert.",
+    "Ödənilməyən sifarişlər {date} tarixində avtomatik ləğv olunur.",
+  ], // not in prototype
+  "ord.hist.checkout": ["Order placed", "Bestellung aufgegeben", "Sifariş verildi"], // not in prototype
+  "ord.hist.deposit_recorded": ["Deposit recorded", "Anzahlung erfasst", "Depozit qeyd olundu"], // not in prototype
+  "ord.hist.final_recorded": ["Final payment recorded", "Schlusszahlung erfasst", "Yekun ödəniş qeyd olundu"], // not in prototype
+  "ord.hist.final_requested": ["Final payment requested", "Schlusszahlung angefordert", "Yekun ödəniş tələb olundu"], // not in prototype
+  "ord.hist.unpaid_14_days": ["Cancelled: deposit not paid in 14 days", "Storniert: Anzahlung nicht innerhalb von 14 Tagen bezahlt", "Ləğv edildi: depozit 14 gün ərzində ödənilmədi"], // not in prototype
+  "ord.hist.other": ["Status updated", "Status aktualisiert", "Status yeniləndi"], // not in prototype
+
+  "pay.toPay": ["To pay", "Zu zahlen", "Ödəniləcək"],
+  "pay.nothing": ["Nothing to pay right now.", "Aktuell ist nichts zu zahlen.", "Hazırda ödəniləcək bir şey yoxdur."], // not in prototype
+  "pay.deposit": ["{name} — deposit", "{name} — Anzahlung", "{name} — depozit"],
+  "pay.final": ["{name} — final payment", "{name} — Schlusszahlung", "{name} — yekun ödəniş"],
+  "pay.dueBy": ["Due by {date}", "Fällig bis {date}", "Son tarix {date}"],
+  "pay.iPaid": ["I have paid", "Ich habe bezahlt", "Ödəniş etdim"],
+  "pay.history": ["Payment history", "Zahlungsverlauf", "Ödəniş tarixçəsi"],
+  "pay.thDate": ["Date", "Datum", "Tarix"],
+  "pay.thService": ["Service", "Leistung", "Xidmət"],
+  "pay.thAmount": ["Amount", "Betrag", "Məbləğ"],
+  "pay.thStatus": ["Status", "Status", "Status"],
+  "pay.thReceipt": ["Receipt", "Beleg", "Qaimə"],
+  "pay.historyEmpty": ["No payments yet.", "Noch keine Zahlungen.", "Hələ ödəniş yoxdur."], // not in prototype
+  "pay.st.reported": ["Awaiting confirmation", "Wartet auf Bestätigung", "Təsdiq gözlənilir"],
+  "pay.st.paid": ["Paid", "Bezahlt", "Ödənilib"],
+  "pay.st.refunded": ["Refunded", "Erstattet", "Geri qaytarılıb"],
+  "pay.st.rejected": ["Not confirmed", "Nicht bestätigt", "Təsdiqlənmədi"], // not in prototype
+  "pay.eqaime": [
+    "Need an official e-qaimə for your company? {link} and we will arrange it.",
+    "Brauchen Sie für Ihr Unternehmen eine offizielle e-Qaimə? {link}, wir kümmern uns darum.",
+    "Şirkətiniz üçün rəsmi e-qaimə lazımdır? {link}, həll edək.",
+  ],
+  "pay.askSupport": ["Ask Support", "Fragen Sie den Support", "Support-a yazın"],
+  "pay.back": ["← All payments", "← Alle Zahlungen", "← Bütün ödənişlər"],
+  "pay.minimum": ["minimum (50%)", "Minimum (50 %)", "minimum (50%)"],
+  "pay.dueRef": ["Due by {date} · {order}", "Fällig bis {date} · {order}", "Son tarix {date} · {order}"],
+  "pay.noDue": ["{order}", "{order}", "{order}"],
+  "pay.details": [
+    "We will send you the payment details. Already paid? Tell us below.",
+    "Wir senden Ihnen die Zahlungsdetails. Schon bezahlt? Sagen Sie es uns unten.",
+    "Ödəniş təfərrüatlarını sizə göndərəcəyik. Artıq ödəmisiniz? Aşağıda bildirin.",
+  ],
+  "pay.amountYouPay": ["Amount you pay (USD)", "Betrag, den Sie zahlen (USD)", "Ödədiyiniz məbləğ (USD)"],
+  "pay.minHint": ["Minimum {amount} (50%)", "Mindestens {amount} (50 %)", "Minimum {amount} (50%)"],
+  "pay.amountBad": ["Enter an amount between {min} and {max}.", "Geben Sie einen Betrag zwischen {min} und {max} ein.", "{min} ilə {max} arasında məbləğ daxil edin."], // not in prototype
+  "pay.ref": ["Payment reference (optional)", "Zahlungsreferenz (optional)", "Ödəniş referansı (istəyə görə)"],
+  "pay.fileLater": [
+    "Attaching a receipt file will be possible in a later update. Put the reference above if you have one.",
+    "Das Anhängen einer Beleg-Datei ist in einem späteren Update möglich. Tragen Sie oben die Referenz ein, falls vorhanden.",
+    "Qəbz faylını əlavə etmək sonrakı yenilənmədə mümkün olacaq. Referansınız varsa, yuxarıda yazın.",
+  ], // not in prototype (the file field needs the private file store of a later stage)
+  "pay.afterFinal": ["After this payment the work is fully yours.", "Nach dieser Zahlung gehört Ihnen die Arbeit vollständig.", "Bu ödənişdən sonra iş tam sizindir."],
+  "pay.reportedAt": ["Reported {when} · {order}", "Gemeldet {when} · {order}", "Bildirilib {when} · {order}"],
+  "pay.thanks": [
+    "Thank you. We confirm within 2 business days and email you a receipt.",
+    "Vielen Dank. Wir bestätigen innerhalb von 2 Werktagen und senden Ihnen einen Beleg per E-Mail.",
+    "Təşəkkürlər. 2 iş günü ərzində təsdiq edir və qaiməni e-poçtla göndəririk.",
+  ],
+  "pay.notCancelled": [
+    "Your order is not cancelled while the payment is reported.",
+    "Solange die Zahlung gemeldet ist, wird Ihre Bestellung nicht storniert.",
+    "Ödəniş bildirilmiş olduqca sifariş ləğv olunmur.",
+  ],
+  "pay.already": [
+    "You already told us about this payment. We confirm within 2 business days.",
+    "Sie haben uns diese Zahlung bereits gemeldet. Wir bestätigen innerhalb von 2 Werktagen.",
+    "Bu ödənişi artıq bildirmisiniz. 2 iş günü ərzində təsdiq edirik.",
+  ], // not in prototype
+  "pay.rejectedNote": ["We could not confirm your last report: {reason}", "Ihre letzte Meldung konnten wir nicht bestätigen: {reason}", "Son bildirişinizi təsdiq edə bilmədik: {reason}"], // not in prototype
+  "pay.notFinal": ["This payment is not available.", "Diese Zahlung ist nicht verfügbar.", "Bu ödəniş mövcud deyil."], // not in prototype
+
+  "rc.title": ["Payment confirmation", "Zahlungsbestätigung", "Ödəniş təsdiqi qaiməsi"],
+  "rc.seller": ["Seller", "Anbieter", "Satıcı"],
+  "rc.customer": ["Customer", "Kunde", "Müştəri"],
+  "rc.contactLine": ["Contact: {name}", "Kontakt: {name}", "Əlaqə: {name}"],
+  "rc.voenLine": ["VÖEN: {voen}", "VÖEN: {voen}", "VÖEN: {voen}"],
+  "rc.thDesc": ["Description", "Beschreibung", "Təsvir"],
+  "rc.thOrder": ["Order", "Bestellung", "Sifariş"],
+  "rc.thAmount": ["Amount", "Betrag", "Məbləğ"],
+  "rc.dep50": ["{name} — 50% deposit (of {total})", "{name} — 50 % Anzahlung (von {total})", "{name} — 50% depozit ({total}-dan)"],
+  "rc.dep": ["{name} — deposit (of {total})", "{name} — Anzahlung (von {total})", "{name} — depozit ({total}-dan)"],
+  "rc.fin": ["{name} — final payment (of {total})", "{name} — Schlusszahlung (von {total})", "{name} — yekun ödəniş ({total}-dan)"],
+  "rc.request": ["{title}", "{title}", "{title}"],
+  "rc.totalPaid": ["Total paid", "Gezahlt insgesamt", "Ödənilən cəmi"],
+  "rc.method": ["Payment method: {method}, recorded by BrightLoop", "Zahlungsart: {method}, von BrightLoop erfasst", "Ödəniş üsulu: {method}, BrightLoop tərəfindən qeyd olunub"],
+  "rc.reference": ["Reference: {ref}", "Referenz: {ref}", "Referans: {ref}"],
+  "rc.note": [
+    "This is a payment confirmation, not an official tax invoice (e-qaimə). If your company needs one, contact Support.",
+    "Dies ist eine Zahlungsbestätigung, keine offizielle Steuerrechnung (e-Qaimə). Wenn Ihr Unternehmen eine benötigt, wenden Sie sich an den Support.",
+    "Bu, ödəniş təsdiqi qaiməsidir, rəsmi vergi qaiməsi (e-qaimə) deyil. Şirkətinizə lazımdırsa, Support-a yazın.",
+  ],
+  "rc.print": ["Print receipt", "Beleg drucken", "Qaiməni çap et"],
+  "rc.askEq": ["Ask for an e-qaimə", "e-Qaimə anfordern", "E-qaimə istə"],
+  "rc.back": ["← Back to payments", "← Zurück zu Zahlungen", "← Ödənişlərə qayıt"],
+  "m.bank_transfer": ["bank transfer", "Banküberweisung", "bank köçürməsi"],
+  "m.payriff_link": ["Payriff link", "Payriff-Link", "Payriff linki"],
+  "m.cash": ["cash", "Barzahlung", "nağd"],
+  "m.other": ["other", "andere", "digər"],
+
+  "n.payment.reported": [
+    "We received your payment report for {order}. We confirm within 2 business days.",
+    "Wir haben Ihre Zahlungsmeldung für {order} erhalten. Wir bestätigen innerhalb von 2 Werktagen.",
+    "{order} üçün ödəniş bildirişinizi aldıq. 2 iş günü ərzində təsdiq edirik.",
+  ], // not in prototype
+  "n.payment.rejected": [
+    "We could not confirm your reported payment for {order}. {text}",
+    "Ihre gemeldete Zahlung für {order} konnten wir nicht bestätigen. {text}",
+    "{order} üçün bildirdiyiniz ödənişi təsdiq edə bilmədik. {text}",
+  ], // not in prototype
+  "n.payment.request": [
+    "New payment request: {subject} ({amount})",
+    "Neue Zahlungsaufforderung: {subject} ({amount})",
+    "Yeni ödəniş tələbi: {subject} ({amount})",
+  ], // not in prototype
+  "n.order.cancelled": ["Order {order} was cancelled", "Bestellung {order} wurde storniert", "{order} sifarişi ləğv edildi"], // not in prototype
+  "n.order.reminder": [
+    "Order {order} will be cancelled on {due} unless the deposit is paid.",
+    "Bestellung {order} wird am {due} storniert, wenn die Anzahlung nicht bezahlt wird.",
+    "Depozit ödənilməsə, {order} sifarişi {due} tarixində ləğv olunacaq.",
+  ], // not in prototype
 } as const satisfies Record<string, Tri>;
 
 export type CKey = keyof typeof S;

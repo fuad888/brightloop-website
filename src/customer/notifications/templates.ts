@@ -4,13 +4,16 @@
 import type { Lang } from "../../i18n/strings";
 import type { EmailMessage } from "./email";
 
-type Block =
+import { COMMERCE_T, ADMIN_KINDS, MEMBER_KINDS, type CommerceEmailKind } from "./templates-commerce";
+
+export type Block =
   | { t: "p"; s: string } // paragraph; **bold** is supported
   | { t: "h"; s: string }
   | { t: "ol"; items: string[] }
   | { t: "btns"; items: { label: string; url: string }[] };
 
-export type EmailKind = "welcome" | "code" | "reset" | "exists" | "pwChanged" | "mfaOn" | "mfaOff" | "mfaLocked" | "deleted" | "chat";
+export type BaseEmailKind = "welcome" | "code" | "reset" | "exists" | "pwChanged" | "mfaOn" | "mfaOff" | "mfaLocked" | "deleted" | "chat";
+export type EmailKind = BaseEmailKind | CommerceEmailKind;
 
 /**
  * Emails that carry a secret (a verification link/code or a reset link). They are sent once and NEVER stored in the retry
@@ -37,11 +40,32 @@ export interface EmailVars {
   order?: string;
   seller?: string;
   service?: string;
+  /** Order / payment emails (stage D1). Money and dates arrive already formatted for the recipient's language. */
+  amount?: string;
+  deposit?: string;
+  dueDate?: string;
+  receiptNo?: string;
+  /** Customer's name and, for companies, the ready-made line " — Company, VÖEN 123" (receipts and admin emails). */
+  customer?: string;
+  companyLine?: string;
+  date?: string;
+  method?: string;
+  reference?: string;
+  /** Several order numbers, comma separated. */
+  orders?: string;
+  title?: string;
+  note?: string;
+  /** Path under /account for the "open" button (validated in buildEmail). */
+  link?: string;
 }
 
-interface Built { subject: string; blocks: Block[] }
-type Builder = (v: EmailVars, u: Urls) => Built;
-interface Urls { verify: string; reset: string; login: string; forgot: string; security: string; support: string; messages: string }
+export interface Built { subject: string; blocks: Block[] }
+export type Builder = (v: EmailVars, u: Urls) => Built;
+export interface Urls {
+  verify: string; reset: string; login: string; forgot: string; security: string; support: string; messages: string;
+  /** Link given in vars.link (or the orders list), the payments page, the receipt page, the admin order / payments pages. */
+  open: string; payments: string; receipt: string; adminOrder: string; adminPayments: string; services: string;
+}
 
 const btn = (label: string, url: string): Block => ({ t: "btns", items: [{ label, url }] });
 const p = (s: string): Block => ({ t: "p", s });
@@ -64,7 +88,7 @@ const TEAM: Record<Lang, string[]> = {
   az: ["Bizi seçdiyiniz üçün təşəkkür edirik.", "BrightLoop komandası"],
 };
 
-const T: Record<EmailKind, Record<Lang, Builder>> = {
+const BASE_T: Record<BaseEmailKind, Record<Lang, Builder>> = {
   // #1 Welcome + how-to-use guide, sent together with the verify link and code.
   welcome: {
     en: (v, u) => ({
@@ -406,6 +430,8 @@ const T: Record<EmailKind, Record<Lang, Builder>> = {
   },
 };
 
+const T: Record<EmailKind, Record<Lang, Builder>> = { ...BASE_T, ...COMMERCE_T };
+
 // ---------- rendering ----------
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -418,7 +444,7 @@ const inlineText = (s: string) => s.split("**").join("");
 
 const FONT = "font-family:Arial,Helvetica,sans-serif";
 
-function renderHtml(lang: Lang, blocks: Block[]): string {
+function renderHtml(lang: Lang, blocks: Block[], footer: string): string {
   const body = blocks
     .map((b) => {
       switch (b.t) {
@@ -444,11 +470,11 @@ function renderHtml(lang: Lang, blocks: Block[]): string {
 <tr><td style="padding:28px">
 ${body}
 </td></tr>
-<tr><td style="padding:16px 28px 24px;font-size:12px;line-height:1.5;color:#64748b;border-top:1px solid #e2e8f0;${FONT}">${esc(FOOTER[lang])}</td></tr>
+<tr><td style="padding:16px 28px 24px;font-size:12px;line-height:1.5;color:#64748b;border-top:1px solid #e2e8f0;${FONT}">${esc(footer)}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
-function renderText(lang: Lang, blocks: Block[]): string {
+function renderText(footer: string, blocks: Block[]): string {
   const out: string[] = [];
   for (const b of blocks) {
     switch (b.t) {
@@ -458,8 +484,21 @@ function renderText(lang: Lang, blocks: Block[]): string {
       case "btns": out.push(b.items.map((i) => `${i.label}: ${i.url}`).join("\n")); break;
     }
   }
-  out.push("--", FOOTER[lang]);
+  out.push("--", footer);
   return out.join("\n\n").replace(/\n\n--\n\n/, "\n\n--\n");
+}
+
+const ADMIN_FOOTER = "BrightLoop admin notification. You get these emails because you are the BrightLoop superadmin.";
+const MEMBER_FOOTER: Record<Lang, string> = {
+  en: "BrightLoop · You are receiving this email because you sell services on brightloop.live.",
+  de: "BrightLoop · Sie erhalten diese E-Mail, weil Sie auf brightloop.live Leistungen anbieten.",
+  az: "BrightLoop · Bu e-poçt brightloop.live saytında xidmət satdığınıza görə göndərilib.",
+};
+
+/** Only paths inside the customer panel can be linked from an email. */
+function safeLink(origin: string, path: string | undefined): string | null {
+  if (!path || !/^\/account(?:\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?$/.test(path) || path.includes("//") || path.includes("..")) return null;
+  return origin + path;
 }
 
 /** Builds a ready-to-send message. `to` is the recipient address. */
@@ -474,7 +513,14 @@ export function buildEmail(kind: EmailKind, to: string, v: EmailVars): EmailMess
     // Swapped for /account/support when the Support module ships (stage G).
     support: `${o}/${v.lang}/contact`,
     messages: `${o}/account/messages`,
+    open: safeLink(o, v.link) ?? `${o}/account/orders`,
+    payments: `${o}/account/payments`,
+    receipt: `${o}/account/receipts/${encodeURIComponent(v.receiptNo ?? "")}`,
+    adminOrder: `${o}/admin/orders/${encodeURIComponent(v.order ?? "")}`,
+    adminPayments: `${o}/admin/payments`,
+    services: `${o}/${v.lang}/services`,
   };
   const { subject, blocks } = T[kind][v.lang](v, urls);
-  return { to, subject, text: renderText(v.lang, blocks), html: renderHtml(v.lang, blocks) };
+  const footer = (ADMIN_KINDS as readonly string[]).includes(kind) ? ADMIN_FOOTER : (MEMBER_KINDS as readonly string[]).includes(kind) ? MEMBER_FOOTER[v.lang] : FOOTER[v.lang];
+  return { to, subject, text: renderText(footer, blocks), html: renderHtml(v.lang, blocks, footer) };
 }

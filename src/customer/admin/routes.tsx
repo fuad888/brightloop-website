@@ -1,0 +1,535 @@
+/** @jsxImportSource hono/jsx */
+// Superadmin pages of the customer module (English only): orders, payments, payment requests, notifications.
+// Mounted from src/routes/admin/index.ts AFTER the existing admin auth, so the admin session, CSRF token and the "member goes to
+// /admin/my" rule all apply first. Every route here additionally needs: CUSTOMER_LIVE, role superadmin, 2FA turned on.
+// Members and editors never get further than a 403; there is no customer-facing path to any of this.
+import { Hono, type MiddlewareHandler } from "hono";
+import type { AppEnv } from "../../env";
+import { randomToken } from "../../lib/crypto";
+import { MANUAL_METHODS, isManualMethod, paymentKeyUsed, recordManualPayment } from "../../payments/api";
+import { Csrf } from "../../views/admin";
+import { adminPage, back, formOf } from "../../routes/admin/auth";
+import { adminUnreadCount, listAdminNotifs, markAdminRead } from "../commerce/admin-notify";
+import { allocateOldestFirst, dueNow, isPublicNo, parseMoney, plainAmount, type OpenOrder } from "../commerce/money";
+import { commerceReady } from "../commerce/ready";
+import { fmtDate, getOrderAdmin, loadPerson, mailCustomer, personLabelByNo, orderHistory, orderNames, orderTitle, requestFinalPayment, runUnpaidSweep, type OrderView } from "../commerce/orders";
+import { announceRequest, createCustomRequest, getReportAdmin, getRequestAdmin, listOpenReportsAdmin, listRequestsAdmin, openReportsOfAccountAdmin, rejectReport, runReportReminders } from "../commerce/payments";
+import { money } from "../views/ui";
+import { now } from "../../models/db";
+
+const usd = (c: number) => money("en", c, "USD");
+const when = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+const STATUS_LABEL: Record<string, string> = {
+  pending_payment: "Deposit due", information_required: "Input needed", confirmed: "Confirmed (in progress)", in_progress: "In progress", revision: "Revision",
+  client_review: "Awaiting customer review", final_payment_due: "Final payment due", completed: "Completed", cancelled: "Cancelled",
+};
+const MSG: Record<string, string> = {
+  paid: "Payment recorded. The receipt was emailed to the customer.", duplicate: "That payment was already recorded.", rejected: "Report rejected. The customer was notified.",
+  final: "Final payment requested. The customer was notified.", mailed: "Deposit email sent.", sent: "Payment request sent.", saved: "Saved.", cancelled: "Cancelled.", swept: "Sweep finished.",
+};
+
+export const customerAdmin = new Hono<AppEnv>();
+
+/** Customer admin gate: flag on, superadmin, 2FA on, tables present. Applied per route (never as a global admin middleware). */
+const guard: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (c.env.CUSTOMER_LIVE !== "true") return c.notFound();
+  const u = c.get("user");
+  if (u.role !== "superadmin") return c.text("Only the superadmin can do this.", 403);
+  if (!u.totp_enabled) {
+    return adminPage(c, "Two-step verification required", "/admin/orders", (
+      <div class="glass-card admin-form">
+        <p>Customer orders and payments contain financial data. Turn on two-step verification for your admin account first.</p>
+        <p><a class="btn btn-primary btn-sm" href="/admin/account">Open My account</a></p>
+      </div>
+    ), 403);
+  }
+  if (!(await commerceReady(c.env.DB))) return c.text("The customer module is not set up yet (migration 0011 is missing).", 503);
+  await next();
+};
+
+function Msg({ msg, error }: { msg?: string; error?: string }) {
+  return (
+    <>
+      {msg && MSG[msg] ? <p class="admin-notice admin-notice--ok" role="status">{MSG[msg]}</p> : null}
+      {error ? <div class="admin-notice admin-notice--error" role="alert"><p>{error}</p></div> : null}
+    </>
+  );
+}
+
+const STATUS_BADGE = (s: string) => <span class="status-badge">{STATUS_LABEL[s] ?? s}</span>;
+
+// ---------- orders ----------
+
+interface AdminOrderRow { public_no: string; status: string; total_cents: number; paid_cents: number; seller_name: string; created_at: number; acct_no: string; name: string; reported: number }
+
+customerAdmin.get("/orders", guard, async (c) => {
+  const f = c.req.query("f");
+  const where = f === "deposit" ? "WHERE o.status = 'pending_payment'" : f === "open" ? "WHERE o.status NOT IN ('completed', 'cancelled')" : f === "done" ? "WHERE o.status IN ('completed', 'cancelled')" : f === "reported" ? "WHERE EXISTS (SELECT 1 FROM payment_reports r WHERE r.order_id = o.id AND r.status = 'reported')" : "";
+  const { results } = await c.env.DB
+    .prepare(
+      `SELECT o.public_no, o.status, o.total_cents, o.paid_cents, o.seller_name, o.created_at, a.public_no AS acct_no,
+              COALESCE(NULLIF(p.company_name, ''), NULLIF(p.full_name, ''), a.email) AS name,
+              (SELECT COUNT(*) FROM payment_reports r WHERE r.order_id = o.id AND r.status = 'reported') AS reported
+         FROM orders o JOIN customer_accounts a ON a.id = o.account_id LEFT JOIN customer_profiles p ON p.account_id = a.id ${where}
+        ORDER BY o.created_at DESC, o.id DESC LIMIT 100`,
+    )
+    .all<AdminOrderRow>();
+  return adminPage(c, "Customer orders", "/admin/orders", (
+    <>
+      <Msg msg={c.req.query("msg")} />
+      <div class="toolbar">
+        {([["all", "All"], ["deposit", "Deposit due"], ["reported", "Payment reported"], ["open", "Open"], ["done", "Closed"]] as const).map(([k, l]) => (
+          <a href={`/admin/orders?f=${k}`} class={(f ?? "all") === k ? "btn btn-primary btn-sm" : "btn btn-glass btn-sm"}>{l}</a>
+        ))}
+      </div>
+      {results.length === 0 ? <p class="admin-hint">No orders here.</p> : (
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Seller</th><th class="num">Total</th><th class="num">Paid</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+              {results.map((o) => (
+                <tr>
+                  <td><a href={`/admin/orders/${o.public_no}`}>{o.public_no}</a></td>
+                  <td>{o.name} <small>{o.acct_no}</small></td>
+                  <td>{o.seller_name}</td>
+                  <td class="num">{usd(o.total_cents)}</td>
+                  <td class="num">{usd(o.paid_cents)}</td>
+                  <td>{STATUS_BADGE(o.status)}{o.reported ? <> <strong>Payment reported</strong></> : null}</td>
+                  <td>{when(o.created_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  ));
+});
+
+async function openOrdersOf(db: D1Database, accountId: number): Promise<(OpenOrder & { publicNo: string; title: string })[]> {
+  const { results } = await db
+    .prepare("SELECT id, public_no, created_at, status, total_cents, deposit_cents, paid_cents FROM orders WHERE account_id = ? AND status IN ('pending_payment', 'final_payment_due') ORDER BY created_at, id")
+    .bind(accountId)
+    .all<{ id: number; public_no: string; created_at: number; status: string; total_cents: number; deposit_cents: number; paid_cents: number }>();
+  return results.map((r) => ({ id: r.id, publicNo: r.public_no, title: r.public_no, createdAt: r.created_at, status: r.status, totalCents: r.total_cents, depositCents: r.deposit_cents, paidCents: r.paid_cents }));
+}
+
+function parseDay(raw: unknown): number | null {
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const ms = Date.parse(`${raw}T12:00:00Z`);
+  if (!Number.isFinite(ms) || ms > now() + 86_400_000 || ms < now() - 5 * 365 * 86_400_000) return null;
+  return ms;
+}
+
+async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, opts: { msg?: string; error?: string; previewRaw?: string } = {}) {
+  const db = c.env.DB;
+  const csrf = c.get("session").csrf;
+  const [person, history, reports, open, pays] = await Promise.all([
+    loadPerson(db, c.env, order.accountId), orderHistory(db, order.id), openReportsOfAccountAdmin(db, order.accountId), openOrdersOf(db, order.accountId),
+    db
+      .prepare("SELECT p.public_no, p.method, p.amount_cents, p.reference, p.received_at, p.receipt_no, pa.amount_cents AS part, pa.kind FROM payment_allocations pa JOIN payments p ON p.id = pa.payment_id WHERE pa.order_id = ? ORDER BY p.received_at")
+      .bind(order.id)
+      .all<{ public_no: string; method: string; amount_cents: number; reference: string; received_at: number; receipt_no: string; part: number; kind: string }>(),
+  ]);
+  const preview = opts.previewRaw != null ? parseMoney(opts.previewRaw) : null;
+  const plan = preview != null ? allocateOldestFirst(open, preview) : null;
+  const due = dueNow(order);
+  const key = randomToken(16);
+  const orderReports = reports.filter((r) => r.orderId === order.id);
+  const canFinal = ["confirmed", "in_progress", "revision", "client_review"].includes(order.status);
+  return adminPage(c, `Order ${order.publicNo}`, "/admin/orders", (
+    <>
+      <Msg msg={opts.msg} error={opts.error} />
+      <p><a href="/admin/orders">← All orders</a></p>
+      <section class="glass-card admin-form">
+        <h2>{orderTitle(order, "en")} · {STATUS_BADGE(order.status)}</h2>
+        <dl class="kv">
+          <dt>Customer</dt><dd>{person ? `${person.customer}${person.companyLine}` : "?"} · {person?.email} · {person?.publicNo}</dd>
+          <dt>Seller</dt><dd>{order.sellerName}{order.sellerUserId ? ` (member #${order.sellerUserId})` : ""}</dd>
+          <dt>Items</dt><dd>{orderNames(order, "en")}</dd>
+          <dt>Total / deposit / paid</dt><dd>{usd(order.totalCents)} / {usd(order.depositCents)} / {usd(order.paidCents)}</dd>
+          <dt>Customer chose to pay up front</dt><dd>{usd(order.intendedCents)}</dd>
+          <dt>Ordered</dt><dd>{when(order.createdAt)}{order.startNow ? " · asked to start immediately" : ""}</dd>
+        </dl>
+      </section>
+
+      {orderReports.length ? (
+        <section class="glass-card admin-form">
+          <h2>Reported payments (not paid until you record them)</h2>
+          {orderReports.map((r) => (
+            <div class="row-actions">
+              <span><strong>{r.publicNo}</strong> · {usd(r.amountCents)} · {when(r.createdAt)} · ref {r.reference || "—"}</span>
+              <form method="post" action={`/admin/reports/${r.publicNo}/reject`} class="inline-form">
+                <Csrf token={csrf} />
+                <input type="hidden" name="order" value={order.publicNo} />
+                <input type="text" name="reason" placeholder="Reason (shown to the customer)" required minlength={3} maxlength={300} />
+                <button type="submit" class="btn btn-glass btn-sm">Reject</button>
+              </form>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {open.length ? (
+        <section class="glass-card admin-form">
+          <h2>Record a manual payment</h2>
+          <p class="admin-hint">One payment is split over this customer's open orders, oldest first, each in full. {due ? `This order now owes ${usd(due.cents)}.` : ""}</p>
+          <form method="get" action={`/admin/orders/${order.publicNo}`} class="inline-form">
+            <label class="field"><span>Amount (USD)</span><input type="text" name="amount" inputmode="decimal" value={opts.previewRaw ?? (due ? plainAmount(due.cents) : "")} required /></label>
+            <button type="submit" class="btn btn-glass btn-sm">Preview allocation</button>
+          </form>
+          {opts.previewRaw != null ? (
+            plan ? (
+              <>
+                <table class="admin-table"><thead><tr><th>Order</th><th>Kind</th><th class="num">Amount</th></tr></thead><tbody>
+                  {plan.map((p) => <tr><td>{open.find((o) => o.id === p.orderId)?.publicNo}</td><td>{p.kind}</td><td class="num">{usd(p.amountCents)}</td></tr>)}
+                </tbody></table>
+                <form method="post" action={`/admin/orders/${order.publicNo}/payment`} class="admin-form">
+                  <Csrf token={csrf} />
+                  <input type="hidden" name="key" value={key} />
+                  <input type="hidden" name="amount" value={plainAmount(preview!)} />
+                  {orderReports[0] ? <input type="hidden" name="report" value={orderReports[0].publicNo} /> : null}
+                  <label class="field"><span>Method</span><select name="method">{MANUAL_METHODS.map((m) => <option value={m}>{m.replace("_", " ")}</option>)}</select></label>
+                  <label class="field"><span>Reference</span><input type="text" name="reference" maxlength={80} /></label>
+                  <label class="field"><span>Date received</span><input type="date" name="date" value={new Date().toISOString().slice(0, 10)} required /></label>
+                  <div class="form-actions"><button type="submit" class="btn btn-primary">Record payment of {usd(preview!)}</button></div>
+                </form>
+              </>
+            ) : <p class="admin-notice admin-notice--error" role="alert">That amount cannot be allocated: it is more than the open orders can take.</p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <section class="glass-card admin-form">
+        <h2>Actions</h2>
+        <div class="row-actions">
+          {order.status === "pending_payment" ? (
+            <form method="post" action={`/admin/orders/${order.publicNo}/deposit-email`} class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-glass btn-sm">Email deposit details to customer</button></form>
+          ) : null}
+          {canFinal ? (
+            <form method="post" action={`/admin/orders/${order.publicNo}/final`} class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-primary btn-sm">Work is ready: request final payment</button></form>
+          ) : null}
+        </div>
+      </section>
+
+      <section class="glass-card admin-form">
+        <h2>Payments on this order</h2>
+        {pays.results.length === 0 ? <p class="admin-hint">None yet.</p> : (
+          <table class="admin-table"><thead><tr><th>Payment</th><th>Date</th><th>Method</th><th>Kind</th><th class="num">Applied</th><th>Receipt</th></tr></thead><tbody>
+            {pays.results.map((p) => <tr><td>{p.public_no}</td><td>{when(p.received_at)}</td><td>{p.method}</td><td>{p.kind}</td><td class="num">{usd(p.part)}</td><td>{p.receipt_no}</td></tr>)}
+          </tbody></table>
+        )}
+      </section>
+      <section class="glass-card admin-form">
+        <h2>Status history</h2>
+        <ul>{history.map((h) => <li>{when(h.createdAt)} · {h.status} · {h.actorType} {h.actorLabel}</li>)}</ul>
+      </section>
+    </>
+  ), opts.error ? 422 : 200);
+}
+
+customerAdmin.get("/orders/:no", guard, async (c) => {
+  const no = c.req.param("no");
+  const order = isPublicNo("ORD", no) ? await getOrderAdmin(c.env.DB, no) : null;
+  if (!order) return c.text("Order not found.", 404);
+  return orderPage(c, order, { msg: c.req.query("msg"), previewRaw: c.req.query("amount") });
+});
+
+customerAdmin.post("/orders/:no/payment", guard, async (c) => {
+  const no = c.req.param("no");
+  const order = isPublicNo("ORD", no) ? await getOrderAdmin(c.env.DB, no) : null;
+  if (!order) return c.text("Order not found.", 404);
+  const form = await formOf(c);
+  const method = String(form.get("method") ?? "");
+  const amount = parseMoney(String(form.get("amount") ?? ""));
+  const received = parseDay(form.get("date"));
+  const key = String(form.get("key") ?? "");
+  const reference = String(form.get("reference") ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80);
+  const fail = (error: string) => orderPage(c, order, { error, previewRaw: String(form.get("amount") ?? "") });
+  if (!isManualMethod(method) || amount == null || received == null) return fail("Check the method, amount and date.");
+  // A repeated submit: the first one already settled the orders, so they no longer take an allocation. Answer "duplicate".
+  if (await paymentKeyUsed(c.env.DB, order.accountId, key)) return back(c, `/admin/orders/${order.publicNo}`, "duplicate");
+  const open = await openOrdersOf(c.env.DB, order.accountId);
+  const plan = allocateOldestFirst(open, amount);
+  if (!plan) return fail("That amount cannot be allocated to the customer's open orders.");
+  let reportId: number | null = null;
+  const reportNo = String(form.get("report") ?? "");
+  if (reportNo) {
+    const r = await getReportAdmin(c.env.DB, reportNo);
+    if (r && r.accountId === order.accountId && r.status === "reported") reportId = r.id;
+  }
+  const u = c.get("user");
+  const res = await recordManualPayment(c.env, {
+    accountId: order.accountId, adminUserId: u.id, adminUsername: u.username, method, amountCents: amount, currency: "USD", reference, receivedAt: received, allocations: plan, reportId, idempotencyKey: key,
+  }, c);
+  if (!res.ok) return fail(res.error === "conflict" ? "The order changed in the meantime. Reload and try again." : "The payment could not be recorded.");
+  return back(c, `/admin/orders/${order.publicNo}`, res.duplicate ? "duplicate" : "paid");
+});
+
+customerAdmin.post("/reports/:no/reject", guard, async (c) => {
+  const form = await formOf(c);
+  const report = await getReportAdmin(c.env.DB, c.req.param("no"));
+  const orderNo = String(form.get("order") ?? "");
+  const dest = isPublicNo("ORD", orderNo) ? `/admin/orders/${orderNo}` : "/admin/orders";
+  if (!report || report.status !== "reported") return back(c, dest);
+  const reason = String(form.get("reason") ?? "").replace(/[\u0000-\u001f<>]/g, " ").trim();
+  if (reason.length < 3 || reason.length > 300) return back(c, dest);
+  const u = c.get("user");
+  await rejectReport(c.env, report, reason, u.id, u.username);
+  return back(c, dest, "rejected");
+});
+
+customerAdmin.post("/orders/:no/final", guard, async (c) => {
+  const no = c.req.param("no");
+  const order = isPublicNo("ORD", no) ? await getOrderAdmin(c.env.DB, no) : null;
+  if (!order) return c.text("Order not found.", 404);
+  const u = c.get("user");
+  const res = await requestFinalPayment(c, c.env, order, u.id, u.username);
+  return back(c, `/admin/orders/${order.publicNo}`, res.ok ? "final" : undefined); // a repeated click changes nothing
+});
+
+customerAdmin.post("/orders/:no/deposit-email", guard, async (c) => {
+  const no = c.req.param("no");
+  const order = isPublicNo("ORD", no) ? await getOrderAdmin(c.env.DB, no) : null;
+  if (!order) return c.text("Order not found.", 404);
+  const person = await loadPerson(c.env.DB, c.env, order.accountId);
+  const due = dueNow(order);
+  if (person && due && order.status === "pending_payment") {
+    mailCustomer(c, c.env, person, "depositDue", { order: order.publicNo, service: orderNames(order, person.lang), deposit: money(person.lang, due.cents, order.currency), link: `/account/payments/order/${order.publicNo}` });
+    const u = c.get("user");
+    await c.env.DB.prepare("INSERT INTO audit_log (user_id, username, action, entity, entity_id, detail, created_at, actor_type) VALUES (?, ?, 'order.deposit_email', 'order', ?, '', ?, 'admin')").bind(u.id, u.username, order.publicNo, now()).run();
+  }
+  return back(c, `/admin/orders/${order.publicNo}`, "mailed");
+});
+
+customerAdmin.post("/orders/sweep", guard, async (c) => {
+  await runUnpaidSweep(c.env, c);
+  await runReportReminders(c.env, c);
+  return back(c, "/admin/payments", "swept");
+});
+
+// ---------- payments ----------
+
+customerAdmin.get("/payments", guard, async (c) => {
+  const db = c.env.DB;
+  const csrf = c.get("session").csrf;
+  const [reports, rows] = await Promise.all([
+    listOpenReportsAdmin(db),
+    db
+      .prepare("SELECT p.public_no, p.provider, p.method, p.amount_cents, p.received_at, p.receipt_no, p.reference, a.public_no AS acct FROM payments p JOIN customer_accounts a ON a.id = p.account_id ORDER BY p.received_at DESC, p.id DESC LIMIT 100")
+      .all<{ public_no: string; provider: string; method: string; amount_cents: number; received_at: number; receipt_no: string; reference: string; acct: string }>(),
+  ]);
+  return adminPage(c, "Payments", "/admin/payments", (
+    <>
+      <Msg msg={c.req.query("msg")} />
+      <section class="glass-card admin-form">
+        <h2>Reported by customers, waiting for you</h2>
+        {reports.length === 0 ? <p class="admin-hint">Nothing waiting.</p> : (
+          <table class="admin-table"><thead><tr><th>Report</th><th>Customer</th><th>For</th><th class="num">Amount</th><th>Reference</th><th>Reported</th></tr></thead><tbody>
+            {reports.map((r) => (
+              <tr>
+                <td>{r.publicNo}</td><td>{r.customer}</td>
+                <td>{r.orderNo ? <a href={`/admin/orders/${r.orderNo}`}>{r.orderNo}</a> : r.requestNo ? <a href={`/admin/payment-requests/${r.requestNo}`}>{r.requestNo}</a> : ""}</td>
+                <td class="num">{usd(r.amountCents)}</td><td>{r.reference || "—"}</td><td>{when(r.createdAt)}</td>
+              </tr>
+            ))}
+          </tbody></table>
+        )}
+        <form method="post" action="/admin/orders/sweep" class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-glass btn-sm">Run unpaid-order sweep now</button></form>
+      </section>
+      <section class="glass-card admin-form">
+        <h2>Recorded payments</h2>
+        {rows.results.length === 0 ? <p class="admin-hint">None yet.</p> : (
+          <table class="admin-table"><thead><tr><th>Payment</th><th>Customer</th><th>Date</th><th>Provider</th><th>Method</th><th class="num">Amount</th><th>Receipt</th><th>Reference</th></tr></thead><tbody>
+            {rows.results.map((p) => <tr><td>{p.public_no}</td><td>{p.acct}</td><td>{when(p.received_at)}</td><td>{p.provider}</td><td>{p.method}</td><td class="num">{usd(p.amount_cents)}</td><td>{p.receipt_no}</td><td>{p.reference || "—"}</td></tr>)}
+          </tbody></table>
+        )}
+      </section>
+    </>
+  ));
+});
+
+// ---------- payment requests ----------
+
+customerAdmin.get("/payment-requests", guard, async (c) => {
+  const rows = await listRequestsAdmin(c.env.DB);
+  return adminPage(c, "Payment requests", "/admin/payment-requests", (
+    <>
+      <Msg msg={c.req.query("msg")} />
+      <p><a class="btn btn-primary btn-sm" href="/admin/payment-requests/new">New payment request</a></p>
+      {rows.length === 0 ? <p class="admin-hint">No payment requests yet.</p> : (
+        <table class="admin-table"><thead><tr><th>Request</th><th>Customer</th><th>Title</th><th class="num">Amount</th><th>Status</th><th>Due</th></tr></thead><tbody>
+          {rows.map((r) => <tr><td><a href={`/admin/payment-requests/${r.publicNo}`}>{r.publicNo}</a></td><td>{r.customer}</td><td>{r.title}</td><td class="num">{usd(r.amountCents)}</td><td>{r.status}</td><td>{r.dueAt ? when(r.dueAt) : "—"}</td></tr>)}
+        </tbody></table>
+      )}
+    </>
+  ));
+});
+
+function RequestForm({ csrf, error, v }: { csrf: string; error?: string; v?: Record<string, string> }) {
+  return (
+    <form method="post" action="/admin/payment-requests" class="glass-card admin-form">
+      <Msg error={error} />
+      <Csrf token={csrf} />
+      <label class="field"><span>Customer email</span><input type="email" name="email" value={v?.email ?? ""} required maxlength={200} /></label>
+      <label class="field"><span>Title (the customer sees it)</span><input type="text" name="title" value={v?.title ?? ""} required maxlength={160} /></label>
+      <label class="field"><span>Note (optional)</span><textarea name="note" rows={3} maxlength={600}>{v?.note ?? ""}</textarea></label>
+      <label class="field"><span>Amount (USD, VAT included)</span><input type="text" name="amount" inputmode="decimal" value={v?.amount ?? ""} required /></label>
+      <label class="field"><span>Due date (optional)</span><input type="date" name="due" value={v?.due ?? ""} /></label>
+      <label class="field"><span>Order number (optional)</span><input type="text" name="order" value={v?.order ?? ""} maxlength={12} placeholder="ORD-XXXXXX" /></label>
+      <div class="form-actions">
+        <button type="submit" name="send" value="1" class="btn btn-primary">Create and send</button>
+        <button type="submit" name="send" value="0" class="btn btn-glass">Save as draft</button>
+      </div>
+    </form>
+  );
+}
+
+customerAdmin.get("/payment-requests/new", guard, (c) => adminPage(c, "New payment request", "/admin/payment-requests", <RequestForm csrf={c.get("session").csrf} />));
+
+customerAdmin.post("/payment-requests", guard, async (c) => {
+  const form = await formOf(c);
+  const f = (k: string, max: number) => String(form.get(k) ?? "").replace(/[\u0000-\u0008\u000b-\u001f<>]/g, "").trim().slice(0, max);
+  const v = { email: f("email", 200), title: f("title", 160), note: f("note", 600), amount: f("amount", 20), due: f("due", 10), order: f("order", 12) };
+  const csrf = c.get("session").csrf;
+  const bad = (error: string) => adminPage(c, "New payment request", "/admin/payment-requests", <RequestForm csrf={csrf} error={error} v={v} />, 422);
+  const acct = await c.env.DB.prepare("SELECT id FROM customer_accounts WHERE email = ? AND status = 'active'").bind(v.email).first<{ id: number }>();
+  const amount = parseMoney(v.amount);
+  if (!acct) return bad("No active customer account has that email.");
+  if (v.title.length < 3 || amount == null) return bad("Enter a title and a valid amount.");
+  let dueAt: number | null = null;
+  if (v.due) {
+    dueAt = Date.parse(`${v.due}T23:59:00Z`);
+    if (!Number.isFinite(dueAt) || dueAt < now() - 86_400_000) return bad("The due date is not valid.");
+  }
+  let orderId: number | null = null;
+  if (v.order) {
+    const o = isPublicNo("ORD", v.order) ? await getOrderAdmin(c.env.DB, v.order) : null;
+    if (!o || o.accountId !== acct.id) return bad("That order does not belong to this customer.");
+    orderId = o.id;
+  }
+  const u = c.get("user");
+  const no = await createCustomRequest(c, c.env, { accountId: acct.id, title: v.title, note: v.note, amountCents: amount, dueAt, orderId, send: String(form.get("send")) === "1", adminUserId: u.id, adminUsername: u.username });
+  return back(c, `/admin/payment-requests/${no}`, "saved");
+});
+
+customerAdmin.get("/payment-requests/:no", guard, async (c) => {
+  const no = c.req.param("no");
+  const r = isPublicNo("REQ", no) ? await getRequestAdmin(c.env.DB, no) : null;
+  if (!r) return c.text("Request not found.", 404);
+  const csrf = c.get("session").csrf;
+  const person = await loadPerson(c.env.DB, c.env, r.accountId);
+  const open = r.status === "sent" || r.status === "viewed";
+  return adminPage(c, `Payment request ${r.publicNo}`, "/admin/payment-requests", (
+    <>
+      <Msg msg={c.req.query("msg")} error={c.req.query("err") ? "The payment could not be recorded." : undefined} />
+      <p><a href="/admin/payment-requests">← All requests</a></p>
+      <section class="glass-card admin-form">
+        <h2>{r.title}</h2>
+        <dl class="kv">
+          <dt>Customer</dt><dd>{person ? `${person.customer}${person.companyLine}` : "?"} · {person?.email}</dd>
+          <dt>Amount</dt><dd>{usd(r.amountCents)}</dd><dt>Status</dt><dd>{r.status}</dd><dt>Kind</dt><dd>{r.kind}</dd>
+          <dt>Due</dt><dd>{r.dueAt ? fmtDate("en", r.dueAt) : "—"}</dd>
+          {r.note ? <><dt>Note</dt><dd>{r.note}</dd></> : null}
+        </dl>
+        <div class="row-actions">
+          {r.status === "draft" ? <form method="post" action={`/admin/payment-requests/${r.publicNo}/send`} class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-primary btn-sm">Send to customer</button></form> : null}
+          {r.status === "draft" || open ? <form method="post" action={`/admin/payment-requests/${r.publicNo}/cancel`} class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-glass btn-sm">Cancel request</button></form> : null}
+        </div>
+      </section>
+      {open && r.kind === "custom" ? (
+        <form method="post" action={`/admin/payment-requests/${r.publicNo}/record`} class="glass-card admin-form">
+          <h2>Record the payment for this request</h2>
+          <Csrf token={csrf} />
+          <input type="hidden" name="key" value={randomToken(16)} />
+          <label class="field"><span>Method</span><select name="method">{MANUAL_METHODS.map((m) => <option value={m}>{m.replace("_", " ")}</option>)}</select></label>
+          <label class="field"><span>Reference</span><input type="text" name="reference" maxlength={80} /></label>
+          <label class="field"><span>Date received</span><input type="date" name="date" value={new Date().toISOString().slice(0, 10)} required /></label>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">Record payment of {usd(r.amountCents)}</button></div>
+        </form>
+      ) : open ? <p class="admin-hint">A final-payment request is paid by recording the payment on its order.</p> : null}
+    </>
+  ));
+});
+
+customerAdmin.post("/payment-requests/:no/send", guard, async (c) => {
+  const r = isPublicNo("REQ", c.req.param("no")) ? await getRequestAdmin(c.env.DB, c.req.param("no")) : null;
+  if (!r) return c.text("Request not found.", 404);
+  const res = await c.env.DB.prepare("UPDATE payment_requests SET status = 'sent', sent_at = ? WHERE id = ? AND status = 'draft'").bind(now(), r.id).run();
+  if ((res.meta.changes ?? 0) > 0) await announceRequest(c, c.env, r.accountId, r.publicNo);
+  return back(c, `/admin/payment-requests/${r.publicNo}`, "sent");
+});
+
+customerAdmin.post("/payment-requests/:no/cancel", guard, async (c) => {
+  const r = isPublicNo("REQ", c.req.param("no")) ? await getRequestAdmin(c.env.DB, c.req.param("no")) : null;
+  if (!r) return c.text("Request not found.", 404);
+  await c.env.DB.prepare("UPDATE payment_requests SET status = 'cancelled' WHERE id = ? AND status IN ('draft', 'sent', 'viewed') AND kind = 'custom'").bind(r.id).run();
+  return back(c, `/admin/payment-requests/${r.publicNo}`, "cancelled");
+});
+
+customerAdmin.post("/payment-requests/:no/record", guard, async (c) => {
+  const r = isPublicNo("REQ", c.req.param("no")) ? await getRequestAdmin(c.env.DB, c.req.param("no")) : null;
+  if (!r) return c.text("Request not found.", 404);
+  const form = await formOf(c);
+  const method = String(form.get("method") ?? "");
+  const received = parseDay(form.get("date"));
+  const dest = `/admin/payment-requests/${r.publicNo}`;
+  if (!isManualMethod(method) || received == null || !["sent", "viewed"].includes(r.status) || r.kind !== "custom") return back(c, dest, undefined);
+  const u = c.get("user");
+  const res = await recordManualPayment(c.env, {
+    accountId: r.accountId, adminUserId: u.id, adminUsername: u.username, method, amountCents: r.amountCents, currency: r.currency,
+    reference: String(form.get("reference") ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80), receivedAt: received, allocations: [], requestId: r.id, idempotencyKey: String(form.get("key") ?? ""),
+  }, c);
+  if (!res.ok) return c.redirect(`${dest}?err=1`, 303);
+  return back(c, dest, res.duplicate ? "duplicate" : "paid");
+});
+
+// ---------- notifications ----------
+
+function describe(kind: string, p: Record<string, string | number>, names: Map<string, string>): string {
+  const who = names.get(String(p.acct ?? "")) || "Deleted account";
+  const amt = typeof p.amountCents === "number" ? usd(p.amountCents) : "";
+  const at = typeof p.when === "number" ? when(p.when) : "";
+  switch (kind) {
+    case "order.new": return `New order from ${who}: ${p.orders}`;
+    case "payment.reported": return `Payment reported by ${who} on ${at}: ${amt} for ${p.orders} · ${p.method} · ref ${p.reference} · awaiting your confirmation`;
+    case "payment.reminder": return `Reminder: payment reported by ${who} on ${at} is still unconfirmed (${amt} for ${p.orders}, ref ${p.reference})`;
+    case "payment.confirmed": return `Payment recorded: ${who} paid ${amt} for ${p.orders} on ${at} · receipt ${p.reference}`;
+    default: return kind;
+  }
+}
+
+customerAdmin.get("/notifications", guard, async (c) => {
+  const items = await listAdminNotifs(c.env.DB, false, 100);
+  // Names are looked up now (never stored in the notification); a deleted account shows as "Deleted account".
+  const names = new Map<string, string>();
+  for (const a of new Set(items.map((n) => String(n.params.acct ?? "")).filter(Boolean))) names.set(a, await personLabelByNo(c.env.DB, c.env, a));
+  const csrf = c.get("session").csrf;
+  return adminPage(c, "Notifications", "/admin/notifications", (
+    <>
+      <form method="post" action="/admin/notifications/read" class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-glass btn-sm">Mark all as read</button></form>
+      {items.length === 0 ? <p class="admin-hint">Nothing yet.</p> : (
+        <ul>
+          {items.map((n) => (
+            <li>{n.read ? null : <strong>● </strong>}
+              <span>{describe(n.kind, n.params, names)}<small> · {when(n.createdAt)}</small></span>
+              <span class="row-actions">
+                {n.link ? <a class="btn btn-glass btn-sm" href={n.link}>Open</a> : null}
+                {n.read ? null : <form method="post" action="/admin/notifications/read" class="inline-form"><Csrf token={csrf} /><input type="hidden" name="id" value={n.id} /><button type="submit" class="btn btn-glass btn-sm">Mark read</button></form>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  ));
+});
+
+customerAdmin.post("/notifications/read", guard, async (c) => {
+  const form = await formOf(c);
+  const id = String(form.get("id") ?? "");
+  await markAdminRead(c.env.DB, /^\d{1,9}$/.test(id) ? Number(id) : null);
+  return back(c, "/admin/notifications");
+});
+
+export { adminUnreadCount, orderTitle };

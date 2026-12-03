@@ -7,11 +7,10 @@
 //    a successful login (a few due rows at most), so the queue drains even without cron.
 //  - Rows are deleted when the email was sent. After MAX_ATTEMPTS the row is kept as "failed" with address and params
 //    blanked (diagnostics only) and removed after 7 days.
-import type { Context } from "hono";
 import type { Env } from "../../env";
 import type { Lang } from "../../i18n/strings";
 import { now } from "../../models/db";
-import { emailConfigured, getEmailSender, isLocalHost, sendLater, type EmailSender } from "./email";
+import { emailConfigured, getEmailSender, isLocalHost, sendLater, type EmailSender, type MailCtx } from "./email";
 import { orFallback, tableMissing } from "./store";
 import { buildEmail, isQueueable, type EmailKind, type EmailVars, type QueueableKind } from "./templates";
 
@@ -21,15 +20,15 @@ const CLAIM_LEASE_MS = 5 * 60_000;
 const FAILED_KEEP_MS = 7 * 86_400_000;
 
 /** The only parameters that are ever persisted. Tokens, codes and any other field are dropped. */
-const QUEUE_PARAMS = ["name", "others", "order", "seller", "service"] as const;
+const QUEUE_TEXT = ["order", "seller", "service", "amount", "deposit", "dueDate", "receiptNo", "customer", "companyLine", "date", "method", "reference", "orders", "title", "note", "link"] as const;
 
-type QueueParams = Pick<EmailVars, (typeof QUEUE_PARAMS)[number]>;
+type QueueParams = Pick<EmailVars, "name" | "others" | (typeof QUEUE_TEXT)[number]>;
 
 function pickParams(v: Partial<EmailVars>): QueueParams {
   const out: QueueParams = {};
   if (typeof v.name === "string") out.name = v.name.slice(0, 120);
   if (v.others === true) out.others = true;
-  for (const k of ["order", "seller", "service"] as const) if (typeof v[k] === "string") out[k] = (v[k] as string).slice(0, 120);
+  for (const k of QUEUE_TEXT) if (typeof v[k] === "string") out[k] = (v[k] as string).slice(0, k === "note" || k === "title" ? 300 : 160);
   return out;
 }
 
@@ -58,7 +57,7 @@ async function enqueue(db: D1Database, kind: QueueableKind, to: string, lang: La
  * Sends a non-secret email after the response is returned; on failure it is queued for a retry. Never throws.
  * `vars.origin` is stored so the retry renders the same links.
  */
-export function deliverLater(c: Context, env: Env, kind: QueueableKind, to: string, vars: EmailVars, opts: QueueOpts = {}): void {
+export function deliverLater(c: MailCtx, env: Env, kind: QueueableKind, to: string, vars: EmailVars, opts: QueueOpts = {}): void {
   const sender = getEmailSender(env, isLocalHost(new URL(c.req.url).hostname));
   c.executionCtx.waitUntil(
     (async () => {
@@ -157,13 +156,13 @@ export async function outboxHasDue(db: D1Database): Promise<boolean> {
  * The one entry point for account emails: secret-bearing kinds are sent once (never stored), the rest are sent and, if the
  * provider fails, queued for a retry.
  */
-export function sendMail(c: Context, env: Env, kind: EmailKind, to: string, vars: EmailVars, opts: QueueOpts = {}): void {
+export function sendMail(c: MailCtx, env: Env, kind: EmailKind, to: string, vars: EmailVars, opts: QueueOpts = {}): void {
   if (isQueueable(kind)) deliverLater(c, env, kind, to, vars, opts);
   else sendLater(c, env, buildEmail(kind, to, vars));
 }
 
 /** Opportunistic retry after a successful login, until the cron trigger (stage H1) takes over. At most a few due rows. */
-export function flushSoon(c: Context, env: Env): void {
+export function flushSoon(c: MailCtx, env: Env): void {
   const local = isLocalHost(new URL(c.req.url).hostname);
   c.executionCtx.waitUntil(
     outboxHasDue(env.DB)

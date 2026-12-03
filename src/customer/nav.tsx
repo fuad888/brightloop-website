@@ -11,8 +11,8 @@ import type { Lang } from "../i18n/strings";
 import { ct } from "./i18n";
 
 /** Bump when public/assets/customer-nav.{css,js} change. */
-export const NAV_CSS_V = "20261203";
-export const NAV_JS_V = "20261203";
+export const NAV_CSS_V = "20261204";
+export const NAV_JS_V = "20261204";
 
 export function UserIcon() {
   return (

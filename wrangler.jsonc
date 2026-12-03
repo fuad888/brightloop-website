@@ -41,6 +41,8 @@
     // Customer panel (/account/*). "false" = every /account route is 404. Set to "true" only when the whole
     // release is ready (migration 0009 applied + CUSTOMER_DATA_KEY secret set). Local dev: .dev.vars.
     "CUSTOMER_LIVE": "false",
+    // Where the customer module emails the owner (new order, payment reported, ...). Not a secret; empty = bell only.
+    "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
     "PREVIEW_HOST": "brightloop.fuad-888.workers.dev"
   }
 
