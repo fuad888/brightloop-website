@@ -7,3 +7,6 @@ import { customer } from "./index";
 export function mountCustomer(app: Hono<AppEnv>): void {
   app.route("/account", customer);
 }
+
+/** For the Cron trigger added in stage H1: retries queued customer emails (see notifications/outbox.ts). */
+export { flushEmailOutbox } from "./notifications/outbox";

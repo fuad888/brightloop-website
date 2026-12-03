@@ -8,40 +8,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 .link:hover { color: var(--cyan-light); text-decoration: underline; }
 .muted { color: var(--text-faint); }
 
-/* ---------- Header icons (user + cart) -> style.css ---------- */
-.icon-btn {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, .18);
-  background: rgba(255, 255, 255, .05);
-  color: var(--text);
-  transition: border-color .2s, background .2s;
-}
-.icon-btn:hover { border-color: var(--cyan); background: rgba(34, 211, 238, .1); }
-.icon-btn svg { width: 20px; height: 20px; }
-.icon-btn--on { border-color: var(--cyan); color: var(--cyan); }
-.icon-btn__count {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--cyan);
-  color: var(--bg);
-  font: 700 12px/20px var(--font-body);
-  text-align: center;
-}
-.nav-links .nav-mobile-only { display: none; }
-@media (max-width: 760px) {
-  .nav-links .nav-mobile-only { display: block; }
-  .nav-actions { gap: 8px; }
-}
+/* Header icons (user + cart) live in customer-nav.css (shared with the public site header). */
 
 /* ---------- Page scaffolding ---------- */
 .cp-main { padding: calc(var(--header-h) + 36px) 0 80px; min-height: 80vh; }
@@ -182,8 +149,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
   .brand-word { font-size: 19px; }
   .nav-actions { gap: 6px; }
   .lang-toggle { min-width: 38px; height: 36px; padding: 0 8px; }
-  .icon-btn { width: 36px; height: 36px; }
-  .icon-btn__count { top: -3px; right: -3px; }
   .menu-btn { padding: 8px 4px; }
 }
 
@@ -254,9 +219,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 .acct-lang button { padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; background: none; color: var(--text-muted); font: 700 13px var(--font-body); cursor: pointer; }
 .acct-lang button:hover { border-color: var(--cyan); color: var(--text); }
 .acct-lang button[aria-current] { border-color: var(--cyan); color: var(--cyan); }
-.icon-btn--login { width: auto; border-radius: 999px; padding: 0 14px 0 10px; gap: 6px; display: inline-flex; align-items: center; font: 600 14px var(--font-body); }
-.icon-btn--on { position: relative; }
-.icon-btn--on::after { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #86EFAC; border: 2px solid var(--bg); }
 .plain-form { padding: 0; background: none; border: 0; box-shadow: none; }
 .cp-form .notice { margin: 0; }
 .cp-form-inner { display: flex; flex-direction: column; gap: 18px; }
@@ -290,3 +252,38 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
   .site-header, .site-footer, .acct-nav, .btn, .cp-actions { display: none !important; }
   .codes { background: #fff; color: #000; border-color: #000; }
 }
+
+/* ---------- Stage C: panel navigation badges, status badges, notifications, 2FA reminder ---------- */
+.nav-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--cyan); color: var(--bg); font: 700 12px/20px var(--font-body); text-align: center; }
+.status-badge { white-space: nowrap; }
+.status-badge--deposit { color: #FCD34D; background: rgba(252, 211, 77, .1); border-color: rgba(252, 211, 77, .4); }
+.status-badge--input { color: #FDBA74; background: rgba(253, 186, 116, .1); border-color: rgba(253, 186, 116, .45); }
+.status-badge--review { color: #C4B5FD; background: rgba(196, 181, 253, .1); border-color: rgba(196, 181, 253, .4); }
+.status-badge--final { color: #FCD34D; background: rgba(252, 211, 77, .1); border-color: rgba(252, 211, 77, .4); }
+.status-badge--cancelled { color: var(--text-faint); background: rgba(255, 255, 255, .04); }
+.order-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 22px; }
+.mb-0 { margin-bottom: 0; }
+.mb-14 { margin-bottom: 14px; }
+.mw-720 { max-width: 720px; }
+.cp-link-row { margin-top: 12px; }
+.btn-row a.status-badge { text-decoration: none; }
+.btn-row a.status-badge[aria-current="true"] { color: var(--cyan); background: rgba(34, 211, 238, .1); border-color: rgba(34, 211, 238, .35); }
+.btn-row a.status-badge:hover { border-color: var(--cyan); }
+.notif { align-items: flex-start; }
+.notif .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); margin-right: 10px; }
+.notif--unread { background: rgba(34, 211, 238, .05); }
+.notif > span:first-child { flex: 1 1 260px; }
+.notif form { margin: 0; }
+.link-btn { background: none; border: 0; padding: 0; font: 600 16px var(--font-body); color: var(--cyan); cursor: pointer; }
+.link-btn:hover { color: var(--cyan-light); text-decoration: underline; }
+.notif-actions { display: flex; gap: 14px; align-items: center; }
+.tfa-wrap { overflow: hidden; margin-bottom: 20px; border-radius: 14px; }
+.tfa-banner { position: relative; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 14px 54px 14px 16px; background: rgba(34, 211, 238, .1); border: 1px solid rgba(34, 211, 238, .4); border-radius: 14px; animation: tfa-in .4s ease-out both; }
+@keyframes tfa-in { from { transform: translateY(-110%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tfa-banner { animation: none; } }
+.tfa-banner svg { width: 28px; height: 28px; color: var(--cyan); flex: none; }
+.tfa-banner strong { flex: 1 1 240px; font-weight: 600; }
+.tfa-banner form { margin: 0; }
+.tfa-close { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .07); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+.tfa-close:hover { background: rgba(255, 255, 255, .14); }
+.tfa-wrap--closing { display: none; }

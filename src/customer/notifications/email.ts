@@ -51,7 +51,9 @@ class DevLogSender implements EmailSender {
   async send(msg: EmailMessage): Promise<boolean> {
     if (!this.isLocal) throw new Error("EMAIL_DEV_LOG is a local-testing switch and refuses to log emails outside a local host");
     console.log("[EMAIL-DEV] " + JSON.stringify({ to: msg.to, subject: msg.subject, text: msg.text }));
-    return true;
+    // Test hook (local only, see the guard above): addresses starting with "sendfail" simulate a provider outage so the
+    // retry queue can be exercised without a real provider.
+    return !/^sendfail/i.test(msg.to);
   }
 }
 
@@ -70,6 +72,11 @@ export function getEmailSender(env: Env, isLocal: boolean): EmailSender {
   const from = (env.EMAIL_FROM || "").trim();
   if (key && from) return new ResendSender(key, from);
   return new NullSender();
+}
+
+/** True when some provider will accept messages (Resend keys, or the local dev log). */
+export function emailConfigured(env: Env): boolean {
+  return env.EMAIL_DEV_LOG === "true" || !!((env.RESEND_API_KEY || "").trim() && (env.EMAIL_FROM || "").trim());
 }
 
 /** Sends after the response is returned, so response time does not depend on the email provider. */

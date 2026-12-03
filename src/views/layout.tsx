@@ -3,6 +3,7 @@ import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, OG_LOCALE, t, type Lang } from "../i18n/strings";
 import { scriptJson } from "../lib/security";
+import { CustomerFooterLink, CustomerHeaderIcons, CustomerMobileLinks, NAV_CSS_V, NAV_JS_V } from "../customer/nav";
 
 export type NavKey = "home" | "about" | "services" | "process" | "pricing" | "projects" | "blog" | "faq" | "contact" | "legal" | "none";
 
@@ -33,6 +34,8 @@ export interface PageMeta {
   canonicalPath?: string;
   /** Show the About link in the header and footer (ABOUT_LIVE). */
   aboutLive?: boolean;
+  /** Show the customer-panel header icons (user, cart), the mobile-menu links and the footer link (CUSTOMER_LIVE). The markup is identical for every visitor. */
+  customerLive?: boolean;
   /** Per-page og:image/twitter:image (absolute URL) — falls back to the generic site image. */
   image?: string;
   /** "article" for a blog post (adds article:published_time/modified_time); default "website". */
@@ -123,6 +126,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/style.css?v=20261128" />
         <link rel="stylesheet" href="/assets/app.css?v=20261124" />
+        {props.customerLive ? <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} /> : null}
         <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
         {/* Structured data: a data block, never executed, so the strict CSP is unaffected. scriptJson escapes "<" so DB text can't close the tag. */}
         <script type="application/ld+json">{raw(scriptJson({ "@context": "https://schema.org", "@graph": [organization(siteUrl), ...(props.jsonLd ?? [])] }))}</script>
@@ -144,11 +148,13 @@ export function Layout(props: PageMeta & { children: Child }) {
               {navLink("blog", L("/blog"), t(lang, "nav.blog"))}
               {navLink("faq", L("/faq"), t(lang, "nav.faq"))}
               {props.aboutLive ? navLink("about", L("/about"), t(lang, "nav.about")) : null}
+              {props.customerLive ? <CustomerMobileLinks lang={lang} /> : null}
               <a href={contactHref} class="btn btn-primary btn-sm nav-cta-mobile">{t(lang, "nav.cta")}</a>
             </nav>
 
             <div class="nav-actions">
               <LangMenu lang={lang} path={path} />
+              {props.customerLive ? <CustomerHeaderIcons lang={lang} /> : null}
               <a href={contactHref} class="btn btn-primary btn-sm nav-cta">{t(lang, "nav.cta")}</a>
               <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
                 <span></span><span></span><span></span>
@@ -169,6 +175,7 @@ export function Layout(props: PageMeta & { children: Child }) {
             <div class="footer-links">
               {props.aboutLive ? <a href={L("/about")}>{t(lang, "nav.about")}</a> : null}
               <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
+              {props.customerLive ? <CustomerFooterLink lang={lang} /> : null}
               <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>
               <a href={L("/impressum")}>{t(lang, "footer.impressum")}</a>
               <a href="https://instagram.com/brightloop.live" target="_blank" rel="noopener">Instagram</a>
@@ -183,6 +190,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <script src="/assets/script.js?v=20261124"></script>
         <script src="/assets/chat.js?v=20261113"></script>
         <script src="/assets/consent.js?v=20261115"></script>
+        {props.customerLive ? <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`}></script> : null}
         {(props.scripts ?? []).map((src) => <script src={src}></script>)}
       </body>
     </html>

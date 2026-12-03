@@ -26,14 +26,30 @@ export function fill(template: string, nodes: Record<string, Child>): Child[] {
 
 const LOCALE: Record<Lang, string> = { en: "en-GB", de: "de-DE", az: "az-AZ" };
 
+/** Money from integer minor units (cents) for display, e.g. 40000 + "USD" -> "$400.00". */
+export function money(lang: Lang, cents: number, currency: string): string {
+  const n = cents / 100;
+  if (!/^[A-Z]{3}$/.test(currency)) return `${n.toFixed(2)} ${currency}`;
+  try {
+    // "en-US" so USD reads "$400.00" (en-GB would print "US$400.00").
+    return new Intl.NumberFormat(lang === "en" ? "en-US" : LOCALE[lang], { style: "currency", currency }).format(n);
+  } catch {
+    return `${n.toFixed(2)} ${currency}`;
+  }
+}
+
 /**
- * A timestamp. The server prints it in UTC; account.js replaces the text with the browser's time zone
- * (data-local="time" | "datetime"). `suffix` is appended by the script only.
+ * A timestamp. The server prints it in UTC (readable without JavaScript); account.js replaces the text with the browser's
+ * locale and time zone (Intl.DateTimeFormat, data-local="time" | "datetime" | "date"). `suffix` is appended by the script only.
  */
-export function LocalTime({ ms, lang, kind, suffix }: { ms: number; lang: Lang; kind: "time" | "datetime"; suffix?: string }) {
+export function LocalTime({ ms, lang, kind, suffix }: { ms: number; lang: Lang; kind: "time" | "datetime" | "date"; suffix?: string }) {
   const opts: Intl.DateTimeFormatOptions =
-    kind === "time" ? { hour: "2-digit", minute: "2-digit", timeZone: "UTC" } : { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" };
-  const text = new Intl.DateTimeFormat(LOCALE[lang], opts).format(new Date(ms)) + " UTC";
+    kind === "time"
+      ? { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }
+      : kind === "date"
+        ? { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
+        : { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" };
+  const text = new Intl.DateTimeFormat(LOCALE[lang], opts).format(new Date(ms)) + (kind === "date" ? "" : " UTC");
   return (
     <time datetime={new Date(ms).toISOString()} data-local={kind} data-suffix={suffix}>
       {text}

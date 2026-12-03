@@ -27,11 +27,21 @@ const SESSION_COOKIE_S = 30 * 86_400;
 // stay logged in on that GET navigation. All POSTs are protected by CSRF tokens and sameOrigin().
 const cookieOpts = (maxAge: number) => ({ httpOnly: true, secure: true, sameSite: "Lax" as const, path: "/", maxAge, prefix: "host" as const });
 
+export const LI = "bl_li"; // non-sensitive "a customer session exists" hint, read by public/assets/customer-nav.js
+export const TFA_X = "bl_c2fa"; // sent as __Host-bl_c2fa: the session (public id) whose 2FA reminder was dismissed
+
 export function setSessionCookie(c: CCtx, token: string, stage: "mfa" | "full"): void {
   setCookie(c, SID, token, cookieOpts(stage === "full" ? SESSION_COOKIE_S : 300));
+  // The header hint is set only for a full session, with the same lifetime. It is NOT HttpOnly (the page script reads
+  // it) and grants nothing: every /account request still needs the real session cookie.
+  if (stage === "full") setCookie(c, LI, "1", { secure: true, sameSite: "Lax", path: "/", maxAge: SESSION_COOKIE_S });
 }
 export function clearSessionCookie(c: CCtx): void {
   deleteCookie(c, SID, { path: "/", secure: true, prefix: "host" });
+  clearLoggedInHint(c);
+}
+export function clearLoggedInHint(c: CCtx): void {
+  deleteCookie(c, LI, { path: "/", secure: true });
 }
 
 // ---------- request origin ----------
@@ -233,6 +243,15 @@ export const readResetCookie = (c: CCtx): string => {
   return v && /^[A-Za-z0-9_-]{43}$/.test(v) ? v : "";
 };
 export const clearResetCookie = (c: CCtx) => deleteCookie(c, RST, { path: "/", secure: true, prefix: "host" });
+
+// ---------- 2FA reminder banner dismissal ----------
+/** Hides the reminder for THIS session only: the cookie holds the session's public handle, so a new login shows it again. */
+export function dismissTfaReminder(c: CCtx, sessionPublicId: string): void {
+  setCookie(c, TFA_X, sessionPublicId, cookieOpts(SESSION_COOKIE_S));
+}
+export function tfaReminderDismissed(c: CCtx, sessionPublicId: string): boolean {
+  return getCookie(c, TFA_X, "host") === sessionPublicId;
+}
 
 export function clearPre(c: CCtx): void {
   deleteCookie(c, PRE, { path: "/", secure: true, prefix: "host" });

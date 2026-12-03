@@ -85,7 +85,7 @@ type Meta = Omit<PageMeta, "lang" | "siteUrl" | "data">;
 
 export async function render(c: Context<AppEnv>, lang: Lang, content: Content, meta: Meta, body: Child, status = 200) {
   const html = (
-    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} aboutLive={c.env.ABOUT_LIVE === "true"} data={clientData(c, lang, content)}>
+    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} aboutLive={c.env.ABOUT_LIVE === "true"} customerLive={c.env.CUSTOMER_LIVE === "true"} data={clientData(c, lang, content)}>
       {body}
     </Layout>
   );

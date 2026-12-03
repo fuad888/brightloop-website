@@ -1,4 +1,5 @@
-// End-to-end smoke test of the Customer module, stage B (accounts, auth, profile, security).
+// End-to-end smoke test of the Customer module: stage B (accounts, auth, profile, security) and stage C (dashboard,
+// notifications, email queue, header hint, 2FA reminder, data export).
 // Runs against a local `wrangler dev` started with a FRESH local database (see .claude/skills/verify/SKILL.md):
 //
 //   rm -rf .wrangler/state && npx wrangler d1 migrations apply brightloop --local
@@ -54,7 +55,17 @@ class Client {
     let body;
     if (form) { body = new URLSearchParams(form).toString(); h["Content-Type"] = "application/x-www-form-urlencoded"; }
     if (rawBody !== undefined) { body = rawBody; h["Content-Type"] = "application/x-www-form-urlencoded"; }
-    const res = await fetch(base + path, { method, headers: h, body, redirect: "manual" });
+    // The slow `wrangler d1 execute` calls between requests let workerd close the idle keep-alive socket; the request then
+    // fails before any byte of a response ("other side closed"), so one retry on a fresh socket is safe here.
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        res = await fetch(base + path, { method, headers: h, body, redirect: "manual" });
+        break;
+      } catch (e) {
+        if (attempt >= 2 || e?.cause?.code !== "UND_ERR_SOCKET") throw e;
+      }
+    }
     this.store(res);
     const text = await res.text();
     return { status: res.status, location: res.headers.get("location") || "", text, headers: res.headers };
@@ -163,7 +174,7 @@ async function makeAccount(tag, overrides = {}) {
  * Starts an extra `wrangler dev` from a generated config in .wrangler/ (so the repo's .dev.vars is NOT read; a
  * .dev.vars value would override --var). `vars` become the Worker's environment; `persist` is its own empty D1.
  */
-async function startServer(port, vars, persist, migrate = false) {
+async function startServer(port, vars, persist, migrate = false, migrationsDir = "migrations") {
   const dir = path.resolve(`.wrangler/smoke-${port}`);
   fs.mkdirSync(dir, { recursive: true });
   const config = {
@@ -172,7 +183,7 @@ async function startServer(port, vars, persist, migrate = false) {
     compatibility_date: "2026-10-28",
     compatibility_flags: ["nodejs_compat"],
     assets: { directory: path.resolve("public"), binding: "ASSETS", html_handling: "none", not_found_handling: "none" },
-    d1_databases: [{ binding: "DB", database_name: "brightloop", database_id: "e2204717-5fed-4d8d-8a7d-942bb962ea1e", migrations_dir: path.resolve("migrations") }],
+    d1_databases: [{ binding: "DB", database_name: "brightloop", database_id: "e2204717-5fed-4d8d-8a7d-942bb962ea1e", migrations_dir: path.resolve(migrationsDir) }],
     r2_buckets: [{ binding: "MEDIA", bucket_name: "brightloop-media" }],
     vars: { SITE_URL: "https://brightloop.live", ...vars },
   };
@@ -195,6 +206,332 @@ async function startServer(port, vars, persist, migrate = false) {
   return null;
 }
 
+// ======================================================================================================
+// Stage C: dashboard, notifications, email queue, header hint, 2FA reminder, data export, time zones.
+// ======================================================================================================
+const accountRow = (email) => dbq(`SELECT id, public_no FROM customer_accounts WHERE email = '${email}'`)[0];
+const insertNotif = (accountId, publicId, kind, category, params, link, dedupe, ts = Date.now()) =>
+  dbq(`INSERT INTO notifications (public_id, account_id, kind, category, params, link, dedupe_key, created_at) VALUES ('${publicId}', ${accountId}, '${kind}', '${category}', '${JSON.stringify(params)}', '${link}', '${dedupe}', ${ts})`);
+const insertOutbox = (o) =>
+  dbq(`INSERT INTO email_outbox (account_id, to_email, template, lang, origin, params, status, attempts, next_attempt_at, last_error, created_at) VALUES (${o.accountId ?? "NULL"}, '${o.to}', '${o.template}', '${o.lang || "en"}', '${BASE}', '${JSON.stringify(o.params || {})}', 'pending', ${o.attempts ?? 1}, 0, 'send_failed', ${Date.now()})`);
+async function waitFor(fn, ms = 10000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const v = fn();
+    if (v) return v;
+    await sleep(250);
+  }
+  return fn();
+}
+const hasBanner = (html) => html.includes('class="tfa-banner"');
+
+async function stageC() {
+  let r;
+  // ---------- templates: every email builds in every language, HTML + text ----------
+  const tplRun = execFileSync(process.execPath, ["--experimental-transform-types", "--no-warnings", "--input-type=module", "-e", `
+    import { buildEmail, isQueueable } from ${JSON.stringify(path.resolve("src/customer/notifications/templates.ts"))};
+    const kinds = ["welcome","code","reset","exists","pwChanged","mfaOn","mfaOff","mfaLocked","deleted","chat"];
+    const out = [];
+    for (const k of kinds) for (const lang of ["en","de","az"]) {
+      const m = buildEmail(k, "x@example.com", { lang, origin: "https://brightloop.live", name: "Ann", code: "123456", verifyToken: "vt", resetToken: "rt", order: "ORD-1", seller: "Namina", service: "Room design" });
+      out.push({ k, lang, subject: m.subject, text: m.text, html: m.html });
+    }
+    console.log(JSON.stringify({ out, q: kinds.map((k) => [k, isQueueable(k)]) }));
+  `], { encoding: "utf8" });
+  const tpl = JSON.parse(tplRun.trim());
+  check("templates: 10 emails x 3 languages built", tpl.out.length === 30);
+  check("templates: every email has subject, text and HTML without leftovers", tpl.out.every((m) => m.subject && m.text.length > 40 && m.html.includes("<html") && ![m.subject, m.text, m.html].some((s) => /\*\*|undefined|\{\w+\}/.test(s))));
+  check("templates: footer in every language", tpl.out.every((m) => m.text.includes("brightloop.live")));
+  check("templates: welcome has the how-it-works guide in all languages", ["en", "de", "az"].every((l) => { const m = tpl.out.find((x) => x.k === "welcome" && x.lang === l); return /1\. /.test(m.text) && /4\. /.test(m.text) && m.text.includes("123456") && m.text.includes("/account/verify/confirm?token=vt"); }));
+  check("templates: secret-bearing emails are not queueable", tpl.q.filter(([k]) => ["welcome", "code", "reset"].includes(k)).every(([, q]) => q === false) && tpl.q.filter(([k]) => !["welcome", "code", "reset"].includes(k)).every(([, q]) => q === true));
+  const chatMail = tpl.out.filter((m) => m.k === "chat");
+  check("templates: chat email carries order/seller/service and no message text field", chatMail.every((m) => m.subject.includes("ORD-1") && m.text.includes("Namina") && m.text.includes("/account/messages")));
+
+  // ---------- two accounts ----------
+  const A = await makeAccount("c1");
+  const B = await makeAccount("c2");
+  const aRow = accountRow(A.email), bRow = accountRow(B.email);
+
+  // ---------- header hint cookie bl_li ----------
+  const loginProbe = await login(new Client(), A.email);
+  const liCookie = loginProbe.headers.getSetCookie().find((c) => c.startsWith("bl_li="));
+  check("login sets bl_li=1", !!liCookie && liCookie.startsWith("bl_li=1;"), liCookie);
+  check("bl_li flags: Secure, SameSite=Lax, Path=/, 30 days, NOT HttpOnly", !!liCookie && /Secure/i.test(liCookie) && /SameSite=Lax/i.test(liCookie) && /Path=\//.test(liCookie) && /Max-Age=2592000/i.test(liCookie) && !/HttpOnly/i.test(liCookie), liCookie);
+  check("bl_li is a plain name (not the session cookie) and holds no data", !liCookie.includes(String(aRow.id)) && !liCookie.includes(A.email));
+  check("bl_li alone grants nothing", (await (async () => { const x = new Client(); x.jar.set("bl_li", "1"); return x.get("/account"); })()).status === 303);
+  const stale = new Client(); stale.jar.set("bl_li", "1");
+  r = await stale.get("/account/login");
+  check("login page clears a stale bl_li", r.status === 200 && !stale.jar.has("bl_li"));
+
+  // logout confirmation (GET shows a form, never logs out) and clearing
+  const L = await makeAccount("lo");
+  check("login via makeAccount stored bl_li", L.client.jar.get("bl_li") === "1");
+  r = await L.client.get("/account/logout");
+  check("GET /account/logout is a confirmation page, still logged in", r.status === 200 && r.text.includes('action="/account/logout"') && noStore(r) && (await L.client.get("/account")).status === 200);
+  check("logged-out GET /account/logout -> login", (await new Client().get("/account/logout")).location === "/account/login");
+  r = await L.client.post("/account/logout", { form: { _csrf: "bad" } });
+  check("logout POST without a valid csrf -> 403 and still logged in", r.status === 403 && (await L.client.get("/account")).status === 200);
+  r = await L.client.post("/account/logout", { form: { _csrf: csrfOf((await L.client.get("/account/logout")).text) } });
+  check("logout clears the session and bl_li", r.status === 303 && !L.client.jar.has("bl_li") && !L.client.jar.has("__Host-bl_csid"), [...L.client.jar.keys()].join());
+
+  const R = await makeAccount("rv");
+  const R2 = new Client(); await login(R2, R.email);
+  r = await R.client.post("/account/security/sessions/revoke-all", { form: { _csrf: csrfOf((await R.client.get("/account/security")).text) } });
+  check("sign out everywhere clears bl_li on that device", r.status === 303 && !R.client.jar.has("bl_li"));
+  check("the other device still holds its hint until it notices", R2.jar.get("bl_li") === "1");
+  r = await R2.get("/account");
+  check("an invalid session clears the hint too", r.status === 303 && !R2.jar.has("bl_li") && !R2.jar.has("__Host-bl_csid"));
+
+  // ---------- panel pages: navigation, no-store, no trackers ----------
+  r = await A.client.get("/account");
+  check("overview 200, private, noindex", r.status === 200 && noStore(r) && (r.headers.get("x-robots-tag") || "").includes("noindex"));
+  check("panel nav lists all eight sections", ["/account", "/account/orders", "/account/messages", "/account/notifications", "/account/payments", "/account/support", "/account/profile", "/account/security"].every((h) => r.text.includes(`href="${h}"`)));
+  check("overview: no tracker, no chat widget, customer-nav.js + account.js, footer link", !/fbevents|googletagmanager|consent\.js|chat\.js|chatWidget/.test(r.text) && r.text.includes("/assets/customer-nav.js?v=") && r.text.includes("/assets/account.js?v=") && r.text.includes('<a href="/account">My account</a>'));
+  check("overview (logged in): green-dot account icon in the header", r.text.includes("icon-btn__dot") && r.text.includes("icon-btn--on"));
+  check("overview: new account sees the Welcome variant with empty states", r.text.includes("Welcome, User") && r.text.includes("No orders yet") && r.text.includes("No new messages.") && r.text.includes("No payments yet") && r.text.includes("How ordering works"));
+  check("overview: no 'Your input needed' block while nothing is waiting", !r.text.includes("Your input needed"));
+  for (const [p, h] of [["/account/orders", "My orders"], ["/account/messages", "Messages"], ["/account/payments", "Payments"], ["/account/support", "Support"], ["/account/notifications", "Notifications"]]) {
+    const x = await A.client.get(p);
+    check(`GET ${p}: 200, private, titled, no error`, x.status === 200 && noStore(x) && x.text.includes(`<h1 class="acct-title">${h}</h1>`), String(x.status));
+    check(`GET ${p}: needs login`, (await new Client().get(p)).status === 303);
+  }
+  check("account.js formats times with Intl.DateTimeFormat in the browser zone", (await (await fetch(BASE + "/assets/account.js")).text()).includes("Intl.DateTimeFormat(locale"));
+
+  // ---------- notifications: own data only, dedupe, read state, CSRF ----------
+  const hx = () => crypto.randomBytes(8).toString("hex");
+  const a1 = hx(), b1 = hx(), a2 = hx(), a3 = hx(), dupe1 = hx(), dupe2 = hx(), dupe3 = hx(), b2 = hx(), e1 = hx();
+  insertNotif(aRow.id, a1, "payment.final_requested", "payment", { order: "ORD-2MZ8RP", amountCents: 40000, currency: "USD", dueAt: 1796000000000 }, "/account/payments", "t-a1", Date.now() - 5000);
+  insertNotif(bRow.id, b1, "order.form_new", "order", { form: "Website brief", order: "ORD-B0B0B0" }, "/account/orders", "t-b1");
+  insertNotif(aRow.id, a2, "news.post", "news", { text: "We now offer lighting plans" }, "", "t-a2", Date.now() - 4000);
+  insertNotif(aRow.id, a3, "zzz.unknown", "account", {}, "", "t-a3", Date.now() - 3000);
+  check("notifications: dedupe_key is unique per account (plain INSERT fails, INSERT OR IGNORE is a no-op)", (() => {
+    let failed = false;
+    try { insertNotif(aRow.id, dupe1, "news.post", "news", {}, "", "t-a1"); } catch { failed = true; }
+    dbq(`INSERT OR IGNORE INTO notifications (public_id, account_id, kind, category, params, link, dedupe_key, created_at) VALUES ('${dupe2}', ${aRow.id}, 'news.post', 'news', '{}', '', 't-a1', 1)`);
+    return failed && dbq(`SELECT COUNT(*) AS n FROM notifications WHERE account_id = ${aRow.id} AND dedupe_key = 't-a1'`)[0].n === 1;
+  })());
+  check("notifications: the same dedupe_key may exist for ANOTHER account", (() => { insertNotif(bRow.id, dupe3, "news.post", "news", { text: "x" }, "", "t-a1"); return dbq(`SELECT COUNT(*) AS n FROM notifications WHERE dedupe_key = 't-a1'`)[0].n === 2; })());
+  dbq(`DELETE FROM notifications WHERE public_id = '${dupe3}'`);
+
+  r = await A.client.get("/account/notifications");
+  check("notifications: A sees own items rendered in English", r.text.includes("Final payment requested: $400.00 for ORD-2MZ8RP. Due by") && r.text.includes("BrightLoop news: We now offer lighting plans") && r.text.includes("You have a new notification."));
+  check("notifications: A does not see B's item", !r.text.includes("ORD-B0B0B0") && !r.text.includes("Website brief"));
+  check("notifications: unread badge in the navigation (3 of A's)", /class="nav-badge" aria-label="3 unread">3</.test(r.text), (r.text.match(/nav-badge[^<]*</) || [""])[0]);
+  check("notifications: <time datetime> for the browser time zone", /<time datetime="[0-9T:.\-Z]+" data-local="datetime"/.test(r.text) && /<time datetime="2026-1[0-9]-[0-9T:.Z\-]+" data-local="date"/.test(r.text));
+  check("notifications: filter chips are links", r.text.includes('href="/account/notifications?f=payment"') && r.text.includes("Unread · 3"));
+  r = await A.client.get("/account/notifications?f=news");
+  check("notifications: filter 'news' shows only news", r.text.includes("lighting plans") && !r.text.includes("ORD-2MZ8RP"));
+  r = await A.client.get("/account/notifications?f=payment");
+  check("notifications: filter 'payment' shows only payments", r.text.includes("ORD-2MZ8RP") && !r.text.includes("lighting plans"));
+  check("notifications: an unknown filter falls back to all", (await A.client.get("/account/notifications?f=%27%20OR%201%3D1--")).text.includes("lighting plans"));
+  check("notifications: GET cannot change state (no GET read route)", (await A.client.get(`/account/notifications/read?id=${a2}`)).status === 404 && dbq(`SELECT read_at FROM notifications WHERE public_id = '${a2}'`)[0].read_at === null);
+
+  const aCsrf = csrfOf((await A.client.get("/account/notifications")).text);
+  const bCsrf = csrfOf((await B.client.get("/account/notifications")).text);
+  r = await A.client.post("/account/notifications/read", { form: { id: a2 } });
+  check("notifications: mark-read without csrf -> 403", r.status === 403);
+  r = await A.client.post("/account/notifications/read", { form: { _csrf: aCsrf, id: a2 }, origin: "https://evil.example" });
+  check("notifications: mark-read from another origin -> 403", r.status === 403);
+  r = await A.client.post("/account/notifications/read-all", { form: {} });
+  check("notifications: mark-all without csrf -> 403", r.status === 403 && dbq(`SELECT COUNT(*) AS n FROM notifications WHERE account_id = ${aRow.id} AND read_at IS NULL`)[0].n === 3);
+  r = await B.client.post("/account/notifications/read", { form: { _csrf: bCsrf, id: a2 } });
+  check("notifications: B cannot mark A's notification (404, unchanged)", r.status === 404 && dbq(`SELECT read_at FROM notifications WHERE public_id = '${a2}'`)[0].read_at === null);
+  r = await B.client.post("/account/notifications/read", { form: { _csrf: bCsrf, id: "ffffffffffffffff" } });
+  check("notifications: an unknown id gives the same 404", r.status === 404);
+  r = await B.client.post("/account/notifications/read", { form: { _csrf: bCsrf, id: "1 OR 1=1" } });
+  check("notifications: a malformed id is a 404 (no SQL influence)", r.status === 404);
+  r = await A.client.post("/account/notifications/read", { form: { _csrf: aCsrf, id: a2 } });
+  check("notifications: A marks own item read", r.status === 303 && dbq(`SELECT read_at FROM notifications WHERE public_id = '${a2}'`)[0].read_at != null);
+  r = await A.client.post("/account/notifications/read", { form: { _csrf: aCsrf, id: a1, open: "1" } });
+  check("notifications: 'Open' marks read and continues to the stored panel link", r.status === 303 && r.location === "/account/payments" && dbq(`SELECT read_at FROM notifications WHERE public_id = '${a1}'`)[0].read_at != null, r.location);
+  r = await B.client.post("/account/notifications/read-all", { form: { _csrf: bCsrf } });
+  check("notifications: B's mark-all touches only B's rows", r.status === 303 && dbq(`SELECT COUNT(*) AS n FROM notifications WHERE account_id = ${bRow.id} AND read_at IS NULL`)[0].n === 0 && dbq(`SELECT COUNT(*) AS n FROM notifications WHERE account_id = ${aRow.id} AND read_at IS NULL`)[0].n === 1);
+  r = await A.client.post("/account/notifications/read-all", { form: { _csrf: aCsrf } });
+  r = await A.client.get("/account/notifications");
+  check("notifications: all read -> no badge, no mark-all button", !r.text.includes("nav-badge") && !r.text.includes("Mark all as read"));
+
+  // ---------- dashboard shows only the account's own data ----------
+  insertNotif(bRow.id, b2, "receipt.payment_received", "receipt", { receipt: "BL-2026-B0B0B0" }, "", "t-b2");
+  r = await A.client.get("/account");
+  check("dashboard: A's notifications block shows A's items", r.text.includes("BrightLoop news: We now offer lighting plans") && r.text.includes("All notifications →"));
+  check("dashboard: A sees nothing of B", !r.text.includes("BL-2026-B0B0B0") && !r.text.includes("ORD-B0B0B0") && !r.text.includes(B.email));
+  r = await B.client.get("/account");
+  check("dashboard: B sees only B's items (+ unread badge)", r.text.includes("Payment received, receipt BL-2026-B0B0B0") && !r.text.includes("ORD-2MZ8RP") && !r.text.includes(A.email) && /nav-badge" aria-label="1 unread">1</.test(r.text));
+
+  // unverified account: verification banner, no 2FA reminder
+  const U = new Client();
+  const uEmail = emailOf("unv");
+  await register(U, { name: "Unver Ified", email: uEmail });
+  r = await login(U, uEmail);
+  r = await U.get("/account");
+  check("unverified: dashboard shows the verification banner with Resend and no 2FA reminder", r.status === 200 && r.text.includes("Please verify your email.") && r.text.includes("Resend email") && !hasBanner(r.text));
+
+  // ---------- languages ----------
+  r = await A.client.post("/account/lang", { form: { _csrf: csrfOf((await A.client.get("/account")).text), l: "de", next: "/account/notifications" } });
+  r = await A.client.get("/account/notifications");
+  check("DE: panel navigation and notifications are German", r.text.includes("Benachrichtigungen") && r.text.includes("Bestellungen") && r.text.includes("Zahlungen") && r.text.includes("Schlusszahlung angefordert: 400,00") && r.text.includes("BrightLoop-Neuigkeit"), "");
+  check("DE: filter chips", r.text.includes(">Alle<") && r.text.includes("Bestellstatus"));
+  await A.client.post("/account/lang", { form: { _csrf: csrfOf(r.text), l: "az", next: "/account" } });
+  r = await A.client.get("/account");
+  check("AZ: dashboard in Azerbaijani", r.text.includes("Xoş gəldiniz") && r.text.includes("Sifarişlər") && r.text.includes("Bildirişlər") && r.text.includes("Yeni mesaj yoxdur."));
+  await A.client.post("/account/lang", { form: { _csrf: csrfOf(r.text), l: "en", next: "/account" } });
+
+  // ---------- 2FA reminder banner ----------
+  r = await A.client.get("/account");
+  check("2FA reminder: shown while 2FA is off (slide-down banner with 'Turn on 2FA')", hasBanner(r.text) && r.text.includes("Turn on 2FA") && r.text.includes('action="/account/tfa-reminder/dismiss"') && r.text.includes('aria-label="Dismiss"'));
+  check("2FA reminder: also on other panel pages, but not on the Security page", hasBanner((await A.client.get("/account/notifications")).text) && !hasBanner((await A.client.get("/account/security")).text));
+  r = await A.client.post("/account/tfa-reminder/dismiss", { form: { next: "/account" } });
+  check("2FA reminder: dismiss without csrf -> 403", r.status === 403);
+  r = await A.client.post("/account/tfa-reminder/dismiss", { form: { _csrf: csrfOf((await A.client.get("/account")).text), next: "/account/notifications" } });
+  const dismissCookie = r.headers.getSetCookie().find((c) => c.startsWith("__Host-bl_c2fa="));
+  check("2FA reminder: dismiss -> redirect back, session-scoped host cookie", r.status === 303 && r.location === "/account/notifications" && !!dismissCookie && /HttpOnly/i.test(dismissCookie) && /Secure/i.test(dismissCookie), dismissCookie);
+  check("2FA reminder: hidden after dismissal in this session", !hasBanner((await A.client.get("/account")).text) && !hasBanner((await A.client.get("/account/notifications")).text));
+  const A2 = new Client(); await login(A2, A.email);
+  check("2FA reminder: returns after the next login", hasBanner((await A2.get("/account")).text));
+  A2.jar.set("__Host-bl_c2fa", A.client.jar.get("__Host-bl_c2fa"));
+  check("2FA reminder: a copied dismissal cookie does not hide it in another session", hasBanner((await A2.get("/account")).text));
+  r = await A.client.post("/account/tfa-reminder/dismiss", { form: { _csrf: csrfOf((await A.client.get("/account")).text), next: "https://evil.example/x" } });
+  check("2FA reminder: an off-site next is replaced", r.status === 303 && r.location === "/account", r.location);
+
+  // ---------- 2FA on: banner gone; export; login hint only after the second factor; off: banner returns ----------
+  const F = await makeAccount("c2fa");
+  const fRow = accountRow(F.email);
+  check("2FA reminder: shown for a new verified account", hasBanner((await F.client.get("/account")).text));
+  let fr = await F.client.post("/account/security/2fa/start", { form: { _csrf: csrfOf((await F.client.get("/account/security")).text) } });
+  fr = await F.client.get("/account/security/2fa");
+  const fSecret = ((fr.text.match(/class="key-box">([A-Z2-7 ]+)</) || [])[1] || "").replace(/\s/g, "");
+  fr = await F.client.post("/account/security/2fa/enable", { form: { _csrf: csrfOf(fr.text), current: PW, code: await freshTotp(fSecret) } });
+  check("2FA on (setup for the stage C checks)", fr.status === 200 && fr.text.includes("Recovery codes"), String(fr.status));
+  check("2FA reminder: gone once 2FA is on", !hasBanner((await F.client.get("/account")).text));
+  const nt = await F.client.get("/account/notifications");
+  check("notification + audit row written for 2FA on", nt.text.includes("Two-step verification was turned on") && dbq(`SELECT COUNT(*) AS n FROM audit_log WHERE action = 'customer.mfa_enabled' AND actor_type = 'customer' AND entity_id = '${fRow.public_no}'`)[0].n === 1);
+
+  // login with 2FA: the hint appears only after the second factor
+  const F2 = new Client();
+  r = await login(F2, F.email);
+  check("2FA login: password step sets no bl_li", r.status === 303 && r.location === "/account/login/2fa" && !F2.jar.has("bl_li"));
+  const f2page = await F2.get("/account/login/2fa");
+  r = await F2.post("/account/login/2fa", { form: { _csrf: csrfOf(f2page.text), code: await freshTotp(fSecret) } });
+  check("2FA login: bl_li set after the second factor", r.status === 303 && F2.jar.get("bl_li") === "1");
+
+  // export (while 2FA is on, with sessions and notifications present)
+  const secretsF = dbq(`SELECT secret_enc, recovery_hashes FROM customer_mfa WHERE account_id = ${fRow.id}`)[0];
+  const fHash = dbq(`SELECT password_hash, password_salt FROM customer_accounts WHERE id = ${fRow.id}`)[0];
+  const fSessions = dbq(`SELECT id, public_id, csrf FROM customer_sessions WHERE account_id = ${fRow.id}`);
+  const expPage = await F.client.get("/account/security");
+  check("export: security page has the 'Your data' card with a password field", expPage.text.includes("Your data") && expPage.text.includes('action="/account/security/export"') && expPage.text.includes("Download my data"));
+  const fCsrf = csrfOf(expPage.text);
+  r = await F.client.post("/account/security/export", { form: { password: PW } });
+  check("export: without csrf -> 403 and no data", r.status === 403 && !r.text.includes("brightloop-customer-export"));
+  r = await F.client.post("/account/security/export", { form: { _csrf: fCsrf, password: PW }, origin: "https://evil.example" });
+  check("export: other origin -> 403", r.status === 403);
+  r = await F.client.post("/account/security/export", { form: { _csrf: fCsrf, password: "WrongPassword1!" } });
+  check("export: wrong password -> 400, no data", r.status === 400 && r.text.includes("not correct") && !r.text.includes("brightloop-customer-export"));
+  r = await F.client.post("/account/security/export", { form: { _csrf: fCsrf, password: PW } });
+  check("export: 200 JSON download, attachment, private no-store", r.status === 200 && (r.headers.get("content-type") || "").startsWith("application/json") && /^attachment; filename="brightloop-data-[A-Za-z0-9-]+\.json"$/.test(r.headers.get("content-disposition") || "") && noStore(r) && r.headers.get("x-content-type-options") === "nosniff");
+  const exp = JSON.parse(r.text);
+  check("export: own account, decrypted profile, consents, 2FA flag", exp.account.email === F.email && exp.account.accountNumber === fRow.public_no && exp.profile.fullName === "User c2fa" && exp.consents.length >= 2 && exp.twoStepVerification.enabled === true);
+  check("export: sessions without handles or ids; notifications included", exp.sessions.length >= 2 && exp.sessions.every((s) => Object.keys(s).sort().join() === "device,lastActiveAt,signedInAt,thisDevice") && exp.notifications.some((n) => n.kind === "account.mfa_on"));
+  const flat = r.text;
+  check("export: no secrets (password hash/salt, session ids/handles/csrf, 2FA secret, recovery hashes, IP hashes)", ![fHash.password_hash, fHash.password_salt, secretsF.secret_enc, ...fSessions.flatMap((s) => [s.id, s.public_id, s.csrf]), "ip_hash", "recovery_hashes"].some((v) => v && flat.includes(v)) && !/"(passwordHash|passwordSalt|token|csrf|secret|recovery)/i.test(flat));
+  check("export: contains nothing of the other accounts", !flat.includes(A.email) && !flat.includes(B.email) && !flat.includes(bRow.public_no));
+  check("export is audited as a customer action", dbq(`SELECT COUNT(*) AS n FROM audit_log WHERE action = 'customer.data_export' AND actor_type = 'customer' AND username = 'customer:${fRow.public_no}'`)[0].n === 1);
+  check("audit rows never contain the email address", dbq(`SELECT COUNT(*) AS n FROM audit_log WHERE actor_type = 'customer' AND (username LIKE '%@%' OR detail LIKE '%@%')`)[0].n === 0);
+  check("audit: every row has a known actor type (existing admin rows default to 'admin')", dbq(`SELECT COUNT(*) AS n FROM audit_log WHERE actor_type NOT IN ('admin', 'customer')`)[0].n === 0);
+
+  // turn 2FA off: the reminder returns on the next login
+  const offPage = await F.client.get("/account/security");
+  r = await F.client.post("/account/security/2fa/disable", { form: { _csrf: csrfOf(offPage.text), password: PW, code: await freshTotp(fSecret) } });
+  check("2FA off (setup for the reminder check)", r.status === 303 && r.location === "/account/security?m=2fa-off", `${r.status} ${r.location}`);
+  const F3 = new Client(); await login(F3, F.email);
+  check("2FA reminder: returns when 2FA is turned off", hasBanner((await F3.get("/account")).text));
+  check("notification for 2FA off", (await F3.get("/account/notifications")).text.includes("Two-step verification was turned off"));
+
+  // export rate limit is count-first
+  const X = await makeAccount("exl");
+  const xCsrf = csrfOf((await X.client.get("/account/security")).text);
+  const xs = [];
+  for (let i = 0; i < 5; i++) xs.push((await X.client.post("/account/security/export", { form: { _csrf: xCsrf, password: "WrongPassword1!" } })).status);
+  r = await X.client.post("/account/security/export", { form: { _csrf: xCsrf, password: PW } });
+  check("export: 5 wrong attempts per hour, the 6th (even with the right password) is refused", xs.every((s) => s === 400) && r.status === 429 && !r.text.includes("brightloop-customer-export"), `${xs} ${r.status}`);
+  r = await new Client().post("/account/security/export", { form: { password: PW } });
+  check("export: anonymous POST is not served", r.status === 303 || r.status === 403);
+  check("export: an unverified account cannot use it", (await (async () => { const uu = await U.post("/account/security/export", { form: { _csrf: csrfOf((await U.get("/account")).text), password: PW } }); return uu.status; })()) === 303);
+
+  // ---------- public header: identical HTML for everybody (edge-cache safety) ----------
+  const cookieA = A.client.cookieHeader() + "; bl_cart_n=3";
+  for (const p of ["/en", "/de", "/az", "/en/pricing", "/en/blog"]) {
+    const anonRes = await fetch(BASE + p, { redirect: "manual" });
+    const withRes = await fetch(BASE + p, { headers: { Cookie: cookieA }, redirect: "manual" });
+    const junkRes = await fetch(BASE + p, { headers: { Cookie: "bl_li=1; bl_cart_n=99; bl_csid=x" }, redirect: "manual" });
+    const [t1, t2, t3] = [await anonRes.text(), await withRes.text(), await junkRes.text()];
+    check(`public ${p}: HTML byte-identical with and without login cookies`, anonRes.status === 200 && t1 === t2 && t1 === t3, `${anonRes.status} ${t1.length} ${t2.length}`);
+    check(`public ${p}: no personal data, no Set-Cookie`, !t2.includes(A.email) && !t2.includes("User c1") && !t2.includes(aRow.public_no) && !withRes.headers.has("set-cookie"));
+    if (p === "/en") {
+      check("public header: user icon + 'Log in' label, logged-in variants hidden, cart hidden, mobile links, footer link", t1.includes('data-acct-link=""') && t1.includes("icon-btn__label\">Log in<") && t1.includes('data-acct-in="" hidden') && t1.includes("Log in / Register") && t1.includes('data-cart-link="" data-label="Cart, {n} items" hidden') && t1.includes('<a href="/account">My account</a>') && t1.includes("/assets/customer-nav.js?v=") && t1.includes("/assets/customer-nav.css?v="));
+      check("public header: no cart count and no green dot in the cached HTML", !/icon-btn__dot|>3</.test(t1.slice(t1.indexOf("<header"), t1.indexOf("</header>"))));
+    }
+    if (p === "/de") check("public header DE", t1.includes("Anmelden / Registrieren") && t1.includes("Mein Konto") && t1.includes("Warenkorb"));
+    if (p === "/az") check("public header AZ", t1.includes("Daxil ol / Qeydiyyat") && t1.includes("Hesabım") && t1.includes("Səbət"));
+  }
+  const navJs = await (await fetch(BASE + "/assets/customer-nav.js")).text();
+  check("customer-nav.js reads only bl_li and bl_cart_n and grants nothing", navJs.includes('"bl_li"') && navJs.includes('"bl_cart_n"') && !/fetch\(|XMLHttpRequest|localStorage|eval\(/.test(navJs));
+  const cnav = await (await fetch(BASE + "/assets/customer-nav.css")).text();
+  check("customer-nav.css served", cnav.includes(".icon-btn__dot") && cnav.includes("[hidden]"));
+
+  // ---------- email retry queue (dev log) ----------
+  const SF = await makeAccount("sf", { email: `sendfail.${uniq}@example.com` });
+  const sfRow = accountRow(SF.email);
+  const secretQueued = () => dbq(`SELECT COUNT(*) AS n FROM email_outbox WHERE template IN ('welcome', 'code', 'reset')`)[0].n;
+  check("queue: the failed welcome email (secret link/code) was NOT queued", secretQueued() === 0);
+  const fpClient = new Client();
+  await fpClient.post("/account/forgot", { form: { _csrf: csrfOf((await fpClient.get("/account/forgot")).text), email: SF.email } });
+  const resetMail = await waitMail(0, (m) => m.to === SF.email && m.subject.includes("Reset your BrightLoop password"));
+  check("queue: the failed reset email (secret link) is sent once and NOT queued", !!resetMail && secretQueued() === 0);
+  r = await SF.client.post("/account/security/password", { form: { _csrf: csrfOf((await SF.client.get("/account/security")).text), current: PW, password: "Sf-Changed#12345", password2: "Sf-Changed#12345" } });
+  check("queue: password change works while email delivery fails", r.status === 303);
+  const queued = await waitFor(() => dbq(`SELECT template, status, attempts, params, last_error, next_attempt_at FROM email_outbox WHERE account_id = ${sfRow.id}`)[0]);
+  check("queue: the failed non-secret email is queued once (attempt 1, pending, retry in the future)", !!queued && queued.template === "pwChanged" && queued.status === "pending" && queued.attempts === 1 && queued.last_error === "send_failed" && queued.next_attempt_at > Date.now(), JSON.stringify(queued));
+  check("queue: only whitelisted params are stored (name, others) - no token, no code", !!queued && JSON.parse(queued.params).name === "User sf" && JSON.parse(queued.params).others === true && Object.keys(JSON.parse(queued.params)).every((k) => ["name", "others", "order", "seller", "service"].includes(k)));
+  check("queue: notification still created for the same event", (await SF.client.get("/account/notifications")).text.includes("Your password was changed"));
+
+  // a due row is retried by the next successful login, and deleted once sent
+  const okTo = `queued.${uniq}@example.com`;
+  dbq(`UPDATE email_outbox SET to_email = '${okTo}', next_attempt_at = 0 WHERE account_id = ${sfRow.id}`);
+  const base1 = mailCount();
+  for (const [lang, to] of [["en", `chat-en.${uniq}@example.com`], ["de", `chat-de.${uniq}@example.com`], ["az", `chat-az.${uniq}@example.com`]]) {
+    insertOutbox({ to, template: "chat", lang, params: { order: "ORD-TEST1", seller: "Namina", service: "Room design" } });
+  }
+  await login(new Client(), B.email);
+  const retried = await waitMail(base1, mailTo(okTo, "password was changed"));
+  check("queue: a due email is retried after a login and delivered", !!retried && retried.text.includes("Hi User sf"), retried ? retried.subject : "no mail");
+  check("queue: the delivered row is deleted", (await waitFor(() => dbq(`SELECT COUNT(*) AS n FROM email_outbox WHERE account_id = ${sfRow.id}`)[0].n === 0)) === true);
+  const chats = await Promise.all(["en", "de", "az"].map((l) => waitMail(base1, mailTo(`chat-${l}.${uniq}@example.com`))));
+  check("queue: chat notification emails (template for later) go out in EN/DE/AZ", chats.every(Boolean) && chats[0].subject === "New message about order ORD-TEST1" && chats[1].subject === "Neue Nachricht zu Bestellung ORD-TEST1" && chats[2].subject === "ORD-TEST1 sifarişi üzrə yeni mesaj", chats.map((m) => m && m.subject).join(" | "));
+  check("queue: chat emails link to Messages and never carry message text", chats.every((m) => m && m.text.includes("/account/messages") && !/\bsaid\b|wrote|:\s*"/.test(m.text)));
+  check("queue: retried chat rows are gone", dbq(`SELECT COUNT(*) AS n FROM email_outbox WHERE template = 'chat'`)[0].n === 0);
+
+  // last attempt fails: the row is kept as 'failed' with address and params blanked; a secret template is never sent
+  insertOutbox({ to: `sendfail.final.${uniq}@example.com`, template: "mfaOn", params: { name: "Gone Soon" }, attempts: 5 });
+  insertOutbox({ to: `bad-reset.${uniq}@example.com`, template: "reset", params: {}, attempts: 1 });
+  const base2 = mailCount();
+  await login(new Client(), B.email);
+  const failedRows = await waitFor(() => { const x = dbq(`SELECT status, to_email, params, last_error FROM email_outbox WHERE status = 'failed'`); return x.length >= 2 ? x : null; });
+  check("queue: after the last failed attempt the row is 'failed' with address and params blanked", !!failedRows && failedRows.every((x) => x.to_email === "" && x.params === "{}"), JSON.stringify(failedRows));
+  check("queue: a secret-bearing template found in the queue is never sent", !allMails().slice(base2).some((m) => m.to === `bad-reset.${uniq}@example.com`) && dbq(`SELECT COUNT(*) AS n FROM email_outbox WHERE status = 'pending'`)[0].n === 0);
+
+  // ---------- account deletion removes notifications + queued emails ----------
+  const D2 = await makeAccount("del2");
+  const d2Row = accountRow(D2.email);
+  insertNotif(d2Row.id, e1, "news.post", "news", { text: "x" }, "", "t-d2");
+  insertOutbox({ accountId: d2Row.id, to: `sendfail.d2.${uniq}@example.com`, template: "mfaOff", params: { name: "D Two" } });
+  dbq(`UPDATE email_outbox SET next_attempt_at = 9999999999999 WHERE account_id = ${d2Row.id}`);
+  const d2Csrf = csrfOf((await D2.client.get("/account/security/delete")).text);
+  r = await D2.client.post("/account/security/delete", { form: { _csrf: d2Csrf, password: PW, confirm: "DELETE" } });
+  check("delete: notifications and queued emails of the account are erased, hint cleared", r.status === 303 && dbq(`SELECT (SELECT COUNT(*) FROM notifications WHERE account_id = ${d2Row.id}) + (SELECT COUNT(*) FROM email_outbox WHERE account_id = ${d2Row.id}) AS n`)[0].n === 0 && !D2.client.jar.has("bl_li"));
+  check("delete is audited (actor customer, no email in the row)", dbq(`SELECT COUNT(*) AS n FROM audit_log WHERE action = 'customer.account_deleted' AND actor_type = 'customer' AND entity_id = '${d2Row.public_no}'`)[0].n === 1);
+}
+
 async function main() {
   // ================= flag off / migration missing =================
   if (!process.env.SKIP_SPAWN) {
@@ -211,6 +548,7 @@ async function main() {
       check("flag off: POST /account/register is 404", post.status === 404, String(post.status));
       const pub = await c.get("/en", { base: "http://127.0.0.1:8788" });
       check("flag off: public site unaffected", pub.status === 200, String(pub.status));
+      check("flag off: no customer header icons, links or assets on public pages", !/customer-nav|data-acct|icon-btn|\/account/.test(pub.text));
       off.stopGroup();
     }
     const empty = await startServer(8789, { CUSTOMER_LIVE: "true", CUSTOMER_DATA_KEY: crypto.randomBytes(32).toString("base64") }, ".wrangler/state-empty");
@@ -223,6 +561,44 @@ async function main() {
       const rp = await c.post("/account/register", { base: "http://127.0.0.1:8789", form: { email: "x@example.com" } });
       check("migration missing: POST is 503", rp.status === 503, String(rp.status));
       empty.stopGroup();
+    }
+
+    // Code deployed BEFORE migration 0010 (notifications, email queue, audit actor type) must keep the panel working.
+    const prior = path.resolve(".wrangler/smoke-migrations-0009");
+    fs.rmSync(prior, { recursive: true, force: true });
+    fs.mkdirSync(prior, { recursive: true });
+    for (const f of fs.readdirSync("migrations")) if (/^000[1-9]_/.test(f)) fs.copyFileSync(path.join("migrations", f), path.join(prior, f));
+    const old = await startServer(8790, { CUSTOMER_LIVE: "true", CUSTOMER_DATA_KEY: crypto.randomBytes(32).toString("base64"), EMAIL_DEV_LOG: "true", CUSTOMER_NET_CHECKS: "mock" }, ".wrangler/state-no0010", true, ".wrangler/smoke-migrations-0009");
+    if (!old) check("pre-0010 server starts", false);
+    else {
+      const O = "http://127.0.0.1:8790";
+      const c = new Client();
+      const email = emailOf("pre0010");
+      const reg = await c.get("/account/register", { base: O });
+      let x = await c.post("/account/register", { base: O, origin: O, form: { _csrf: csrfOf(reg.text), type: "individual", password: PW, lang: "en", agree: "1", name: "Pre Ten", email } });
+      check("migration 0010 pending: registration still works", x.status === 303, String(x.status));
+      const mail = await (async () => { for (let i = 0; i < 40; i++) { const m = allMails(old.logPath).find((q) => q.to === email); if (m) return m; await sleep(250); } return null; })();
+      const vcode = mail && (mail.text.match(/site: (\d{6})/) || [])[1];
+      x = await c.post("/account/verify", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/verify", { base: O })).text), code: vcode } });
+      x = await c.post("/account/login", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/login", { base: O })).text), email, password: PW } });
+      check("migration 0010 pending: login works", x.status === 303 && c.jar.get("bl_li") === "1", String(x.status));
+      for (const p of ["/account", "/account/notifications", "/account/orders", "/account/security"]) {
+        x = await c.get(p, { base: O });
+        check(`migration 0010 pending: GET ${p} is 200, not an error page`, x.status === 200 && !x.text.includes("Something went wrong") && !x.text.includes("Temporarily unavailable"), String(x.status));
+      }
+      x = await c.get("/account/notifications", { base: O });
+      check("migration 0010 pending: notifications page shows the empty state", x.text.includes("all caught up"));
+      x = await c.post("/account/security/password", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/security", { base: O })).text), current: PW, password: "Pre-Ten#Changed1", password2: "Pre-Ten#Changed1" } });
+      check("migration 0010 pending: password change works (notification skipped, audit written without actor type)", x.status === 303, String(x.status));
+      check("migration 0010 pending: its confirmation email is sent", !!(await (async () => { for (let i = 0; i < 40; i++) { if (allMails(old.logPath).find((q) => q.to === email && q.subject.includes("password was changed"))) return true; await sleep(250); } return false; })()));
+      x = await c.post("/account/security/export", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/security", { base: O })).text), password: "Pre-Ten#Changed1" } });
+      check("migration 0010 pending: data export works", x.status === 200 && JSON.parse(x.text).account.email === email && Array.isArray(JSON.parse(x.text).notifications));
+      x = await new Client().get("/en", { base: O });
+      check("migration 0010 pending: public site fine", x.status === 200 && x.text.includes("customer-nav"));
+      x = await c.post("/account/security/delete", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/security/delete", { base: O })).text), password: "Pre-Ten#Changed1", confirm: "DELETE" } });
+      check("migration 0010 pending: account deletion works", x.status === 303 && x.location === "/account/login?m=deleted", `${x.status} ${x.location}`);
+      check("migration 0010 pending: audit_log rows were written (legacy columns)", (() => { try { return dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'customer.password_changed' AND username LIKE 'customer:%'", old.target)[0].n === 1; } catch { return false; } })());
+      old.stopGroup();
     }
   }
 
@@ -1053,6 +1429,8 @@ async function main() {
   check("N2: only one of the two Turnstile keys is not enough", rules[2] === "turnstile");
   check("N2: local host without keys keeps working (development / tests)", rules[4] === null);
   check("N2: test switches on a non-local host still block; missing data key still blocks", rules[5] === "test-switch" && rules[6] === "data-key", JSON.stringify(rules));
+
+  await stageC();
 
   // ================= log hygiene =================
   const log = fs.existsSync(DEV_LOG) ? fs.readFileSync(DEV_LOG, "utf8") : "";

@@ -86,15 +86,19 @@
   }
 
   // ---------- times in the browser's time zone ----------
+  // The server prints UTC; here every <time data-local> is re-formatted with Intl.DateTimeFormat in the visitor's
+  // locale (the page language) and their own time zone.
+  var FORMATS = {
+    time: { hour: "2-digit", minute: "2-digit" },
+    date: { day: "numeric", month: "short", year: "numeric" },
+    datetime: { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }
+  };
   Array.prototype.forEach.call(document.querySelectorAll("time[data-local]"), function (el) {
     var d = new Date(el.getAttribute("datetime"));
     if (isNaN(d.getTime())) return;
-    var kind = el.getAttribute("data-local");
-    var opts = kind === "time"
-      ? { hour: "2-digit", minute: "2-digit" }
-      : { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" };
     try {
-      el.textContent = d.toLocaleString(locale, opts) + (el.getAttribute("data-suffix") || "");
+      var fmt = new Intl.DateTimeFormat(locale, FORMATS[el.getAttribute("data-local")] || FORMATS.datetime);
+      el.textContent = fmt.format(d) + (el.getAttribute("data-suffix") || "");
     } catch (e) { /* keep the UTC fallback */ }
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-tz]"), function (el) {
@@ -106,6 +110,18 @@
       var h = Math.floor(abs / 60), m = abs % 60;
       el.textContent = zone + " (UTC" + sign + h + (m ? ":" + String(m).padStart(2, "0") : "") + ")";
     } catch (e) { /* keep the fallback text */ }
+  });
+
+  // ---------- 2FA reminder: the x hides the banner at once; the POST remembers it for this session ----------
+  Array.prototype.forEach.call(document.querySelectorAll("form[data-tfa-dismiss]"), function (form) {
+    form.addEventListener("submit", function (e) {
+      if (!window.fetch || !window.URLSearchParams) return; // plain form submit
+      e.preventDefault();
+      var wrap = form.closest("[data-tfa-wrap]");
+      if (wrap) wrap.classList.add("tfa-wrap--closing");
+      var body = new URLSearchParams(new FormData(form));
+      fetch(form.getAttribute("action"), { method: "POST", body: body, credentials: "same-origin", redirect: "manual" }).catch(function () { /* the banner simply returns on the next page */ });
+    });
   });
 
   // ---------- recovery codes: download / print ----------

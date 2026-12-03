@@ -5,22 +5,38 @@ import { LANG_NAMES, type Lang } from "../../i18n/strings";
 import type { DeletionBlocker } from "../account/deletion";
 import { ct, type CKey } from "../i18n";
 import type { SessionListItem } from "../model/sessions";
+import type { DashData } from "../dashboard";
+import { STATUS_KEY } from "../dashboard";
+import { renderNotification } from "./notif";
+import type { PanelState } from "../panel";
 import { makeQr, qrPath } from "../qr";
 import { PanelFrame, Shell } from "./layout";
-import { Csrf, FieldError, LocalTime, Notice, PwRules, fill } from "./ui";
+import { Csrf, FieldError, LocalTime, Notice, PwRules, fill, money } from "./ui";
 
-interface Base { lang: Lang; csrf: string; path: string }
+interface Base { lang: Lang; csrf: string; path: string; panel: PanelState }
 
 const LANG_ORDER: Lang[] = ["en", "az", "de"];
 const COUNTRIES = ["AZ", "DE", "OTHER"] as const;
 
 // ---------- overview ----------
-export function OverviewPage({ lang, csrf, path, name, email, verified }: Base & { name: string; email: string; verified: boolean }) {
+export function OverviewPage({ lang, csrf, path, panel, name, company, email, verified, data }: Base & { name: string; company: string; email: string; verified: boolean; data: DashData }) {
+  // First visit (nothing ordered or paid yet): the "Welcome" variant (prototype: dashboard-new); otherwise "Hello" (dashboard).
+  const fresh = data.orders.length === 0 && data.payments.length === 0 && data.inputNeeded.length === 0;
+  const tz = ct(lang, "ov.leadTz").split("{tz}");
   return (
     <Shell lang={lang} title={ct(lang, "nav.overview")} account={{ csrf }} path={path}>
-      <PanelFrame lang={lang} active="overview" csrf={csrf} path={path}>
-        <h1 class="acct-title">{ct(lang, "ov.title", { name })}</h1>
-        <p class="acct-lead">{ct(lang, "ov.lead")}</p>
+      <PanelFrame lang={lang} active="overview" csrf={csrf} path={path} panel={panel}>
+        <h1 class="acct-title">{ct(lang, fresh ? "ov.title" : "ov.hello", { name })}</h1>
+        <p class="acct-lead">
+          {fresh ? ct(lang, "ov.lead") : (
+            <>
+              {company ? `${company} · ` : ""}
+              {tz[0]}
+              <span data-tz>{ct(lang, "profile.tzFallback")}</span>
+              {tz[1] ?? ""}
+            </>
+          )}
+        </p>
         {verified ? null : (
           <Notice kind="warn" role="status">
             <p>
@@ -37,23 +53,111 @@ export function OverviewPage({ lang, csrf, path, name, email, verified }: Base &
         )}
         <div class="cp-grid">
           <div class="cp-stack">
+            {data.inputNeeded.length ? (
+              <section class="glass-card glass-card--accent cp-card" aria-labelledby="h-input">
+                <h2 id="h-input">{ct(lang, "ov.inputTitle")}</h2>
+                <p class="card-hint">{ct(lang, "ov.inputHint")}</p>
+                <ul class="cp-list">
+                  {data.inputNeeded.map((i) => (
+                    <li class="cp-row">
+                      <span><strong>{i.title}</strong><small>{i.sub}</small></span>
+                      <a class={i.action === "fill" ? "btn btn-primary btn-sm" : "btn btn-glass btn-sm"} href={i.href}>{ct(lang, i.action === "fill" ? "ov.fillIn" : "del.view")}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             <section class="glass-card cp-card" aria-labelledby="h-orders">
               <h2 id="h-orders">{ct(lang, "ov.ordersTitle")}</h2>
-              <div class="cp-empty">
-                <span class="big" aria-hidden="true">📦</span>
-                {ct(lang, "ov.ordersEmpty")}
-                <br />
-                <a class="btn btn-primary btn-sm" href={`/${lang}/pricing`}>{ct(lang, "ov.seeServices")}</a>
-              </div>
+              {data.orders.length ? (
+                <>
+                  <ul class="cp-list">
+                    {data.orders.map((o) => (
+                      <li class="cp-row">
+                        <span><strong>{o.title}</strong><small>{o.sub}</small></span>
+                        <span class="cp-actions">
+                          <span class={`status-badge status-badge--${o.status}`}>{ct(lang, STATUS_KEY[o.status])}</span>
+                          <a class="link" href={o.href}>{ct(lang, "del.open")}</a>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="cp-link-row"><a class="link" href="/account/orders">{ct(lang, "ov.allOrders")}</a></p>
+                </>
+              ) : (
+                <div class="cp-empty">
+                  <span class="big" aria-hidden="true">📦</span>
+                  {ct(lang, "ov.ordersEmpty")}
+                  <br />
+                  <a class="btn btn-primary btn-sm" href={`/${lang}/pricing`}>{ct(lang, "ov.seeServices")}</a>
+                </div>
+              )}
             </section>
-            <section class="glass-card cp-card" aria-labelledby="h-how">
-              <h2 id="h-how">{ct(lang, "ov.howTitle")}</h2>
-              <ol class="check-list cp-steps">
-                <li>{ct(lang, "ov.how1")}</li>
-                <li>{ct(lang, "ov.how2")}</li>
-                <li>{ct(lang, "ov.how3")}</li>
-                <li>{ct(lang, "ov.how4")}</li>
-              </ol>
+            {fresh ? (
+              <section class="glass-card cp-card" aria-labelledby="h-how">
+                <h2 id="h-how">{ct(lang, "ov.howTitle")}</h2>
+                <ol class="check-list cp-steps">
+                  <li>{ct(lang, "ov.how1")}</li>
+                  <li>{ct(lang, "ov.how2")}</li>
+                  <li>{ct(lang, "ov.how3")}</li>
+                  <li>{ct(lang, "ov.how4")}</li>
+                </ol>
+              </section>
+            ) : null}
+          </div>
+          <div class="cp-stack">
+            <section class="glass-card cp-card" aria-labelledby="h-msg">
+              <h2 id="h-msg">{ct(lang, "ov.msgTitle")}</h2>
+              {data.messages.length ? (
+                <ul class="cp-list">
+                  {data.messages.map((m) => (
+                    <li class="cp-row">
+                      <span><strong>{m.count === 1 ? ct(lang, "ov.msgOne") : ct(lang, "ov.msgMany", { n: m.count })}</strong><small>{m.sub}</small></span>
+                      <a class="link" href={m.href}>{ct(lang, "ov.read")}</a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div class="cp-empty">{ct(lang, "ov.msgEmpty")}</div>
+              )}
+            </section>
+            <section class="glass-card cp-card" aria-labelledby="h-pay">
+              <h2 id="h-pay">{ct(lang, "ov.payTitle")}</h2>
+              {data.payments.length ? (
+                <ul class="cp-list">
+                  {data.payments.map((p) => (
+                    <li class="cp-row">
+                      <span>
+                        <strong class="money">{money(lang, p.amountCents, p.currency)}</strong>
+                        <small><LocalTime ms={p.paidAt} lang={lang} kind="date" /> · {p.receiptNo}</small>
+                      </span>
+                      <a class="link" href={p.href}>{ct(lang, "ov.receipt")}</a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div class="cp-empty">{ct(lang, "ov.payEmpty")}</div>
+              )}
+            </section>
+            <section class="glass-card cp-card" aria-labelledby="h-not">
+              <h2 id="h-not">{ct(lang, "ov.notTitle")}</h2>
+              {data.notifications.length ? (
+                <>
+                  <ul class="cp-list">
+                    {data.notifications.map((n) => (
+                      <li class="cp-row">
+                        <span>
+                          {renderNotification(lang, n)}
+                          <small><LocalTime ms={n.createdAt} lang={lang} kind="datetime" /></small>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="cp-link-row"><a class="link" href="/account/notifications">{ct(lang, "ov.allNot")}</a></p>
+                </>
+              ) : (
+                <div class="cp-empty">{ct(lang, "ov.notEmpty")}</div>
+              )}
             </section>
           </div>
         </div>
@@ -76,13 +180,13 @@ export interface ProfileForm {
   lang: Lang;
 }
 
-export function ProfilePage({ lang, csrf, path, v, errors, saved }: Base & { v: ProfileForm; errors: Record<string, string>; saved: boolean }) {
+export function ProfilePage({ lang, csrf, path, panel, v, errors, saved }: Base & { v: ProfileForm; errors: Record<string, string>; saved: boolean }) {
   const company = v.type === "company";
   const bad = (k: string) => (errors[k] ? "true" : undefined);
   const tzParts = ct(lang, "profile.tz").split("{tz}");
   return (
     <Shell lang={lang} title={ct(lang, "profile.title")} account={{ csrf }} path={path}>
-      <PanelFrame lang={lang} active="profile" csrf={csrf} path={path}>
+      <PanelFrame lang={lang} active="profile" csrf={csrf} path={path} panel={panel}>
         <h1 class="acct-title">{ct(lang, "profile.title")}</h1>
         <p class="acct-lead">{company ? ct(lang, "profile.leadCompany") : ct(lang, "profile.leadIndividual")}</p>
         {saved ? <Notice kind="ok"><p>{ct(lang, "profile.saved")}</p></Notice> : null}
@@ -191,7 +295,7 @@ export function blockerSummary(lang: Lang, blockers: DeletionBlocker[]): string 
 const SEC_FLASH: Record<string, CKey> = { "2fa-off": "sec.tfaOffDone", revoked: "sec.revoked", pw: "sec.pwDone" };
 export const isSecFlash = (k: string | undefined): k is string => !!k && k in SEC_FLASH;
 
-export function SecurityPage({ lang, csrf, path, mfaOn, recoveryCodes, sessions, blockers, flash, pwError, offError }: Base & {
+export function SecurityPage({ lang, csrf, path, panel, mfaOn, recoveryCodes, sessions, blockers, flash, pwError, offError, exportError }: Base & {
   mfaOn: boolean;
   /** Plain recovery codes, shown exactly once right after 2FA was turned on. */
   recoveryCodes: string[] | null;
@@ -200,10 +304,11 @@ export function SecurityPage({ lang, csrf, path, mfaOn, recoveryCodes, sessions,
   flash?: string;
   pwError?: string;
   offError?: string;
+  exportError?: string;
 }) {
   return (
     <Shell lang={lang} title={ct(lang, "sec.title")} account={{ csrf }} path={path}>
-      <PanelFrame lang={lang} active="security" csrf={csrf} path={path}>
+      <PanelFrame lang={lang} active="security" csrf={csrf} path={path} panel={panel}>
         <h1 class="acct-title">{ct(lang, "sec.title")}</h1>
         <p class="acct-lead">{ct(lang, "sec.lead")}</p>
         {flash && isSecFlash(flash) ? <Notice kind="ok"><p>{ct(lang, SEC_FLASH[flash])}</p></Notice> : null}
@@ -287,6 +392,17 @@ export function SecurityPage({ lang, csrf, path, mfaOn, recoveryCodes, sessions,
             </form>
           </section>
 
+          <section class="glass-card cp-card" aria-labelledby="dl-h">
+            <h2 id="dl-h">{ct(lang, "sec.exportTitle")}</h2>
+            <p class="card-hint">{ct(lang, "sec.exportHint")}</p>
+            {exportError ? <Notice kind="error"><p>{exportError}</p></Notice> : null}
+            <form class="contact-form plain-form form-inline" method="post" action="/account/security/export">
+              <Csrf token={csrf} />
+              <label for="exp-pw">{ct(lang, "sec.exportPw")}<input id="exp-pw" name="password" type="password" autocomplete="current-password" required maxlength={200} /></label>
+              <button class="btn btn-glass btn-sm" type="submit">{ct(lang, "sec.exportBtn")}</button>
+            </form>
+          </section>
+
           <section class="glass-card cp-card danger-zone" aria-labelledby="del-h">
             <h2 id="del-h">{ct(lang, "sec.deleteTitle")}</h2>
             {blockers.length ? (
@@ -311,10 +427,10 @@ export function SecurityPage({ lang, csrf, path, mfaOn, recoveryCodes, sessions,
 }
 
 /** 2FA setup: QR code + key + confirmation code (prototype: security, first card). */
-export function TfaSetupPage({ lang, csrf, path, secret, uri, error }: Base & { secret: string; uri: string; error?: string }) {
+export function TfaSetupPage({ lang, csrf, path, panel, secret, uri, error }: Base & { secret: string; uri: string; error?: string }) {
   return (
     <Shell lang={lang} title={ct(lang, "sec.tfaTitle")} account={{ csrf }} path={path}>
-      <PanelFrame lang={lang} active="security" csrf={csrf} path={path}>
+      <PanelFrame lang={lang} active="security" csrf={csrf} path={path} panel={panel}>
         <a class="back-link-top" href="/account/security">{ct(lang, "del.back")}</a>
         <h1 class="acct-title">{ct(lang, "sec.tfaTitle")}</h1>
         <div class="cp-stack cp-stack--narrow">
@@ -353,10 +469,10 @@ export function TfaSetupPage({ lang, csrf, path, secret, uri, error }: Base & { 
 }
 
 // ---------- account deletion ----------
-export function DeleteBlockedPage({ lang, csrf, path, blockers }: Base & { blockers: DeletionBlocker[] }) {
+export function DeleteBlockedPage({ lang, csrf, path, panel, blockers }: Base & { blockers: DeletionBlocker[] }) {
   return (
     <Shell lang={lang} title={ct(lang, "del.title")} account={{ csrf }} path={path}>
-      <PanelFrame lang={lang} active="security" csrf={csrf} path={path}>
+      <PanelFrame lang={lang} active="security" csrf={csrf} path={path} panel={panel}>
         <a class="back-link-top" href="/account/security">{ct(lang, "del.back")}</a>
         <h1 class="acct-title">{ct(lang, "del.title")}</h1>
         <Notice kind="warn" role="status">
@@ -383,10 +499,10 @@ export function DeleteBlockedPage({ lang, csrf, path, blockers }: Base & { block
   );
 }
 
-export function DeleteConfirmPage({ lang, csrf, path, error }: Base & { error?: string }) {
+export function DeleteConfirmPage({ lang, csrf, path, panel, error }: Base & { error?: string }) {
   return (
     <Shell lang={lang} title={ct(lang, "del.confirmTitle")} account={{ csrf }} path={path}>
-      <PanelFrame lang={lang} active="security" csrf={csrf} path={path}>
+      <PanelFrame lang={lang} active="security" csrf={csrf} path={path} panel={panel}>
         <a class="back-link-top" href="/account/security">{ct(lang, "del.back")}</a>
         <h1 class="acct-title">{ct(lang, "del.confirmTitle")}</h1>
         <form class="glass-card contact-form cp-form cp-form--wide danger-zone" method="post" action="/account/security/delete">

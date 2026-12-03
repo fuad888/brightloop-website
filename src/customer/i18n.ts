@@ -517,6 +517,143 @@ const S = {
     "Das Passwort oder das Bestätigungswort ist nicht korrekt.",
     "Şifrə və ya təsdiq sözü düzgün deyil.",
   ],
+  // ---------- stage C: panel navigation, overview blocks, notifications, header ----------
+  "nav.orders": ["Orders", "Bestellungen", "Sifarişlər"],
+  "nav.messages": ["Messages", "Nachrichten", "Mesajlar"],
+  "nav.notifications": ["Notifications", "Benachrichtigungen", "Bildirişlər"],
+  "nav.payments": ["Payments", "Zahlungen", "Ödənişlər"],
+  "nav.support": ["Support", "Support", "Dəstək"],
+  "nav.unread": ["{n} unread", "{n} ungelesen", "{n} oxunmamış"],
+  "nav.loginRegister": ["Log in / Register", "Anmelden / Registrieren", "Daxil ol / Qeydiyyat"],
+  "nav.cart": ["Cart", "Warenkorb", "Səbət"],
+  "nav.cartAria": ["Cart, {n} items", "Warenkorb, {n} Artikel", "Səbət, {n} məhsul"],
+  "nav.openMenu": ["Open menu", "Menü öffnen", "Menyunu aç"],
+
+  "ov.hello": ["Hello, {name}", "Hallo, {name}", "Salam, {name}"],
+  "ov.leadTz": [
+    "Times are shown in your time zone ({tz}).",
+    "Zeiten werden in Ihrer Zeitzone angezeigt ({tz}).",
+    "Vaxtlar sizin saat qurşağınızda göstərilir ({tz}).",
+  ],
+  "ov.inputTitle": ["Your input needed", "Ihre Angaben werden benötigt", "Sizin cavabınız lazımdır"],
+  "ov.inputHint": [
+    "These are waiting for you before work can continue.",
+    "Darauf warten wir, damit die Arbeit weitergehen kann.",
+    "İşin davam etməsi üçün bunlar sizi gözləyir.",
+  ],
+  "ov.fillIn": ["Fill in", "Ausfüllen", "Doldur"],
+  "ov.allOrders": ["All orders →", "Alle Bestellungen →", "Bütün sifarişlər →"],
+  "ov.msgTitle": ["Unread messages", "Ungelesene Nachrichten", "Oxunmamış mesajlar"],
+  "ov.msgEmpty": ["No new messages.", "Keine neuen Nachrichten.", "Yeni mesaj yoxdur."],
+  "ov.msgOne": ["1 new message", "1 neue Nachricht", "1 yeni mesaj"],
+  "ov.msgMany": ["{n} new messages", "{n} neue Nachrichten", "{n} yeni mesaj"],
+  "ov.read": ["Read", "Lesen", "Oxu"],
+  "ov.payTitle": ["Recent payments", "Letzte Zahlungen", "Son ödənişlər"],
+  "ov.payEmpty": [
+    "No payments yet. Receipts will appear here.",
+    "Noch keine Zahlungen. Belege erscheinen hier.",
+    "Hələ ödəniş yoxdur. Qaimələr burada görünəcək.",
+  ],
+  "ov.receipt": ["Receipt", "Beleg", "Qaimə"],
+  "ov.notTitle": ["Notifications", "Benachrichtigungen", "Bildirişlər"],
+  "ov.notEmpty": ["You’re all caught up.", "Sie sind auf dem neuesten Stand.", "Hər şey qaydasındadır."],
+  "ov.allNot": ["All notifications →", "Alle Benachrichtigungen →", "Bütün bildirişlər →"],
+
+  "tfa.region": ["Two-step verification reminder", "Hinweis zur Zwei-Faktor-Authentifizierung", "İkiaddımlı doğrulama xatırlatması"],
+  "tfa.text": [
+    "Protect your account — turn on two-step verification",
+    "Schützen Sie Ihr Konto — aktivieren Sie die Zwei-Faktor-Authentifizierung",
+    "Hesabınızı qoruyun — ikiaddımlı doğrulamanı aktiv edin",
+  ],
+  "tfa.turnOn": ["Turn on 2FA", "2FA aktivieren", "2FA-nı aktiv et"],
+  "tfa.dismiss": ["Dismiss", "Schließen", "Bağla"],
+
+  // Sections whose pages arrive in later stages show a plain empty state until then.
+  "sec.ordersTitle": ["My orders", "Meine Bestellungen", "Sifarişlərim"],
+  "sec.ordersLead": [
+    "Every order has one simple status. Open an order to chat with its seller, fill in forms and share files.",
+    "Jede Bestellung hat einen einfachen Status. Öffnen Sie eine Bestellung, um mit dem Anbieter zu chatten, Formulare auszufüllen und Dateien zu teilen.",
+    "Hər sifarişin bir sadə statusu var. Satıcı ilə yazışmaq, forma doldurmaq və fayl göndərmək üçün sifarişi açın.",
+  ],
+  "sec.messagesLead": [
+    "Your order chats. Each order has its own chat with its seller. For general questions, use Support.",
+    "Ihre Bestell-Chats. Jede Bestellung hat einen eigenen Chat mit ihrem Anbieter. Für allgemeine Fragen nutzen Sie den Support.",
+    "Sifariş çatlarınız. Hər sifarişin satıcı ilə öz çatı var. Ümumi suallar üçün Support-dan istifadə edin.",
+  ],
+  "sec.paymentsLead": [
+    "We confirm payments within 2 business days and email you a receipt.",
+    "Wir bestätigen Zahlungen innerhalb von 2 Werktagen und senden Ihnen einen Beleg per E-Mail.",
+    "Ödənişləri 2 iş günü ərzində təsdiq edir və qaiməni e-poçtla göndəririk.",
+  ],
+  "sec.supportLead": [
+    "General questions not tied to a specific order. If you are asking about an order, use that order’s chat instead.",
+    "Allgemeine Fragen, die sich nicht auf eine bestimmte Bestellung beziehen. Wenn Sie zu einer Bestellung schreiben, nutzen Sie stattdessen den Chat dieser Bestellung.",
+    "Konkret sifarişlə bağlı olmayan ümumi suallar. Sifariş haqqında yazırsınızsa, sifarişin çatından istifadə edin.",
+  ],
+  // not in prototype
+  "sec.supportEmpty": ["No support tickets yet.", "Noch keine Support-Anfragen.", "Hələ dəstək müraciəti yoxdur."],
+  "sec.contactUs": ["Contact us", "Kontakt aufnehmen", "Bizimlə əlaqə"],
+
+  "nt.title": ["Notifications", "Benachrichtigungen", "Bildirişlər"],
+  "nt.explain": [
+    "Updates from BrightLoop about your orders, payments and account. Conversations are in Messages.",
+    "Neuigkeiten von BrightLoop zu Ihren Bestellungen, Zahlungen und Ihrem Konto. Gespräche finden Sie unter Nachrichten.",
+    "Sifarişləriniz, ödənişləriniz və hesabınız barədə BrightLoop yenilikləri. Yazışmalar Mesajlar bölməsindədir.",
+  ],
+  "nt.markAll": ["Mark all as read", "Alle als gelesen markieren", "Hamısını oxunmuş et"],
+  "nt.markOne": ["Mark as read", "Als gelesen markieren", "Oxunmuş et"], // not in prototype
+  "nt.unreadSr": ["Unread:", "Ungelesen:", "Oxunmamış:"],
+  "nt.f.all": ["All", "Alle", "Hamısı"],
+  "nt.f.unread": ["Unread · {n}", "Ungelesen · {n}", "Oxunmamış · {n}"],
+  "nt.f.payment": ["Payment", "Zahlung", "Ödəniş"],
+  "nt.f.support": ["Support", "Support", "Dəstək"],
+  "nt.f.order": ["Order status", "Bestellstatus", "Sifariş statusu"],
+  "nt.f.account": ["Account", "Konto", "Hesab"],
+  "nt.f.news": ["News", "Neuigkeiten", "Xəbər"],
+  "nt.f.receipt": ["Receipt", "Beleg", "Qaimə"],
+  "nt.filterAria": ["Filter notifications", "Benachrichtigungen filtern", "Bildirişləri süzgəclə"], // not in prototype
+  "nt.generic": ["You have a new notification.", "Sie haben eine neue Benachrichtigung.", "Yeni bildirişiniz var."], // not in prototype
+
+  // Notification texts (rendered from kind + params at display time).
+  "n.account.password_changed": ["Your password was changed", "Ihr Passwort wurde geändert", "Şifrəniz dəyişdirildi"],
+  "n.account.mfa_on": ["Two-step verification was turned on", "Die Zwei-Faktor-Authentifizierung wurde aktiviert", "İkiaddımlı doğrulama aktiv edildi"], // not in prototype (email subject)
+  "n.account.mfa_off": ["Two-step verification was turned off", "Die Zwei-Faktor-Authentifizierung wurde deaktiviert", "İkiaddımlı doğrulama söndürüldü"], // not in prototype (email subject)
+  "n.payment.final_requested": [
+    "Final payment requested: {amount} for {order}. Due by {due}.",
+    "Schlusszahlung angefordert: {amount} für {order}. Fällig bis {due}.",
+    "Yekun ödəniş tələb olundu: {order} üçün {amount}. Son tarix {due}.",
+  ],
+  "n.payment.deposit_due": ["Deposit due for {order}: {amount}", "Anzahlung fällig für {order}: {amount}", "{order} üçün depozit gözlənilir: {amount}"],
+  "n.receipt.payment_received": ["Payment received, receipt {receipt}", "Zahlung erhalten, Beleg {receipt}", "Ödəniş alındı, qaimə {receipt}"],
+  "n.order.form_new": ["New form: {form} ({order})", "Neues Formular: {form} ({order})", "Yeni forma: {form} ({order})"],
+  "n.order.status_changed": ["Status changed: {status} ({order})", "Status geändert: {status} ({order})", "Status dəyişdi: {status} ({order})"],
+  "n.support.replied": ["Support replied: {subject}", "Support hat geantwortet: {subject}", "Support cavab verdi: {subject}"],
+  "n.news.post": ["BrightLoop news: {text}", "BrightLoop-Neuigkeit: {text}", "BrightLoop xəbəri: {text}"],
+
+  // The seven simple order statuses (prototype). Used by the overview now and by the order pages later.
+  "st.deposit": ["Deposit due", "Anzahlung fällig", "Depozit gözlənilir"],
+  "st.input": ["Your input needed", "Ihre Angaben werden benötigt", "Sizin cavabınız lazımdır"],
+  "st.in_progress": ["In progress", "In Bearbeitung", "İş gedir"],
+  "st.review": ["Awaiting your review", "Wartet auf Ihre Prüfung", "Baxışınızı gözləyir"],
+  "st.final": ["Final payment due", "Schlusszahlung fällig", "Yekun ödəniş gözlənilir"],
+  "st.done": ["Completed", "Abgeschlossen", "Tamamlandı"],
+  "st.cancelled": ["Cancelled", "Storniert", "Ləğv edildi"],
+
+  // ---------- stage C: data export, log out ----------
+  "sec.exportTitle": ["Your data", "Ihre Daten", "Məlumatlarınız"],
+  "sec.exportHint": [
+    "Download a copy of the personal data we hold about you (JSON).",
+    "Laden Sie eine Kopie der personenbezogenen Daten herunter, die wir über Sie gespeichert haben (JSON).",
+    "Haqqınızda saxladığımız şəxsi məlumatların surətini yükləyin (JSON).",
+  ],
+  "sec.exportBtn": ["Download my data", "Meine Daten herunterladen", "Məlumatlarımı yüklə"],
+  "sec.exportPw": ["Confirm with your password", "Mit Ihrem Passwort bestätigen", "Şifrənizlə təsdiqləyin"],
+  "logout.text": [
+    "Do you want to log out of your BrightLoop account on this device?",
+    "Möchten Sie sich auf diesem Gerät von Ihrem BrightLoop-Konto abmelden?",
+    "Bu cihazda BrightLoop hesabınızdan çıxmaq istəyirsiniz?",
+  ], // not in prototype
+  "logout.stay": ["Stay logged in", "Angemeldet bleiben", "Daxil qal"], // not in prototype
 } as const satisfies Record<string, Tri>;
 
 export type CKey = keyof typeof S;

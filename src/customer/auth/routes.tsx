@@ -21,10 +21,12 @@ import { checkSecondFactor, disableMfa, getMfa, mfaEnabled } from "../model/mfa"
 import { createSession, deleteAccountSessions, deleteSessionByToken, loadSession } from "../model/sessions";
 import { MAX_CODE_ATTEMPTS, VERIFY_CODE_MS, VERIFY_LINK_MS, checkVerifyCode, codeHash, consumeLink, issueReset, issueVerification, newCode, newLinkToken, peekLink } from "../model/tokens";
 import { checkMx, isPwnedPassword } from "../netchecks";
-import { buildEmail, type EmailKind } from "../notifications/templates";
-import { sendLater } from "../notifications/email";
+import { customerAudit } from "../audit";
+import { notify } from "../notifications/store";
+import { flushSoon, sendMail } from "../notifications/outbox";
+import type { EmailKind } from "../notifications/templates";
 import {
-  SID, clearPending, clearPre, clearResetCookie, clearSessionCookie, readResetCookie, setResetCookie, getBody, keyedHash, preCsrfOk, preToken, readPending, safeNext,
+  SID, clearLoggedInHint, clearPending, clearPre, clearResetCookie, clearSessionCookie, readResetCookie, setResetCookie, getBody, keyedHash, preCsrfOk, preToken, readPending, safeNext,
   sessionCsrfOk, setPending, setSessionCookie, siteOrigin, type CCtx, type CEnv,
 } from "../security";
 import { ConfirmEmailPage, ForgotPage, LinkInvalidPage, LoginPage, MfaPage, RegisterPage, ResetPage, VerifyPage, type RegisterValues } from "../views/auth";
@@ -54,8 +56,9 @@ const captchaOk = async (c: CCtx, body: Record<string, string>, action: string) 
 
 const sessionOf = async (c: CCtx) => loadSession(c.env.DB, getCookie(c, SID, "host"));
 
-function sendAccountEmail(c: CCtx, kind: EmailKind, to: string, lang: Lang, vars: { name?: string; code?: string; verifyToken?: string; resetToken?: string; others?: boolean } = {}) {
-  sendLater(c, c.env, buildEmail(kind, to, { lang, origin: siteOrigin(c), ...vars }));
+function sendAccountEmail(c: CCtx, kind: EmailKind, to: string, lang: Lang, vars: { name?: string; code?: string; verifyToken?: string; resetToken?: string; others?: boolean; accountId?: number } = {}) {
+  const { accountId, ...rest } = vars;
+  sendMail(c, c.env, kind, to, { lang, origin: siteOrigin(c), ...rest }, { accountId });
 }
 
 const pathOf = (c: CCtx) => new URL(c.req.url).pathname;
@@ -279,6 +282,7 @@ authRoutes.get("/login", async (c) => {
   const next = safeNext(c.req.query("next"));
   if (s?.session.stage === "full") return c.redirect(next, 303);
   if (s?.session.stage === "mfa") return c.redirect("/account/login/2fa", 303);
+  clearLoggedInHint(c); // no full session: a leftover header hint must not keep showing "My account"
   const m = c.req.query("m");
   return loginPage(c, { mode: m === "expired" ? "expired" : "normal", next, flash: m });
 });
@@ -377,6 +381,7 @@ authRoutes.post("/login", async (c) => {
   const { token } = await createSession(db, account.id, "full", ua);
   setSessionCookie(c, token, "full");
   clearPre(c);
+  flushSoon(c, c.env);
   return c.redirect(next, 303);
 });
 
@@ -421,7 +426,7 @@ authRoutes.post("/login/2fa", async (c) => {
     if (attempt.count >= MFA_MAX_FAILURES) {
       await deleteSessionByToken(db, token);
       // Tell the owner once, when the limit is hit.
-      if (attempt.count === MFA_MAX_FAILURES) sendAccountEmail(c, "mfaLocked", account.email, account.lang, { name: displayNameOf(account, await getProfile(db, account.id)) });
+      if (attempt.count === MFA_MAX_FAILURES) sendAccountEmail(c, "mfaLocked", account.email, account.lang, { name: displayNameOf(account, await getProfile(db, account.id)), accountId: account.id });
       return loginPage(c, { mode: "locked", email: account.email, next, lockedUntil: attempt.windowStart + LOCK_MS, status: 429 });
     }
     return page(c, <MfaPage lang={lang} csrf={s.session.csrf} path={pathOf(c)} next={next} recovery={recovery} error={ct(lang, "mfa.bad")} supportHref={`/${lang}/contact`} />, 401);
@@ -432,6 +437,7 @@ authRoutes.post("/login/2fa", async (c) => {
   const created = await createSession(db, account.id, "full", c.req.header("User-Agent"));
   setSessionCookie(c, created.token, "full");
   clearPre(c);
+  flushSoon(c, c.env);
   return c.redirect(next, 303);
 });
 
@@ -523,7 +529,9 @@ authRoutes.post("/reset", async (c) => {
   if (!wasVerified) await disableMfa(db, acct.id);
   await markVerified(db, acct.id);
   // Greet by name only when the address was verified before (the name is user-supplied).
-  sendAccountEmail(c, "pwChanged", acct.email, acct.lang, wasVerified ? { name: displayNameOf(acct, await getProfile(db, acct.id)) } : {});
+  sendAccountEmail(c, "pwChanged", acct.email, acct.lang, { ...(wasVerified ? { name: displayNameOf(acct, await getProfile(db, acct.id)) } : {}), accountId: acct.id });
+  await notify(c.env, acct.id, "account.password_changed", {}, `pw-reset:${acct.id}:${Date.now()}`, "/account/security");
+  await customerAudit(db, acct.public_no, "customer.password_reset");
   clearSessionCookie(c);
   clearResetCookie(c);
   clearPre(c);

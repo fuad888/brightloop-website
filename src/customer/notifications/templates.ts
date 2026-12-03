@@ -10,7 +10,15 @@ type Block =
   | { t: "ol"; items: string[] }
   | { t: "btns"; items: { label: string; url: string }[] };
 
-export type EmailKind = "welcome" | "code" | "reset" | "exists" | "pwChanged" | "mfaOn" | "mfaOff" | "mfaLocked" | "deleted";
+export type EmailKind = "welcome" | "code" | "reset" | "exists" | "pwChanged" | "mfaOn" | "mfaOff" | "mfaLocked" | "deleted" | "chat";
+
+/**
+ * Emails that carry a secret (a verification link/code or a reset link). They are sent once and NEVER stored in the retry
+ * queue (that would keep the secret in the database); if the send fails the customer asks for a new one.
+ */
+export const SECRET_KINDS: readonly EmailKind[] = ["welcome", "code", "reset"];
+export type QueueableKind = Exclude<EmailKind, "welcome" | "code" | "reset">;
+export const isQueueable = (k: string): k is QueueableKind => k in T && !(SECRET_KINDS as readonly string[]).includes(k);
 
 export interface EmailVars {
   lang: Lang;
@@ -25,11 +33,15 @@ export interface EmailVars {
   resetToken?: string;
   /** pwChanged: true when the user changed it while signed in (their current device stays signed in). */
   others?: boolean;
+  /** chat: order number, seller and service names. The message text is NEVER part of an email. */
+  order?: string;
+  seller?: string;
+  service?: string;
 }
 
 interface Built { subject: string; blocks: Block[] }
 type Builder = (v: EmailVars, u: Urls) => Built;
-interface Urls { verify: string; reset: string; login: string; forgot: string; security: string; support: string }
+interface Urls { verify: string; reset: string; login: string; forgot: string; security: string; support: string; messages: string }
 
 const btn = (label: string, url: string): Block => ({ t: "btns", items: [{ label, url }] });
 const p = (s: string): Block => ({ t: "p", s });
@@ -364,6 +376,34 @@ const T: Record<EmailKind, Record<Lang, Builder>> = {
       ],
     }),
   },
+
+  // #14 New chat message. Never contains the message text, only that there is one.
+  chat: {
+    en: (v, u) => ({
+      subject: `New message about order ${v.order ?? ""}`.trim(),
+      blocks: [
+        p(HI.en(v.name)),
+        p(`You have a new message from ${v.seller ?? "your seller"} about **${v.service ?? "your order"}**.`),
+        btn("Open the chat", u.messages),
+      ],
+    }),
+    de: (v, u) => ({
+      subject: `Neue Nachricht zu Bestellung ${v.order ?? ""}`.trim(),
+      blocks: [
+        p(HI.de(v.name)),
+        p(`Sie haben eine neue Nachricht von ${v.seller ?? "Ihrem Anbieter"} zu **${v.service ?? "Ihrer Bestellung"}**.`),
+        btn("Chat öffnen", u.messages),
+      ],
+    }),
+    az: (v, u) => ({
+      subject: `${v.order ?? ""} sifarişi üzrə yeni mesaj`.trim(),
+      blocks: [
+        p(HI.az(v.name)),
+        p(`**${v.service ?? "Sifarişiniz"}** üzrə ${v.seller ?? "satıcı"} tərəfindən yeni mesajınız var.`),
+        btn("Çatı aç", u.messages),
+      ],
+    }),
+  },
 };
 
 // ---------- rendering ----------
@@ -433,6 +473,7 @@ export function buildEmail(kind: EmailKind, to: string, v: EmailVars): EmailMess
     security: `${o}/account/security`,
     // Swapped for /account/support when the Support module ships (stage G).
     support: `${o}/${v.lang}/contact`,
+    messages: `${o}/account/messages`,
   };
   const { subject, blocks } = T[kind][v.lang](v, urls);
   return { to, subject, text: renderText(v.lang, blocks), html: renderHtml(v.lang, blocks) };

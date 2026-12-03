@@ -6,14 +6,16 @@ import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, t, type Lang } from "../../i18n/strings";
 import { scriptJson } from "../../lib/security";
 import { ct } from "../i18n";
+import { CustomerFooterLink, CustomerHeaderIcons, CustomerMobileLinks, NAV_CSS_V, NAV_JS_V } from "../nav";
+import type { PanelState } from "../panel";
 import { Csrf } from "./ui";
 
 const LOGO = "/assets/logo.svg";
 // Bump a ?v= value whenever the matching file in public/assets/ changes.
-const CSS_V = "20261202";
-const JS_V = "20261202";
+const CSS_V = "20261203";
+const JS_V = "20261203";
 
-export type PanelKey = "overview" | "profile" | "security";
+export type PanelKey = "overview" | "orders" | "messages" | "notifications" | "payments" | "support" | "profile" | "security";
 
 export interface ShellProps {
   lang: Lang;
@@ -26,13 +28,6 @@ export interface ShellProps {
   turnstile?: string | null;
   children: Child;
 }
-
-const UserIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" />
-  </svg>
-);
 
 export function Shell(props: ShellProps) {
   const { lang } = props;
@@ -53,6 +48,7 @@ export function Shell(props: ShellProps) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/style.css?v=20261128" />
         <link rel="stylesheet" href="/assets/app.css?v=20261124" />
+        <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} />
         <link rel="stylesheet" href={`/assets/account.css?v=${CSS_V}`} />
         <script type="application/json" id="bl-data">{raw(scriptJson({ lang, turnstile: props.turnstile ?? null }))}</script>
       </head>
@@ -70,11 +66,7 @@ export function Shell(props: ShellProps) {
               <a href={L("/projects")}>{t(lang, "nav.projects")}</a>
               <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
               <a href={L("/faq")}>{t(lang, "nav.faq")}</a>
-              {props.account ? (
-                <a href="/account" class="nav-mobile-only">{ct(lang, "nav.account")}</a>
-              ) : (
-                <a href="/account/login" class="nav-mobile-only">{ct(lang, "nav.login")}</a>
-              )}
+              <CustomerMobileLinks lang={lang} loggedIn={!!props.account} />
               <a href={L("/contact")} class="btn btn-primary btn-sm nav-cta-mobile">{t(lang, "nav.cta")}</a>
             </nav>
             <div class="nav-actions">
@@ -92,14 +84,7 @@ export function Shell(props: ShellProps) {
                   </ul>
                 </details>
               )}
-              <a
-                href={props.account ? "/account" : "/account/login"}
-                class={props.account ? "icon-btn icon-btn--login icon-btn--on" : "icon-btn icon-btn--login"}
-                aria-label={props.account ? ct(lang, "nav.account") : ct(lang, "nav.login")}
-              >
-                <UserIcon />
-                <span class="icon-btn__label">{props.account ? ct(lang, "nav.account") : ct(lang, "nav.login")}</span>
-              </a>
+              <CustomerHeaderIcons lang={lang} loggedIn={!!props.account} />
               <a href={L("/contact")} class="btn btn-primary btn-sm nav-cta">{t(lang, "nav.cta")}</a>
               <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
                 <span></span><span></span><span></span>
@@ -119,12 +104,14 @@ export function Shell(props: ShellProps) {
             <span class="footer-copy">© {new Date().getFullYear()} BrightLoop. <span>{t(lang, "footer.rights")}</span></span>
             <div class="footer-links">
               <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
+              <CustomerFooterLink lang={lang} />
               <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>
               <a href={L("/impressum")}>{t(lang, "footer.impressum")}</a>
               <a href="mailto:office@brightloop.live">Email</a>
             </div>
           </div>
         </footer>
+        <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`}></script>
         <script src={`/assets/account.js?v=${JS_V}`}></script>
       </body>
     </html>
@@ -151,15 +138,23 @@ export function CenterFrame({ children }: { children: Child }) {
 }
 
 /** Account area: side navigation + content. */
-export function PanelFrame({ lang, active, csrf, path, children }: { lang: Lang; active: PanelKey; csrf: string; path: string; children: Child }) {
-  const item = (key: PanelKey, href: string, label: string) => (
-    <a href={href} aria-current={active === key ? "page" : undefined}>{label}</a>
+export function PanelFrame({ lang, active, csrf, path, panel, children }: { lang: Lang; active: PanelKey; csrf: string; path: string; panel: PanelState; children: Child }) {
+  const item = (key: PanelKey, href: string, label: string, badge = 0) => (
+    <a href={href} aria-current={active === key ? "page" : undefined}>
+      {label}
+      {badge > 0 ? <span class="nav-badge" aria-label={ct(lang, "nav.unread", { n: badge })}>{badge > 99 ? "99+" : badge}</span> : null}
+    </a>
   );
   return (
     <main class="cp-main">
       <div class="container acct-shell">
         <nav class="acct-nav" aria-label={ct(lang, "nav.aria")}>
           {item("overview", "/account", ct(lang, "nav.overview"))}
+          {item("orders", "/account/orders", ct(lang, "nav.orders"))}
+          {item("messages", "/account/messages", ct(lang, "nav.messages"))}
+          {item("notifications", "/account/notifications", ct(lang, "nav.notifications"), panel.unread)}
+          {item("payments", "/account/payments", ct(lang, "nav.payments"))}
+          {item("support", "/account/support", ct(lang, "nav.support"))}
           {item("profile", "/account/profile", ct(lang, "nav.profile"))}
           {item("security", "/account/security", ct(lang, "nav.security"))}
           <span class="nav-sep" role="presentation"></span>
@@ -175,8 +170,35 @@ export function PanelFrame({ lang, active, csrf, path, children }: { lang: Lang;
             <button type="submit">{ct(lang, "nav.logout")}</button>
           </form>
         </nav>
-        <div class="acct-content">{children}</div>
+        <div class="acct-content">
+          {panel.tfaBanner && active !== "security" ? <TfaBanner lang={lang} csrf={csrf} path={path} /> : null}
+          {children}
+        </div>
       </div>
     </main>
+  );
+}
+
+/**
+ * 2FA reminder: slides down (CSS animation) after every login while 2FA is off. The x is a POST form (works without
+ * JavaScript); account.js intercepts it to hide the banner at once. The server remembers the dismissal for this session only.
+ */
+function TfaBanner({ lang, csrf, path }: { lang: Lang; csrf: string; path: string }) {
+  return (
+    <div class="tfa-wrap" data-tfa-wrap="">
+      <div class="tfa-banner" role="region" aria-label={ct(lang, "tfa.region")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+        <strong>{ct(lang, "tfa.text")}</strong>
+        <a class="btn btn-primary btn-sm" href="/account/security">{ct(lang, "tfa.turnOn")}</a>
+        <form method="post" action="/account/tfa-reminder/dismiss" data-tfa-dismiss="">
+          <Csrf token={csrf} />
+          <input type="hidden" name="next" value={path} />
+          <button type="submit" class="tfa-close" aria-label={ct(lang, "tfa.dismiss")}>×</button>
+        </form>
+      </div>
+    </div>
   );
 }

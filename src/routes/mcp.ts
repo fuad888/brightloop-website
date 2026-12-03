@@ -740,7 +740,7 @@ const otherTools: Tool[] = [
     name: "read_audit_log",
     description: "Read the latest audit log entries (admin and MCP actions), newest first.",
     inputSchema: obj({ limit: I(1, 200, "Default 50") }),
-    run: async (env, args) => listAudit(env.DB, args.limit === undefined ? 50 : intArg(args, "limit", 1, 200), 0),
+    run: async (env, args) => listAudit(env.DB, args.limit === undefined ? 50 : intArg(args, "limit", 1, 200), 0, { adminOnly: true }),
   },
 ];
 

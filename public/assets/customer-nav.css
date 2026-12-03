@@ -1,0 +1,48 @@
+/* Header icons (user + cart) and the extra mobile-menu links of the customer module.
+   Loaded by the public site layout (only when CUSTOMER_LIVE is on) and by the customer panel shell.
+   Ported from docs/prototype/prototype.css. No inline styles anywhere (strict CSP). */
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .05);
+  color: var(--text);
+  transition: border-color .2s, background .2s;
+}
+.icon-btn:hover { border-color: var(--cyan); background: rgba(34, 211, 238, .1); }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn--on { border-color: var(--cyan); color: var(--cyan); }
+.icon-btn--login { width: auto; border-radius: 999px; padding: 0 14px 0 10px; gap: 6px; display: inline-flex; align-items: center; font: 600 14px var(--font-body); }
+.icon-btn--login svg { width: 18px; height: 18px; }
+.icon-btn__dot { position: absolute; right: 1px; bottom: 1px; width: 10px; height: 10px; border-radius: 50%; background: #4ADE80; border: 2px solid var(--bg); }
+.icon-btn__count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--cyan);
+  color: var(--bg);
+  font: 700 12px/20px var(--font-body);
+  text-align: center;
+}
+/* The markup carries both the logged-out and the logged-in variants; customer-nav.js reveals the right ones. */
+.nav-links [hidden], .nav-actions [hidden] { display: none !important; }
+.nav-links .nav-mobile-only { display: none; }
+@media (max-width: 760px) {
+  .nav-links .nav-mobile-only { display: block; }
+  .nav-actions { gap: 8px; }
+  .icon-btn__label { display: none; }
+  .icon-btn--login { width: 38px; padding: 0; justify-content: center; }
+}
+@media (max-width: 440px) {
+  .nav-actions { gap: 6px; }
+  .icon-btn, .icon-btn--login { width: 36px; height: 36px; }
+  .icon-btn__count { top: -3px; right: -3px; }
+}
