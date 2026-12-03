@@ -109,6 +109,13 @@ const CUSTOMER_NAV = [
   { href: "/admin/orders", label: "Customer orders" },
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/payment-requests", label: "Payment requests" },
+  { href: "/admin/customers", label: "Customers" },
+  { href: "/admin/payouts", label: "Payouts" },
+];
+// Member links of the same module (shown to members while CUSTOMER_LIVE is on).
+const MEMBER_CUSTOMER_NAV = [
+  { href: "/admin/my/orders", label: "My orders" },
+  { href: "/admin/my/payouts", label: "My payouts" },
 ];
 
 export function AdminLayout({ title, user, csrf, active, bell, children }: { title: string; user: AdminUser; csrf: string; active: string; bell?: { unread: number }; children: Child }) {
@@ -138,6 +145,7 @@ export function AdminLayout({ title, user, csrf, active, bell, children }: { tit
             {(user.role === "member" ? MEMBER_NAV : NAV.filter((n) => !n.super || user.role === "superadmin")).map((n) => (
               <a href={n.href} aria-current={active === n.href ? "page" : undefined}>{n.label}</a>
             ))}
+            {bell && user.role === "member" ? MEMBER_CUSTOMER_NAV.map((n) => <a href={n.href} aria-current={active === n.href ? "page" : undefined}>{n.label}</a>) : null}
             {bell && user.role === "superadmin" ? (
               <>
                 {CUSTOMER_NAV.map((n) => <a href={n.href} aria-current={active === n.href ? "page" : undefined}>{n.label}</a>)}

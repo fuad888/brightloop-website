@@ -20,7 +20,7 @@ const CLAIM_LEASE_MS = 5 * 60_000;
 const FAILED_KEEP_MS = 7 * 86_400_000;
 
 /** The only parameters that are ever persisted. Tokens, codes and any other field are dropped. */
-const QUEUE_TEXT = ["order", "seller", "service", "amount", "deposit", "dueDate", "receiptNo", "customer", "companyLine", "date", "method", "reference", "orders", "title", "note", "link"] as const;
+const QUEUE_TEXT = ["order", "seller", "service", "amount", "deposit", "dueDate", "receiptNo", "customer", "companyLine", "date", "method", "reference", "orders", "title", "note", "link", "status", "nextStep", "refund"] as const;
 
 type QueueParams = Pick<EmailVars, "name" | "others" | (typeof QUEUE_TEXT)[number]>;
 

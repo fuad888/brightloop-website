@@ -13,6 +13,7 @@ import { sendMail } from "../notifications/outbox";
 import { notify } from "../notifications/store";
 import { money } from "../views/ui";
 import { adminNotify } from "./admin-notify";
+import { ordersExtReady } from "./ready";
 import { groupBySeller, type CartLine } from "./cart";
 import { pick, type Tri } from "./catalog";
 import { CURRENCY, DAY_MS, FINAL_DUE_DAYS, REMINDER_BEFORE_DAYS, UNPAID_CANCEL_DAYS, newPublicNo, splitDeposit } from "./money";
@@ -51,6 +52,10 @@ export interface OrderView {
   completedAt: number | null;
   cancelledAt: number | null;
   cancelReason: string;
+  /** Stage E (migration 0013): the customer asked to cancel after paying the deposit (null otherwise / before the migration). */
+  cancelRequestedAt: number | null;
+  /** What the customer typed when cancelling. Admin and the customer only; cleared when the account is deleted. */
+  cancelRequestReason: string;
   createdAt: number;
   updatedAt: number;
   items: ItemView[];
@@ -61,9 +66,14 @@ interface RawOrder {
   total_cents: number; deposit_cents: number; balance_cents: number; paid_cents: number; intended_cents: number; start_now: number; checkout_ref: string;
   deposit_paid_at: number | null; final_requested_at: number | null; final_due_at: number | null; completed_at: number | null; cancelled_at: number | null;
   cancel_reason: string; created_at: number; updated_at: number;
+  cancel_requested_at?: number | null; cancel_request_reason?: string;
 }
-export const ORDER_COLS =
+const ORDER_COLS_BASE =
   "id, public_no, account_id, seller_user_id, seller_name, status, currency, total_cents, deposit_cents, balance_cents, paid_cents, intended_cents, start_now, checkout_ref, deposit_paid_at, final_requested_at, final_due_at, completed_at, cancelled_at, cancel_reason, created_at, updated_at";
+/** Column list; includes the stage-E columns only once migration 0013 exists, so older databases keep working. */
+async function orderCols(db: D1Database): Promise<string> {
+  return (await ordersExtReady(db)) ? `${ORDER_COLS_BASE}, cancel_requested_at, cancel_request_reason` : ORDER_COLS_BASE;
+}
 
 const noTri = (): Tri => ({ en: "", de: "", az: "" });
 function parseTri(s: string): Tri {
@@ -80,7 +90,7 @@ function toOrder(r: RawOrder, items: ItemView[]): OrderView {
     id: r.id, publicNo: r.public_no, accountId: r.account_id, sellerUserId: r.seller_user_id, sellerName: r.seller_name, status: r.status, currency: r.currency,
     totalCents: r.total_cents, depositCents: r.deposit_cents, balanceCents: r.balance_cents, paidCents: r.paid_cents, intendedCents: r.intended_cents,
     startNow: r.start_now === 1, checkoutRef: r.checkout_ref, depositPaidAt: r.deposit_paid_at, finalRequestedAt: r.final_requested_at, finalDueAt: r.final_due_at,
-    completedAt: r.completed_at, cancelledAt: r.cancelled_at, cancelReason: r.cancel_reason, createdAt: r.created_at, updatedAt: r.updated_at, items,
+    completedAt: r.completed_at, cancelledAt: r.cancelled_at, cancelReason: r.cancel_reason, cancelRequestedAt: r.cancel_requested_at ?? null, cancelRequestReason: r.cancel_request_reason ?? "", createdAt: r.created_at, updatedAt: r.updated_at, items,
   };
 }
 
@@ -108,25 +118,25 @@ async function withItems(db: D1Database, rows: RawOrder[]): Promise<OrderView[]>
 
 /** All orders of one account, newest first. */
 export async function listOrders(db: D1Database, accountId: number, limit = 100): Promise<OrderView[]> {
-  const { results } = await db.prepare(`SELECT ${ORDER_COLS} FROM orders WHERE account_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`).bind(accountId, limit).all<RawOrder>();
+  const { results } = await db.prepare(`SELECT ${await orderCols(db)} FROM orders WHERE account_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`).bind(accountId, limit).all<RawOrder>();
   return withItems(db, results);
 }
 
 /** One order of THIS account, by its public number. Someone else's order is simply "not found". */
 export async function getOrder(db: D1Database, accountId: number, publicNo: string): Promise<OrderView | null> {
-  const r = await db.prepare(`SELECT ${ORDER_COLS} FROM orders WHERE account_id = ? AND public_no = ?`).bind(accountId, publicNo).first<RawOrder>();
+  const r = await db.prepare(`SELECT ${await orderCols(db)} FROM orders WHERE account_id = ? AND public_no = ?`).bind(accountId, publicNo).first<RawOrder>();
   return r ? (await withItems(db, [r]))[0] : null;
 }
 
 /** Orders of one checkout (account-scoped). */
 export async function ordersOfCheckout(db: D1Database, accountId: number, ref: string): Promise<OrderView[]> {
-  const { results } = await db.prepare(`SELECT ${ORDER_COLS} FROM orders WHERE account_id = ? AND checkout_ref = ? ORDER BY id`).bind(accountId, ref).all<RawOrder>();
+  const { results } = await db.prepare(`SELECT ${await orderCols(db)} FROM orders WHERE account_id = ? AND checkout_ref = ? ORDER BY id`).bind(accountId, ref).all<RawOrder>();
   return withItems(db, results);
 }
 
 /** Admin only (no account scope): one order by public number. */
 export async function getOrderAdmin(db: D1Database, publicNo: string): Promise<OrderView | null> {
-  const r = await db.prepare(`SELECT ${ORDER_COLS} FROM orders WHERE public_no = ?`).bind(publicNo).first<RawOrder>();
+  const r = await db.prepare(`SELECT ${await orderCols(db)} FROM orders WHERE public_no = ?`).bind(publicNo).first<RawOrder>();
   return r ? (await withItems(db, [r]))[0] : null;
 }
 
@@ -202,7 +212,7 @@ export async function loadPerson(db: D1Database, env: Env, accountId: number): P
     }
   }
   const companyName = a.account_type === "company" ? p?.company_name ?? "" : "";
-  const companyLine = a.account_type === "company" && companyName ? ` — ${companyName}${voen ? `, VÖEN ${voen}` : ""}` : "";
+  const companyLine = a.account_type === "company" && companyName ? ` — ${companyName}` : ""; // never the VÖEN: this line also reaches admin pages (the receipt adds it for the customer itself)
   return { accountId, email: a.email, lang: a.lang, name, customer: name, companyLine, companyName, voen, accountType: a.account_type, verified: a.email_verified_at != null, publicNo: a.public_no };
 }
 
@@ -403,37 +413,45 @@ export type FinalResult = { ok: true; requestNo: string } | { ok: false; error: 
  * The seller marks the work ready: the order moves to "Final payment due" and a payment request for the rest (total - paid)
  * is created and sent. If nothing remains (the customer prepaid in full) the order completes at once.
  */
-export async function requestFinalPayment(rt: MailCtx, env: Env, order: OrderView, adminUserId: number, adminUsername: string): Promise<FinalResult> {
+export async function requestFinalPayment(rt: MailCtx, env: Env, order: OrderView, adminUserId: number, adminUsername: string, actorType: "admin" | "seller" = "admin"): Promise<FinalResult> {
   const db = env.DB;
   if (!["confirmed", "in_progress", "revision", "client_review"].includes(order.status)) return { ok: false, error: "state" };
+  // A pending cancellation request freezes the order: the final payment cannot be asked for while a refund is being settled.
+  if (order.cancelRequestedAt != null) return { ok: false, error: "state" };
   const t = now();
   const rest = order.totalCents - order.paidCents;
-  const audit = db
-    .prepare("INSERT INTO audit_log (user_id, username, action, entity, entity_id, detail, created_at, actor_type) VALUES (?, ?, 'order.final_requested', 'order', ?, ?, ?, 'admin')")
-    .bind(adminUserId, adminUsername, order.publicNo, `rest ${rest}`, t);
+  // Every later statement writes only if the order UPDATE above it really changed the row (double click, cancellation in between).
+  const done = (status: string) => ({ sql: `EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = '${status}' AND updated_at = ?)`, args: [order.id, t] as unknown[] });
+  const audit = (cond: { sql: string; args: unknown[] }) =>
+    db
+      .prepare(`INSERT INTO audit_log (user_id, username, action, entity, entity_id, detail, created_at, actor_type) SELECT ?, ?, 'order.final_requested', 'order', ?, ?, ?, 'admin' WHERE ${cond.sql}`)
+      .bind(adminUserId, adminUsername, order.publicNo, `rest ${rest}`, t, ...cond.args);
   if (rest <= 0) {
-    await db.batch([
-      db.prepare("UPDATE orders SET status = 'completed', completed_at = ?1, updated_at = ?1 WHERE id = ?2 AND status = ?3").bind(t, order.id, order.status),
-      db.prepare("INSERT INTO order_status_history (order_id, status, actor_type, actor_label, created_at) VALUES (?, 'completed', 'admin', 'already paid in full', ?)").bind(order.id, t),
-      audit,
+    const cond = done("completed");
+    const res = await db.batch([
+      db.prepare("UPDATE orders SET status = 'completed', completed_at = ?1, updated_at = ?1 WHERE id = ?2 AND status = ?3 AND cancel_requested_at IS NULL").bind(t, order.id, order.status),
+      db.prepare(`INSERT INTO order_status_history (order_id, status, actor_type, actor_label, created_at) SELECT ?, 'completed', ?, 'already paid in full', ? WHERE ${cond.sql}`).bind(order.id, actorType, t, ...cond.args),
+      audit(cond),
     ]);
-    return { ok: false, error: "nothing_due" };
+    return { ok: false, error: (res[0].meta.changes ?? 0) > 0 ? "nothing_due" : "state" };
   }
   const due = t + FINAL_DUE_DAYS * DAY_MS;
   const no = newPublicNo("REQ");
   const title = `${orderTitle(order, "en")} — final payment`;
+  const cond = done("final_payment_due");
   try {
-    await db.batch([
-      db.prepare("UPDATE orders SET status = 'final_payment_due', final_requested_at = ?1, final_due_at = ?2, updated_at = ?1 WHERE id = ?3 AND status = ?4").bind(t, due, order.id, order.status),
-      db.prepare("INSERT INTO order_status_history (order_id, status, actor_type, actor_label, created_at) VALUES (?, 'final_payment_due', 'admin', 'final payment requested', ?)").bind(order.id, t),
+    const res = await db.batch([
+      db.prepare("UPDATE orders SET status = 'final_payment_due', final_requested_at = ?1, final_due_at = ?2, updated_at = ?1 WHERE id = ?3 AND status = ?4 AND cancel_requested_at IS NULL").bind(t, due, order.id, order.status),
+      db.prepare(`INSERT INTO order_status_history (order_id, status, actor_type, actor_label, created_at) SELECT ?, 'final_payment_due', ?, 'final_requested', ? WHERE ${cond.sql}`).bind(order.id, actorType, t, ...cond.args),
       db
         .prepare(
           `INSERT INTO payment_requests (public_no, account_id, order_id, kind, title, note, amount_cents, currency, due_at, status, created_by, created_at, sent_at)
-           VALUES (?, ?, ?, 'final', ?, '', ?, ?, ?, 'sent', ?, ?, ?)`,
+           SELECT ?, ?, ?, 'final', ?, '', ?, ?, ?, 'sent', ?, ?, ? WHERE ${cond.sql}`,
         )
-        .bind(no, order.accountId, order.id, title.slice(0, 160), rest, order.currency, due, adminUserId, t, t),
-      audit,
+        .bind(no, order.accountId, order.id, title.slice(0, 160), rest, order.currency, due, adminUserId, t, t, ...cond.args),
+      audit(cond),
     ]);
+    if ((res[0].meta.changes ?? 0) === 0) return { ok: false, error: "state" };
   } catch (e) {
     if (e instanceof Error && /constraint/i.test(e.message)) return { ok: false, error: "state" };
     throw e;

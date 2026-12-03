@@ -18,7 +18,9 @@ import { SID, getBody, keyedHash, preCsrfOk, preToken, requireCustomer, requireV
 import { errorPage } from "../views/errors";
 import { CartPage, CheckoutDonePage, CheckoutPage, CheckoutUnverifiedPage, OrdersPage, OrderPage, PayPage, PayReportedPage, PayRequestPage, PaymentsPage, ReceiptPage, type ToPayRow } from "../views/commerce";
 import { addLine, loadCartView, lineCount, removeLine, resolveCart, setCountCookie } from "./cart";
-import { commerceReady } from "./ready";
+import { commerceReady, ordersExtReady } from "./ready";
+import { getHandover } from "./handover";
+import { currentRefund } from "./workflow";
 import { cartHash, checkoutBounds, getOrder, listOrders, loadPerson, afterCheckout, orderHistory, orderTitle, ordersOfCheckout, placeOrder, unpaidDeadline } from "./orders";
 import { dueNow, isPublicNo, parseMoney } from "./money";
 import { createReport, getReceipt, getReport, getRequest, listOpenRequests, listReports, loadHistory, lastRejected, markRequestViewed, openReportOf } from "./payments";
@@ -180,7 +182,8 @@ commerceAccountRoutes.get("/orders/:no", requireCustomer, async (c, next) => {
   const no = c.req.param("no");
   const order = isPublicNo("ORD", no) ? await getOrder(c.env.DB, a.id, no) : null;
   if (!order) return errorPage(c, 404, "notfound");
-  const [history, receipts, report, rejected, panel] = await Promise.all([
+  const extReady = await ordersExtReady(c.env.DB);
+  const [history, receipts, report, rejected, panel, refund, handover] = await Promise.all([
     orderHistory(c.env.DB, order.id),
     c.env.DB
       .prepare("SELECT DISTINCT p.receipt_no AS r FROM payments p JOIN payment_allocations pa ON pa.payment_id = p.id WHERE pa.order_id = ? AND p.account_id = ? AND p.receipt_no IS NOT NULL ORDER BY p.received_at")
@@ -189,8 +192,12 @@ commerceAccountRoutes.get("/orders/:no", requireCustomer, async (c, next) => {
     openReportOf(c.env.DB, a.id, { orderId: order.id }),
     lastRejected(c.env.DB, a.id, { orderId: order.id }),
     panelState(c),
+    extReady ? currentRefund(c.env.DB, order.id) : Promise.resolve(null),
+    extReady ? getHandover(c.env.DB, order.id) : Promise.resolve(null),
   ]);
-  return page(c, <OrderPage lang={a.lang} csrf={c.get("cs").csrf} path={pathOf(c)} panel={panel} order={order} history={history} receipts={receipts.results.map((r) => r.r)} reported={!!report} rejected={order.status === "pending_payment" ? rejected : null} />);
+  const n = c.req.query("n");
+  const notice = n === "cancelled" || n === "requested" || n === "agreed" || n === "discussing" || n === "confirmed" ? n : null;
+  return page(c, <OrderPage lang={a.lang} csrf={c.get("cs").csrf} path={pathOf(c)} panel={panel} order={order} history={history} receipts={receipts.results.map((r) => r.r)} reported={!!report} rejected={order.status === "pending_payment" ? rejected : null} refund={refund} handover={handover} notice={notice} />);
 });
 
 commerceAccountRoutes.get("/payments", requireCustomer, async (c, next) => {

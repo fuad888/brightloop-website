@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { accountRoutes } from "./account/routes";
 import { commerceAccountRoutes } from "./commerce/routes";
+import { commerceOrderRoutes } from "./commerce/order-routes";
 import { registerCustomerPaymentEvents } from "./commerce/payments";
 import { authRoutes } from "./auth/routes";
 import { gate, harden } from "./gate";
@@ -20,6 +21,7 @@ customer.use("*", bodyLimit({ maxSize: 32 * 1024, onError: (c) => c.text("Payloa
 
 customer.route("/", authRoutes);
 // Orders, payments and receipts first: while migration 0011 is missing they fall through to the placeholder pages below.
+customer.route("/", commerceOrderRoutes);
 customer.route("/", commerceAccountRoutes);
 customer.route("/", accountRoutes);
 

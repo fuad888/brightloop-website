@@ -8,6 +8,8 @@ import type { CartLine, CartView } from "../commerce/cart";
 import { dueNow, plainAmount, splitDeposit } from "../commerce/money";
 import { customerStatus, fmtDate, orderTitle, unpaidDeadline, type HistoryRow, type OrderView, type Person } from "../commerce/orders";
 import type { HistoryItem, ReceiptView, ReportView, RequestView } from "../commerce/payments";
+import type { HandoverView } from "../commerce/handover";
+import type { RefundView } from "../commerce/workflow";
 import { STATUS_KEY } from "../dashboard";
 import { ct, type CKey } from "../i18n";
 import type { PanelState } from "../panel";
@@ -333,9 +335,39 @@ const STEP_OF: Record<ReturnType<typeof customerStatus>, number> = { deposit: 0,
 const HIST_KEY: Record<string, CKey> = {
   checkout: "ord.hist.checkout", deposit_recorded: "ord.hist.deposit_recorded", final_recorded: "ord.hist.final_recorded",
   final_requested: "ord.hist.final_requested", unpaid_14_days: "ord.hist.unpaid_14_days",
+  customer_cancelled: "ord.hist.customer_cancelled", cancel_requested: "ord.hist.cancel_requested", cancel_rejected: "ord.hist.cancel_rejected",
+  refund_recorded: "ord.hist.refund_recorded", seller_changed: "ord.hist.seller_changed", admin_cancelled: "ord.hist.admin_cancelled",
 };
+/** One line of the history: work-status changes show the (translated) status, everything else a fixed text per label. */
+function histLine(lang: Lang, h: HistoryRow): string {
+  if (h.actorLabel === "work_status") return ct(lang, "ord.hist.work_status", { status: ct(lang, STATUS_KEY[customerStatus(h.status as OrderView["status"])]) });
+  return ct(lang, HIST_KEY[h.actorLabel] ?? "ord.hist.other");
+}
 
-export function OrderPage({ lang, csrf, path, panel, order, history, receipts, reported, rejected }: Base & { order: OrderView; history: HistoryRow[]; receipts: string[]; reported: boolean; rejected: ReportView | null }) {
+/** The refund proposal as a card (stage G renders the same row as a chat message). */
+function RefundCard({ lang, csrf, order, refund }: { lang: Lang; csrf: string; order: OrderView; refund: RefundView }) {
+  const open = refund.status === "proposed" || refund.status === "discussing";
+  return (
+    <div class="refund-card" id="refund">
+      <span class="rf-tag">{ct(lang, "rf.tag")}</span>
+      <span class="money money--big">{$(lang, refund.amountCents)}</span>
+      {refund.reason ? <p>{refund.reason}</p> : null}
+      {open ? (
+        <form method="post" action={`/account/orders/${order.publicNo}/refund`} class="cp-actions">
+          <Csrf token={csrf} />
+          <input type="hidden" name="refund" value={String(refund.id)} />
+          <button type="submit" name="action" value="agree" class="btn btn-primary btn-sm">{ct(lang, "rf.agree")}</button>
+          {refund.status === "proposed" ? <button type="submit" name="action" value="discuss" class="btn btn-glass btn-sm">{ct(lang, "rf.discuss")}</button> : null}
+        </form>
+      ) : null}
+      {refund.status === "discussing" ? <p class="muted">{ct(lang, "rf.discussing")}</p> : null}
+      {refund.status === "agreed" && refund.agreedAt ? <p class="muted">{ct(lang, "rf.agreed", { date: fmtDate(lang, refund.agreedAt) })}</p> : null}
+      {refund.status === "recorded" ? <p class="muted">{ct(lang, "rf.recorded", { amount: $(lang, refund.amountCents), reference: refund.reference })}</p> : null}
+    </div>
+  );
+}
+
+export function OrderPage({ lang, csrf, path, panel, order, history, receipts, reported, rejected, refund, handover, notice }: Base & { order: OrderView; history: HistoryRow[]; receipts: string[]; reported: boolean; rejected: ReportView | null; refund: RefundView | null; handover: HandoverView | null; notice: "cancelled" | "requested" | "agreed" | "discussing" | "confirmed" | null }) {
   const status = customerStatus(order.status);
   const step = STEP_OF[status];
   const due = dueNow(order);
@@ -349,8 +381,22 @@ export function OrderPage({ lang, csrf, path, panel, order, history, receipts, r
             <h1 class="acct-title">{orderTitle(order, lang)}</h1>
             <p class="order-meta">{ct(lang, "ord.meta", { order: order.publicNo, seller: order.sellerName, date: fmtDate(lang, order.createdAt) })}</p>
           </div>
-          <span class="cp-actions"><StatusBadge lang={lang} order={order} />{reported ? <span class="status-badge status-badge--reported">{ct(lang, "pay.st.reported")}</span> : null}</span>
+          <span class="cp-actions">
+            <StatusBadge lang={lang} order={order} />
+            {reported ? <span class="status-badge status-badge--reported">{ct(lang, "pay.st.reported")}</span> : null}
+            {status !== "done" && status !== "cancelled" && order.cancelRequestedAt == null ? <a class="btn btn-glass btn-sm" href={`/account/orders/${order.publicNo}/cancel`}>{ct(lang, "ord.cancelLink")}</a> : null}
+            {handover || (status === "done" && order.paidCents >= order.totalCents) ? <a class="btn btn-glass btn-sm" href={`/account/orders/${order.publicNo}/handover`}>{ct(lang, "ho.openLink")}</a> : null}
+          </span>
         </div>
+        {notice ? <Notice kind={notice === "cancelled" ? "info" : "ok"} role="status">{ct(lang, `ord.n.${notice}` as CKey)}</Notice> : null}
+        {order.cancelRequestedAt != null && status !== "cancelled" ? (
+          <section class="glass-card cp-card">
+            <p><strong>{ct(lang, "ord.cancelAsked", { date: fmtDate(lang, order.cancelRequestedAt) })}</strong></p>
+            {refund ? <RefundCard lang={lang} csrf={csrf} order={order} refund={refund} /> : <p class="muted">{ct(lang, "ord.cancelWait")}</p>}
+          </section>
+        ) : refund?.status === "recorded" ? (
+          <section class="glass-card cp-card"><RefundCard lang={lang} csrf={csrf} order={order} refund={refund} /></section>
+        ) : null}
         <div class="cp-grid">
           <div class="cp-stack">
             <section class="glass-card cp-card">
@@ -358,7 +404,7 @@ export function OrderPage({ lang, csrf, path, panel, order, history, receipts, r
               <ul class="cp-list">
                 {history.map((h) => (
                   <li class="cp-row">
-                    <span>{ct(lang, HIST_KEY[h.actorLabel] ?? "ord.hist.other")}</span>
+                    <span>{histLine(lang, h)}</span>
                     <small><LocalTime ms={h.createdAt} lang={lang} kind="datetime" /></small>
                   </li>
                 ))}
@@ -418,7 +464,7 @@ function histTitle(lang: Lang, h: HistoryItem): Child {
   return h.parts.map((p, i) => (
     <>
       {i ? ", " : ""}
-      <strong>{p.kind === "deposit" ? ct(lang, "pay.deposit", { name: p.name }) : p.kind === "final" ? ct(lang, "pay.final", { name: p.name }) : p.name}</strong>
+      <strong>{p.kind === "refund" ? ct(lang, "pay.refundRow", { name: p.name }) : p.kind === "deposit" ? ct(lang, "pay.deposit", { name: p.name }) : p.kind === "final" ? ct(lang, "pay.final", { name: p.name }) : p.name}</strong>
     </>
   ));
 }
@@ -461,7 +507,7 @@ export function PaymentsPage({ lang, csrf, path, panel, toPay, history }: Base &
                 <tr>
                   <td class="h-date"><LocalTime ms={h.at} lang={lang} kind="date" /></td>
                   <td class="h-svc">{histTitle(lang, h)}{h.orderNos ? <small class="muted">{h.orderNos}</small> : null}</td>
-                  <td class="h-amt money">{money(lang, h.amountCents, h.currency)}</td>
+                  <td class="h-amt money">{h.amountCents < 0 ? `−${money(lang, -h.amountCents, h.currency)}` : money(lang, h.amountCents, h.currency)}</td>
                   <td class="h-st"><span class={`status-badge status-badge--${h.status === "paid" ? "done" : h.status === "reported" ? "reported" : "planned"}`}>{ct(lang, h.status === "paid" ? "pay.st.paid" : h.status === "reported" ? "pay.st.reported" : h.status === "refunded" ? "pay.st.refunded" : "pay.st.rejected")}</span></td>
                   <td class={h.receiptNo ? "h-rc" : "h-rc h-rc--none"}>
                     {h.receiptNo ? <a class="rc-ico" href={`/account/receipts/${h.receiptNo}`} aria-label={ct(lang, "ord.receipt", { no: h.receiptNo })} title={h.receiptNo}><ReceiptIcon /></a> : "—"}

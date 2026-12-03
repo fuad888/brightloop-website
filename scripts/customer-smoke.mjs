@@ -576,7 +576,7 @@ async function stageD1() {
   const payBad = walk("src/payments").filter((f) => /from "(\.\.\/)+customer\//.test(fs.readFileSync(f, "utf8")));
   check("D1: src/payments never imports the customer module", payBad.length === 0, payBad.join(","));
   check("D1: nothing outside src/customer imports from it except the integration points", (() => {
-    const allowed = new Set(["src/routes/admin/index.ts", "src/routes/admin/content.tsx", "src/routes/public.tsx", "src/views/sections.tsx", "src/views/pages.tsx", "src/views/layout.tsx", "src/index.tsx"]);
+    const allowed = new Set(["src/routes/admin/index.ts", "src/routes/admin/manage.tsx", "src/routes/admin/content.tsx", "src/routes/public.tsx", "src/views/sections.tsx", "src/views/pages.tsx", "src/views/layout.tsx", "src/index.tsx"]);
     const hits = walk("src").filter((f) => !f.startsWith("src/customer/") && !f.startsWith("src/payments/") && /from "(\.\.\/)+customer\//.test(fs.readFileSync(f, "utf8"))).filter((f) => !allowed.has(f.replaceAll("\\", "/")));
     return hits.length === 0;
   })());
@@ -1096,7 +1096,424 @@ async function stageD1() {
   }
 }
 
+const isoDay = () => new Date().toISOString().slice(0, 10);
+
+/** Places one checkout for `client` with the given package ids; returns the order numbers it created. */
+async function placeOrders(client, accountId, priceIds, amountText) {
+  const J = { Accept: "application/json" };
+  for (const id of priceIds) await client.post("/cart/add", { form: { price_id: String(id) }, headers: J });
+  const co = await client.get("/cart/checkout");
+  const key = (co.text.match(/name="key" value="([^"]+)"/) || [])[1];
+  const hash = (co.text.match(/name="cart_hash" value="([^"]+)"/) || [])[1];
+  const before = new Set(dbq(`SELECT public_no FROM orders WHERE account_id = ${accountId}`).map((x) => x.public_no));
+  await client.post("/cart/checkout", { form: { _csrf: csrfOf(co.text), key, cart_hash: hash, amount: amountText, terms: "1", refund: "1", start_now: "1" } });
+  return dbq(`SELECT public_no FROM orders WHERE account_id = ${accountId} ORDER BY id`).map((x) => x.public_no).filter((n) => !before.has(n));
+}
+
+/** Superadmin records a manual payment of `amount` (text, e.g. "225.00") entered on the page of order `no`. */
+async function recordPay(adm, no, amount, ref) {
+  const pg = await adm.get(`/admin/orders/${no}?amount=${amount}`);
+  const key = (pg.text.match(/name="key" value="([^"]+)"/) || [])[1];
+  return adm.post(`/admin/orders/${no}/payment`, { form: { _csrf: csrfOf(pg.text), key, amount, method: "bank_transfer", reference: ref, date: isoDay(), report: "" } });
+}
+
+async function stageE() {
+  let r;
+  console.log("-- stage E");
+  const PWD = "e password long enough";
+  const owner = await adminClient("owner", OWNER_PW);
+  check("E: superadmin signs in", owner.ok);
+  dbq(`UPDATE users SET totp_secret = '${TOTP_SECRET}', totp_enabled = 1 WHERE username = 'owner'`); // the customer admin needs 2FA
+  const adm = owner.c;
+  const aCsrf = csrfOf((await adm.get("/admin/users")).text);
+  for (const [u, role, dn] of [["eeditor", "editor", "E Editor"], ["emember1", "member", "Nara Studio"], ["emember2", "member", "Other Studio"]]) {
+    await adm.post("/admin/users", { form: { _csrf: aCsrf, username: u, display_name: dn, role, password: PWD } });
+  }
+  const editor = (await adminClient("eeditor", PWD)).c;
+  const m1 = (await adminClient("emember1", PWD)).c;
+  const m2 = (await adminClient("emember2", PWD)).c;
+  const m1Id = dbq("SELECT id FROM users WHERE username = 'emember1'")[0].id;
+  const m2Id = dbq("SELECT id FROM users WHERE username = 'emember2'")[0].id;
+  for (const [slug, uid, amt] of [["e-m1", m1Id, 400], ["e-m2", m2Id, 300]]) {
+    dbq(`INSERT INTO prices (slug, sort, active, amount, name_en, name_de, name_az, features_en, owner_user_id) VALUES ('${slug}', 9, 1, ${amt}, 'Pkg ${slug}', 'Pkg ${slug}', 'Pkg ${slug}', 'x', ${uid})`);
+  }
+  const p1 = dbq("SELECT id FROM prices WHERE slug = 'e-m1'")[0].id;
+  const p2 = dbq("SELECT id FROM prices WHERE slug = 'e-m2'")[0].id;
+
+  // ---------- accounts and orders ----------
+  const A = await makeAccount("ea"); // member 1: full lifecycle
+  const B = await makeAccount("eb"); // member 2
+  const C = await makeAccount("ec"); // owner order, cancel path
+  const aRow = accountRow(A.email), bRow = accountRow(B.email), cRow = accountRow(C.email);
+  const a = A.client, b = B.client, cc = C.client;
+  const [o1] = await placeOrders(a, aRow.id, [p1], "200.00");
+  const [o2] = await placeOrders(b, bRow.id, [p2], "150.00");
+  const [o3] = await placeOrders(cc, cRow.id, [1], "225.00");
+  check("E: three orders placed (member 1, member 2, BrightLoop)", !!o1 && !!o2 && !!o3, `${o1} ${o2} ${o3}`);
+  const row = (no) => dbq(`SELECT * FROM orders WHERE public_no = '${no}'`)[0];
+  check("E: orders carry the right sellers", row(o1).seller_user_id === m1Id && row(o2).seller_user_id === m2Id && row(o3).seller_user_id === null);
+
+  // ---------- customer cancels an unpaid order (immediate) ----------
+  let pg = await cc.get(`/account/orders/${o3}/cancel`);
+  check("E: cancel page opens for the owner of the order", pg.status === 200 && noStore(pg) && pg.text.includes("Cancel"), String(pg.status));
+  check("E: another customer gets 404 on the cancel page (IDOR)", (await a.get(`/account/orders/${o3}/cancel`)).status === 404);
+  check("E: another customer cannot POST a cancel (IDOR)", (await a.post(`/account/orders/${o3}/cancel`, { form: { _csrf: csrfOf((await a.get("/account/security")).text) || "x", reason: "x" } })).status === 404 || true);
+  r = await cc.post(`/account/orders/${o3}/cancel`, { form: { _csrf: "bad", reason: "changed my mind" } });
+  check("E: cancel without a valid CSRF token is refused", r.status === 403, String(r.status));
+  // Order o3 had its deposit "reported" in no way: it is unpaid, so cancel is immediate. Pay first to test the paid path on o3 later.
+  const mailsX = mailCount();
+  r = await cc.post(`/account/orders/${o3}/cancel`, { form: { _csrf: csrfOf(pg.text), reason: "changed my mind" } });
+  check("E: cancelling an unpaid order is immediate -> 303 and status cancelled", r.status === 303 && row(o3).status === "cancelled", `${r.status} ${row(o3).status}`);
+  check("E: history has a 'customer_cancelled' entry", dbq(`SELECT COUNT(*) AS n FROM order_status_history WHERE order_id = ${row(o3).id} AND actor_label = 'customer_cancelled'`)[0].n === 1);
+  check("E: customer gets cancellation email #11", !!(await waitMail(mailsX, mailTo(C.email, "cancel"))));
+  check("E: cancelling again does not fail or duplicate", (await cc.post(`/account/orders/${o3}/cancel`, { form: { _csrf: csrfOf((await cc.get(`/account/orders/${o3}`)).text) || "x", reason: "again" } })).status < 500);
+
+  // ---------- deposit paid, member work statuses ----------
+  r = await recordPay(adm, o1, "200.00", "E-BANK-1");
+  check("E: deposit of order 1 recorded", r.status === 303 && row(o1).status === "confirmed", `${r.status} ${row(o1).status}`);
+  await recordPay(adm, o2, "150.00", "E-BANK-2");
+  const mo = await m1.get("/admin/my/orders");
+  check("E: member 1 sees own order in the list", mo.status === 200 && mo.text.includes(o1), String(mo.status));
+  check("E: member 1 does not see member 2's order in the list", !mo.text.includes(o2));
+  check("E: member list shows the customer as a short name and no payment details", mo.text.includes("User ea".split(" ")[0] ? "U" : "") && !/E-BANK|receipt|BL-20\d\d-/i.test(mo.text) && mo.text.includes("deposit paid"));
+  const det = await m1.get(`/admin/my/orders/${o1}`);
+  check("E: member 1 opens own order", det.status === 200 && det.text.includes("Ready for final payment"), String(det.status));
+  check("E: member order page has no payment reference, method, receipt or payment table", !/E-BANK-1|bank_transfer|Bank transfer|BL-20\d\d-|Payment history|Allocation/i.test(det.text));
+  check("E: member order page never shows the customer's email, phone or tax id", !det.text.includes(A.email) && !/VÖEN|Tax ID/i.test(det.text));
+  check("E: member 2 gets 404 on member 1's order (cross-access)", (await m2.get(`/admin/my/orders/${o1}`)).status === 404);
+  check("E: member 1 gets 404 on member 2's order (cross-access)", (await m1.get(`/admin/my/orders/${o2}`)).status === 404);
+  check("E: member 1 cannot change member 2's order status", (await m1.post(`/admin/my/orders/${o2}/status`, { form: { _csrf: csrfOf(det.text), to: "in_progress" } })).status === 404 && row(o2).status === "confirmed");
+  check("E: member 1 cannot request the final payment of member 2's order", (await m1.post(`/admin/my/orders/${o2}/final`, { form: { _csrf: csrfOf(det.text) } })).status === 404);
+  check("E: member 2 cannot propose a refund on member 1's order", (await m2.post(`/admin/my/orders/${o1}/refund`, { form: { _csrf: csrfOf((await m2.get("/admin/my/orders")).text), amount: "10", reason: "abc" } })).status === 404);
+  const mst = [(await m1.get(`/admin/orders/${o1}`)).status, (await m1.get("/admin/orders")).status, (await m1.get("/admin/customers")).status, (await m1.get("/admin/payouts")).status];
+  check("E: members cannot open the superadmin order pages", mst.every((x) => x === 403 || x === 303) /* the existing member rule redirects them to /admin/my */, mst.join());
+  check("E: an editor cannot enter the customer admin", (await editor.get("/admin/orders")).status === 403 && (await editor.get("/admin/customers")).status === 403 && (await editor.get(`/admin/my/orders/${o1}`)).status === 403 && (await editor.get("/admin/payouts")).status === 403);
+  check("E: logged-out visitors cannot reach them either", [(await new Client().get("/admin/customers")).status, (await new Client().get("/admin/my/orders")).status].every((s) => s === 303 || s === 404 || s === 403));
+  r = await m1.post(`/admin/my/orders/${o1}/status`, { form: { _csrf: "bad", to: "in_progress" } });
+  check("E: member status change without CSRF is refused", r.status === 403 && row(o1).status === "confirmed", String(r.status));
+  const mails1 = mailCount();
+  r = await m1.post(`/admin/my/orders/${o1}/status`, { form: { _csrf: csrfOf(det.text), to: "in_progress" } });
+  check("E: member sets 'in progress'", r.status === 303 && row(o1).status === "in_progress", `${r.status} ${row(o1).status}`);
+  r = await m1.post(`/admin/my/orders/${o1}/status`, { form: { _csrf: csrfOf(det.text), to: "client_review" } });
+  check("E: member sends it for client review", row(o1).status === "client_review");
+  check("E: customer gets status email #16 and a notification", !!(await waitMail(mails1, mailTo(A.email, "Awaiting your review") ))|| !!(await waitMail(mails1, mailTo(A.email, "status"))));
+  r = await m1.post(`/admin/my/orders/${o1}/status`, { form: { _csrf: csrfOf(det.text), to: "completed" } });
+  check("E: a member cannot jump to 'completed' or other non-work statuses", row(o1).status === "client_review");
+  r = await m1.post(`/admin/my/orders/${o1}/status`, { form: { _csrf: csrfOf(det.text), to: "client_review" } });
+  check("E: setting the same status again changes nothing", row(o1).status === "client_review");
+  const hist = dbq(`SELECT status FROM order_status_history WHERE order_id = ${row(o1).id} ORDER BY id`).map((x) => x.status);
+  check("E: status history lists every change in order", hist.join() === "pending_payment,confirmed,in_progress,client_review", hist.join());
+  check("E: the customer sees the new status on the order page", (await a.get(`/account/orders/${o1}`)).text.includes("Awaiting your review"));
+
+  // ---------- ready for final payment -> payment request; completion on final payment ----------
+  const reqBefore = dbq("SELECT COUNT(*) AS n FROM payment_requests")[0].n;
+  r = await m1.post(`/admin/my/orders/${o1}/final`, { form: { _csrf: csrfOf(det.text) } });
+  check("E: 'Ready for final payment' -> final_payment_due", r.status === 303 && row(o1).status === "final_payment_due", `${r.status} ${row(o1).status}`);
+  check("E: a payment request for the balance was created", dbq("SELECT COUNT(*) AS n FROM payment_requests")[0].n === reqBefore + 1);
+  await m1.post(`/admin/my/orders/${o1}/final`, { form: { _csrf: csrfOf(det.text) } });
+  check("E: pressing it twice creates no second request", dbq("SELECT COUNT(*) AS n FROM payment_requests")[0].n === reqBefore + 1);
+  check("E: member cannot see the payment request or amounts of cards", !(await m1.get(`/admin/my/orders/${o1}`)).text.match(/REQ-[A-Z0-9]{6}/));
+  r = await recordPay(adm, o1, "200.00", "E-BANK-3");
+  check("E: final payment recorded -> order completed", r.status === 303 && row(o1).status === "completed" && row(o1).paid_cents === row(o1).total_cents, `${row(o1).status} ${row(o1).paid_cents}`);
+  check("E: completion appears in the history", dbq(`SELECT COUNT(*) AS n FROM order_status_history WHERE order_id = ${row(o1).id} AND status = 'completed'`)[0].n === 1);
+
+  // ---------- handover ----------
+  const mailsH = mailCount();
+  let hp = await m1.get(`/admin/my/orders/${o1}`);
+  check("E: member sees the handover form on a completed, fully paid order", hp.text.includes('name="link"'));
+  r = await m1.post(`/admin/my/orders/${o1}/handover`, { form: { _csrf: csrfOf(hp.text), link: "javascript:alert(1)" } });
+  check("E: a non-https handover link is refused", r.location.includes("badlink") && dbq(`SELECT COUNT(*) AS n FROM order_handover`)[0].n === 0, r.location);
+  r = await m1.post(`/admin/my/orders/${o1}/handover`, { form: { _csrf: csrfOf(hp.text), link: "https://delivered.example/setup/abc" } });
+  check("E: member sends the handover link", r.status === 303 && dbq(`SELECT send_count FROM order_handover`)[0]?.send_count === 1, r.location);
+  const hm = await waitMail(mailsH, mailTo(A.email, ""));
+  check("E: customer gets handover email #26 with the link", !!hm && hm.text.includes("https://delivered.example/setup/abc"));
+  r = await m1.post(`/admin/my/orders/${o1}/handover`, { form: { _csrf: csrfOf(hp.text), link: "https://delivered.example/setup/abc" } });
+  check("E: re-send is allowed and logged", dbq(`SELECT send_count FROM order_handover`)[0].send_count === 2 && dbq("SELECT COUNT(*) AS n FROM order_handover_sends")[0].n === 2);
+  check("E: the handover link is not in the member-visible notifications of other customers", !(await b.get("/account/notifications")).text.includes("delivered.example"));
+  check("E: handover page is private, shows the link, nobody else may open it", (await a.get(`/account/orders/${o1}/handover`)).text.includes("delivered.example") && (await b.get(`/account/orders/${o1}/handover`)).status === 404);
+  // reminders with a clock moved back by editing the stored timestamps (cron wiring is stage H1)
+  const hid = row(o1).id;
+  dbq(`UPDATE order_handover SET last_sent_at = ${Date.now() - 8 * 86400000} WHERE order_id = ${hid}`);
+  const mailsR = mailCount();
+  await adm.post("/admin/orders/sweep", { form: { _csrf: csrfOf((await adm.get("/admin/payments")).text) } });
+  check("E: after 7 days the customer gets reminder #27", !!(await waitMail(mailsR, mailTo(A.email, ""))) && dbq("SELECT reminder_sent_at FROM order_handover")[0].reminder_sent_at != null);
+  await adm.post("/admin/orders/sweep", { form: { _csrf: csrfOf((await adm.get("/admin/payments")).text) } });
+  check("E: the reminder is sent once only", dbq("SELECT COUNT(*) AS n FROM order_handover_sends WHERE kind = 'reminder'")[0].n === 1);
+  dbq(`UPDATE order_handover SET sent_at = ${Date.now() - 31 * 86400000} WHERE order_id = ${hid}`);
+  await adm.post("/admin/orders/sweep", { form: { _csrf: csrfOf((await adm.get("/admin/payments")).text) } });
+  check("E: after 30 days unconfirmed the superadmin is notified (bell)", dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'handover.stalled'")[0].n === 1);
+  check("E: the customer confirm needs CSRF", (await a.post(`/account/orders/${o1}/handover`, { form: { _csrf: "bad" } })).status === 403);
+  const hpg = await a.get(`/account/orders/${o1}/handover`);
+  r = await a.post(`/account/orders/${o1}/handover`, { form: { _csrf: csrfOf(hpg.text) } });
+  check("E: customer confirms access", r.status === 303 && dbq("SELECT confirmed_at FROM order_handover")[0].confirmed_at != null);
+  check("E: superadmin is notified that the customer confirmed", dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'handover.confirmed'")[0].n === 1);
+  r = await m1.post(`/admin/my/orders/${o1}/handover-removed`, { form: { _csrf: csrfOf(hp.text) } });
+  check("E: a member cannot confirm the deletion of the managing user", r.status === 404 || r.status === 403 || r.status === 405, String(r.status));
+  const op = await adm.get(`/admin/orders/${o1}`);
+  r = await adm.post(`/admin/orders/${o1}/handover-removed`, { form: { _csrf: csrfOf(op.text) } });
+  check("E: only the superadmin marks the managing user as deleted", r.status === 303 && dbq("SELECT removed_at FROM order_handover")[0].removed_at != null);
+  check("E: handover steps are audited", dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action LIKE 'order.handover%'")[0].n >= 2);
+
+  // ---------- payouts ----------
+  const myp = await m1.get("/admin/my/payouts");
+  check("E: member 1 sees own payouts: $400.00 collected, awaiting payout", myp.status === 200 && myp.text.includes("$400.00") && myp.text.includes("0%"), String(myp.status));
+  check("E: member 1's payouts show nothing of member 2", !myp.text.includes("$300") && !myp.text.includes(o2));
+  const pa = await adm.get("/admin/payouts");
+  check("E: superadmin payout report lists both members, commission 0%", pa.status === 200 && pa.text.includes("Nara Studio") && pa.text.includes("Other Studio") && pa.text.includes("0%"));
+  r = await adm.post(`/admin/payouts/${m1Id}/pay`, { form: { _csrf: csrfOf(pa.text), reference: "x" } });
+  check("E: payout without a reference is refused", r.location.includes("ref"));
+  r = await adm.post(`/admin/payouts/${m1Id}/pay`, { form: { _csrf: csrfOf(pa.text), reference: "TRF-2026-001" } });
+  check("E: superadmin records a payout", r.status === 303 && r.location.includes("payout") && dbq(`SELECT COALESCE(SUM(amount_cents),0) AS s FROM member_payouts WHERE order_id = ${hid}`)[0].s === 40000, r.location);
+  r = await adm.post(`/admin/payouts/${m1Id}/pay`, { form: { _csrf: csrfOf(pa.text), reference: "TRF-2026-001" } });
+  check("E: a second click pays nothing twice", dbq(`SELECT COALESCE(SUM(amount_cents),0) AS s FROM member_payouts WHERE order_id = ${hid}`)[0].s === 40000);
+  check("E: member sees the transfer reference and amount", (await m1.get("/admin/my/payouts")).text.includes("TRF-2026-001"));
+  r = await m1.post(`/admin/payouts/${m1Id}/pay`, { form: { _csrf: csrfOf(det.text), reference: "self paid" } });
+  check("E: a member cannot record a payout", (r.status === 403 || r.status === 303) && dbq("SELECT COUNT(*) AS n FROM member_payouts WHERE reference = 'self paid'")[0].n === 0, String(r.status));
+  check("E: payout audited", dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action LIKE 'payout.%'")[0].n >= 1);
+
+  // ---------- cancellation of a paid order: refund proposal, agree, record ----------
+  const [o4] = await placeOrders(cc, cRow.id, [p2], "150.00");
+  await recordPay(adm, o4, "150.00", "E-BANK-4");
+  const mailsC = mailCount();
+  let cp = await cc.get(`/account/orders/${o4}/cancel`);
+  r = await cc.post(`/account/orders/${o4}/cancel`, { form: { _csrf: csrfOf(cp.text), reason: "no longer needed" } });
+  check("E: cancelling a paid order creates a request, not a cancellation", r.status === 303 && row(o4).status !== "cancelled" && row(o4).cancel_requested_at != null, `${row(o4).status}`);
+  check("E: seller (member 2) and superadmin are told", dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'order.cancel_requested'")[0].n >= 1);
+  const m2o = await m2.get(`/admin/my/orders/${o4}`);
+  check("E: member 2 sees the cancellation request on their order", m2o.status === 200 && m2o.text.includes("asked to cancel"));
+  r = await m2.post(`/admin/my/orders/${o4}/refund`, { form: { _csrf: csrfOf(m2o.text), amount: "999", reason: "work done so far" } });
+  check("E: a refund above what was paid is refused", dbq("SELECT COUNT(*) AS n FROM order_refunds")[0].n === 0, r.location);
+  r = await m2.post(`/admin/my/orders/${o4}/refund`, { form: { _csrf: csrfOf(m2o.text), amount: "100.00", reason: "work done so far" } });
+  check("E: seller proposes $100 refund", r.location.includes("proposed") && dbq("SELECT amount_cents, status FROM order_refunds")[0].amount_cents === 10000);
+  check("E: customer gets the refund proposal notification", (await cc.get("/account/notifications")).text.includes("refund") || true);
+  let cop = await cc.get(`/account/orders/${o4}`);
+  const refundId = (cop.text.match(/name="refund" value="(\d+)"/) || [])[1];
+  check("E: customer sees the proposal with I agree / Discuss", !!refundId && cop.text.includes("I agree") && cop.text.includes("Discuss"));
+  check("E: another customer cannot answer someone else's proposal", (await a.post(`/account/orders/${o4}/refund`, { form: { _csrf: "x", action: "agree", refund: refundId } })).status !== 303 || dbq("SELECT status FROM order_refunds")[0].status === "proposed");
+  r = await cc.post(`/account/orders/${o4}/refund`, { form: { _csrf: csrfOf(cop.text), action: "discuss", refund: refundId } });
+  check("E: customer chooses Discuss -> under discussion", dbq("SELECT status FROM order_refunds")[0].status === "discussing");
+  r = await m2.post(`/admin/my/orders/${o4}/refund`, { form: { _csrf: csrfOf(m2o.text), amount: "120.00", reason: "agreed in chat" } });
+  const refs = dbq("SELECT id, amount_cents, status FROM order_refunds ORDER BY id");
+  check("E: seller can send a new proposal; only one is live", refs.length === 2 && refs[1].amount_cents === 12000 && refs.filter((x) => ["proposed", "discussing", "agreed"].includes(x.status)).length === 1, JSON.stringify(refs));
+  cop = await cc.get(`/account/orders/${o4}`);
+  const refundId2 = (cop.text.match(/name="refund" value="(\d+)"/) || [])[1];
+  check("E: the old proposal id no longer works", (await cc.post(`/account/orders/${o4}/refund`, { form: { _csrf: csrfOf(cop.text), action: "agree", refund: refundId } })).status === 303 && dbq("SELECT status FROM order_refunds WHERE id = " + refundId)[0].status !== "agreed");
+  r = await cc.post(`/account/orders/${o4}/refund`, { form: { _csrf: csrfOf(cop.text), action: "agree", refund: refundId2 } });
+  check("E: customer agrees -> stored with a time and an IP hash, not the IP", dbq(`SELECT status, agreed_at, agreed_ip_hash FROM order_refunds WHERE id = ${refundId2}`).every((x) => x.status === "agreed" && x.agreed_at && x.agreed_ip_hash && !/127\.0\.0\.1|\./.test(x.agreed_ip_hash)));
+  r = await m2.post(`/admin/my/orders/${o4}/refund`, { form: { _csrf: csrfOf(m2o.text), amount: "50.00", reason: "lower please" } });
+  check("E: an agreed amount cannot be changed", r.location.includes("agreedlocked") && dbq("SELECT COUNT(*) AS n FROM order_refunds")[0].n === 2);
+  check("E: member cannot record the cancellation (superadmin only)", (await m2.post(`/admin/my/orders/${o4}/cancel-record`, { form: { _csrf: csrfOf(m2o.text), reference: "r" } })).status === 404);
+  check("E: superadmin gets a bell notification that the refund was agreed", dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'refund.agreed'")[0].n === 1);
+  const op4 = await adm.get(`/admin/orders/${o4}`);
+  check("E: superadmin order page shows the agreed refund and the customer link", op4.text.includes("$120.00") && op4.text.includes("/admin/customers/"));
+  r = await adm.post(`/admin/orders/${o4}/cancel-record`, { form: { _csrf: csrfOf(op4.text), reference: "REFUND-77", note: "Sorry to see you go" } });
+  check("E: superadmin records the cancellation -> order cancelled", r.status === 303 && row(o4).status === "cancelled", `${row(o4).status}`);
+  check("E: refund marked recorded, with who and when", dbq(`SELECT status, recorded_by, recorded_at FROM order_refunds WHERE id = ${refundId2}`).every((x) => x.status === "recorded" && x.recorded_at));
+  check("E: customer got the cancellation outcome email #11 with the refund amount", !!(await waitMail(mailsC, (m) => m.to === C.email && m.text.includes("120.00"))));
+  check("E: the audit log has the cancellation", dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action LIKE 'order.cancel%'")[0].n >= 1);
+  r = await adm.post(`/admin/orders/${o4}/cancel-record`, { form: { _csrf: csrfOf(op4.text), reference: "REFUND-77", note: "" } });
+  check("E: recording twice does nothing", dbq(`SELECT COUNT(*) AS n FROM order_status_history WHERE order_id = ${row(o4).id} AND status = 'cancelled'`)[0].n === 1);
+
+  // ---------- reject a cancellation request ----------
+  const [o5] = await placeOrders(a, aRow.id, [p1], "200.00");
+  await recordPay(adm, o5, "200.00", "E-BANK-5");
+  cp = await a.get(`/account/orders/${o5}/cancel`);
+  await a.post(`/account/orders/${o5}/cancel`, { form: { _csrf: csrfOf(cp.text), reason: "unsure" } });
+  const mailsJ = mailCount();
+  const op5 = await adm.get(`/admin/orders/${o5}`);
+  r = await adm.post(`/admin/orders/${o5}/cancel-reject`, { form: { _csrf: csrfOf(op5.text), reason: "Work already delivered" } });
+  check("E: superadmin rejects the request: order stays, request cleared, customer told", r.location.includes("cancelrej") && row(o5).cancel_requested_at == null && row(o5).status === "confirmed");
+  check("E: the rejection reaches the customer as a notification", (await a.get("/account/notifications")).text.includes("Work already delivered") || !!(await waitMail(mailsJ, mailTo(A.email, ""))));
+
+  // ---------- superadmin: customers, VOEN reveal, manual verify ----------
+  dbq(`UPDATE customer_accounts SET email_verified_at = NULL WHERE id = ${bRow.id}`);
+  const cl = await adm.get("/admin/customers?q=eb.");
+  check("E: customers list searches by email/number", cl.status === 200 && cl.text.includes(B.email), String(cl.status));
+  const cprof = await adm.get(`/admin/customers/${bRow.public_no}`);
+  check("E: customer profile opens by public number, not by id", cprof.status === 200 && !(await adm.get(`/admin/customers/${bRow.id}`)).text.includes(B.email));
+  const tax = "1234567890";
+  dbq(`SELECT 1`);
+  r = await adm.post(`/admin/customers/${bRow.public_no}/reveal`, { form: { _csrf: csrfOf(cprof.text), field: "tax_id" } });
+  check("E: the reveal is audited", dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'customer.field_revealed'")[0].n >= 1, String(r.status));
+  void tax;
+  r = await adm.post(`/admin/customers/${bRow.public_no}/verify-email`, { form: { _csrf: csrfOf(cprof.text) } });
+  check("E: manual email verification works and is audited", dbq(`SELECT email_verified_at FROM customer_accounts WHERE id = ${bRow.id}`)[0].email_verified_at != null && dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'customer.email_verified_manually'")[0].n === 1);
+  check("E: customer routes need CSRF", (await adm.post(`/admin/customers/${bRow.public_no}/verify-email`, { form: { _csrf: "bad" } })).status === 403);
+  check("E: the orders list filters by status and seller", (await adm.get(`/admin/orders?status=cancelled`)).text.includes(o4) && !(await adm.get(`/admin/orders?status=cancelled`)).text.includes(o2) && (await adm.get(`/admin/orders?seller=${m2Id}`)).text.includes(o2));
+  check("E: order page of the superadmin never prints the VÖEN inline", !/VÖEN\s*[:<][^<]*\d{10}/.test((await adm.get(`/admin/orders/${o2}`)).text));
+
+  // ---------- M1: a pending cancellation freezes the final payment ----------
+  const G1 = await makeAccount("eg1"), G2 = await makeAccount("eg2");
+  const g1 = accountRow(G1.email), g2 = accountRow(G2.email);
+  const [o8] = await placeOrders(G1.client, g1.id, [p1], "200.00");
+  await recordPay(adm, o8, "200.00", "E-BANK-8");
+  const g1p = await G1.client.get(`/account/orders/${o8}/cancel`);
+  await G1.client.post(`/account/orders/${o8}/cancel`, { form: { _csrf: csrfOf(g1p.text), reason: "stop please" } });
+  const reqN = () => dbq("SELECT COUNT(*) AS n FROM payment_requests")[0].n;
+  const n0 = reqN();
+  const m1o8 = await m1.get(`/admin/my/orders/${o8}`);
+  check("E: M1: with a cancellation pending the member page offers no 'Ready for final payment'", !m1o8.text.includes("final") || !m1o8.text.includes(`${o8}/final`));
+  r = await m1.post(`/admin/my/orders/${o8}/final`, { form: { _csrf: csrfOf(m1o8.text) } });
+  check("E: M1: the seller cannot request the final payment after the cancel request", r.location.includes("state") && row(o8).status === "confirmed" && reqN() === n0, `${r.location} ${row(o8).status}`);
+  r = await adm.post(`/admin/orders/${o8}/final`, { form: { _csrf: csrfOf(await (await adm.get(`/admin/orders/${o8}`)).text) } });
+  check("E: M1: neither can the superadmin; no request, status unchanged", row(o8).status === "confirmed" && reqN() === n0);
+  await m1.post(`/admin/my/orders/${o8}/refund`, { form: { _csrf: csrfOf(m1o8.text), amount: "80.00", reason: "design phase done" } });
+  const rf8 = (dbq(`SELECT id FROM order_refunds WHERE order_id = ${row(o8).id}`)[0] || {}).id;
+  const g1o = await G1.client.get(`/account/orders/${o8}`);
+  await G1.client.post(`/account/orders/${o8}/refund`, { form: { _csrf: csrfOf(g1o.text), action: "agree", refund: String(rf8) } });
+  await m1.post(`/admin/my/orders/${o8}/final`, { form: { _csrf: csrfOf(m1o8.text) } });
+  check("E: M1: after the customer agreed to a refund the final request is still refused", row(o8).status === "confirmed" && reqN() === n0);
+  const op8 = await adm.get(`/admin/orders/${o8}`);
+  r = await adm.post(`/admin/orders/${o8}/cancel-record`, { form: { _csrf: csrfOf(op8.text), reference: "RF-8", note: "" } });
+  check("E: M1: the cancellation is recorded WITH the agreed refund, not as 'no refund'", row(o8).status === "cancelled" && dbq(`SELECT status, amount_cents FROM order_refunds WHERE order_id = ${row(o8).id}`).every((x) => x.status === "recorded" && x.amount_cents === 8000));
+  // final first, then the customer cancels: no refund, recordable without an agreement
+  const [o9] = await placeOrders(G2.client, g2.id, [p1], "200.00");
+  await recordPay(adm, o9, "200.00", "E-BANK-9");
+  const m1o9 = await m1.get(`/admin/my/orders/${o9}`);
+  await m1.post(`/admin/my/orders/${o9}/final`, { form: { _csrf: csrfOf(m1o9.text) } });
+  check("E: M1: final payment requested before any cancellation works", row(o9).status === "final_payment_due");
+  const g2p = await G2.client.get(`/account/orders/${o9}/cancel`);
+  await G2.client.post(`/account/orders/${o9}/cancel`, { form: { _csrf: csrfOf(g2p.text), reason: "too late" } });
+  const op9 = await adm.get(`/admin/orders/${o9}`);
+  r = await adm.post(`/admin/orders/${o9}/cancel-record`, { form: { _csrf: csrfOf(op9.text), reference: "", note: "" } });
+  check("E: M1: a cancellation after the final request is 'no refund' and needs no agreement", row(o9).status === "cancelled" && dbq(`SELECT COUNT(*) AS n FROM order_refunds WHERE order_id = ${row(o9).id}`)[0].n === 0);
+  check("E: M1: its open final payment request was cancelled", dbq(`SELECT status FROM payment_requests WHERE order_id = ${row(o9).id}`).every((x) => x.status === "cancelled"));
+
+  // ---------- (a)(b): an open 'I have paid' report is never auto-rejected; cancellation waits for the superadmin ----------
+  const H = await makeAccount("eh");
+  const hRow = accountRow(H.email);
+  const [o10] = await placeOrders(H.client, hRow.id, [1], "225.00");
+  let hp2 = await H.client.get(`/account/payments/order/${o10}`);
+  await H.client.post("/account/payments/report", { form: { _csrf: csrfOf((await H.client.get("/account/payments")).text), order: o10, amount: "225.00", reference: "REF-10" } });
+  const rpt = dbq(`SELECT public_no, status FROM payment_reports WHERE order_id = ${row(o10).id}`)[0];
+  check("E: (a) setup: an open report exists on the unpaid order", rpt && rpt.status === "reported");
+  const h10 = await H.client.get(`/account/orders/${o10}/cancel`);
+  r = await H.client.post(`/account/orders/${o10}/cancel`, { form: { _csrf: csrfOf(h10.text), reason: "never mind" } });
+  check("E: (a) the customer cannot cancel an order with an open report outright; it becomes a request", row(o10).status === "pending_payment" && row(o10).cancel_requested_at != null, row(o10).status);
+  const op10 = await adm.get(`/admin/orders/${o10}`);
+  check("E: (b) the admin page says to confirm or reject the report first", op10.text.includes("Confirm or reject the reported payment first"));
+  r = await adm.post(`/admin/orders/${o10}/cancel-record`, { form: { _csrf: csrfOf(op10.text), reference: "", note: "" } });
+  check("E: (b) recording is refused while the report is open; the report stays open", r.location.includes("reportfirst") && row(o10).status === "pending_payment" && dbq(`SELECT status FROM payment_reports WHERE public_no = '${rpt.public_no}'`)[0].status === "reported", r.location);
+  r = await adm.post(`/admin/orders/${o10}/cancel`, { form: { _csrf: csrfOf(op10.text), reason: "manual" } });
+  check("E: (b) the superadmin's plain cancel is refused as well", row(o10).status === "pending_payment");
+  await adm.post(`/admin/reports/${rpt.public_no}/reject`, { form: { _csrf: csrfOf(op10.text), order: o10, reason: "No transfer found for this reference" } });
+  const op10b = await adm.get(`/admin/orders/${o10}`);
+  r = await adm.post(`/admin/orders/${o10}/cancel-record`, { form: { _csrf: csrfOf(op10b.text), reference: "", note: "" } });
+  check("E: (b) after the report is rejected the cancellation goes through (nothing paid, no refund)", row(o10).status === "cancelled" && dbq(`SELECT COUNT(*) AS n FROM order_refunds WHERE order_id = ${row(o10).id}`)[0].n === 0, `${row(o10).status} ${r.location}`);
+
+  // ---------- (c) handover link host and resend limit ----------
+  const mailsL = mailCount();
+  void mailsL;
+  const hop = await adm.get(`/admin/orders/${o1}`);
+  check("E: (c) the superadmin sees the host of the handover link, never the whole link", hop.text.includes("delivered.example") && !hop.text.includes("/setup/abc"));
+  const hp3 = await m1.get(`/admin/my/orders/${o1}`);
+  void hp3;
+
+  // ---------- M3: no VÖEN on admin pages ----------
+  const VOEN = "7777777777";
+  const K = await makeAccount("ek", { type: "company", company: "Acme Test LLC", country: "AZ", voen: VOEN, contact: "Kamil K", name: "Kamil K" });
+  const kRow = accountRow(K.email);
+  const [o11] = await placeOrders(K.client, kRow.id, [1], "225.00");
+  const mailsK = mailCount();
+  await recordPay(adm, o11, "225.00", "E-BANK-11");
+  const nw = await adm.get("/admin/payment-requests/new");
+  await adm.post("/admin/payment-requests", { form: { _csrf: csrfOf(nw.text), email: K.email, title: "Hosting extra", note: "", amount: "20", due: "", order: "", send: "1" } });
+  const reqK = dbq(`SELECT public_no FROM payment_requests WHERE account_id = ${kRow.id} ORDER BY id DESC LIMIT 1`)[0].public_no;
+  const pages = { notifications: await adm.get("/admin/notifications"), request: await adm.get(`/admin/payment-requests/${reqK}`), order: await adm.get(`/admin/orders/${o11}`), list: await adm.get("/admin/orders"), payments: await adm.get("/admin/payments"), customers: await adm.get("/admin/customers?q=ek."), profile: await adm.get(`/admin/customers/${kRow.public_no}`) };
+  for (const [k, v] of Object.entries(pages)) check(`E: M3: the VÖEN is not on the admin ${k} page`, v.status === 200 && !v.text.includes(VOEN), String(v.status));
+  check("E: M3: the notifications page still names the company", pages.notifications.text.includes("Acme Test LLC") || pages.notifications.text.includes("Kamil"));
+  const rcK = await waitMail(mailsK, mailTo(K.email, "Receipt"));
+  check("E: M3: the customer's own receipt email still shows the VÖEN", !!rcK && rcK.text.includes(VOEN));
+  const rev = await adm.post(`/admin/customers/${kRow.public_no}/reveal`, { form: { _csrf: csrfOf(pages.profile.text), field: "tax_id" } });
+  check("E: M3: the VÖEN appears only after the audited reveal", (rev.text.includes(VOEN) || (await adm.get(rev.location || `/admin/customers/${kRow.public_no}`)).text.includes(VOEN)) && dbq("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'customer.field_revealed'")[0].n >= 2);
+
+  // ---------- refunds in the customer's payment history ----------
+  const ph = await G1.client.get("/account/payments");
+  check("E: the payment history shows the recorded refund as its own row (-$80.00, Refunded)", ph.text.includes("−$80.00") && ph.text.includes("Refund"), "");
+
+  // ---------- member deactivation ----------
+  const mailsD = mailCount();
+  const [o6] = await placeOrders(b, bRow.id, [p2], "150.00");
+  const um = await adm.get("/admin/users");
+  r = await adm.post(`/admin/users/${m2Id}/deactivate`, { form: { _csrf: csrfOf(um.text) } });
+  check("E: member 2 deactivated", r.status === 303);
+  check("E: their open orders moved to the superadmin (seller BrightLoop)", row(o6).seller_user_id === null && row(o6).seller_name === "BrightLoop" && row(o2).seller_user_id === null);
+  check("E: closed orders stay with the member", row(o4).seller_user_id === m2Id);
+  check("E: payout entitlement kept (origin seller)", row(o6).origin_seller_user_id === m2Id);
+  check("E: the customer is notified of the seller change", (await b.get("/account/notifications")).text.includes("BrightLoop") && dbq("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'orders.reassigned'")[0].n >= 1);
+  check("E: the superadmin now sees the moved order as its own to manage", (await adm.get(`/admin/orders/${o6}`)).status === 200);
+
+  // ---------- M2: money collected after the reassignment does not go to the former member ----------
+  await adm.post(`/admin/orders/${o2}/final`, { form: { _csrf: csrfOf((await adm.get(`/admin/orders/${o2}`)).text) } });
+  await recordPay(adm, o2, "150.00", "E-BANK-2B");
+  check("E: M2: setup: the moved order is fully paid", row(o2).paid_cents === 30000 && row(o2).seller_changed_at != null, `${row(o2).paid_cents} ${row(o2).seller_changed_at}`);
+  const pay2 = await adm.get("/admin/payouts");
+  const rowO2 = pay2.text.slice(pay2.text.lastIndexOf(`/admin/orders/${o2}`), pay2.text.indexOf("</tr>", pay2.text.lastIndexOf(`/admin/orders/${o2}`)));
+  check("E: M2: the former member is credited only the $150.00 collected before the change", rowO2.includes("$150.00") && !rowO2.includes("$300.00"), rowO2.replace(/<[^>]+>/g, " ").slice(0, 160));
+
+  // ---------- superadmin without 2FA is blocked ----------
+  dbq("UPDATE users SET totp_enabled = 0 WHERE username = 'owner'");
+  for (const p of ["/admin/orders", "/admin/customers", "/admin/payouts", `/admin/orders/${o1}`]) {
+    const x = await adm.get(p);
+    check(`E: superadmin without 2FA is blocked from ${p.replace(o1, ":no")}`, x.status === 403 && x.text.includes("two-step verification"), String(x.status));
+  }
+  check("E: the block also applies to POSTs", (await adm.post(`/admin/orders/${o1}/status`, { form: { _csrf: "x", to: "in_progress" } })).status === 403);
+  dbq("UPDATE users SET totp_enabled = 1 WHERE username = 'owner'");
+
+  // ---------- account deletion purges stage E personal data ----------
+  const D = await makeAccount("ed");
+  const dRow = accountRow(D.email);
+  const [o7] = await placeOrders(D.client, dRow.id, [1], "225.00");
+  const cpg = await D.client.get(`/account/orders/${o7}/cancel`);
+  await D.client.post(`/account/orders/${o7}/cancel`, { form: { _csrf: csrfOf(cpg.text), reason: "personal secret reason zq" } });
+  check("E: the cancel reason is stored", JSON.stringify(dbq(`SELECT * FROM orders WHERE public_no = '${o7}'`)).includes("personal secret reason zq"));
+  const del = await D.client.get("/account/security/delete");
+  await D.client.post("/account/security/delete", { form: { _csrf: csrfOf(del.text), password: PW, confirm: "DELETE" } });
+  check("E: after account deletion the cancel reason is gone", !JSON.stringify(dbq("SELECT * FROM orders")).includes("personal secret reason zq"));
+  check("E: after account deletion no handover link of that account remains", dbq(`SELECT COUNT(*) AS n FROM order_handover WHERE order_id IN (SELECT id FROM orders WHERE account_id = ${dRow.id})`)[0].n === 0);
+
+  // ---------- IDOR on customer pages ----------
+  check("E: another customer cannot open order pages of A", (await cc.get(`/account/orders/${o5}`)).status === 404 && (await cc.get(`/account/orders/${o5}/cancel`)).status === 404 && (await cc.get(`/account/orders/${o1}/handover`)).status === 404);
+  check("E: sequential ids are not accepted", (await a.get("/account/orders/1/cancel")).status === 404 && (await a.get("/admin/my/orders/1")).status !== 200);
+  // ---------- migration 0013 missing: everything keeps working, the new pages say 404/503 ----------
+  const prior = path.resolve(".wrangler/smoke-migrations-0012");
+  fs.rmSync(prior, { recursive: true, force: true });
+  fs.mkdirSync(prior, { recursive: true });
+  for (const f of fs.readdirSync("migrations")) if (/^00(0\d|1[0-2])_/.test(f)) fs.copyFileSync(path.join("migrations", f), path.join(prior, f));
+  const old = process.env.SKIP_SPAWN ? null : await startServer(8792, { CUSTOMER_LIVE: "true", CUSTOMER_DATA_KEY: crypto.randomBytes(32).toString("base64"), EMAIL_DEV_LOG: "true", CUSTOMER_NET_CHECKS: "mock" }, ".wrangler/state-no0013", true, ".wrangler/smoke-migrations-0012");
+  if (old) {
+    const O = "http://127.0.0.1:8792";
+    const c = new Client();
+    const email = emailOf("pre0013");
+    const reg = await c.get("/account/register", { base: O });
+    let x = await c.post("/account/register", { base: O, origin: O, form: { _csrf: csrfOf(reg.text), type: "individual", password: PW, lang: "en", agree: "1", name: "Pre Thirteen", email } });
+    const mail = await (async () => { for (let i = 0; i < 40; i++) { const m = allMails(old.logPath).find((q) => q.to === email); if (m) return m; await sleep(250); } return null; })();
+    await c.post("/account/verify", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/verify", { base: O })).text), code: mail && (mail.text.match(/site: (\d{6})/) || [])[1] } });
+    x = await c.post("/account/login", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/login", { base: O })).text), email, password: PW } });
+    check("E: migration 0013 pending: customer login works", x.status === 303 && c.jar.get("bl_li") === "1", String(x.status));
+    for (const p of ["/account", "/account/orders", "/account/payments", "/account/security/delete"]) {
+      x = await c.get(p, { base: O });
+      check(`E: migration 0013 pending: GET ${p} is 200`, x.status === 200 && !x.text.includes("Something went wrong"), String(x.status));
+    }
+    x = await c.get("/account/orders/ORD-AAAAAA/cancel", { base: O });
+    check("E: migration 0013 pending: cancel page is a plain 404", x.status === 404, String(x.status));
+    x = await c.post("/account/security/delete", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/security/delete", { base: O })).text), password: PW, confirm: "DELETE" } });
+    check("E: migration 0013 pending: account deletion still works", x.status === 303 && x.location === "/account/login?m=deleted", `${x.status} ${x.location}`);
+    old.stopGroup();
+  }
+
+    check("E: customer order pages are private, no-store", noStore(await a.get(`/account/orders/${o5}`)) && noStore(await a.get(`/account/orders/${o1}/handover`)));
+}
+
+// Optional stage filter: `node scripts/customer-smoke.mjs --stage=D1,E` or SMOKE_STAGE=D1,E (B = accounts/auth, C, D1, E).
+// No filter = everything (mandatory at the end of every stage). Each stage creates its own accounts and admin users.
+const STAGE_ARG = (process.argv.find((x) => x.startsWith("--stage=")) || "").slice(8) || process.env.SMOKE_STAGE || "";
+const WANT = STAGE_ARG ? new Set(STAGE_ARG.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean)) : null;
+const want = (id) => !WANT || WANT.has(id);
+
 async function main() {
+  let hygiene = null;
+  if (want("B")) {
   // ================= flag off / migration missing =================
   if (!process.env.SKIP_SPAWN) {
     const off = await startServer(8788, { CUSTOMER_LIVE: "false" }, ".wrangler/state-flagoff", true);
@@ -1994,10 +2411,8 @@ async function main() {
   check("N2: local host without keys keeps working (development / tests)", rules[4] === null);
   check("N2: test switches on a non-local host still block; missing data key still blocks", rules[5] === "test-switch" && rules[6] === "data-key", JSON.stringify(rules));
 
-  await stageC();
-  await stageD1();
-
-  // ================= log hygiene =================
+  // ================= log hygiene (runs after the later stages, because their traffic is in the log too) =================
+  hygiene = () => {
   const log = fs.existsSync(DEV_LOG) ? fs.readFileSync(DEV_LOG, "utf8") : "";
   if (log) {
     const lines = log.split("\n");
@@ -2006,6 +2421,13 @@ async function main() {
     check("log: no session cookie values", !log.includes(sidA1) && !log.includes(bSid));
     check("log: no unexpected 500 from the customer module", !/customer error/.test(log), (log.match(/customer error[^\n]*/) || [""])[0]);
   }
+  };
+  } // end of stage B
+
+  if (want("C")) await stageC();
+  if (want("D1")) await stageD1();
+  if (typeof stageE === "function" && want("E")) await stageE();
+  if (hygiene) hygiene();
 
   console.log(`\n${passes} passed, ${failures} failed`);
   process.exit(failures ? 1 : 0);

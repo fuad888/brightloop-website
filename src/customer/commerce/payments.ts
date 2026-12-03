@@ -284,7 +284,7 @@ export interface HistoryItem {
   key: string;
   at: number;
   /** What the money was for: one entry per order (package names + deposit/final) or the request title. */
-  parts: { name: string; kind: "deposit" | "final" | "request" }[];
+  parts: { name: string; kind: "deposit" | "final" | "request" | "refund" }[];
   orderNos: string;
   amountCents: number;
   currency: string;
@@ -318,6 +318,19 @@ export async function loadHistory(db: D1Database, accountId: number, lang: Lang)
       ? [{ name: orderTitle(o, lang), kind: o.status === "final_payment_due" ? "final" : "deposit" }]
       : [{ name: reqTitle.get(r.requestId ?? 0) ?? "", kind: "request" }];
     out.push({ key: r.publicNo, at: r.createdAt, parts, orderNos: o?.publicNo ?? "", amountCents: r.amountCents, currency: r.currency, status: r.status === "rejected" ? "rejected" : "reported", receiptNo: null });
+  }
+  // Recorded refunds of this account's orders: their own rows (negative amount). The payment rows themselves stay unchanged.
+  try {
+    const { results } = await db
+      .prepare("SELECT r.id, r.amount_cents, r.recorded_at, o.public_no FROM order_refunds r JOIN orders o ON o.id = r.order_id WHERE o.account_id = ? AND r.status = 'recorded' AND r.recorded_at IS NOT NULL ORDER BY r.recorded_at DESC LIMIT 50")
+      .bind(accountId)
+      .all<{ id: number; amount_cents: number; recorded_at: number; public_no: string }>();
+    for (const r of results) {
+      const o = orders.find((x) => x.publicNo === r.public_no);
+      out.push({ key: `refund-${r.id}`, at: r.recorded_at, parts: [{ name: o ? orderTitle(o, lang) : "", kind: "refund" }], orderNos: r.public_no, amountCents: -r.amount_cents, currency: o?.currency ?? "USD", status: "refunded", receiptNo: null });
+    }
+  } catch (e) {
+    if (!(e instanceof Error && /no such table/i.test(e.message))) throw e; // before migration 0013 there are no refunds
   }
   return out.sort((a, b) => b.at - a.at);
 }
@@ -430,7 +443,7 @@ async function onPaid(ev: PaidEvent, rt: MailCtx, env: Env): Promise<void> {
   }
   await notify(env, ev.accountId, "receipt.payment_received", { receipt: ev.receiptNo }, `receipt-${ev.paymentNo}`, `/account/receipts/${ev.receiptNo}`);
   mailCustomer(rt, env, person, "receipt", {
-    receiptNo: ev.receiptNo, customer: person.customer, companyLine: person.companyLine, service, order: nos.join(", ") || "—", amount: money(L, ev.amountCents, ev.currency), date: fmtDate(L, ev.receivedAt),
+    receiptNo: ev.receiptNo, customer: person.customer, companyLine: person.companyLine + (person.companyLine && person.voen ? `, VÖEN ${person.voen}` : ""), service, order: nos.join(", ") || "—", amount: money(L, ev.amountCents, ev.currency), date: fmtDate(L, ev.receivedAt),
   }, `receipt-${ev.paymentNo}`);
   await adminNotify(db, "payment.confirmed", { acct: person.publicNo, when: ev.receivedAt, orders: nos.join(", "), amountCents: ev.amountCents, method: "Bank transfer (manual)", reference: ev.receiptNo }, nos[0] ? `/admin/orders/${nos[0]}` : "/admin/payments", `pay-${ev.paymentNo}`);
 }

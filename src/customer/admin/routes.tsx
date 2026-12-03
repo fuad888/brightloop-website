@@ -3,7 +3,7 @@
 // Mounted from src/routes/admin/index.ts AFTER the existing admin auth, so the admin session, CSRF token and the "member goes to
 // /admin/my" rule all apply first. Every route here additionally needs: CUSTOMER_LIVE, role superadmin, 2FA turned on.
 // Members and editors never get further than a 403; there is no customer-facing path to any of this.
-import { Hono, type MiddlewareHandler } from "hono";
+import { Hono } from "hono";
 import type { AppEnv } from "../../env";
 import { randomToken } from "../../lib/crypto";
 import { MANUAL_METHODS, isManualMethod, paymentKeyUsed, recordManualPayment } from "../../payments/api";
@@ -11,90 +11,112 @@ import { Csrf } from "../../views/admin";
 import { adminPage, back, formOf } from "../../routes/admin/auth";
 import { adminUnreadCount, listAdminNotifs, markAdminRead } from "../commerce/admin-notify";
 import { allocateOldestFirst, dueNow, isPublicNo, parseMoney, plainAmount, type OpenOrder } from "../commerce/money";
-import { commerceReady } from "../commerce/ready";
 import { fmtDate, getOrderAdmin, loadPerson, mailCustomer, personLabelByNo, orderHistory, orderNames, orderTitle, requestFinalPayment, runUnpaidSweep, type OrderView } from "../commerce/orders";
 import { announceRequest, createCustomRequest, getReportAdmin, getRequestAdmin, listOpenReportsAdmin, listRequestsAdmin, openReportsOfAccountAdmin, rejectReport, runReportReminders } from "../commerce/payments";
+import { guard, guardExt, Msg, STATUS_BADGE, usd, when } from "./shared";
+import { CancellationBlock, HandoverBlock, WorkStatusBlock } from "./order-manage";
+import { registerOrderActions } from "./order-actions";
+import { getHandover, runHandoverReminders } from "../commerce/handover";
+import { currentRefund } from "../commerce/workflow";
+import { ordersExtReady } from "../commerce/ready";
 import { money } from "../views/ui";
 import { now } from "../../models/db";
 
-const usd = (c: number) => money("en", c, "USD");
-const when = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC";
-const STATUS_LABEL: Record<string, string> = {
-  pending_payment: "Deposit due", information_required: "Input needed", confirmed: "Confirmed (in progress)", in_progress: "In progress", revision: "Revision",
-  client_review: "Awaiting customer review", final_payment_due: "Final payment due", completed: "Completed", cancelled: "Cancelled",
-};
-const MSG: Record<string, string> = {
-  paid: "Payment recorded. The receipt was emailed to the customer.", duplicate: "That payment was already recorded.", rejected: "Report rejected. The customer was notified.",
-  final: "Final payment requested. The customer was notified.", mailed: "Deposit email sent.", sent: "Payment request sent.", saved: "Saved.", cancelled: "Cancelled.", swept: "Sweep finished.",
-};
-
 export const customerAdmin = new Hono<AppEnv>();
-
-/** Customer admin gate: flag on, superadmin, 2FA on, tables present. Applied per route (never as a global admin middleware). */
-const guard: MiddlewareHandler<AppEnv> = async (c, next) => {
-  if (c.env.CUSTOMER_LIVE !== "true") return c.notFound();
-  const u = c.get("user");
-  if (u.role !== "superadmin") return c.text("Only the superadmin can do this.", 403);
-  if (!u.totp_enabled) {
-    return adminPage(c, "Two-step verification required", "/admin/orders", (
-      <div class="glass-card admin-form">
-        <p>Customer orders and payments contain financial data. Turn on two-step verification for your admin account first.</p>
-        <p><a class="btn btn-primary btn-sm" href="/admin/account">Open My account</a></p>
-      </div>
-    ), 403);
-  }
-  if (!(await commerceReady(c.env.DB))) return c.text("The customer module is not set up yet (migration 0011 is missing).", 503);
-  await next();
-};
-
-function Msg({ msg, error }: { msg?: string; error?: string }) {
-  return (
-    <>
-      {msg && MSG[msg] ? <p class="admin-notice admin-notice--ok" role="status">{MSG[msg]}</p> : null}
-      {error ? <div class="admin-notice admin-notice--error" role="alert"><p>{error}</p></div> : null}
-    </>
-  );
-}
-
-const STATUS_BADGE = (s: string) => <span class="status-badge">{STATUS_LABEL[s] ?? s}</span>;
 
 // ---------- orders ----------
 
-interface AdminOrderRow { public_no: string; status: string; total_cents: number; paid_cents: number; seller_name: string; created_at: number; acct_no: string; name: string; reported: number }
+interface AdminOrderRow { public_no: string; status: string; total_cents: number; deposit_cents: number; paid_cents: number; seller_name: string; created_at: number; acct_no: string; name: string; reported: number; item: string }
+
+// Customer-facing status groups of the filter (several database states can show as one status).
+const STATUS_GROUPS: Record<string, string[]> = {
+  deposit: ["pending_payment"], input: ["information_required"], in_progress: ["confirmed", "in_progress", "revision"], review: ["client_review"],
+  final: ["final_payment_due"], done: ["completed"], cancelled: ["cancelled"],
+};
+const GROUP_LABEL: [string, string][] = [["deposit", "Deposit due"], ["input", "Your input needed"], ["in_progress", "In progress"], ["review", "Awaiting your review"], ["final", "Final payment due"], ["done", "Completed"], ["cancelled", "Cancelled"]];
+const PAY_FILTERS: [string, string][] = [["deposit_unpaid", "Deposit unpaid"], ["deposit_paid", "Deposit paid"], ["final_unpaid", "Final unpaid"], ["full", "Fully paid"], ["reported", "Payment reported"]];
+const dayStart = (v: string | undefined, end = false): number | null => {
+  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const ms = Date.parse(`${v}T${end ? "23:59:59" : "00:00:00"}Z`);
+  return Number.isFinite(ms) ? ms : null;
+};
+const likeOf = (q: string) => `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 
 customerAdmin.get("/orders", guard, async (c) => {
   const f = c.req.query("f");
-  const where = f === "deposit" ? "WHERE o.status = 'pending_payment'" : f === "open" ? "WHERE o.status NOT IN ('completed', 'cancelled')" : f === "done" ? "WHERE o.status IN ('completed', 'cancelled')" : f === "reported" ? "WHERE EXISTS (SELECT 1 FROM payment_reports r WHERE r.order_id = o.id AND r.status = 'reported')" : "";
-  const { results } = await c.env.DB
-    .prepare(
-      `SELECT o.public_no, o.status, o.total_cents, o.paid_cents, o.seller_name, o.created_at, a.public_no AS acct_no,
-              COALESCE(NULLIF(p.company_name, ''), NULLIF(p.full_name, ''), a.email) AS name,
-              (SELECT COUNT(*) FROM payment_reports r WHERE r.order_id = o.id AND r.status = 'reported') AS reported
-         FROM orders o JOIN customer_accounts a ON a.id = o.account_id LEFT JOIN customer_profiles p ON p.account_id = a.id ${where}
-        ORDER BY o.created_at DESC, o.id DESC LIMIT 100`,
-    )
-    .all<AdminOrderRow>();
+  const q = (c.req.query("q") ?? "").trim().slice(0, 60);
+  const st = c.req.query("status") ?? "";
+  const seller = c.req.query("seller") ?? "";
+  const pay = c.req.query("pay") ?? "";
+  const from = dayStart(c.req.query("from"));
+  const to = dayStart(c.req.query("to"), true);
+  const where: string[] = [];
+  const args: (string | number)[] = [];
+  if (f === "deposit") where.push("o.status = 'pending_payment'");
+  else if (f === "open") where.push("o.status NOT IN ('completed', 'cancelled')");
+  else if (f === "done") where.push("o.status IN ('completed', 'cancelled')");
+  else if (f === "reported") where.push("EXISTS (SELECT 1 FROM payment_reports r WHERE r.order_id = o.id AND r.status = 'reported')");
+  if (q) {
+    where.push("(o.public_no LIKE ? ESCAPE '\\' OR a.email LIKE ? ESCAPE '\\' OR p.full_name LIKE ? ESCAPE '\\' OR p.company_name LIKE ? ESCAPE '\\' OR p.contact_person LIKE ? ESCAPE '\\')");
+    args.push(...Array(5).fill(likeOf(q)));
+  }
+  if (STATUS_GROUPS[st]) { where.push(`o.status IN (${STATUS_GROUPS[st].map(() => "?").join(",")})`); args.push(...STATUS_GROUPS[st]); }
+  if (seller === "0") where.push("o.seller_user_id IS NULL");
+  else if (/^\d{1,9}$/.test(seller)) { where.push("o.seller_user_id = ?"); args.push(Number(seller)); }
+  if (pay === "deposit_unpaid") where.push("o.status = 'pending_payment' AND o.paid_cents < o.deposit_cents");
+  else if (pay === "deposit_paid") where.push("o.paid_cents >= o.deposit_cents");
+  else if (pay === "final_unpaid") where.push("o.status = 'final_payment_due'");
+  else if (pay === "full") where.push("o.paid_cents >= o.total_cents");
+  else if (pay === "reported") where.push("EXISTS (SELECT 1 FROM payment_reports r WHERE r.order_id = o.id AND r.status = 'reported')");
+  if (from != null) { where.push("o.created_at >= ?"); args.push(from); }
+  if (to != null) { where.push("o.created_at <= ?"); args.push(to); }
+  const [rows, sellers] = await Promise.all([
+    c.env.DB
+      .prepare(
+        `SELECT o.public_no, o.status, o.total_cents, o.deposit_cents, o.paid_cents, o.seller_name, o.created_at, a.public_no AS acct_no,
+                COALESCE(NULLIF(p.company_name, ''), NULLIF(p.full_name, ''), a.email) AS name,
+                (SELECT COUNT(*) FROM payment_reports r WHERE r.order_id = o.id AND r.status = 'reported') AS reported,
+                COALESCE((SELECT json_extract(i.pkg_names, '$.en') FROM order_items i WHERE i.order_id = o.id ORDER BY i.id LIMIT 1), '') AS item
+           FROM orders o JOIN customer_accounts a ON a.id = o.account_id LEFT JOIN customer_profiles p ON p.account_id = a.id
+          ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY o.created_at DESC, o.id DESC LIMIT 100`,
+      )
+      .bind(...args)
+      .all<AdminOrderRow>(),
+    c.env.DB.prepare("SELECT DISTINCT seller_user_id AS id, seller_name AS name FROM orders WHERE seller_user_id IS NOT NULL ORDER BY seller_name").all<{ id: number; name: string }>(),
+  ]);
+  const results = rows.results;
+  const sel = (name: string, cur: string, opts: [string, string][], all: string) => (
+    <label class="field"><span>{all}</span>
+      <select name={name}><option value="">All</option>{opts.map(([v, l]) => <option value={v} selected={cur === v}>{l}</option>)}</select>
+    </label>
+  );
+  const depositCell = (o: AdminOrderRow) => (o.paid_cents >= o.deposit_cents ? "paid" : `unpaid · ${usd(o.deposit_cents)}`);
+  const finalCell = (o: AdminOrderRow) => (o.paid_cents >= o.total_cents ? "paid" : o.status === "final_payment_due" ? `requested · ${usd(o.total_cents - o.paid_cents)}` : "not requested");
   return adminPage(c, "Customer orders", "/admin/orders", (
     <>
       <Msg msg={c.req.query("msg")} />
-      <div class="toolbar">
-        {([["all", "All"], ["deposit", "Deposit due"], ["reported", "Payment reported"], ["open", "Open"], ["done", "Closed"]] as const).map(([k, l]) => (
-          <a href={`/admin/orders?f=${k}`} class={(f ?? "all") === k ? "btn btn-primary btn-sm" : "btn btn-glass btn-sm"}>{l}</a>
-        ))}
-      </div>
+      <form method="get" action="/admin/orders" class="glass-card admin-form">
+        <label class="field"><span>Search</span><input type="search" name="q" value={q} placeholder="Search order no. or customer" maxlength={60} /></label>
+        {sel("status", st, GROUP_LABEL, "Status")}
+        {sel("seller", seller, [["0", "BrightLoop (owner)"], ...sellers.results.map((s) => [String(s.id), s.name] as [string, string])], "Seller")}
+        {sel("pay", pay, PAY_FILTERS, "Payment status")}
+        <label class="field"><span>Created from</span><input type="date" name="from" value={c.req.query("from") ?? ""} /></label>
+        <label class="field"><span>Created to</span><input type="date" name="to" value={c.req.query("to") ?? ""} /></label>
+        <div class="form-actions"><button type="submit" class="btn btn-primary btn-sm">Filter</button> <a class="btn btn-glass btn-sm" href="/admin/orders">Reset</a></div>
+      </form>
       {results.length === 0 ? <p class="admin-hint">No orders here.</p> : (
         <div class="table-scroll">
           <table class="admin-table">
-            <thead><tr><th>Order</th><th>Customer</th><th>Seller</th><th class="num">Total</th><th class="num">Paid</th><th>Status</th><th>Created</th></tr></thead>
+            <thead><tr><th>Order</th><th>Customer</th><th>Seller</th><th>Status</th><th>Deposit</th><th>Final payment</th><th>Created</th></tr></thead>
             <tbody>
               {results.map((o) => (
                 <tr>
-                  <td><a href={`/admin/orders/${o.public_no}`}>{o.public_no}</a></td>
+                  <td><a href={`/admin/orders/${o.public_no}`}>{o.public_no}</a><br /><small>{o.item} · {usd(o.total_cents)}</small></td>
                   <td>{o.name} <small>{o.acct_no}</small></td>
                   <td>{o.seller_name}</td>
-                  <td class="num">{usd(o.total_cents)}</td>
-                  <td class="num">{usd(o.paid_cents)}</td>
                   <td>{STATUS_BADGE(o.status)}{o.reported ? <> <strong>Payment reported</strong></> : null}</td>
+                  <td>{depositCell(o)}</td>
+                  <td>{finalCell(o)}</td>
                   <td>{when(o.created_at)}</td>
                 </tr>
               ))}
@@ -124,6 +146,8 @@ function parseDay(raw: unknown): number | null {
 async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, opts: { msg?: string; error?: string; previewRaw?: string } = {}) {
   const db = c.env.DB;
   const csrf = c.get("session").csrf;
+  const ext = await ordersExtReady(db);
+  const [refund, handover] = ext ? await Promise.all([currentRefund(db, order.id), getHandover(db, order.id)]) : [null, null];
   const [person, history, reports, open, pays] = await Promise.all([
     loadPerson(db, c.env, order.accountId), orderHistory(db, order.id), openReportsOfAccountAdmin(db, order.accountId), openOrdersOf(db, order.accountId),
     db
@@ -136,7 +160,7 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
   const due = dueNow(order);
   const key = randomToken(16);
   const orderReports = reports.filter((r) => r.orderId === order.id);
-  const canFinal = ["confirmed", "in_progress", "revision", "client_review"].includes(order.status);
+  const canFinal = ["confirmed", "in_progress", "revision", "client_review"].includes(order.status) && order.cancelRequestedAt == null;
   return adminPage(c, `Order ${order.publicNo}`, "/admin/orders", (
     <>
       <Msg msg={opts.msg} error={opts.error} />
@@ -144,7 +168,7 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
       <section class="glass-card admin-form">
         <h2>{orderTitle(order, "en")} · {STATUS_BADGE(order.status)}</h2>
         <dl class="kv">
-          <dt>Customer</dt><dd>{person ? `${person.customer}${person.companyLine}` : "?"} · {person?.email} · {person?.publicNo}</dd>
+          <dt>Customer</dt><dd>{person ? `${person.customer}${person.companyLine}` : "?"} · {person?.email} · {person ? <a href={`/admin/customers/${person.publicNo}`}>{person.publicNo}</a> : null}</dd>
           <dt>Seller</dt><dd>{order.sellerName}{order.sellerUserId ? ` (member #${order.sellerUserId})` : ""}</dd>
           <dt>Items</dt><dd>{orderNames(order, "en")}</dd>
           <dt>Total / deposit / paid</dt><dd>{usd(order.totalCents)} / {usd(order.depositCents)} / {usd(order.paidCents)}</dd>
@@ -211,6 +235,14 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
           ) : null}
         </div>
       </section>
+
+      {ext ? (
+        <>
+          <WorkStatusBlock order={order} csrf={csrf} base={`/admin/orders/${order.publicNo}`} role="admin" canFinal={false} />
+          <CancellationBlock order={order} csrf={csrf} base={`/admin/orders/${order.publicNo}`} role="admin" refund={refund} openReport={orderReports.length > 0} />
+          <HandoverBlock order={order} csrf={csrf} base={`/admin/orders/${order.publicNo}`} role="admin" handover={handover} />
+        </>
+      ) : null}
 
       <section class="glass-card admin-form">
         <h2>Payments on this order</h2>
@@ -305,6 +337,7 @@ customerAdmin.post("/orders/:no/deposit-email", guard, async (c) => {
 customerAdmin.post("/orders/sweep", guard, async (c) => {
   await runUnpaidSweep(c.env, c);
   await runReportReminders(c.env, c);
+  await runHandoverReminders(c.env, c);
   return back(c, "/admin/payments", "swept");
 });
 
@@ -494,6 +527,11 @@ function describe(kind: string, p: Record<string, string | number>, names: Map<s
     case "order.new": return `New order from ${who}: ${p.orders}`;
     case "payment.reported": return `Payment reported by ${who} on ${at}: ${amt} for ${p.orders} · ${p.method} · ref ${p.reference} · awaiting your confirmation`;
     case "payment.reminder": return `Reminder: payment reported by ${who} on ${at} is still unconfirmed (${amt} for ${p.orders}, ref ${p.reference})`;
+    case "order.cancel_requested": return `${who} asked to cancel ${p.orders}: propose a refund or reject`;
+    case "refund.agreed": return `${who} agreed to a refund of ${amt} for ${p.orders} on ${at}: record it`;
+    case "handover.confirmed": return `${who} confirmed access for ${p.orders} on ${at}: you can delete BrightLoop's managing user`;
+    case "handover.stalled": return `Handover of ${p.orders} (${who}) is still not confirmed 30 days after the link`;
+    case "orders.reassigned": return `A member was deactivated: ${p.orders} moved to you`;
     case "payment.confirmed": return `Payment recorded: ${who} paid ${amt} for ${p.orders} on ${at} · receipt ${p.reference}`;
     default: return kind;
   }
@@ -531,5 +569,7 @@ customerAdmin.post("/notifications/read", guard, async (c) => {
   await markAdminRead(c.env.DB, /^\d{1,9}$/.test(id) ? Number(id) : null);
   return back(c, "/admin/notifications");
 });
+
+registerOrderActions(customerAdmin, { prefix: "/orders/:no", guard: guardExt, role: "admin", page: (no) => `/admin/orders/${no}` });
 
 export { adminUnreadCount, orderTitle };

@@ -19,8 +19,8 @@ export type EmailKind = BaseEmailKind | CommerceEmailKind;
  * Emails that carry a secret (a verification link/code or a reset link). They are sent once and NEVER stored in the retry
  * queue (that would keep the secret in the database); if the send fails the customer asks for a new one.
  */
-export const SECRET_KINDS: readonly EmailKind[] = ["welcome", "code", "reset"];
-export type QueueableKind = Exclude<EmailKind, "welcome" | "code" | "reset">;
+export const SECRET_KINDS: readonly EmailKind[] = ["welcome", "code", "reset", "handover", "handoverReminder"];
+export type QueueableKind = Exclude<EmailKind, "welcome" | "code" | "reset" | "handover" | "handoverReminder">;
 export const isQueueable = (k: string): k is QueueableKind => k in T && !(SECRET_KINDS as readonly string[]).includes(k);
 
 export interface EmailVars {
@@ -57,6 +57,13 @@ export interface EmailVars {
   note?: string;
   /** Path under /account for the "open" button (validated in buildEmail). */
   link?: string;
+  /** Status emails (#16): translated status name and the next-step sentence. */
+  status?: string;
+  nextStep?: string;
+  /** Cancellation email (#11): the refund outcome sentence and an optional note from BrightLoop. */
+  refund?: string;
+  /** Handover emails (#26, #27): the seller's https link (checked in buildEmail). */
+  handoverLink?: string;
 }
 
 export interface Built { subject: string; blocks: Block[] }
@@ -65,6 +72,8 @@ export interface Urls {
   verify: string; reset: string; login: string; forgot: string; security: string; support: string; messages: string;
   /** Link given in vars.link (or the orders list), the payments page, the receipt page, the admin order / payments pages. */
   open: string; payments: string; receipt: string; adminOrder: string; adminPayments: string; services: string;
+  /** Seller-entered https link of the handover emails (validated, else the order page) and the member panel order page. */
+  handover: string; myOrder: string;
 }
 
 const btn = (label: string, url: string): Block => ({ t: "btns", items: [{ label, url }] });
@@ -501,6 +510,17 @@ function safeLink(origin: string, path: string | undefined): string | null {
   return origin + path;
 }
 
+/** The handover link is entered by the seller: only a plain https URL without credentials may become an email button. */
+export function safeHandoverLink(raw: string | undefined): string | null {
+  if (!raw || raw.length > 300 || /[\s<>"'\\]/.test(raw)) return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && !u.username && !u.password && u.hostname.includes(".") ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Builds a ready-to-send message. `to` is the recipient address. */
 export function buildEmail(kind: EmailKind, to: string, v: EmailVars): EmailMessage {
   const o = v.origin.replace(/\/+$/, "");
@@ -519,6 +539,8 @@ export function buildEmail(kind: EmailKind, to: string, v: EmailVars): EmailMess
     adminOrder: `${o}/admin/orders/${encodeURIComponent(v.order ?? "")}`,
     adminPayments: `${o}/admin/payments`,
     services: `${o}/${v.lang}/services`,
+    handover: safeHandoverLink(v.handoverLink) ?? safeLink(o, v.link) ?? `${o}/account/orders`,
+    myOrder: `${o}/admin/my/orders/${encodeURIComponent(v.order ?? "")}`,
   };
   const { subject, blocks } = T[kind][v.lang](v, urls);
   const footer = (ADMIN_KINDS as readonly string[]).includes(kind) ? ADMIN_FOOTER : (MEMBER_KINDS as readonly string[]).includes(kind) ? MEMBER_FOOTER[v.lang] : FOOTER[v.lang];

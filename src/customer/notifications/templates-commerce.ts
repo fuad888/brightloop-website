@@ -1,5 +1,6 @@
 // Email templates of stage D1 (orders and payments). Copy follows docs/prototype/emails.md:
-//   customer: #7 orderReceived, #8 depositDue, #9 unpaidReminder, #10 autoCancelled, #12 finalPayment, #13 receipt
+//   customer: #7 orderReceived, #8 depositDue, #9 unpaidReminder, #10 autoCancelled, #12 finalPayment, #13 receipt,
+//             stage E: #11 orderCancelled, #16 statusChanged, #26 handover, #27 handoverReminder (the last two carry the seller's link: never queued)
 //   member:   #19 memberNewOrder
 //   admin (English only): #23 adminNewOrder, #24 adminPaymentReported, #28 adminReportReminder
 //   not in the prototype: paymentRequest (a superadmin's one-off request is "sent as an email" in Release 1)
@@ -9,6 +10,7 @@ import type { Block, Builder } from "./templates";
 
 export type CommerceEmailKind =
   | "orderReceived" | "depositDue" | "unpaidReminder" | "autoCancelled" | "finalPayment" | "receipt" | "paymentRequest"
+  | "orderCancelled" | "statusChanged" | "handover" | "handoverReminder"
   | "memberNewOrder" | "adminNewOrder" | "adminPaymentReported" | "adminReportReminder";
 
 export const ADMIN_KINDS = ["adminNewOrder", "adminPaymentReported", "adminReportReminder"] as const;
@@ -260,6 +262,154 @@ export const COMMERCE_T: Record<CommerceEmailKind, Record<Lang, Builder>> = {
     }),
   },
 
+  // #11 Order cancelled (by the customer, after the refund outcome is known)
+  orderCancelled: {
+    en: (v, u) => ({
+      subject: `Order ${g(v.order)} was cancelled`,
+      blocks: [
+        p(HI.en(v.name)),
+        p(`As you asked, we cancelled your order for **${g(v.service)}**.`),
+        p(`**Your refund:** ${g(v.refund)}`),
+        ...(v.note ? [p(v.note)] : []),
+        p("How it is worked out:"),
+        ul([
+          "Before your deposit was paid: the order is simply cancelled, there is nothing to refund.",
+          'After your deposit was paid (work started): the seller proposes the refund in the order chat, based on the work already done; once you press "I agree", BrightLoop confirms and records it.',
+          'After "ready for final payment": the deposit is not refunded and the final payment is not charged.',
+        ]),
+        p("**We will contact you soon** about your refund. Questions? Write in the order chat or contact Support."),
+        btn("View my order", u.open),
+      ],
+    }),
+    de: (v, u) => ({
+      subject: `Bestellung ${g(v.order)} wurde storniert`,
+      blocks: [
+        p(HI.de(v.name)),
+        p(`wie gewünscht haben wir Ihre Bestellung für **${g(v.service)}** storniert.`),
+        p(`**Ihre Erstattung:** ${g(v.refund)}`),
+        ...(v.note ? [p(v.note)] : []),
+        p("So wird sie berechnet:"),
+        ul([
+          "Bevor Ihre Anzahlung bezahlt war: Die Bestellung wird einfach storniert, es gibt nichts zu erstatten.",
+          "Nachdem Ihre Anzahlung bezahlt war (Arbeit begonnen): Der Anbieter schlägt die Erstattung im Bestell-Chat anhand der bereits erbrachten Arbeit vor; sobald Sie „Ich stimme zu“ klicken, bestätigt und erfasst BrightLoop sie.",
+          "Nach „bereit zur Schlusszahlung“: Die Anzahlung wird nicht erstattet und die Schlusszahlung nicht berechnet.",
+        ]),
+        p("**Wir melden uns in Kürze bei Ihnen** zu Ihrer Erstattung. Fragen? Schreiben Sie im Bestell-Chat oder wenden Sie sich an den Support."),
+        btn("Meine Bestellung ansehen", u.open),
+      ],
+    }),
+    az: (v, u) => ({
+      subject: `${g(v.order)} sifarişi ləğv edildi`,
+      blocks: [
+        p(HI.az(v.name)),
+        p(`Xahişinizə uyğun olaraq **${g(v.service)}** üzrə sifarişinizi ləğv etdik.`),
+        p(`**Geri ödənişiniz:** ${g(v.refund)}`),
+        ...(v.note ? [p(v.note)] : []),
+        p("Necə hesablanır:"),
+        ul([
+          "Depozit ödənilməmişdən əvvəl: sifariş sadəcə ləğv olunur, geri qaytarılacaq heç nə yoxdur.",
+          "Depozit ödənildikdən sonra (iş başlayıb): satıcı görülmüş işə görə geri ödəməni sifariş çatında təklif edir; “Razıyam” düyməsini basdıqdan sonra BrightLoop onu təsdiq edir və qeyd edir.",
+          "“Yekun ödənişə hazırdır” mərhələsindən sonra: depozit geri qaytarılmır, yekun ödəniş tutulmur.",
+        ]),
+        p("**Geri ödəmə barədə tezliklə sizinlə əlaqə saxlayacağıq.** Sualınız var? Sifariş çatında yazın və ya Dəstək-ə müraciət edin."),
+        btn("Sifarişimə bax", u.open),
+      ],
+    }),
+  },
+
+  // #16 Status changed
+  statusChanged: {
+    en: (v, u) => ({
+      subject: `Order ${g(v.order)}: ${g(v.status)}`,
+      blocks: [p(HI.en(v.name)), p(`The status of your order for **${g(v.service)}** is now: **${g(v.status)}**.`), p(g(v.nextStep)), btn("View my order", u.open)],
+    }),
+    de: (v, u) => ({
+      subject: `Bestellung ${g(v.order)}: ${g(v.status)}`,
+      blocks: [p(HI.de(v.name)), p(`der Status Ihrer Bestellung für **${g(v.service)}** lautet jetzt: **${g(v.status)}**.`), p(g(v.nextStep)), btn("Meine Bestellung ansehen", u.open)],
+    }),
+    az: (v, u) => ({
+      subject: `${g(v.order)} sifarişi: ${g(v.status)}`,
+      blocks: [p(HI.az(v.name)), p(`**${g(v.service)}** üzrə sifarişinizin statusu indi: **${g(v.status)}**.`), p(g(v.nextStep)), btn("Sifarişimə bax", u.open)],
+    }),
+  },
+
+  // #26 Project handover (carries the seller's link, so it is sent once and never queued)
+  handover: {
+    en: (v, u) => ({
+      subject: "Your project is ready — create your admin account",
+      blocks: [
+        p(HI.en(v.name)),
+        p(`Congratulations: **${g(v.service)}** is complete and fully paid. The work is fully yours.`),
+        p("The last step is to take over the controls. Create your own admin username and password for your project:"),
+        btn("Create your admin account", u.handover),
+        p('Then log in, check that everything works, and press **"Confirm I have access"** on your order page. After that, we remove BrightLoop\'s access from your project, so only you can manage it.'),
+        p("Questions? Write in the order chat."),
+        btn("Open my order", u.open),
+      ],
+    }),
+    de: (v, u) => ({
+      subject: "Ihr Projekt ist fertig — erstellen Sie Ihr Admin-Konto",
+      blocks: [
+        p(HI.de(v.name)),
+        p(`herzlichen Glückwunsch: **${g(v.service)}** ist abgeschlossen und vollständig bezahlt. Die Arbeit gehört Ihnen vollständig.`),
+        p("Der letzte Schritt ist die Übernahme. Erstellen Sie Ihren eigenen Admin-Benutzernamen und Ihr Passwort für Ihr Projekt:"),
+        btn("Admin-Konto erstellen", u.handover),
+        p("Melden Sie sich dann an, prüfen Sie, ob alles funktioniert, und klicken Sie auf Ihrer Bestellseite auf **„Ich bestätige, dass ich Zugang habe“**. Danach entfernen wir den Zugang von BrightLoop aus Ihrem Projekt, sodass nur Sie es verwalten können."),
+        p("Fragen? Schreiben Sie im Bestell-Chat."),
+        btn("Meine Bestellung öffnen", u.open),
+      ],
+    }),
+    az: (v, u) => ({
+      subject: "Layihəniz hazırdır — admin hesabınızı yaradın",
+      blocks: [
+        p(HI.az(v.name)),
+        p(`Təbrik edirik: **${g(v.service)}** tamamlandı və tam ödənildi. İş tam sizindir.`),
+        p("Son addım idarəetməni təhvil almaqdır. Layihəniz üçün öz admin istifadəçi adınızı və şifrənizi yaradın:"),
+        btn("Admin hesabımı yarat", u.handover),
+        p("Sonra daxil olun, hər şeyin işlədiyini yoxlayın və sifariş səhifəsində **“Çıxışım olduğunu təsdiqləyirəm”** düyməsini basın. Bundan sonra BrightLoop-un çıxışını layihənizdən silirik, yalnız siz idarə edə bilərsiniz."),
+        p("Sualınız var? Sifariş çatında yazın."),
+        btn("Sifarişimi aç", u.open),
+      ],
+    }),
+  },
+
+  // #27 Handover reminder (7 days after the link)
+  handoverReminder: {
+    en: (v, u) => ({
+      subject: `Reminder: create your admin account for ${g(v.service)}`,
+      blocks: [
+        p(HI.en(v.name)),
+        p(`A week ago we sent you the link to take over **${g(v.service)}**. You have not confirmed access yet.`),
+        p('Please create your own admin account and press **"Confirm I have access"** on your order page. Until then, BrightLoop\'s access stays on your project.'),
+        btn("Create your admin account", u.handover),
+        p("Stuck? Write in the order chat and we will help."),
+        btn("Open my order", u.open),
+      ],
+    }),
+    de: (v, u) => ({
+      subject: `Erinnerung: Admin-Konto für ${g(v.service)} erstellen`,
+      blocks: [
+        p(HI.de(v.name)),
+        p(`vor einer Woche haben wir Ihnen den Link zur Übernahme von **${g(v.service)}** gesendet. Sie haben den Zugang noch nicht bestätigt.`),
+        p("Bitte erstellen Sie Ihr eigenes Admin-Konto und klicken Sie auf Ihrer Bestellseite auf **„Ich bestätige, dass ich Zugang habe“**. Bis dahin bleibt der Zugang von BrightLoop in Ihrem Projekt bestehen."),
+        btn("Admin-Konto erstellen", u.handover),
+        p("Hängen Sie fest? Schreiben Sie im Bestell-Chat, wir helfen Ihnen."),
+        btn("Meine Bestellung öffnen", u.open),
+      ],
+    }),
+    az: (v, u) => ({
+      subject: `Xatırlatma: ${g(v.service)} üçün admin hesabınızı yaradın`,
+      blocks: [
+        p(HI.az(v.name)),
+        p(`Bir həftə əvvəl **${g(v.service)}** layihəsini təhvil almaq üçün sizə link göndərmişdik. Çıxışı hələ təsdiqləməmisiniz.`),
+        p("Zəhmət olmasa öz admin hesabınızı yaradın və sifariş səhifəsində **“Çıxışım olduğunu təsdiqləyirəm”** düyməsini basın. Bu vaxta qədər BrightLoop-un çıxışı layihənizdə qalır."),
+        btn("Admin hesabımı yarat", u.handover),
+        p("Çətinlik var? Sifariş çatında yazın, kömək edək."),
+        btn("Sifarişimi aç", u.open),
+      ],
+    }),
+  },
+
   // #19 New order for a member (seller)
   memberNewOrder: {
     en: (v, u) => ({
@@ -267,7 +417,7 @@ export const COMMERCE_T: Record<CommerceEmailKind, Record<Lang, Builder>> = {
       blocks: [
         p(HI.en(v.name)),
         p(`You have a new order: **${g(v.service)}** from ${g(v.customer)}. The deposit is not paid yet; you are told when work can start.`),
-        btn("Open the order", u.adminOrder),
+        btn("Open the order", u.myOrder),
       ],
     }),
     de: (v, u) => ({
@@ -275,7 +425,7 @@ export const COMMERCE_T: Record<CommerceEmailKind, Record<Lang, Builder>> = {
       blocks: [
         p(HI.de(v.name)),
         p(`Sie haben eine neue Bestellung: **${g(v.service)}** von ${g(v.customer)}. Die Anzahlung ist noch nicht bezahlt; Sie erfahren, wann die Arbeit beginnen kann.`),
-        btn("Bestellung öffnen", u.adminOrder),
+        btn("Bestellung öffnen", u.myOrder),
       ],
     }),
     az: (v, u) => ({
@@ -283,7 +433,7 @@ export const COMMERCE_T: Record<CommerceEmailKind, Record<Lang, Builder>> = {
       blocks: [
         p(HI.az(v.name)),
         p(`Yeni sifarişiniz var: ${g(v.customer)} tərəfindən **${g(v.service)}**. Depozit hələ ödənilməyib; işə nə vaxt başlaya biləcəyiniz barədə sizə bildirilir.`),
-        btn("Sifarişi aç", u.adminOrder),
+        btn("Sifarişi aç", u.myOrder),
       ],
     }),
   },

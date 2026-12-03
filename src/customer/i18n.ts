@@ -912,6 +912,7 @@ const S = {
   "pay.st.reported": ["Awaiting confirmation", "Wartet auf Bestätigung", "Təsdiq gözlənilir"],
   "pay.st.paid": ["Paid", "Bezahlt", "Ödənilib"],
   "pay.st.refunded": ["Refunded", "Erstattet", "Geri qaytarılıb"],
+  "pay.refundRow": ["Refund: {name}", "Erstattung: {name}", "Geri ödəmə: {name}"], // not in prototype
   "pay.st.rejected": ["Not confirmed", "Nicht bestätigt", "Təsdiqlənmədi"], // not in prototype
   "pay.eqaime": [
     "Need an official e-qaimə for your company? {link} and we will arrange it.",
@@ -1006,6 +1007,135 @@ const S = {
     "Bestellung {order} wird am {due} storniert, wenn die Anzahlung nicht bezahlt wird.",
     "Depozit ödənilməsə, {order} sifarişi {due} tarixində ləğv olunacaq.",
   ], // not in prototype
+  // ---------- stage E: cancellation, refund proposal, handover (docs/prototype: order, order-cancel, order-handover*) ----------
+  "ord.cancelLink": ["Cancel order", "Bestellung stornieren", "Sifarişi ləğv et"],
+  "ord.cancelAsked": ["You asked to cancel this order · {date}", "Sie haben die Stornierung dieser Bestellung angefragt · {date}", "Siz bu sifarişin ləğvini istədiniz · {date}"],
+  "ord.cancelWait": [
+    "We are waiting for the seller's refund proposal. You will be notified here and by email.",
+    "Wir warten auf den Erstattungsvorschlag des Anbieters. Sie werden hier und per E-Mail benachrichtigt.",
+    "Satıcının geri ödəmə təklifini gözləyirik. Burada və e-poçtla məlumat veriləcək.",
+  ], // not in prototype (the order chat arrives with stage G)
+  "ord.n.cancelled": ["Your order was cancelled. Nothing was paid, so there is nothing to refund.", "Ihre Bestellung wurde storniert. Es wurde nichts bezahlt, daher gibt es nichts zu erstatten.", "Sifarişiniz ləğv edildi. Heç nə ödənilməyib, buna görə geri qaytarılacaq heç nə yoxdur."], // not in prototype
+  "ord.n.requested": [
+    "We received your cancellation request. The seller proposes the refund based on the work done; you accept it here with “I agree”.",
+    "Wir haben Ihre Stornierungsanfrage erhalten. Der Anbieter schlägt die Erstattung anhand der erbrachten Arbeit vor; Sie nehmen sie hier mit „Ich stimme zu“ an.",
+    "Ləğv sorğunuzu aldıq. Satıcı görülmüş işə görə geri ödəməni təklif edir; siz onu burada “Razıyam” ilə qəbul edirsiniz.",
+  ], // not in prototype
+  "ord.n.agreed": ["Thank you. You agreed to the refund. BrightLoop confirms and records it, and we email you the amount.", "Danke. Sie haben der Erstattung zugestimmt. BrightLoop bestätigt und erfasst sie, und wir mailen Ihnen den Betrag.", "Təşəkkürlər. Geri ödəməyə razılaşdınız. BrightLoop onu təsdiq edir və qeyd edir, məbləği e-poçtla göndəririk."], // not in prototype
+  "ord.n.discussing": ["Noted. The seller will answer and may send a new proposal.", "Verstanden. Der Anbieter antwortet und kann einen neuen Vorschlag senden.", "Qeyd olundu. Satıcı cavab verəcək və yeni təklif göndərə bilər."], // not in prototype
+  "ord.n.confirmed": ["Thank you. We will now remove BrightLoop's access from your project.", "Danke. Wir entfernen jetzt den Zugang von BrightLoop aus Ihrem Projekt.", "Təşəkkürlər. İndi BrightLoop-un çıxışını layihənizdən siləcəyik."], // not in prototype
+  "ord.hist.work_status": ["Status: {status}", "Status: {status}", "Status: {status}"], // not in prototype
+  "ord.hist.customer_cancelled": ["Order cancelled at your request", "Bestellung auf Ihren Wunsch storniert", "Sifariş xahişinizlə ləğv edildi"], // not in prototype
+  "ord.hist.cancel_requested": ["You asked to cancel the order", "Sie haben die Stornierung angefragt", "Ləğv etməyi istədiniz"], // not in prototype
+  "ord.hist.cancel_rejected": ["Cancellation request not accepted", "Stornierungsanfrage nicht angenommen", "Ləğv sorğusu qəbul edilmədi"], // not in prototype
+  "ord.hist.refund_recorded": ["Cancelled, refund recorded", "Storniert, Erstattung erfasst", "Ləğv edildi, geri ödəmə qeyd olundu"], // not in prototype
+  "ord.hist.seller_changed": ["BrightLoop now handles this order", "BrightLoop bearbeitet diese Bestellung jetzt selbst", "Bu sifarişi indi BrightLoop özü aparır"], // not in prototype
+  "ord.hist.admin_cancelled": ["Cancelled by BrightLoop", "Von BrightLoop storniert", "BrightLoop tərəfindən ləğv edildi"], // not in prototype
+  "rf.tag": ["Refund proposal", "Erstattungsvorschlag", "Geri ödəmə təklifi"],
+  "rf.agree": ["I agree", "Ich stimme zu", "Razıyam"],
+  "rf.discuss": ["Discuss", "Besprechen", "Müzakirə et"],
+  "rf.agreed": ["You agreed on {date}. BrightLoop confirms and records the refund.", "Sie haben am {date} zugestimmt. BrightLoop bestätigt und erfasst die Erstattung.", "{date} tarixində razılaşdınız. BrightLoop geri ödəməni təsdiq edir və qeyd edir."], // not in prototype
+  "rf.discussing": ["Under discussion. The seller can send a new proposal.", "In Klärung. Der Anbieter kann einen neuen Vorschlag senden.", "Müzakirə olunur. Satıcı yeni təklif göndərə bilər."], // not in prototype
+  "rf.recorded": ["Refund recorded: {amount}. {reference}", "Erstattung erfasst: {amount}. {reference}", "Geri ödəmə qeyd olundu: {amount}. {reference}"], // not in prototype
+
+  "cx.back": ["← Back to order {order}", "← Zurück zu Bestellung {order}", "← Sifariş {order}-a qayıt"],
+  "cx.title": ["Cancel this order?", "Diese Bestellung stornieren?", "Bu sifariş ləğv edilsin?"],
+  "cx.lead": [
+    "What you get back depends on how far the order has come. Work counts as started once your deposit (at least 50%) is paid.",
+    "Was Sie zurückerhalten, hängt vom Stand der Bestellung ab. Die Arbeit gilt als begonnen, sobald Ihre Anzahlung (mindestens 50 %) bezahlt ist.",
+    "Nə qədər geri alacağınız sifarişin hansı mərhələdə olmasından asılıdır. İş depozit (ən azı 50%) ödənildikdən sonra başlamış sayılır.",
+  ],
+  "cx.r1h": ["Before your deposit is paid", "Bevor Ihre Anzahlung bezahlt ist", "Depozit ödənilməmişdən əvvəl"],
+  "cx.r1": ["The order is simply cancelled. There is nothing to refund.", "Die Bestellung wird einfach storniert. Es gibt nichts zu erstatten.", "Sifariş sadəcə ləğv olunur. Geri qaytarılacaq heç nə yoxdur."],
+  "cx.r2h": ["After your deposit is paid (work has started)", "Nachdem Ihre Anzahlung bezahlt ist (Arbeit hat begonnen)", "Depozit ödənildikdən sonra (iş başlayıb)"],
+  "cx.here": ["this order is here", "Ihre Bestellung ist hier", "sifarişiniz buradadır"],
+  "cx.r2": [
+    "The seller proposes the refund in the order chat, based on the work done. You press “I agree” to accept it, or discuss it.",
+    "Der Anbieter schlägt die Erstattung im Bestell-Chat vor, passend zur erbrachten Arbeit. Sie klicken auf „Ich stimme zu“ oder besprechen sie.",
+    "Satıcı görülmüş işə görə geri ödəməni sifariş çatında təklif edir. Qəbul etmək üçün “Razıyam” düyməsini basırsınız və ya müzakirə edirsiniz.",
+  ],
+  "cx.r3h": ["After “ready for final payment”", "Nach „bereit zur Schlusszahlung“", "“Yekun ödənişə hazırdır” mərhələsindən sonra"],
+  "cx.r3": ["The deposit is not refunded. The final payment is not charged.", "Die Anzahlung wird nicht erstattet. Die Schlusszahlung wird nicht berechnet.", "Depozit geri qaytarılmır. Yekun ödəniş tutulmur."],
+  "cx.agreed": [
+    "The refund amount is agreed with you in the order chat (“I agree”) and confirmed by BrightLoop. We email you the amount before anything is paid back.",
+    "Der Erstattungsbetrag wird mit Ihnen im Bestell-Chat vereinbart („Ich stimme zu“) und von BrightLoop bestätigt. Wir mailen Ihnen den Betrag, bevor etwas zurückgezahlt wird.",
+    "Geri ödəmə məbləği sizinlə sifariş çatında razılaşdırılır (“Razıyam”) və BrightLoop tərəfindən təsdiq olunur. Pul qaytarılmazdan əvvəl məbləği e-poçtla bildiririk.",
+  ],
+  "cx.reason": ["Reason (optional)", "Grund (optional)", "Səbəb (istəyə görə)"],
+  "cx.keep": ["Keep order", "Bestellung behalten", "Sifarişi saxla"],
+  "cx.yes": ["Yes, cancel order", "Ja, Bestellung stornieren", "Bəli, sifarişi ləğv et"],
+  "cx.asked": ["You already asked to cancel this order. We are waiting for the refund proposal.", "Sie haben die Stornierung dieser Bestellung bereits angefragt. Wir warten auf den Erstattungsvorschlag.", "Bu sifarişin ləğvini artıq istəmisiniz. Geri ödəmə təklifini gözləyirik."], // not in prototype
+  "cx.closed": ["This order can no longer be cancelled.", "Diese Bestellung kann nicht mehr storniert werden.", "Bu sifariş artıq ləğv edilə bilməz."], // not in prototype
+
+  "ho.title": ["Your project is ready — handover", "Ihr Projekt ist fertig — Übergabe", "Layihəniz hazırdır — təhvil"],
+  "ho.lead": [
+    "The work is fully yours. Create your own admin account so only you can manage it.",
+    "Die Arbeit gehört Ihnen vollständig. Erstellen Sie Ihr eigenes Admin-Konto, damit nur Sie sie verwalten können.",
+    "İş tam sizindir. Yalnız sizin idarə edə bilməyiniz üçün öz admin hesabınızı yaradın.",
+  ],
+  "ho.s1": ["We sent you a handover link", "Wir haben Ihnen einen Übergabe-Link gesendet", "Sizə təhvil linki göndərdik"],
+  "ho.s2": ["Create your admin account", "Erstellen Sie Ihr Admin-Konto", "Admin hesabınızı yaradın"],
+  "ho.s2d": [
+    "Choose your own admin username and password for your new website.",
+    "Wählen Sie Ihren eigenen Admin-Benutzernamen und Ihr Passwort für Ihre neue Website.",
+    "Yeni saytınız üçün öz admin istifadəçi adınızı və şifrənizi seçin.",
+  ],
+  "ho.s2b": ["Create your admin account", "Ihr Admin-Konto erstellen", "Admin hesabınızı yaradın"],
+  "ho.done": ["Done", "Erledigt", "Hazırdır"],
+  "ho.s3": ["Confirm you have access", "Bestätigen Sie Ihren Zugang", "Çıxışınız olduğunu təsdiqləyin"],
+  "ho.s3d": [
+    "Log in with your new account, then confirm here.",
+    "Melden Sie sich mit Ihrem neuen Konto an und bestätigen Sie dann hier.",
+    "Yeni hesabınızla daxil olun, sonra burada təsdiqləyin.",
+  ],
+  "ho.s3b": ["Confirm I have access", "Ich bestätige, dass ich Zugang habe", "Çıxışım olduğunu təsdiqləyirəm"],
+  "ho.s3c": ["Confirmed · {date}", "Bestätigt · {date}", "Təsdiqlənib · {date}"],
+  "ho.s4": ["BrightLoop’s access is removed", "Der Zugang von BrightLoop wird entfernt", "BrightLoop-un çıxışı silinir"],
+  "ho.s4d": [
+    "After you confirm, we delete BrightLoop’s managing user from your project.",
+    "Nach Ihrer Bestätigung löschen wir den verwaltenden BrightLoop-Benutzer aus Ihrem Projekt.",
+    "Təsdiq etdikdən sonra BrightLoop-un idarəedici istifadəçisini layihənizdən silirik.",
+  ],
+  "ho.s4done": [
+    "BrightLoop’s access has been removed on {date}. Only you can manage your project now.",
+    "Der Zugang von BrightLoop wurde am {date} entfernt. Nur Sie verwalten Ihr Projekt jetzt.",
+    "BrightLoop-un çıxışı {date} tarixində silindi. İndi layihəni yalnız siz idarə edirsiniz.",
+  ],
+  "ho.pay": ["Payment", "Zahlung", "Ödəniş"],
+  "ho.total": ["Order total", "Bestellsumme", "Sifarişin cəmi"],
+  "ho.status": ["Status", "Status", "Status"],
+  "ho.paidFull": ["Paid in full ✓", "Vollständig bezahlt ✓", "Tam ödənilib ✓"],
+  "ho.receipts": ["Receipts", "Belege", "Qaimələr"],
+  "ho.help": ["Need help?", "Brauchen Sie Hilfe?", "Köməyə ehtiyacınız var?"],
+  "ho.helpText": ["Questions about the handover? Ask in the order chat.", "Fragen zur Übergabe? Fragen Sie im Bestell-Chat.", "Təhvillə bağlı sualınız var? Sifariş çatında soruşun."],
+  "ho.helpLink": ["Open order chat", "Bestell-Chat öffnen", "Sifariş çatını aç"],
+  "ho.completed": ["completed {date}", "abgeschlossen {date}", "tamamlandı {date}"], // not in prototype
+  "ho.openLink": ["Handover", "Übergabe", "Təhvil"], // not in prototype
+
+  "n.order.refund_proposed": [
+    "Refund proposal for {order}: {amount}. Open the order to agree or discuss.",
+    "Erstattungsvorschlag für {order}: {amount}. Öffnen Sie die Bestellung, um zuzustimmen oder zu besprechen.",
+    "{order} üçün geri ödəmə təklifi: {amount}. Razılaşmaq və ya müzakirə etmək üçün sifarişi açın.",
+  ], // not in prototype
+  "n.order.cancel_requested": ["We received your cancellation request for {order}.", "Wir haben Ihre Stornierungsanfrage für {order} erhalten.", "{order} üçün ləğv sorğunuzu aldıq."], // not in prototype
+  "n.order.cancel_rejected": ["Your cancellation request for {order} was not accepted. {text}", "Ihre Stornierungsanfrage für {order} wurde nicht angenommen. {text}", "{order} üçün ləğv sorğunuz qəbul edilmədi. {text}"], // not in prototype
+  "n.order.handover": ["Your project {order} is ready: create your admin account.", "Ihr Projekt {order} ist fertig: Erstellen Sie Ihr Admin-Konto.", "{order} layihəniz hazırdır: admin hesabınızı yaradın."], // not in prototype
+  "n.order.handover_removed": ["BrightLoop’s access to {order} was removed. Only you manage it now.", "Der Zugang von BrightLoop zu {order} wurde entfernt. Nur Sie verwalten es jetzt.", "BrightLoop-un {order} üzrə çıxışı silindi. İndi onu yalnız siz idarə edirsiniz."], // not in prototype
+  "n.order.seller_changed": ["Your order {order} is now handled directly by BrightLoop.", "Ihre Bestellung {order} wird jetzt direkt von BrightLoop bearbeitet.", "{order} sifarişinizi indi birbaşa BrightLoop aparır."], // not in prototype
+  "ns.deposit": ["The deposit is due.", "Die Anzahlung ist fällig.", "Depozit ödənilməlidir."], // not in prototype
+  "ns.in_progress": ["Nothing to do on your side.", "Auf Ihrer Seite ist nichts zu tun.", "Sizdən heç nə tələb olunmur."],
+  "ns.review": ["Please check the work and tell us if you want changes.", "Bitte prüfen Sie die Arbeit und sagen Sie uns, wenn Sie Änderungen wünschen.", "Zəhmət olmasa işə baxın və düzəliş istəyirsinizsə bildirin."],
+  "ns.input": ["Please send us the information we asked for.", "Bitte senden Sie uns die angeforderten Angaben.", "Zəhmət olmasa istədiyimiz məlumatları göndərin."], // forms arrive with stage G; the prototype text mentions a form
+  "ns.final": ["The remaining 50% is due.", "Die restlichen 50 % sind fällig.", "Qalan 50% ödənilməlidir."],
+  "ns.done": ["Nothing to do on your side.", "Auf Ihrer Seite ist nichts zu tun.", "Sizdən heç nə tələb olunmur."],
+  "ns.cancelled": ["The order was cancelled.", "Die Bestellung wurde storniert.", "Sifariş ləğv edilib."], // not in prototype
+  "rf.outcomeNone": ["Nothing to refund (no deposit was paid)", "Nichts zu erstatten (es wurde keine Anzahlung bezahlt)", "Geri qaytarılacaq heç nə yoxdur (depozit ödənilməyib)"],
+  "rf.outcomeFinal": ["No refund (work was ready for final payment)", "Keine Erstattung (die Arbeit war bereit zur Schlusszahlung)", "Geri ödəmə yoxdur (iş yekun ödənişə hazır idi)"],
+  "rf.outcome": [
+    "{refund} ({paid} paid minus {kept} for the work done)",
+    "{refund} ({paid} bezahlt abzüglich {kept} für die erbrachte Arbeit)",
+    "{refund} ({paid} ödənilmişdən görülmüş iş üçün {kept} çıxılıb)",
+  ],
 } as const satisfies Record<string, Tri>;
 
 export type CKey = keyof typeof S;

@@ -29,6 +29,7 @@ import { getCookie } from "hono/cookie";
 import { buildExport } from "./export";
 import { deletionBlockers } from "./deletion";
 import { commerceReady } from "../commerce/ready";
+import { purgeOrderPersonalData } from "../commerce/workflow";
 
 export const accountRoutes = new Hono<CEnv>();
 
@@ -377,7 +378,10 @@ accountRoutes.post("/security/delete", requireCustomer, async (c) => {
   const email = row.email;
   await anonymizeAccount(db, { id: a.id, public_no: a.publicNo });
   await purgeAccountMessages(db, a.id); // notifications and queued emails of the account
-  if (await commerceReady(db)) await db.prepare("DELETE FROM carts WHERE account_id = ?").bind(a.id).run(); // cart lines are not financial records
+  if (await commerceReady(db)) {
+    await db.prepare("DELETE FROM carts WHERE account_id = ?").bind(a.id).run(); // cart lines are not financial records
+    await purgeOrderPersonalData(db, a.id); // the text typed when cancelling, handover links
+  }
   await customerAudit(db, a.publicNo, "customer.account_deleted");
   clearSessionCookie(c); // also clears the bl_li header hint
   // No account id: this confirmation must survive the purge above if the provider is down and it has to be retried.
