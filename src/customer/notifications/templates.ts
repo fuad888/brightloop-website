@@ -5,6 +5,7 @@ import type { Lang } from "../../i18n/strings";
 import type { EmailMessage } from "./email";
 
 import { COMMERCE_T, ADMIN_KINDS, MEMBER_KINDS, type CommerceEmailKind } from "./templates-commerce";
+import { COLLAB_T, type CollabEmailKind } from "./templates-collab";
 
 export type Block =
   | { t: "p"; s: string } // paragraph; **bold** is supported
@@ -13,7 +14,7 @@ export type Block =
   | { t: "btns"; items: { label: string; url: string }[] };
 
 export type BaseEmailKind = "welcome" | "code" | "reset" | "exists" | "pwChanged" | "mfaOn" | "mfaOff" | "mfaLocked" | "deleted" | "chat";
-export type EmailKind = BaseEmailKind | CommerceEmailKind;
+export type EmailKind = BaseEmailKind | CommerceEmailKind | CollabEmailKind;
 
 /**
  * Emails that carry a secret (a verification link/code or a reset link). They are sent once and NEVER stored in the retry
@@ -73,7 +74,9 @@ export interface Urls {
   /** Link given in vars.link (or the orders list), the payments page, the receipt page, the admin order / payments pages. */
   open: string; payments: string; receipt: string; adminOrder: string; adminPayments: string; services: string;
   /** Seller-entered https link of the handover emails (validated, else the order page) and the member panel order page. */
-  handover: string; myOrder: string;
+  handover: string;
+  /** Superadmin pages (admin emails): a validated /admin path from vars.link, else the admin home. */
+  adminLink: string; myOrder: string;
 }
 
 const btn = (label: string, url: string): Block => ({ t: "btns", items: [{ label, url }] });
@@ -417,7 +420,7 @@ const BASE_T: Record<BaseEmailKind, Record<Lang, Builder>> = {
       blocks: [
         p(HI.en(v.name)),
         p(`You have a new message from ${v.seller ?? "your seller"} about **${v.service ?? "your order"}**.`),
-        btn("Open the chat", u.messages),
+        btn("Open the chat", v.link ? u.open : u.messages),
       ],
     }),
     de: (v, u) => ({
@@ -425,7 +428,7 @@ const BASE_T: Record<BaseEmailKind, Record<Lang, Builder>> = {
       blocks: [
         p(HI.de(v.name)),
         p(`Sie haben eine neue Nachricht von ${v.seller ?? "Ihrem Anbieter"} zu **${v.service ?? "Ihrer Bestellung"}**.`),
-        btn("Chat öffnen", u.messages),
+        btn("Chat öffnen", v.link ? u.open : u.messages),
       ],
     }),
     az: (v, u) => ({
@@ -433,13 +436,13 @@ const BASE_T: Record<BaseEmailKind, Record<Lang, Builder>> = {
       blocks: [
         p(HI.az(v.name)),
         p(`**${v.service ?? "Sifarişiniz"}** üzrə ${v.seller ?? "satıcı"} tərəfindən yeni mesajınız var.`),
-        btn("Çatı aç", u.messages),
+        btn("Çatı aç", v.link ? u.open : u.messages),
       ],
     }),
   },
 };
 
-const T: Record<EmailKind, Record<Lang, Builder>> = { ...BASE_T, ...COMMERCE_T };
+const T: Record<EmailKind, Record<Lang, Builder>> = { ...BASE_T, ...COMMERCE_T, ...COLLAB_T };
 
 // ---------- rendering ----------
 
@@ -530,8 +533,7 @@ export function buildEmail(kind: EmailKind, to: string, v: EmailVars): EmailMess
     login: `${o}/account/login`,
     forgot: `${o}/account/forgot`,
     security: `${o}/account/security`,
-    // Swapped for /account/support when the Support module ships (stage G).
-    support: `${o}/${v.lang}/contact`,
+    support: `${o}/account/support`,
     messages: `${o}/account/messages`,
     open: safeLink(o, v.link) ?? `${o}/account/orders`,
     payments: `${o}/account/payments`,
@@ -541,6 +543,7 @@ export function buildEmail(kind: EmailKind, to: string, v: EmailVars): EmailMess
     services: `${o}/${v.lang}/services`,
     handover: safeHandoverLink(v.handoverLink) ?? safeLink(o, v.link) ?? `${o}/account/orders`,
     myOrder: `${o}/admin/my/orders/${encodeURIComponent(v.order ?? "")}`,
+    adminLink: v.link && /^\/admin\/[A-Za-z0-9/_-]{1,60}$/.test(v.link) ? `${o}${v.link}` : `${o}/admin`,
   };
   const { subject, blocks } = T[kind][v.lang](v, urls);
   const footer = (ADMIN_KINDS as readonly string[]).includes(kind) ? ADMIN_FOOTER : (MEMBER_KINDS as readonly string[]).includes(kind) ? MEMBER_FOOTER[v.lang] : FOOTER[v.lang];

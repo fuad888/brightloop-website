@@ -98,11 +98,16 @@ function toOrder(r: RawOrder, items: ItemView[]): OrderView {
 export async function loadItems(db: D1Database, orderIds: number[]): Promise<Map<number, ItemView[]>> {
   const out = new Map<number, ItemView[]>();
   if (orderIds.length === 0) return out;
-  const marks = orderIds.map(() => "?").join(",");
-  const { results } = await db
-    .prepare(`SELECT order_id, price_id, svc_names, pkg_names, descs, amount_cents, currency FROM order_items WHERE order_id IN (${marks}) ORDER BY id`)
-    .bind(...orderIds)
-    .all<{ order_id: number; price_id: number | null; svc_names: string; pkg_names: string; descs: string; amount_cents: number; currency: string }>();
+  const results: { order_id: number; price_id: number | null; svc_names: string; pkg_names: string; descs: string; amount_cents: number; currency: string }[] = [];
+  // D1 allows at most 100 bound parameters per statement: read in chunks.
+  for (let i = 0; i < orderIds.length; i += 90) {
+    const part = orderIds.slice(i, i + 90);
+    const { results: rows } = await db
+      .prepare(`SELECT order_id, price_id, svc_names, pkg_names, descs, amount_cents, currency FROM order_items WHERE order_id IN (${part.map(() => "?").join(",")}) ORDER BY id`)
+      .bind(...part)
+      .all<(typeof results)[number]>();
+    results.push(...rows);
+  }
   for (const r of results) {
     const list = out.get(r.order_id) ?? [];
     list.push({ priceId: r.price_id, svc: parseTri(r.svc_names), pkg: parseTri(r.pkg_names), desc: parseTri(r.descs), amountCents: r.amount_cents, currency: r.currency });
@@ -247,7 +252,7 @@ export function mailAdmin(rt: MailCtx, env: Env, kind: Parameters<typeof sendMai
 }
 
 /** A member seller's address: the contact email of their team profile (empty = no email, they see the order in their panel). */
-async function memberAddress(db: D1Database, userId: number): Promise<{ email: string; name: string } | null> {
+export async function memberAddress(db: D1Database, userId: number): Promise<{ email: string; name: string } | null> {
   try {
     const r = await db
       .prepare("SELECT t.contact_email AS email, u.display_name AS name FROM team_profiles t JOIN users u ON u.id = t.user_id WHERE t.user_id = ? AND u.active = 1")

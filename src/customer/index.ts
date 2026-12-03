@@ -5,6 +5,7 @@ import { bodyLimit } from "hono/body-limit";
 import { accountRoutes } from "./account/routes";
 import { commerceAccountRoutes } from "./commerce/routes";
 import { commerceOrderRoutes } from "./commerce/order-routes";
+import { collabRoutes, collabUpload } from "./collab/routes";
 import { registerCustomerPaymentEvents } from "./commerce/payments";
 import { authRoutes } from "./auth/routes";
 import { gate, harden } from "./gate";
@@ -17,11 +18,14 @@ export const customer = new Hono<CEnv>();
 registerCustomerPaymentEvents();
 
 customer.use("*", gate);
+// Multipart uploads (chat, forms, tickets) come BEFORE the 32 KB body limit; each route sets its own ~26 MB limit.
+customer.route("/", collabUpload);
 customer.use("*", bodyLimit({ maxSize: 32 * 1024, onError: (c) => c.text("Payload too large", 413) }));
 
 customer.route("/", authRoutes);
 // Orders, payments and receipts first: while migration 0011 is missing they fall through to the placeholder pages below.
 customer.route("/", commerceOrderRoutes);
+customer.route("/", collabRoutes);
 customer.route("/", commerceAccountRoutes);
 customer.route("/", accountRoutes);
 

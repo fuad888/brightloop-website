@@ -16,11 +16,13 @@ import { loadSession } from "../model/sessions";
 import { panelState } from "../panel";
 import { SID, getBody, keyedHash, preCsrfOk, preToken, requireCustomer, requireVerified, safeNext, sessionCsrfOk, type CCtx, type CEnv } from "../security";
 import { errorPage } from "../views/errors";
-import { CartPage, CheckoutDonePage, CheckoutPage, CheckoutUnverifiedPage, OrdersPage, OrderPage, PayPage, PayReportedPage, PayRequestPage, PaymentsPage, ReceiptPage, type ToPayRow } from "../views/commerce";
+import { CartPage, CheckoutDonePage, CheckoutPage, CheckoutUnverifiedPage, OrdersPage, OrderPage, PayPage, PayReportedPage, PayRequestPage, PaymentsPage, ReceiptPage, type OrderCollab, type ToPayRow } from "../views/commerce";
 import { addLine, loadCartView, lineCount, removeLine, resolveCart, setCountCookie } from "./cart";
-import { commerceReady, ordersExtReady } from "./ready";
+import { collabReady, commerceReady, ordersExtReady } from "./ready";
+import { ensureConversation, loadMessages, markRead } from "../collab/chat";
+import { responsesOfOrder } from "../collab/forms";
 import { getHandover } from "./handover";
-import { currentRefund } from "./workflow";
+import { currentRefund, refundHistory } from "./workflow";
 import { cartHash, checkoutBounds, getOrder, listOrders, loadPerson, afterCheckout, orderHistory, orderTitle, ordersOfCheckout, placeOrder, unpaidDeadline } from "./orders";
 import { dueNow, isPublicNo, parseMoney } from "./money";
 import { createReport, getReceipt, getReport, getRequest, listOpenRequests, listReports, loadHistory, lastRejected, markRequestViewed, openReportOf } from "./payments";
@@ -195,9 +197,25 @@ commerceAccountRoutes.get("/orders/:no", requireCustomer, async (c, next) => {
     extReady ? currentRefund(c.env.DB, order.id) : Promise.resolve(null),
     extReady ? getHandover(c.env.DB, order.id) : Promise.resolve(null),
   ]);
+  let collab: OrderCollab | null = null;
+  if (await collabReady(c.env.DB)) {
+    const db = c.env.DB;
+    const convId = await ensureConversation(db, order);
+    const [messages, forms, files, refunds] = await Promise.all([
+      loadMessages(db, convId, 300),
+      responsesOfOrder(db, order.id),
+      db.prepare("SELECT public_no, name, size_bytes FROM customer_files WHERE order_id = ? AND account_id = ? ORDER BY id DESC LIMIT 100").bind(order.id, a.id).all<{ public_no: string; name: string; size_bytes: number }>(),
+      extReady ? refundHistory(db, order.id) : Promise.resolve([]),
+    ]);
+    await markRead(db, convId, "c"); // opening the order shows everything: the unread count of this chat resets
+    collab = {
+      messages, refunds, forms: forms.filter((f) => f.status !== "draft"), files: files.results.map((f) => ({ publicNo: f.public_no, name: f.name, sizeBytes: f.size_bytes })),
+      canPost: order.status !== "cancelled", code: ["sent", "empty", "limit", "closed", "toolarge", "type", "quota", "failed"].includes(c.req.query("c") ?? "") ? (c.req.query("c") as string) : null,
+    };
+  }
   const n = c.req.query("n");
   const notice = n === "cancelled" || n === "requested" || n === "agreed" || n === "discussing" || n === "confirmed" ? n : null;
-  return page(c, <OrderPage lang={a.lang} csrf={c.get("cs").csrf} path={pathOf(c)} panel={panel} order={order} history={history} receipts={receipts.results.map((r) => r.r)} reported={!!report} rejected={order.status === "pending_payment" ? rejected : null} refund={refund} handover={handover} notice={notice} />);
+  return page(c, <OrderPage lang={a.lang} csrf={c.get("cs").csrf} path={pathOf(c)} panel={panel} order={order} history={history} receipts={receipts.results.map((r) => r.r)} reported={!!report} rejected={order.status === "pending_payment" ? rejected : null} refund={refund} handover={handover} notice={notice} collab={collab} />);
 });
 
 commerceAccountRoutes.get("/payments", requireCustomer, async (c, next) => {

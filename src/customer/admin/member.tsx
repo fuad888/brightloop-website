@@ -14,7 +14,10 @@ import { payoutOrders, summarize } from "../commerce/payouts";
 import { currentRefund } from "../commerce/workflow";
 import { CancellationBlock, HandoverBlock, WorkStatusBlock } from "./order-manage";
 import { registerOrderActions } from "./order-actions";
-import { memberGuard, Msg, STATUS_BADGE, STATUS_LABEL, usd, when } from "./shared";
+import { collabBlocks, registerCollabActions, registerFileDownload, registerFormBuilder } from "./collab";
+import { staffUnread } from "../collab/chat";
+import { collabReady } from "../commerce/ready";
+import { memberCollabGuard, memberGuard, Msg, STATUS_BADGE, STATUS_LABEL, usd, when } from "./shared";
 
 export const memberOrders = new Hono<AppEnv>();
 
@@ -41,6 +44,7 @@ memberOrders.get("/my/orders", memberGuard, async (c) => {
   const shown = results.filter((r) => !st || r.status === st);
   const names = new Map<number, string>();
   for (const id of new Set(shown.map((r) => r.account_id))) names.set(id, (await shortName(c.env.DB, id)).name);
+  const unread = (await collabReady(c.env.DB)) ? await staffUnread(c.env.DB, me) : new Map<string, number>();
   const titles = new Map<string, string>();
   for (const r of shown) {
     const o = await getOrderAdmin(c.env.DB, r.public_no);
@@ -62,7 +66,7 @@ memberOrders.get("/my/orders", memberGuard, async (c) => {
             <tbody>
               {shown.map((r) => (
                 <tr>
-                  <td>{r.public_no}<br /><small>{titles.get(r.public_no)}</small></td><td>{names.get(r.account_id)}</td><td class="num">{usd(r.total_cents)}</td>
+                  <td>{r.public_no}{unread.get(r.public_no) ? <span class="nav-badge" title="Unread customer messages">{unread.get(r.public_no)}</span> : null}<br /><small>{titles.get(r.public_no)}</small></td><td>{names.get(r.account_id)}</td><td class="num">{usd(r.total_cents)}</td>
                   <td>{r.paid_cents >= r.deposit_cents ? "deposit paid" : "pending"}</td><td>{STATUS_BADGE(r.status)}</td>
                   <td><a href={`/admin/my/orders/${r.public_no}`}>Open</a></td>
                 </tr>
@@ -85,6 +89,7 @@ memberOrders.get("/my/orders/:no", memberGuard, async (c) => {
   const base = `/admin/my/orders/${order.publicNo}`;
   const [who, history, refund, handover] = await Promise.all([shortName(db, order.accountId), orderHistory(db, order.id), currentRefund(db, order.id), getHandover(db, order.id)]);
   const mine = (await payoutOrders(db, c.get("user").id)).find((r) => r.orderId === order.id);
+  const collab = await collabBlocks(c, order, { base, filesBase: "/admin/my/files", role: "seller", csrf });
   return adminPage(c, `My order ${order.publicNo}`, "/admin/my/orders", (
     <>
       <Msg msg={c.req.query("msg")} />
@@ -102,6 +107,7 @@ memberOrders.get("/my/orders/:no", memberGuard, async (c) => {
       <WorkStatusBlock order={order} csrf={csrf} base={base} role="seller" canFinal={order.cancelRequestedAt == null} />
       <CancellationBlock order={order} csrf={csrf} base={base} role="seller" refund={refund} />
       <HandoverBlock order={order} csrf={csrf} base={base} role="seller" handover={handover} />
+      {collab}
       {mine ? (
         <section class="glass-card admin-form">
           <h2>Your share of this order</h2>
@@ -117,6 +123,10 @@ memberOrders.get("/my/orders/:no", memberGuard, async (c) => {
 });
 
 registerOrderActions(memberOrders, { prefix: "/my/orders/:no", guard: memberGuard, role: "seller", page: (no) => `/admin/my/orders/${no}` });
+// Stage G: chat, form review, forms and files of the member's own orders (migration 0014).
+registerCollabActions(memberOrders, { prefix: "/my/orders/:no", guard: memberCollabGuard, role: "seller", page: (no) => `/admin/my/orders/${no}`, filesBase: "/admin/my/files" });
+registerFileDownload(memberOrders, { path: "/my/files", guard: memberCollabGuard, role: "seller" });
+registerFormBuilder(memberOrders, { prefix: "/my/forms", guard: memberCollabGuard, role: "seller", base: "/admin/my/forms" });
 
 memberOrders.get("/my/payouts", memberGuard, async (c) => {
   const rows = await payoutOrders(c.env.DB, c.get("user").id);

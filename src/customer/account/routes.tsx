@@ -30,6 +30,7 @@ import { buildExport } from "./export";
 import { deletionBlockers } from "./deletion";
 import { commerceReady } from "../commerce/ready";
 import { purgeOrderPersonalData } from "../commerce/workflow";
+import { purgeCollabData } from "../collab/support";
 
 export const accountRoutes = new Hono<CEnv>();
 
@@ -381,6 +382,7 @@ accountRoutes.post("/security/delete", requireCustomer, async (c) => {
   if (await commerceReady(db)) {
     await db.prepare("DELETE FROM carts WHERE account_id = ?").bind(a.id).run(); // cart lines are not financial records
     await purgeOrderPersonalData(db, a.id); // the text typed when cancelling, handover links
+    await purgeCollabData(c.env, a.id); // chat messages, form answers, tickets and every uploaded file (R2 objects too)
   }
   await customerAudit(db, a.publicNo, "customer.account_deleted");
   clearSessionCookie(c); // also clears the bl_li header hint

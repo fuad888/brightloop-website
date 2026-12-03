@@ -5,7 +5,8 @@ import { orFallback, tableMissing } from "../notifications/store";
 
 export type AdminNotifKind =
   | "order.new" | "payment.reported" | "payment.confirmed" | "payment.reminder" | "payment.rejected"
-  | "order.cancel_requested" | "refund.agreed" | "orders.reassigned" | "handover.confirmed" | "handover.stalled";
+  | "order.cancel_requested" | "refund.agreed" | "orders.reassigned" | "handover.confirmed" | "handover.stalled"
+  | "chat.new" | "form.submitted" | "support.new" | "support.reply";
 
 /** Small JSON: strings and numbers only. Never a card number, password or message text. */
 export type AdminNotifParams = Record<string, string | number>;

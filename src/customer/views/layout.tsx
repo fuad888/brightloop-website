@@ -12,8 +12,8 @@ import { Csrf } from "./ui";
 
 const LOGO = "/assets/logo.svg";
 // Bump a ?v= value whenever the matching file in public/assets/ changes.
-const CSS_V = "20261205";
-const JS_V = "20261204";
+const CSS_V = "20261206";
+const JS_V = "20261206";
 
 export type PanelKey = "overview" | "orders" | "messages" | "notifications" | "payments" | "support" | "profile" | "security";
 
@@ -50,7 +50,7 @@ export function Shell(props: ShellProps) {
         <link rel="stylesheet" href="/assets/app.css?v=20261124" />
         <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} />
         <link rel="stylesheet" href={`/assets/account.css?v=${CSS_V}`} />
-        <script type="application/json" id="bl-data">{raw(scriptJson({ lang, turnstile: props.turnstile ?? null }))}</script>
+        <script type="application/json" id="bl-data">{raw(scriptJson({ lang, turnstile: props.turnstile ?? null, pollMessages: !!props.account, fileTooBig: ct(lang, "file.err.toolarge"), autosave: { saving: ct(lang, "form.saving"), saved: ct(lang, "form.saved"), failed: ct(lang, "form.saveFailed") } }))}</script>
       </head>
       <body>
         <header class="site-header scrolled" id="siteHeader" data-solid="1">
@@ -151,7 +151,7 @@ export function PanelFrame({ lang, active, csrf, path, panel, children }: { lang
         <nav class="acct-nav" aria-label={ct(lang, "nav.aria")}>
           {item("overview", "/account", ct(lang, "nav.overview"))}
           {item("orders", "/account/orders", ct(lang, "nav.orders"))}
-          {item("messages", "/account/messages", ct(lang, "nav.messages"))}
+          {item("messages", "/account/messages", ct(lang, "nav.messages"), panel.msgUnread)}
           {item("notifications", "/account/notifications", ct(lang, "nav.notifications"), panel.unread)}
           {item("payments", "/account/payments", ct(lang, "nav.payments"))}
           {item("support", "/account/support", ct(lang, "nav.support"))}

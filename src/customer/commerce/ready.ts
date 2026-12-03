@@ -23,5 +23,7 @@ async function tableReady(db: D1Database, key: string, table: string): Promise<b
 export const commerceReady = (db: D1Database) => tableReady(db, "commerce", "orders");
 /** Migration 0012 (receipt counters). Recording payments needs both. */
 export const financeReady = (db: D1Database) => tableReady(db, "finance", "receipt_counters");
+/** Migration 0014 (chat, forms, files, Support). Before it the order page has no chat and Support shows the contact form link. */
+export const collabReady = (db: D1Database) => tableReady(db, "collab", "support_tickets");
 /** Migration 0013 (cancellation, refunds, handover, payouts per order). Before it, orders behave exactly as in stage D1. */
 export const ordersExtReady = (db: D1Database) => tableReady(db, "orders-ext", "order_refunds");

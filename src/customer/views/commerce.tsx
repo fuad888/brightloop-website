@@ -7,6 +7,9 @@ import { pick } from "../commerce/catalog";
 import type { CartLine, CartView } from "../commerce/cart";
 import { dueNow, plainAmount, splitDeposit } from "../commerce/money";
 import { customerStatus, fmtDate, orderTitle, unpaidDeadline, type HistoryRow, type OrderView, type Person } from "../commerce/orders";
+import { ChatSection, FilesSection, FormsSection, type ChatForm, type FileItem } from "./collab";
+import type { MessageView } from "../collab/chat";
+import type { ResponseView } from "../collab/forms";
 import type { HistoryItem, ReceiptView, ReportView, RequestView } from "../commerce/payments";
 import type { HandoverView } from "../commerce/handover";
 import type { RefundView } from "../commerce/workflow";
@@ -367,7 +370,9 @@ function RefundCard({ lang, csrf, order, refund }: { lang: Lang; csrf: string; o
   );
 }
 
-export function OrderPage({ lang, csrf, path, panel, order, history, receipts, reported, rejected, refund, handover, notice }: Base & { order: OrderView; history: HistoryRow[]; receipts: string[]; reported: boolean; rejected: ReportView | null; refund: RefundView | null; handover: HandoverView | null; notice: "cancelled" | "requested" | "agreed" | "discussing" | "confirmed" | null }) {
+export interface OrderCollab { messages: MessageView[]; refunds: RefundView[]; forms: ResponseView[]; files: FileItem[]; canPost: boolean; code: string | null }
+
+export function OrderPage({ lang, csrf, path, panel, order, history, receipts, reported, rejected, refund, handover, notice, collab }: Base & { collab: OrderCollab | null; order: OrderView; history: HistoryRow[]; receipts: string[]; reported: boolean; rejected: ReportView | null; refund: RefundView | null; handover: HandoverView | null; notice: "cancelled" | "requested" | "agreed" | "discussing" | "confirmed" | null }) {
   const status = customerStatus(order.status);
   const step = STEP_OF[status];
   const due = dueNow(order);
@@ -410,7 +415,12 @@ export function OrderPage({ lang, csrf, path, panel, order, history, receipts, r
                 ))}
               </ul>
             </section>
-            <Notice kind="info">{ct(lang, "ord.later")}</Notice>
+            {collab ? (
+              <ChatSection
+                lang={lang} csrf={csrf} order={order} messages={collab.messages} refunds={collab.refunds} canPost={collab.canPost} code={collab.code}
+                forms={new Map<number, ChatForm>(collab.forms.map((f) => [f.id, { responseId: f.id, no: f.publicNo, title: f.version.title, questions: f.version.fields.length, status: f.status }]))}
+              />
+            ) : <Notice kind="info">{ct(lang, "ord.later")}</Notice>}
           </div>
           <div class="cp-stack">
             {step >= 0 ? (
@@ -423,6 +433,8 @@ export function OrderPage({ lang, csrf, path, panel, order, history, receipts, r
                 </ol>
               </section>
             ) : null}
+            {collab ? <FormsSection lang={lang} forms={collab.forms} /> : null}
+            {collab ? <FilesSection lang={lang} files={collab.files} /> : null}
             <section class="glass-card cp-card">
               <h2>{ct(lang, "ord.payment")}</h2>
               <dl class="kv">

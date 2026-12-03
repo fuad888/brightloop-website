@@ -101,3 +101,14 @@ body.admin { min-height: 100vh; background: radial-gradient(ellipse at 85% 0%, r
   .admin-user { display: none; }
   .admin-table { display: block; overflow-x: auto; }
 }
+
+/* ---------- customer module stage G: staff chat ---------- */
+.a-chat-log { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; margin: 8px 0 12px; }
+.a-chat-msg { align-self: flex-start; max-width: min(620px, 94%); border: 1px solid rgba(255, 255, 255, .12); border-radius: 10px; padding: 6px 10px; background: rgba(255, 255, 255, .05); }
+.a-chat-msg--staff { align-self: flex-end; background: rgba(79, 140, 255, .14); }
+.a-chat-msg p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-chat-msg small, .a-chat-sys { opacity: .7; font-size: .8rem; }
+.a-chat-sys { align-self: center; }
+.a-chat-file { display: inline-block; margin-right: 8px; }
+.a-fields { padding-left: 18px; }
+.a-fields li { border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; padding: 8px; margin-bottom: 8px; list-style: decimal; }

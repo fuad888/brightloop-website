@@ -626,6 +626,7 @@ const S = {
   "n.payment.deposit_due": ["Deposit due for {order}: {amount}", "Anzahlung fällig für {order}: {amount}", "{order} üçün depozit gözlənilir: {amount}"],
   "n.receipt.payment_received": ["Payment received, receipt {receipt}", "Zahlung erhalten, Beleg {receipt}", "Ödəniş alındı, qaimə {receipt}"],
   "n.order.form_new": ["New form: {form} ({order})", "Neues Formular: {form} ({order})", "Yeni forma: {form} ({order})"],
+  "n.order.form_changes": ["Changes needed on the form: {form} ({order})", "Änderungen am Formular nötig: {form} ({order})", "Formada dəyişiklik lazımdır: {form} ({order})"], // not in prototype
   "n.order.status_changed": ["Status changed: {status} ({order})", "Status geändert: {status} ({order})", "Status dəyişdi: {status} ({order})"],
   "n.support.replied": ["Support replied: {subject}", "Support hat geantwortet: {subject}", "Support cavab verdi: {subject}"],
   "n.news.post": ["BrightLoop news: {text}", "BrightLoop-Neuigkeit: {text}", "BrightLoop xəbəri: {text}"],
@@ -1136,6 +1137,118 @@ const S = {
     "{refund} ({paid} bezahlt abzüglich {kept} für die erbrachte Arbeit)",
     "{refund} ({paid} ödənilmişdən görülmüş iş üçün {kept} çıxılıb)",
   ],
+  "chat.title": ["Chat with {seller}", "Chat mit {seller}", "{seller} ilə çat"], // stage G; compare with the prototype
+  "chat.sellerTag": ["{seller} · seller", "{seller} · Anbieter", "{seller} · satıcı"], // stage G; compare with the prototype
+  "chat.explain": ["All questions, files and revision requests about this order go here.", "Alle Fragen, Dateien und Änderungswünsche zu dieser Bestellung gehören hierher.", "Bu sifarişlə bağlı bütün suallar, fayllar və revizyalar burada."], // stage G; compare with the prototype
+  "chat.staffNote": ["BrightLoop staff can read order chats to help with your order and keep quality high.", "BrightLoop-Mitarbeitende können Bestell-Chats lesen, um Ihnen zu helfen und die Qualität zu sichern.", "BrightLoop əməkdaşları sifarişinizə kömək etmək və keyfiyyəti qorumaq üçün sifariş çatlarını oxuya bilər."], // stage G; compare with the prototype
+  "chat.empty": ["No messages yet. Write the first one below.", "Noch keine Nachrichten. Schreiben Sie unten die erste.", "Hələ mesaj yoxdur. Aşağıda ilk mesajı yazın."], // stage G; compare with the prototype
+  "chat.type": ["Message type", "Nachrichtentyp", "Mesaj növü"], // stage G; compare with the prototype
+  "chat.typeMsg": ["Message", "Nachricht", "Mesaj"], // stage G; compare with the prototype
+  "chat.typeRev": ["Revision request", "Änderungswunsch", "Revizya tələbi"], // stage G; compare with the prototype
+  "chat.revTag": ["Revision request", "Änderungswunsch", "Revizya tələbi"], // stage G; compare with the prototype
+  "chat.yourMsg": ["Your message", "Ihre Nachricht", "Mesajınız"], // stage G; compare with the prototype
+  "chat.revNote": ["2 revision rounds are free; extra revisions are agreed in this chat.", "2 Überarbeitungsrunden sind kostenlos; weitere Überarbeitungen werden in diesem Chat vereinbart.", "2 revizya turu pulsuzdur; əlavə revizyalar bu çatda razılaşdırılır."], // stage G; compare with the prototype
+  "chat.attach": ["Attach file", "Datei anhängen", "Fayl əlavə et"], // stage G; compare with the prototype
+  "chat.send": ["Send", "Senden", "Göndər"], // stage G; compare with the prototype
+  "chat.sent": ["Message sent.", "Nachricht gesendet.", "Mesaj göndərildi."], // stage G; compare with the prototype
+  "chat.closed": ["This order is cancelled, so the chat is read-only.", "Diese Bestellung ist storniert, der Chat ist daher nur lesbar.", "Bu sifariş ləğv olunub, çat yalnız oxunur."], // stage G; compare with the prototype
+  "chat.newForm": ["New form from {seller}", "Neues Formular von {seller}", "{seller}-dan yeni forma"], // stage G; compare with the prototype
+  "chat.formQs": ["{n} questions", "{n} Fragen", "{n} sual"], // stage G; compare with the prototype
+  "chat.fill": ["Fill in", "Ausfüllen", "Doldur"], // stage G; compare with the prototype
+  "chat.refundTag": ["Refund proposal {amount}", "Erstattungsvorschlag {amount}", "Geri ödəmə təklifi {amount}"], // stage G; compare with the prototype
+  "chat.err.empty": ["Write a message or attach a file.", "Schreiben Sie eine Nachricht oder hängen Sie eine Datei an.", "Mesaj yazın və ya fayl əlavə edin."], // stage G; compare with the prototype
+  "chat.err.limit": ["You are sending messages very fast. Please wait a little.", "Sie senden sehr schnell Nachrichten. Bitte warten Sie kurz.", "Çox sürətlə mesaj göndərirsiniz. Bir az gözləyin."], // stage G; compare with the prototype
+  "chat.err.closed": ["This order is cancelled, so you cannot write in its chat.", "Diese Bestellung ist storniert, im Chat kann nicht mehr geschrieben werden.", "Bu sifariş ləğv olunub, çata yazmaq olmur."], // stage G; compare with the prototype
+  "file.limit": ["Max 25 MB per file. Allowed: JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP.", "Max. 25 MB pro Datei. Erlaubt: JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP.", "Fayl başına maks. 25 MB. İcazəli: JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP."], // stage G; compare with the prototype
+  "file.limitShort": ["Max 25 MB per file.", "Max. 25 MB pro Datei.", "Fayl başına maks. 25 MB."], // stage G; compare with the prototype
+  "file.err.toolarge": ["This file is larger than 25 MB and cannot be uploaded. Please send a smaller file.", "Diese Datei ist größer als 25 MB und kann nicht hochgeladen werden. Bitte senden Sie eine kleinere Datei.", "Bu fayl 25 MB-dan böyükdür və yüklənə bilməz. Zəhmət olmasa daha kiçik fayl göndərin."], // stage G; compare with the prototype
+  "file.err.type": ["This file type is not allowed. Allowed: JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP.", "Dieser Dateityp ist nicht erlaubt. Erlaubt: JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP.", "Bu fayl növünə icazə verilmir. İcazəli: JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP."], // stage G; compare with the prototype
+  "file.err.quota": ["Your file storage is full. Please contact Support.", "Ihr Dateispeicher ist voll. Bitte wenden Sie sich an den Support.", "Fayl yaddaşınız doludur. Zəhmət olmasa Support ilə əlaqə saxlayın."], // stage G; compare with the prototype
+  "file.err.failed": ["The file could not be saved. Please try again.", "Die Datei konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.", "Fayl saxlanıla bilmədi. Yenidən cəhd edin."], // stage G; compare with the prototype
+  "file.err.empty": ["The file is empty.", "Die Datei ist leer.", "Fayl boşdur."], // stage G; compare with the prototype
+  "file.title": ["Files", "Dateien", "Fayllar"], // stage G; compare with the prototype
+  "file.empty": ["No files yet.", "Noch keine Dateien.", "Hələ fayl yoxdur."], // stage G; compare with the prototype
+  "file.download": ["Download", "Herunterladen", "Yüklə"], // stage G; compare with the prototype
+  "file.hint": ["Use “Attach file” in the chat to add one. Max 25 MB · JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP", "Verwenden Sie im Chat „Datei anhängen“. Max. 25 MB · JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP", "Əlavə etmək üçün çatda “Fayl əlavə et” düyməsini istifadə edin. Maks. 25 MB · JPG, PNG, WebP, GIF, PDF, DOCX, XLSX, MP4, ZIP"], // stage G; compare with the prototype
+  "forms.title": ["Forms", "Formulare", "Formalar"], // stage G; compare with the prototype
+  "forms.empty": ["No forms yet.", "Noch keine Formulare.", "Hələ forma yoxdur."], // stage G; compare with the prototype
+  "forms.sent": ["New", "Neu", "Yeni"], // stage G; compare with the prototype
+  "forms.progress": ["Draft saved · {a} of {b} answered", "Entwurf gespeichert · {a} von {b} beantwortet", "Qaralama saxlanıb · {b}-dan {a} cavab"], // stage G; compare with the prototype
+  "forms.open": ["Fill in", "Ausfüllen", "Doldur"], // stage G; compare with the prototype
+  "forms.continue": ["Continue", "Weiter", "Davam et"], // stage G; compare with the prototype
+  "forms.view": ["View", "Ansehen", "Bax"], // stage G; compare with the prototype
+  "form.back": ["← Back to order {order}", "← Zurück zu Bestellung {order}", "← Sifariş {order}-a qayıt"], // stage G; compare with the prototype
+  "form.lead": ["From {seller}. Answer what you can; you can come back later. Fields marked * are required.", "Von {seller}. Beantworten Sie, was Sie können; Sie können später zurückkommen. Mit * markierte Felder sind Pflicht.", "{seller}-dan. Bildiklərinizi cavablayın, sonra qayıda bilərsiniz. * ilə işarələnmiş sahələr məcburidir."], // stage G; compare with the prototype
+  "form.progress": ["Progress", "Fortschritt", "Gedişat"], // stage G; compare with the prototype
+  "form.saving": ["Saving…", "Wird gespeichert…", "Saxlanılır…"], // stage G; compare with the prototype
+  "form.saved": ["Draft saved automatically ·", "Entwurf automatisch gespeichert ·", "Qaralama avtomatik saxlanıldı ·"], // stage G; compare with the prototype
+  "form.savedAt": ["Saved as draft · {time}", "Als Entwurf gespeichert · {time}", "Qaralama kimi saxlanıldı · {time}"], // stage G; compare with the prototype
+  "form.saveFailed": ["Could not save. Check your connection.", "Speichern nicht möglich. Prüfen Sie Ihre Verbindung.", "Saxlamaq alınmadı. Bağlantınızı yoxlayın."], // stage G; compare with the prototype
+  "form.noDraft": ["Nothing saved yet.", "Noch nichts gespeichert.", "Hələ heç nə saxlanmayıb."], // stage G; compare with the prototype
+  "form.submit": ["Submit form", "Formular absenden", "Formanı göndər"], // stage G; compare with the prototype
+  "form.submitAgain": ["Submit again", "Erneut absenden", "Yenidən göndər"], // stage G; compare with the prototype
+  "form.leave": ["Save draft and leave", "Entwurf speichern und verlassen", "Qaralamanı saxla və çıx"], // stage G; compare with the prototype
+  "form.after": ["After you submit, the seller is notified. If they need changes, the form reopens for you.", "Nach dem Absenden wird der Anbieter benachrichtigt. Wenn er Änderungen braucht, wird das Formular für Sie wieder geöffnet.", "Göndərdikdən sonra satıcıya bildiriş gedir. Dəyişiklik lazım olsa, forma sizin üçün yenidən açılır."], // stage G; compare with the prototype
+  "form.optional": ["(optional)", "(optional)", "(istəyə görə)"], // stage G; compare with the prototype
+  "form.needsChanges": ["Needs changes", "Änderungen nötig", "Düzəliş lazımdır"], // stage G; compare with the prototype
+  "form.changesAsked": ["{seller} asked for a change: “{comment}”", "{seller} bittet um eine Änderung: “{comment}”", "{seller} düzəliş istəyib: “{comment}”"], // stage G; compare with the prototype
+  "form.submittedOn": ["Submitted {date}", "Abgesendet {date}", "Göndərilib {date}"], // stage G; compare with the prototype
+  "form.submitted": ["Submitted", "Abgesendet", "Göndərilib"], // stage G; compare with the prototype
+  "form.reviewed": ["Reviewed", "Geprüft", "Yoxlanılıb"], // stage G; compare with the prototype
+  "form.thanks": ["Thank you! {seller} has been notified and will review your answers. If something is missing, the form will reopen for you.", "Vielen Dank! {seller} wurde benachrichtigt und prüft Ihre Antworten. Wenn etwas fehlt, wird das Formular für Sie wieder geöffnet.", "Təşəkkürlər! {seller}-a bildiriş getdi, cavablarınızı yoxlayacaq. Nə isə çatışmırsa, forma sizin üçün yenidən açılacaq."], // stage G; compare with the prototype
+  "form.answers": ["Your answers (read-only)", "Ihre Antworten (nur lesbar)", "Cavablarınız (yalnız oxunur)"], // stage G; compare with the prototype
+  "form.unanswered": ["—", "—", "—"], // stage G; compare with the prototype
+  "form.fixHint": ["Please check the marked fields.", "Bitte prüfen Sie die markierten Felder.", "Zəhmət olmasa işarələnmiş sahələri yoxlayın."], // stage G; compare with the prototype
+  "form.err.required": ["This answer is required.", "Diese Angabe ist Pflicht.", "Bu cavab məcburidir."], // stage G; compare with the prototype
+  "form.err.email": ["Please enter a valid email address.", "Bitte geben Sie eine gültige E-Mail-Adresse ein.", "Düzgün e-poçt ünvanı daxil edin."], // stage G; compare with the prototype
+  "form.err.phone": ["Please enter a valid phone number, for example +994 50 123 45 67.", "Bitte geben Sie eine gültige Telefonnummer ein, zum Beispiel +994 50 123 45 67.", "Düzgün telefon nömrəsi daxil edin, məsələn +994 50 123 45 67."], // stage G; compare with the prototype
+  "form.err.url": ["Please enter a full address starting with https://", "Bitte geben Sie eine vollständige Adresse ein, die mit https:// beginnt", "Zəhmət olmasa https:// ilə başlayan tam ünvan daxil edin"], // stage G; compare with the prototype
+  "form.err.option": ["Please choose from the list.", "Bitte wählen Sie aus der Liste.", "Siyahıdan seçin."], // stage G; compare with the prototype
+  "form.err.date": ["Please enter a valid date.", "Bitte geben Sie ein gültiges Datum ein.", "Düzgün tarix daxil edin."], // stage G; compare with the prototype
+  "form.err.closed": ["This form can no longer be edited.", "Dieses Formular kann nicht mehr bearbeitet werden.", "Bu forma artıq redaktə oluna bilməz."], // stage G; compare with the prototype
+  "form.fileHave": ["Uploaded: {name}", "Hochgeladen: {name}", "Yüklənib: {name}"], // stage G; compare with the prototype
+  "sup.title": ["Support", "Support", "Support"], // stage G; compare with the prototype
+  "sup.lead": ["General questions not tied to a specific order. If you are asking about an order, use that order’s chat instead.", "Allgemeine Fragen, die nicht zu einer bestimmten Bestellung gehören. Wenn es um eine Bestellung geht, nutzen Sie bitte den Chat dieser Bestellung.", "Konkret sifarişlə bağlı olmayan ümumi suallar. Sifarişlə bağlı sualınız varsa, həmin sifarişin çatından istifadə edin."], // stage G; compare with the prototype
+  "sup.thSubject": ["Subject", "Betreff", "Mövzu"], // stage G; compare with the prototype
+  "sup.thCategory": ["Category", "Kategorie", "Kateqoriya"], // stage G; compare with the prototype
+  "sup.thStatus": ["Status", "Status", "Status"], // stage G; compare with the prototype
+  "sup.thUpdated": ["Updated", "Aktualisiert", "Yenilənib"], // stage G; compare with the prototype
+  "sup.open": ["Open", "Öffnen", "Aç"], // stage G; compare with the prototype
+  "sup.empty": ["No support requests yet.", "Noch keine Support-Anfragen.", "Hələ dəstək müraciəti yoxdur."], // stage G; compare with the prototype
+  "sup.new": ["New support request", "Neue Support-Anfrage", "Yeni Support müraciəti"], // stage G; compare with the prototype
+  "sup.category": ["Category", "Kategorie", "Kateqoriya"], // stage G; compare with the prototype
+  "sup.cat.account": ["Account", "Konto", "Hesab"], // stage G; compare with the prototype
+  "sup.cat.technical": ["Technical", "Technisch", "Texniki"], // stage G; compare with the prototype
+  "sup.cat.payment": ["Payment", "Zahlung", "Ödəniş"], // stage G; compare with the prototype
+  "sup.cat.other": ["Other", "Anderes", "Digər"], // stage G; compare with the prototype
+  "sup.order": ["Related order (optional)", "Zugehörige Bestellung (optional)", "Əlaqəli sifariş (istəyə görə)"], // stage G; compare with the prototype
+  "sup.subject": ["Subject *", "Betreff *", "Mövzu *"], // stage G; compare with the prototype
+  "sup.message": ["Message *", "Nachricht *", "Mesaj *"], // stage G; compare with the prototype
+  "sup.attach": ["Attach a file (optional)", "Datei anhängen (optional)", "Fayl əlavə et (istəyə görə)"], // stage G; compare with the prototype
+  "sup.send": ["Send to Support", "An den Support senden", "Support-a göndər"], // stage G; compare with the prototype
+  "sup.st.open": ["Open", "Offen", "Açıq"], // stage G; compare with the prototype
+  "sup.st.answered": ["Answered", "Beantwortet", "Cavablandırılıb"], // stage G; compare with the prototype
+  "sup.st.closed": ["Closed", "Geschlossen", "Bağlı"], // stage G; compare with the prototype
+  "sup.back": ["← All requests", "← Alle Anfragen", "← Bütün müraciətlər"], // stage G; compare with the prototype
+  "sup.you": ["You", "Sie", "Siz"], // stage G; compare with the prototype
+  "sup.team": ["BrightLoop Support", "BrightLoop Support", "BrightLoop Support"], // stage G; compare with the prototype
+  "sup.reply": ["Your reply", "Ihre Antwort", "Cavabınız"], // stage G; compare with the prototype
+  "sup.sendReply": ["Send", "Senden", "Göndər"], // stage G; compare with the prototype
+  "sup.closedNote": ["This request is closed. A new reply opens it again.", "Diese Anfrage ist geschlossen. Eine neue Antwort öffnet sie wieder.", "Bu müraciət bağlıdır. Yeni cavab onu yenidən açır."], // stage G; compare with the prototype
+  "sup.created": ["Your request was sent. We will answer in your Notifications.", "Ihre Anfrage wurde gesendet. Wir antworten in Ihren Benachrichtigungen.", "Müraciətiniz göndərildi. Cavabı Bildirişlərdə verəcəyik."], // stage G; compare with the prototype
+  "sup.replySent": ["Your reply was sent.", "Ihre Antwort wurde gesendet.", "Cavabınız göndərildi."], // stage G; compare with the prototype
+  "sup.err.subject": ["Please enter a subject (at least 3 characters).", "Bitte geben Sie einen Betreff ein (mindestens 3 Zeichen).", "Mövzu daxil edin (ən azı 3 simvol)."], // stage G; compare with the prototype
+  "sup.err.message": ["Please write your message.", "Bitte schreiben Sie Ihre Nachricht.", "Mesajınızı yazın."], // stage G; compare with the prototype
+  "sup.err.order": ["That order was not found in your account.", "Diese Bestellung wurde in Ihrem Konto nicht gefunden.", "Bu sifariş hesabınızda tapılmadı."], // stage G; compare with the prototype
+  "sup.err.limit": ["You have sent many requests. Please wait a little.", "Sie haben viele Anfragen gesendet. Bitte warten Sie kurz.", "Çox müraciət göndərmisiniz. Bir az gözləyin."], // stage G; compare with the prototype
+  "sup.publicForm": ["No account? Use the public contact form.", "Kein Konto? Nutzen Sie das öffentliche Kontaktformular.", "Hesabınız yoxdur? İctimai əlaqə formasından istifadə edin."], // stage G; compare with the prototype
+  "msg.lead": ["Your order chats. Each order has its own chat with its seller. For general questions, use Support.", "Ihre Bestell-Chats. Jede Bestellung hat einen eigenen Chat mit dem Anbieter. Für allgemeine Fragen nutzen Sie den Support.", "Sifariş çatlarınız. Hər sifarişin satıcı ilə ayrı çatı var. Ümumi suallar üçün Support-dan istifadə edin."], // stage G; compare with the prototype
+  "msg.openChat": ["Open chat", "Chat öffnen", "Çatı aç"], // stage G; compare with the prototype
+  "msg.empty": ["No order chats yet. A chat opens with every order.", "Noch keine Bestell-Chats. Mit jeder Bestellung wird ein Chat eröffnet.", "Hələ sifariş çatı yoxdur. Hər sifarişlə çat açılır."], // stage G; compare with the prototype
+  "msg.unread": ["{n} unread", "{n} ungelesen", "{n} oxunmamış"], // stage G; compare with the prototype
+  "ov.formTo": ["Fill in the form", "Formular ausfüllen", "Formanı doldur"], // stage G; compare with the prototype
+  "ov.formFix": ["Changes needed", "Änderungen nötig", "Düzəliş lazımdır"], // stage G; compare with the prototype
+  "ov.chatSub": ["{seller} · {title}", "{seller} · {title}", "{seller} · {title}"], // stage G; compare with the prototype
 } as const satisfies Record<string, Tri>;
 
 export type CKey = keyof typeof S;

@@ -13,8 +13,9 @@ import { adminUnreadCount, listAdminNotifs, markAdminRead } from "../commerce/ad
 import { allocateOldestFirst, dueNow, isPublicNo, parseMoney, plainAmount, type OpenOrder } from "../commerce/money";
 import { fmtDate, getOrderAdmin, loadPerson, mailCustomer, personLabelByNo, orderHistory, orderNames, orderTitle, requestFinalPayment, runUnpaidSweep, type OrderView } from "../commerce/orders";
 import { announceRequest, createCustomRequest, getReportAdmin, getRequestAdmin, listOpenReportsAdmin, listRequestsAdmin, openReportsOfAccountAdmin, rejectReport, runReportReminders } from "../commerce/payments";
-import { guard, guardExt, Msg, STATUS_BADGE, usd, when } from "./shared";
+import { guard, guardCollab, guardExt, Msg, STATUS_BADGE, usd, when } from "./shared";
 import { CancellationBlock, HandoverBlock, WorkStatusBlock } from "./order-manage";
+import { collabBlocks, registerCollabActions, registerFileDownload, registerFormBuilder, registerSupportAdmin } from "./collab";
 import { registerOrderActions } from "./order-actions";
 import { getHandover, runHandoverReminders } from "../commerce/handover";
 import { currentRefund } from "../commerce/workflow";
@@ -160,6 +161,7 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
   const due = dueNow(order);
   const key = randomToken(16);
   const orderReports = reports.filter((r) => r.orderId === order.id);
+  const collab = await collabBlocks(c, order, { base: `/admin/orders/${order.publicNo}`, filesBase: "/admin/files", role: "admin", csrf });
   const canFinal = ["confirmed", "in_progress", "revision", "client_review"].includes(order.status) && order.cancelRequestedAt == null;
   return adminPage(c, `Order ${order.publicNo}`, "/admin/orders", (
     <>
@@ -243,6 +245,8 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
           <HandoverBlock order={order} csrf={csrf} base={`/admin/orders/${order.publicNo}`} role="admin" handover={handover} />
         </>
       ) : null}
+
+      {collab}
 
       <section class="glass-card admin-form">
         <h2>Payments on this order</h2>
@@ -525,6 +529,10 @@ function describe(kind: string, p: Record<string, string | number>, names: Map<s
   const at = typeof p.when === "number" ? when(p.when) : "";
   switch (kind) {
     case "order.new": return `New order from ${who}: ${p.orders}`;
+    case "chat.new": return `New chat message from ${who} on ${p.orders}`;
+    case "form.submitted": return `${who} submitted a form on ${p.orders}`;
+    case "support.new": return `New support ticket ${p.ticket} from ${who}`;
+    case "support.reply": return `${who} replied on support ticket ${p.ticket}`;
     case "payment.reported": return `Payment reported by ${who} on ${at}: ${amt} for ${p.orders} · ${p.method} · ref ${p.reference} · awaiting your confirmation`;
     case "payment.reminder": return `Reminder: payment reported by ${who} on ${at} is still unconfirmed (${amt} for ${p.orders}, ref ${p.reference})`;
     case "order.cancel_requested": return `${who} asked to cancel ${p.orders}: propose a refund or reject`;
@@ -573,3 +581,9 @@ customerAdmin.post("/notifications/read", guard, async (c) => {
 registerOrderActions(customerAdmin, { prefix: "/orders/:no", guard: guardExt, role: "admin", page: (no) => `/admin/orders/${no}` });
 
 export { adminUnreadCount, orderTitle };
+
+// Stage G: chat posting, form review, file downloads, form builder and Support (all need migration 0014).
+registerCollabActions(customerAdmin, { prefix: "/orders/:no", guard: guardCollab, role: "admin", page: (no) => `/admin/orders/${no}`, filesBase: "/admin/files" });
+registerFileDownload(customerAdmin, { path: "/files", guard: guardCollab, role: "admin" });
+registerFormBuilder(customerAdmin, { prefix: "/forms", guard: guardCollab, role: "admin", base: "/admin/forms" });
+registerSupportAdmin(customerAdmin, guardCollab);

@@ -20,7 +20,11 @@ admin.use("*", async (c, next) => {
 });
 
 // Uploads are limited to 5 MB per image; the whole request may be slightly larger.
-admin.use("*", bodyLimit({ maxSize: 6 * 1024 * 1024, onError: (c) => c.text("Request is too large (max 5 MB per image).", 413) }));
+const smallLimit = bodyLimit({ maxSize: 6 * 1024 * 1024, onError: (c) => c.text("Request is too large (max 5 MB per image).", 413) });
+// Customer module: chat messages and support replies may carry one file of up to 25 MB (checked again by the module).
+const uploadLimit = bodyLimit({ maxSize: 27 * 1024 * 1024, onError: (c) => c.text("The upload is too large (max 25 MB per file).", 413) });
+const CUSTOMER_UPLOAD = /^\/admin\/(?:my\/)?(?:orders\/ORD-[A-Z0-9]+\/messages|support\/SUP-[A-Z0-9]+\/reply)$/;
+admin.use("*", (c, next) => (c.req.method === "POST" && CUSTOMER_UPLOAD.test(c.req.path) ? uploadLimit(c, next) : smallLimit(c, next)));
 
 admin.route("/", auth);
 admin.use("*", requireAuth);

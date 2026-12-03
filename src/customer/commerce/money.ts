@@ -99,13 +99,14 @@ export function allocateOldestFirst(orders: OpenOrder[], amountCents: number): A
 
 const NO_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // 32 characters, no 0/O/1/I: 256 % 32 == 0, so no modulo bias
 /** Random, non-sequential public number such as ORD-6HT5CB. Never derived from an internal id. */
-export function newPublicNo(prefix: "ORD" | "REQ" | "RPT"): string {
+export function newPublicNo(prefix: PublicPrefix): string {
   const b = randomBytes(6);
   let s = "";
   for (let i = 0; i < 6; i++) s += NO_CHARS[b[i] % 32];
   return `${prefix}-${s}`;
 }
-export const isPublicNo = (prefix: "ORD" | "REQ" | "RPT", s: unknown): s is string => typeof s === "string" && new RegExp(`^${prefix}-[2-9A-HJ-NP-Z]{6}$`).test(s);
+export type PublicPrefix = "ORD" | "REQ" | "RPT" | "FRM" | "FRP" | "FIL" | "SUP";
+export const isPublicNo = (prefix: PublicPrefix, s: unknown): s is string => typeof s === "string" && new RegExp(`^${prefix}-[2-9A-HJ-NP-Z]{6}$`).test(s);
 
 // ---------- business days ----------
 /** `ms` plus `n` business days (Saturday/Sunday skipped, UTC). Used for the "we confirm within 2 business days" reminder. */

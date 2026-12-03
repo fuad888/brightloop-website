@@ -4,8 +4,10 @@
 // stages), so those loaders return empty lists and the overview shows its empty states. Each later stage fills in ITS
 // loader here and the page renders the result without further changes; the SQL must keep `WHERE account_id = ?`.
 import type { Lang } from "../i18n/strings";
-import { commerceReady } from "./commerce/ready";
-import { customerStatus, fmtDate, listOrders, orderTitle } from "./commerce/orders";
+import { collabReady, commerceReady } from "./commerce/ready";
+import { customerUnread } from "./collab/chat";
+import { openResponsesOfAccount } from "./collab/forms";
+import { customerStatus, fmtDate, getOrder, listOrders, orderTitle } from "./commerce/orders";
 import { listPayments } from "../payments/api";
 import type { CKey } from "./i18n";
 import { ct } from "./i18n";
@@ -37,12 +39,19 @@ async function loadInputNeeded(db: D1Database, accountId: number, lang: Lang): P
   if (!(await commerceReady(db))) return [];
   // "Your input needed" for now: a final payment that is due (forms are added by the forms stage).
   const orders = (await listOrders(db, accountId, 50)).filter((o) => o.status === "final_payment_due");
-  return orders.map((o) => ({
+  const out: InputItem[] = orders.map((o) => ({
     title: orderTitle(o, lang),
     sub: `${ct(lang, "st.final")} · ${o.publicNo}`,
     action: "view" as const,
     href: `/account/orders/${o.publicNo}`,
   }));
+  // Forms waiting for the customer (new, in progress, or sent back with a comment).
+  if (await collabReady(db)) {
+    for (const f of await openResponsesOfAccount(db, accountId)) {
+      out.push({ title: f.version.title, sub: `${ct(lang, f.status === "needs_changes" ? "ov.formFix" : "ov.formTo")} · ${f.orderNo}`, action: "fill", href: `/account/forms/${f.publicNo}` });
+    }
+  }
+  return out;
 }
 async function loadActiveOrders(db: D1Database, accountId: number, lang: Lang): Promise<DashOrder[]> {
   if (!(await commerceReady(db))) return [];
@@ -51,7 +60,16 @@ async function loadActiveOrders(db: D1Database, accountId: number, lang: Lang): 
     return { title: orderTitle(o, lang), sub: `${o.publicNo} · ${o.sellerName} · ${fmtDate(lang, o.updatedAt)}`, status: customerStatus(o.status), href: `/account/orders/${o.publicNo}` };
   });
 }
-async function loadUnreadMessages(_db: D1Database, _accountId: number): Promise<DashMessage[]> { return []; }
+async function loadUnreadMessages(db: D1Database, accountId: number): Promise<DashMessage[]> {
+  if (!(await commerceReady(db)) || !(await collabReady(db))) return [];
+  const unread = await customerUnread(db, accountId);
+  const out: DashMessage[] = [];
+  for (const [no, count] of unread) {
+    const o = await getOrder(db, accountId, no);
+    if (o) out.push({ count, sub: `${o.sellerName} · ${no}`, href: `/account/orders/${no}` });
+  }
+  return out.slice(0, 5);
+}
 async function loadRecentPayments(db: D1Database, accountId: number): Promise<DashPayment[]> {
   if (!(await commerceReady(db))) return [];
   const pays = await listPayments(db, accountId, 3);

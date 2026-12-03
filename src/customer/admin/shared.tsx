@@ -3,7 +3,7 @@
 import type { Context, MiddlewareHandler } from "hono";
 import type { AppEnv } from "../../env";
 import { adminPage } from "../../routes/admin/auth";
-import { commerceReady, ordersExtReady } from "../commerce/ready";
+import { collabReady, commerceReady, ordersExtReady } from "../commerce/ready";
 import type { Actor } from "../commerce/workflow";
 import { money } from "../views/ui";
 
@@ -65,12 +65,28 @@ export const guardExt: MiddlewareHandler<AppEnv> = async (c, next) => {
   });
 };
 
+/** Superadmin gate that also needs migration 0014 (chat, forms, files, Support). */
+export const guardCollab: MiddlewareHandler<AppEnv> = async (c, next) => {
+  return guardExt(c, async () => {
+    if (!(await collabReady(c.env.DB))) return void (c.res = c.text("Chat, forms and Support are not set up yet (migration 0014 is missing).", 503));
+    await next();
+  });
+};
+
 /** Member gate: flag on, role member, tables present. A member never reaches anything of the superadmin pages. */
 export const memberGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (c.env.CUSTOMER_LIVE !== "true") return c.notFound();
   if (c.get("user").role !== "member") return c.text("Not available for this account.", 403);
   if (!(await commerceReady(c.env.DB)) || !(await ordersExtReady(c.env.DB))) return c.text("Orders are not available yet.", 503);
   await next();
+};
+
+/** Member gate that also needs migration 0014. */
+export const memberCollabGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
+  return memberGuard(c, async () => {
+    if (!(await collabReady(c.env.DB))) return void (c.res = c.text("Chat and forms are not available yet.", 503));
+    await next();
+  });
 };
 
 export const actorOf = (c: Context<AppEnv>): Actor => {

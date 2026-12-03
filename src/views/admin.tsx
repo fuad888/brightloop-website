@@ -32,7 +32,7 @@ function Head({ title }: { title: string }) {
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
       <link rel="stylesheet" href="/assets/style.css?v=20261113" />
-      <link rel="stylesheet" href="/assets/admin.css?v=20261113" />
+      <link rel="stylesheet" href="/assets/admin.css?v=20261206" />
       <script src="/assets/admin.js?v=20261113" defer></script>
     </head>
   );
@@ -111,10 +111,13 @@ const CUSTOMER_NAV = [
   { href: "/admin/payment-requests", label: "Payment requests" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/payouts", label: "Payouts" },
+  { href: "/admin/forms", label: "Forms" },
+  { href: "/admin/support", label: "Support" },
 ];
 // Member links of the same module (shown to members while CUSTOMER_LIVE is on).
 const MEMBER_CUSTOMER_NAV = [
   { href: "/admin/my/orders", label: "My orders" },
+  { href: "/admin/my/forms", label: "My forms" },
   { href: "/admin/my/payouts", label: "My payouts" },
 ];
 

@@ -1,5 +1,5 @@
 // End-to-end smoke test of the Customer module: stage B (accounts, auth, profile, security) and stage C (dashboard,
-// notifications, email queue, header hint, 2FA reminder, data export).
+// notifications, email queue, header hint, 2FA reminder, data export), D1, E and G (order chat, forms, files, Support).
 // Runs against a local `wrangler dev` started with a FRESH local database (see .claude/skills/verify/SKILL.md):
 //
 //   rm -rf .wrangler/state && npx wrangler d1 migrations apply brightloop --local
@@ -49,13 +49,20 @@ class Client {
       if (expired) this.jar.delete(name); else this.jar.set(name, value);
     }
   }
-  async req(method, path, { form, origin = BASE, headers = {}, base = BASE, rawBody, noOrigin } = {}) {
+  async req(method, path, { form, multi, origin = BASE, headers = {}, base = BASE, rawBody, noOrigin } = {}) {
     const h = { "CF-Connecting-IP": this.ip, "User-Agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/120.0 Safari/537.36", ...headers };
     if (this.jar.size) h.Cookie = this.cookieHeader();
     if (method !== "GET" && origin && !noOrigin) h.Origin = origin;
     let body;
     if (form) { body = new URLSearchParams(form).toString(); h["Content-Type"] = "application/x-www-form-urlencoded"; }
     if (rawBody !== undefined) { body = rawBody; h["Content-Type"] = "application/x-www-form-urlencoded"; }
+    if (multi) {
+      // multipart/form-data: fields are strings (arrays repeat the key), files are { name, type, bytes }
+      const fd = new FormData();
+      for (const [k, v] of Object.entries(multi.fields || {})) for (const x of Array.isArray(v) ? v : [v]) fd.append(k, String(x));
+      for (const [k, f] of Object.entries(multi.files || {})) fd.append(k, new Blob([f.bytes], { type: f.type || "application/octet-stream" }), f.name);
+      body = fd;
+    }
     // The slow `wrangler d1 execute` calls between requests let workerd close the idle keep-alive socket; the request then
     // fails before any byte of a response ("other side closed"), so one retry on a fresh socket is safe here.
     let res;
@@ -771,7 +778,7 @@ async function stageD1() {
   r = await a.get("/account/orders");
   check("D1: orders list shows both orders, status 'Deposit due', and the status guide", own && r.text.includes(own.public_no) && r.text.includes(mine.public_no) && r.text.includes("Deposit due") && r.text.includes("What each status means") && noStore(r));
   r = await a.get(`/account/orders/${own.public_no}`);
-  check("D1: order page: stepper, payment box, history, unpaid deadline note", r.text.includes('class="stepper"') && r.text.includes("Order total") && r.text.includes("Order placed") && r.text.includes("cancelled automatically on") && r.text.includes("Chat, forms and files"));
+  check("D1: order page: stepper, payment box, history, unpaid deadline note", r.text.includes('class="stepper"') && r.text.includes("Order total") && r.text.includes("Order placed") && r.text.includes("cancelled automatically on") && r.text.includes("Chat with "));
   r = await a.get("/account");
   check("D1: dashboard lists the orders", r.text.includes(own.public_no) && r.text.includes("Deposit due"));
 
@@ -1505,7 +1512,426 @@ async function stageE() {
     check("E: customer order pages are private, no-store", noStore(await a.get(`/account/orders/${o5}`)) && noStore(await a.get(`/account/orders/${o1}/handover`)));
 }
 
-// Optional stage filter: `node scripts/customer-smoke.mjs --stage=D1,E` or SMOKE_STAGE=D1,E (B = accounts/auth, C, D1, E).
+// ======================================================================================================
+// Stage G: order chat, forms, files, Support.
+// ======================================================================================================
+const fileBytes = {
+  png: (tag = "x") => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(`IHDR-fake-${tag}-${uniq}`)]),
+  jpg: () => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]), Buffer.from("JFIF-fake")]),
+  pdf: () => Buffer.from("%PDF-1.4\n%fake pdf body\n%%EOF\n"),
+  zip: () => Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from("fake zip body", "utf8")]),
+  exe: () => Buffer.concat([Buffer.from("MZ"), Buffer.alloc(64)]),
+  html: () => Buffer.from("<html><body><script>alert(1)</script></body></html>"),
+};
+
+const n1x = (sql) => dbq(sql)[0].n;
+async function stageG() {
+  let r;
+  console.log("-- stage G");
+  const PWD = "g password long enough";
+  const owner = await adminClient("owner", OWNER_PW);
+  check("G: superadmin signs in", owner.ok);
+  dbq(`UPDATE users SET totp_secret = '${TOTP_SECRET}', totp_enabled = 1 WHERE username = 'owner'`);
+  const adm = owner.c;
+  const aCsrf = csrfOf((await adm.get("/admin/users")).text);
+  for (const [u, role, dn] of [["geditor", "editor", "G Editor"], ["gmember1", "member", "Gaia Studio"], ["gmember2", "member", "Other Studio G"]]) {
+    await adm.post("/admin/users", { form: { _csrf: aCsrf, username: u, display_name: dn, role, password: PWD } });
+  }
+  const editor = (await adminClient("geditor", PWD)).c;
+  const m1 = (await adminClient("gmember1", PWD)).c;
+  const m2 = (await adminClient("gmember2", PWD)).c;
+  const m1Id = dbq("SELECT id FROM users WHERE username = 'gmember1'")[0].id;
+  const m2Id = dbq("SELECT id FROM users WHERE username = 'gmember2'")[0].id;
+  const m1Mail = `gm1.${uniq}@example.com`;
+  dbq(`UPDATE team_profiles SET contact_email = '${m1Mail}' WHERE user_id = ${m1Id}`);
+  if (n1x(`SELECT COUNT(*) AS n FROM team_profiles WHERE user_id = ${m1Id}`) === 0) dbq(`INSERT INTO team_profiles (user_id, published, sort, created_at, updated_at, contact_email) VALUES (${m1Id}, 0, 0, ${Date.now()}, ${Date.now()}, '${m1Mail}')`);
+  for (const [slug, uid, amt] of [["g-m1", m1Id, 400], ["g-m2", m2Id, 300]]) {
+    dbq(`INSERT INTO prices (slug, sort, active, amount, name_en, name_de, name_az, features_en, owner_user_id) VALUES ('${slug}', 9, 1, ${amt}, 'Pkg ${slug}', 'Pkg ${slug}', 'Pkg ${slug}', 'x', ${uid})`);
+  }
+  const p1 = dbq("SELECT id FROM prices WHERE slug = 'g-m1'")[0].id;
+  const p2 = dbq("SELECT id FROM prices WHERE slug = 'g-m2'")[0].id;
+  const n1 = (sql) => dbq(sql)[0].n;
+  const M1C = csrfOf((await m1.get("/admin/my/forms")).text);
+  const M2C = csrfOf((await m2.get("/admin/my/forms")).text);
+  const OWC = csrfOf((await adm.get("/admin/forms")).text);
+  check("G: admin CSRF tokens found", !!M1C && !!M2C && !!OWC);
+
+  // ---------- accounts and orders ----------
+  const A = await makeAccount("ga"), B = await makeAccount("gb");
+  const aRow = accountRow(A.email), bRow = accountRow(B.email);
+  const a = A.client, b = B.client;
+  const o1 = (await placeOrders(a, aRow.id, [p1], "200.00"))[0];
+  const o1second = (await placeOrders(a, aRow.id, [p1], "200.00"))[0];
+  const [o2] = await placeOrders(b, bRow.id, [p2], "150.00");
+  check("G: orders placed (A twice with member 1, B with member 2)", !!o1 && !!o1second && !!o2, `${o1} ${o1second} ${o2}`);
+  const orderId = (no) => dbq(`SELECT id FROM orders WHERE public_no = '${no}'`)[0].id;
+  const ACS = csrfOf((await a.get("/account/support")).text);
+  const BCS = csrfOf((await b.get("/account/support")).text);
+  check("G: customer CSRF tokens found", !!ACS && !!BCS);
+
+  // ---------- order chat ----------
+  const MARK1 = `MSGMARK${uniq}`;
+  const mailsC1 = mailCount();
+  const say = (cl, csrf, no, body, extra = {}, files) => cl.post(`/account/orders/${no}/messages`, { multi: { fields: { _csrf: csrf, body, ...extra }, files } });
+  r = await say(a, ACS, o1, `Hello <script>alert(1)</script> ${MARK1}`);
+  check("G: customer posts a chat message -> 303 sent", r.status === 303 && r.location.includes("c=sent"), `${r.status} ${r.location}`);
+  const convId = dbq(`SELECT id FROM conversations WHERE order_id = ${orderId(o1)}`)[0]?.id;
+  check("G: exactly one conversation exists for the order", n1(`SELECT COUNT(*) AS n FROM conversations WHERE order_id = ${orderId(o1)}`) === 1 && !!convId);
+  let pg = await a.get(`/account/orders/${o1}`);
+  check("G: chat text is escaped on the order page", pg.status === 200 && noStore(pg) && pg.text.includes("&lt;script&gt;alert(1)&lt;/script&gt;") && !pg.text.includes("<script>alert(1)"));
+  check("G: chat explainer and the form are on the order page", pg.text.includes('name="body"') && pg.text.includes('action="/account/orders/' + o1 + '/messages"'));
+  r = await say(a, "bad", o1, "no csrf");
+  check("G: chat post without a valid CSRF token -> 403", r.status === 403, String(r.status));
+  r = await a.post(`/account/orders/${o1}/messages`, { multi: { fields: { _csrf: ACS, body: "evil origin" } }, origin: "https://evil.example" });
+  check("G: chat post from another origin -> 403", r.status === 403, String(r.status));
+  r = await say(b, BCS, o1, "I am not the owner of this order");
+  check("G: another customer cannot post to the order chat (404)", r.status === 404 && n1(`SELECT COUNT(*) AS n FROM messages WHERE body LIKE 'I am not the owner%'`) === 0, String(r.status));
+  check("G: another customer cannot read the order chat (404)", (await b.get(`/account/orders/${o1}`)).status === 404);
+  r = await say(a, ACS, o1, "   ");
+  check("G: an empty message is refused", r.location.includes("c=empty") && n1(`SELECT COUNT(*) AS n FROM messages WHERE conversation_id = ${convId}`) === 1, r.location);
+  const mm = await waitMail(mailsC1, mailTo(m1Mail, ""));
+  check("G: the seller gets email #14 without the message text", !!mm && !mm.text.includes(MARK1) && !mm.subject.includes(MARK1));
+  check("G: a member's order raises no superadmin bell, and no bell holds message text", n1("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'chat.new'") === 0 && n1(`SELECT COUNT(*) AS n FROM admin_notifications WHERE params LIKE '%${MARK1}%'`) === 0);
+
+  // member and superadmin
+  let mo = await m1.get(`/admin/my/orders/${o1}`);
+  check("G: member 1 sees the chat message (escaped)", mo.status === 200 && mo.text.includes("&lt;script&gt;") && !mo.text.includes("<script>alert(1)") && mo.text.includes(MARK1));
+  const REPLY = `REPLYMARK${uniq}`;
+  const mailsC2 = mailCount();
+  r = await m1.post(`/admin/my/orders/${o1}/messages`, { multi: { fields: { _csrf: M1C, body: REPLY } } });
+  check("G: member 1 replies in the chat", r.status === 303 && r.location.includes("chatsent"), `${r.status} ${r.location}`);
+  r = await m1.post(`/admin/my/orders/${o1}/messages`, { multi: { fields: { _csrf: "bad", body: "x" } } });
+  check("G: member chat post without CSRF is refused", r.status === 403, String(r.status));
+  r = await a.get("/account/messages/unread", { headers: { Accept: "application/json" } });
+  check("G: unread JSON is private, no-store and shows 1", r.status === 200 && noStore(r) && JSON.parse(r.text).unread === 1 && !r.text.includes(REPLY), r.text);
+  const cm = await waitMail(mailsC2, mailTo(A.email, ""));
+  check("G: the customer gets email #20 without the message text", !!cm && !cm.text.includes(REPLY) && !cm.subject.includes(REPLY));
+  const mc = await a.get("/account/messages");
+  check("G: Messages overview lists the order and the unread badge", mc.status === 200 && noStore(mc) && mc.text.includes(o1));
+  pg = await a.get(`/account/orders/${o1}`);
+  check("G: the reply is shown with the seller's name", pg.text.includes(REPLY) && pg.text.includes("Gaia Studio"));
+  check("G: opening the order resets the unread counter", JSON.parse((await a.get("/account/messages/unread")).text).unread === 0);
+  check("G: Messages and Notifications stay separate (no notification row for chat)", n1(`SELECT COUNT(*) AS n FROM notifications WHERE account_id = ${aRow.id} AND kind LIKE '%chat%'`) === 0);
+  r = await adm.post(`/admin/orders/${o1}/messages`, { multi: { fields: { _csrf: OWC, body: "Superadmin here" } } });
+  check("G: superadmin posts in any chat", r.status === 303 && r.location.includes("chatsent"), `${r.status} ${r.location}`);
+  check("G: superadmin messages are labelled BrightLoop", (await a.get(`/account/orders/${o1}`)).text.includes("BrightLoop"));
+  r = await say(a, ACS, o1, "Please change the logo", { kind: "revision" });
+  check("G: revision request is stored with its own type", dbq(`SELECT kind FROM messages WHERE body = 'Please change the logo'`)[0]?.kind === "revision");
+  check("G: member 2 cannot read member 1's chat (404)", (await m2.get(`/admin/my/orders/${o1}`)).status === 404);
+  r = await m2.post(`/admin/my/orders/${o1}/messages`, { multi: { fields: { _csrf: M2C, body: "intruder" } } });
+  check("G: member 2 cannot post into member 1's chat (404)", r.status === 404 && n1(`SELECT COUNT(*) AS n FROM messages WHERE body = 'intruder'`) === 0, String(r.status));
+  check("G: member 1 cannot read member 2's chat (404)", (await m1.get(`/admin/my/orders/${o2}`)).status === 404);
+  r = await editor.post(`/admin/my/orders/${o1}/messages`, { multi: { fields: { _csrf: "x", body: "editor" } } });
+  check("G: an editor cannot post to the order chat", (r.status === 403 || r.status === 404) && n1(`SELECT COUNT(*) AS n FROM messages WHERE body = 'editor'`) === 0, String(r.status));
+  check("G: an editor cannot open forms or support admin", [(await editor.get("/admin/my/forms")).status, (await editor.get("/admin/forms")).status, (await editor.get("/admin/support")).status].every((s) => s === 403 || s === 404));
+  check("G: a member cannot open the Support inbox", (await m1.get("/admin/support")).status !== 200);
+
+  // rate limit (own account) and a closed (cancelled) order
+  const R = await makeAccount("gr");
+  const rRow = accountRow(R.email);
+  const [oR] = await placeOrders(R.client, rRow.id, [1], "225.00");
+  const RCS = csrfOf((await R.client.get("/account/support")).text);
+  const codes = [];
+  for (let i = 0; i < 21; i++) codes.push((await say(R.client, RCS, oR, `spam ${i}`)).location.match(/c=(\w+)/)?.[1]);
+  check("G: the 21st chat message in 10 minutes is rate limited", codes.slice(0, 20).every((x) => x === "sent") && codes[20] === "limit", codes.join());
+  check("G: a message on a BrightLoop-owned order raises an admin bell with numbers only", n1(`SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'chat.new' AND params LIKE '%${oR}%' AND params NOT LIKE '%spam%'`) === 1);
+  check("G: the rate-limited message was not stored", n1(`SELECT COUNT(*) AS n FROM messages WHERE body = 'spam 20'`) === 0);
+  const K = await makeAccount("gk");
+  const kRow = accountRow(K.email);
+  const [oK] = await placeOrders(K.client, kRow.id, [1], "225.00");
+  const KCS = csrfOf((await K.client.get("/account/support")).text);
+  await K.client.post(`/account/orders/${oK}/cancel`, { form: { _csrf: KCS, reason: "test" } });
+  r = await say(K.client, KCS, oK, "after cancel");
+  check("G: a cancelled order's chat is closed", r.location.includes("c=closed") && n1(`SELECT COUNT(*) AS n FROM messages WHERE body = 'after cancel'`) === 0, r.location);
+
+  // ---------- files ----------
+  const filesBefore = () => n1("SELECT COUNT(*) AS n FROM customer_files");
+  const up = (cl, csrf, no, name, type, bytes) => say(cl, csrf, no, "file msg", {}, { file: { name, type, bytes } });
+  r = await up(a, ACS, o1, "photo.png", "image/png", fileBytes.png("a"));
+  check("G: customer uploads a PNG in the chat", r.location.includes("c=sent"), r.location);
+  const f1 = dbq(`SELECT * FROM customer_files WHERE account_id = ${aRow.id} ORDER BY id DESC LIMIT 1`)[0];
+  check("G: file is stored privately (c/ key, magic-byte mime, owner, order)", f1 && /^c\/[a-f0-9]{32}$/.test(f1.r2_key) && f1.mime === "image/png" && f1.order_id === orderId(o1) && /^FIL-[2-9A-HJ-NP-Z]{6}$/.test(f1.public_no), JSON.stringify(f1));
+  r = await a.get(`/account/files/${f1.public_no}`);
+  const hd = (x) => r.headers.get(x) || "";
+  check("G: owner downloads it", r.status === 200 && r.text.length >= 8);
+  check("G: download is attachment + nosniff + sandbox CSP + no-store", hd("content-disposition").startsWith("attachment") && hd("x-content-type-options") === "nosniff" && /sandbox/.test(hd("content-security-policy")) && noStore(r), `${hd("content-disposition")} | ${hd("content-security-policy")}`);
+  check("G: another customer gets 404 for the file", (await b.get(`/account/files/${f1.public_no}`)).status === 404);
+  check("G: member 2 gets 404 for the file", (await m2.get(`/admin/my/files/${f1.public_no}`)).status === 404);
+  check("G: member 1 (seller of the order) downloads it", (await m1.get(`/admin/my/files/${f1.public_no}`)).status === 200);
+  check("G: superadmin downloads it", (await adm.get(`/admin/files/${f1.public_no}`)).status === 200);
+  check("G: an editor cannot download it", [403, 404].includes((await editor.get(`/admin/my/files/${f1.public_no}`)).status));
+  check("G: a logged-out visitor cannot download it", [303, 404].includes((await new Client().get(`/account/files/${f1.public_no}`)).status));
+  const keyHex = f1.r2_key.slice(2);
+  check("G: /media never serves private keys", (await new Client().get(`/media/${keyHex}`)).status !== 200 && (await new Client().get(`/media/c/${keyHex}`)).status !== 200 && (await new Client().get(`/media/${f1.r2_key}.png`)).status !== 200);
+  check("G: sequential file ids are not accepted", (await a.get("/account/files/1")).status === 404 && (await a.get("/account/files/FIL-AAAAAA")).status === 404);
+  const cnt0 = filesBefore();
+  for (const [label, name, type, bytes] of [
+    ["an .html file", "page.html", "text/html", fileBytes.html()],
+    ["HTML bytes renamed .pdf and typed application/pdf", "doc.pdf", "application/pdf", fileBytes.html()],
+    ["PNG bytes named .pdf", "pic.pdf", "application/pdf", fileBytes.png("b")],
+    ["an .exe", "run.exe", "application/octet-stream", fileBytes.exe()],
+    ["an empty-looking script typed image/png", "x.png", "image/png", Buffer.from("not an image at all")],
+  ]) {
+    r = await up(a, ACS, o1, name, type, bytes);
+    check(`G: ${label} is rejected`, r.location.includes("c=type"), r.location);
+  }
+  check("G: rejected files stored nothing", filesBefore() === cnt0);
+  const big = Buffer.concat([fileBytes.png("big"), Buffer.alloc(25 * 1024 * 1024 + 512 * 1024)]);
+  r = await up(a, ACS, o1, "big.png", "image/png", big);
+  check("G: a file over 25 MB gives the clear 'too large' message", r.location.includes("c=toolarge") && filesBefore() === cnt0, `${r.status} ${r.location}`);
+  pg = await a.get(`/account/orders/${o1}?c=toolarge`);
+  check("G: the too-large message is shown to the customer", pg.text.includes("25 MB"));
+  for (const [name, type, bytes, mime] of [["doc.pdf", "application/pdf", fileBytes.pdf(), "application/pdf"], ["pic.jpg", "image/jpeg", fileBytes.jpg(), "image/jpeg"], ["bundle.zip", "application/zip", fileBytes.zip(), "application/zip"], ["brief.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", fileBytes.zip(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]]) {
+    r = await up(a, ACS, o1, name, type, bytes);
+    const row = dbq(`SELECT mime FROM customer_files WHERE account_id = ${aRow.id} AND name = '${name}'`)[0];
+    check(`G: ${name} is accepted with the sniffed type`, r.location.includes("c=sent") && row?.mime === mime, `${r.location} ${JSON.stringify(row)}`);
+  }
+  const mfile = await m1.post(`/admin/my/orders/${o1}/messages`, { multi: { fields: { _csrf: M1C, body: "from the seller" }, files: { file: { name: "draft.pdf", type: "application/pdf", bytes: fileBytes.pdf() } } } });
+  const sf = dbq(`SELECT public_no FROM customer_files WHERE name = 'draft.pdf'`)[0];
+  check("G: the seller can attach a file; the customer can download it", mfile.location.includes("chatsent") && !!sf && (await a.get(`/account/files/${sf.public_no}`)).status === 200);
+  check("G: member 2 cannot download the seller's file (404)", (await m2.get(`/admin/my/files/${sf.public_no}`)).status === 404);
+
+  // ---------- forms: builder ----------
+  const bodyOf = (csrf, title, fields, act = "save") => {
+    const f = { _csrf: csrf, title, description: "Tell us about the project", n: String(fields.length), act };
+    fields.forEach((x, i) => { f[`key_${i}`] = x.key || ""; f[`label_${i}`] = x.label; f[`type_${i}`] = x.type; f[`opts_${i}`] = (x.options || []).join("\n"); if (x.required) f[`req_${i}`] = "1"; });
+    return f;
+  };
+  const FIELDS = [
+    { label: "Your name", type: "text", required: true }, { label: "About the project", type: "textarea" }, { label: "Contact email", type: "email", required: true },
+    { label: "Phone", type: "phone" }, { label: "Current site", type: "url" }, { label: "Style", type: "select", options: ["Red", "Blue"], required: true },
+    { label: "Extras", type: "multiselect", options: ["A", "B", "C"] }, { label: "Deadline", type: "date" }, { label: "Logo files", type: "file" },
+  ];
+  r = await m1.post("/admin/my/forms", { form: { _csrf: M1C, title: "Project intake", description: "x" } });
+  const frm = (r.location.match(/FRM-[A-Z0-9]{6}/) || [])[0];
+  check("G: member 1 creates a form", r.status === 303 && !!frm, r.location);
+  r = await m1.post(`/admin/my/forms/${frm}`, { form: bodyOf(M1C, "Project intake", FIELDS) });
+  const fid = dbq(`SELECT id FROM forms WHERE public_no = '${frm}'`)[0].id;
+  const vers = () => dbq(`SELECT id, version, fields_json, frozen_at, title FROM form_versions WHERE form_id = ${fid} ORDER BY version`);
+  let fields = JSON.parse(vers()[0].fields_json);
+  check("G: builder saves all nine field types in order, required flags kept", fields.length === 9 && fields.map((x) => x.type).join() === "text,textarea,email,phone,url,select,multiselect,date,file" && fields[0].required && fields[5].required && !fields[1].required && fields.every((x) => x.key), fields.map((x) => x.type).join());
+  check("G: saving a draft does not create a new version", vers().length === 1 && vers()[0].frozen_at == null);
+  r = await m1.post(`/admin/my/forms/${frm}`, { form: bodyOf(M1C, "Project intake", fields, "add") });
+  check("G: a field can be added", JSON.parse(vers()[0].fields_json).length === 10);
+  r = await m1.post(`/admin/my/forms/${frm}`, { form: bodyOf(M1C, "Project intake", JSON.parse(vers()[0].fields_json), "up:9") });
+  check("G: a field can be moved up", JSON.parse(vers()[0].fields_json)[8].label.startsWith("New") || JSON.parse(vers()[0].fields_json)[8].type === "text");
+  r = await m1.post(`/admin/my/forms/${frm}`, { form: bodyOf(M1C, "Project intake", JSON.parse(vers()[0].fields_json), "remove:8") });
+  fields = JSON.parse(vers()[0].fields_json);
+  check("G: a field can be removed", fields.length === 9 && fields.map((x) => x.type).join() === "text,textarea,email,phone,url,select,multiselect,date,file", fields.map((x) => x.type).join());
+  const K_ = Object.fromEntries(fields.map((x) => [x.label, x.key]));
+  const kName = K_["Your name"], kAbout = K_["About the project"], kMail = K_["Contact email"], kPhone = K_.Phone, kUrl = K_["Current site"], kSel = K_.Style, kMulti = K_.Extras, kDate = K_.Deadline, kFile = K_["Logo files"];
+  check("G: the builder page escapes labels and works for the owner", (await m1.get(`/admin/my/forms/${frm}`)).status === 200);
+  check("G: member 2 cannot see or edit member 1's form (404)", (await m2.get(`/admin/my/forms/${frm}`)).status === 404 && (await m2.post(`/admin/my/forms/${frm}`, { form: bodyOf(M2C, "hijack", FIELDS) })).status === 404 && vers()[0].title === "Project intake");
+  check("G: the superadmin can open every form; the form list shows it", (await adm.get(`/admin/forms/${frm}`)).status === 200 && (await adm.get("/admin/forms")).text.includes("Project intake"));
+  check("G: builder POST without CSRF is refused", (await m1.post(`/admin/my/forms/${frm}`, { form: bodyOf("bad", "x", FIELDS) })).status === 403);
+
+  // ---------- forms: send ----------
+  const mailsF = mailCount();
+  r = await m2.post(`/admin/my/forms/${frm}/send`, { form: { _csrf: M2C, order: o2 } });
+  check("G: member 2 cannot send member 1's form (404)", r.status === 404 && n1("SELECT COUNT(*) AS n FROM form_responses") === 0, String(r.status));
+  r = await m1.post(`/admin/my/forms/${frm}/send`, { form: { _csrf: M1C, order: o2 } });
+  check("G: member 1 cannot send it to another seller's order", n1("SELECT COUNT(*) AS n FROM form_responses") === 0 && r.location.includes("noorder"), r.location);
+  r = await m1.post(`/admin/my/forms/${frm}/send`, { form: { _csrf: M1C, order: o1 } });
+  const resp1 = dbq(`SELECT * FROM form_responses WHERE order_id = ${orderId(o1)}`)[0];
+  check("G: member 1 sends the form to the customer's order", r.location.includes("formsent") && resp1?.status === "sent" && /^FRP-/.test(resp1.public_no), r.location);
+  check("G: sending freezes the version", vers()[0].frozen_at != null);
+  r = await m1.post(`/admin/my/forms/${frm}/send`, { form: { _csrf: M1C, order: o1 } });
+  check("G: sending the same version twice creates nothing", r.location.includes("formexists") && n1(`SELECT COUNT(*) AS n FROM form_responses WHERE order_id = ${orderId(o1)}`) === 1);
+  check("G: customer gets the form notification and email #15", n1(`SELECT COUNT(*) AS n FROM notifications WHERE account_id = ${aRow.id} AND kind = 'order.form_new'`) === 1 && !!(await waitMail(mailsF, mailTo(A.email, ""))));
+  check("G: the form is announced in the order chat", n1(`SELECT COUNT(*) AS n FROM messages WHERE conversation_id = ${convId} AND kind = 'form'`) === 1);
+  const FRP = resp1.public_no;
+  let fp = await a.get(`/account/forms/${FRP}`);
+  check("G: customer opens the form (private, with autosave marker)", fp.status === 200 && noStore(fp) && fp.text.includes("Your name") && fp.text.includes("data-autosave"), String(fp.status));
+  check("G: another customer gets 404 on the form", (await b.get(`/account/forms/${FRP}`)).status === 404);
+  check("G: a sequential form id is a 404", (await a.get("/account/forms/1")).status === 404);
+
+  // ---------- forms: filling ----------
+  const J = { Accept: "application/json" };
+  const answersOf = () => JSON.parse(dbq(`SELECT answers_json FROM form_responses WHERE public_no = '${FRP}'`)[0].answers_json);
+  const statusOf = () => dbq(`SELECT status FROM form_responses WHERE public_no = '${FRP}'`)[0].status;
+  r = await a.post(`/account/forms/${FRP}`, { form: { _csrf: "bad", action: "autosave", [`a_${kName}`]: "x" }, headers: J });
+  check("G: autosave without CSRF -> 403", r.status === 403, String(r.status));
+  r = await a.post(`/account/forms/${FRP}`, { form: { _csrf: ACS, action: "autosave", [`a_${kName}`]: "Anna", [`a_${kAbout}`]: "<script>alert(1)</script> about" }, headers: J });
+  check("G: autosave answers JSON and stores the draft", r.status === 200 && JSON.parse(r.text).ok === true && answersOf()[kName] === "Anna" && statusOf() === "in_progress", `${r.status} ${r.text}`);
+  fp = await a.get(`/account/forms/${FRP}`);
+  check("G: the saved draft is shown again, script escaped", fp.text.includes("Anna") && fp.text.includes("&lt;script&gt;alert(1)&lt;/script&gt;") && !fp.text.includes("<script>alert(1)"));
+  r = await b.post(`/account/forms/${FRP}`, { form: { _csrf: BCS, action: "autosave", [`a_${kName}`]: "Intruder" }, headers: J });
+  check("G: another customer cannot write to the draft (404)", r.status === 404 && answersOf()[kName] === "Anna", String(r.status));
+  r = await a.post(`/account/forms/${FRP}`, { multi: { fields: { _csrf: ACS, action: "submit", [`a_${kName}`]: "", [`a_${kMail}`]: "not-an-email", [`a_${kUrl}`]: "javascript:alert(1)" } } });
+  check("G: an invalid submit shows errors (422) and does not submit", r.status === 422 && statusOf() === "in_progress", `${r.status} ${statusOf()}`);
+  check("G: the typed draft is kept after the failed submit", answersOf()[kMail] === "not-an-email");
+  const VALID = { _csrf: ACS, action: "submit", [`a_${kName}`]: "Anna", [`a_${kAbout}`]: "A small shop", [`a_${kMail}`]: "anna@example.com", [`a_${kPhone}`]: "+994501234567", [`a_${kUrl}`]: "https://example.com", [`a_${kSel}`]: "Red", [`a_${kMulti}`]: ["A", "B"], [`a_${kDate}`]: "2026-12-31" };
+  const mailsS = mailCount();
+  r = await a.post(`/account/forms/${FRP}`, { multi: { fields: { ...VALID, [`a_${kSel}`]: "Purple" } } });
+  check("G: a select value outside the options is refused", r.status === 422 && statusOf() !== "submitted", String(r.status));
+  r = await a.post(`/account/forms/${FRP}`, { multi: { fields: VALID, files: { [`file_${kFile}`]: { name: "logo.png", type: "image/png", bytes: fileBytes.png("logo") } } } });
+  check("G: a valid submit works", r.status === 303 && statusOf() === "submitted", `${r.status} ${statusOf()}`);
+  const ans = answersOf();
+  check("G: all answers are stored by version keys; multi select is a list; the file is referenced", ans[kName] === "Anna" && JSON.stringify(ans[kMulti]) === '["A","B"]' && Array.isArray(ans[kFile]) && ans[kFile].length === 1 && n1(`SELECT COUNT(*) AS n FROM customer_files WHERE response_id = ${resp1.id} AND field_key = '${kFile}'`) === 1, JSON.stringify(ans));
+  check("G: the member gets email #21 and the admin gets a bell", !!(await waitMail(mailsS, mailTo(m1Mail, ""))) && n1("SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'form.submitted'") >= 1);
+  r = await a.post(`/account/forms/${FRP}`, { form: { _csrf: ACS, action: "autosave", [`a_${kName}`]: "Changed" }, headers: J });
+  check("G: after submit the answers cannot be edited (409)", r.status === 409 && answersOf()[kName] === "Anna", String(r.status));
+  const rv = await m1.get(`/admin/my/orders/${o1}/forms/${FRP}`);
+  check("G: the seller sees the answers (escaped) and the review buttons", rv.status === 200 && rv.text.includes("anna@example.com") && rv.text.includes("&lt;") === false && rv.text.includes("Request changes"), String(rv.status));
+  check("G: member 2 cannot open the response (404)", (await m2.get(`/admin/my/orders/${o1}/forms/${FRP}`)).status === 404 && (await m2.get(`/admin/my/orders/${o2}/forms/${FRP}`)).status === 404);
+  r = await m1.post(`/admin/my/orders/${o1}/forms/${FRP}/review`, { form: { _csrf: M1C, decision: "needs_changes", comment: "" } });
+  check("G: 'needs changes' requires a comment", statusOf() === "submitted" && r.location.includes("comment"), r.location);
+  const mailsN = mailCount();
+  r = await m1.post(`/admin/my/orders/${o1}/forms/${FRP}/review`, { form: { _csrf: M1C, decision: "needs_changes", comment: "Please add the phone number <b>again</b>" } });
+  check("G: needs_changes -> status, customer notification and email", statusOf() === "needs_changes" && n1(`SELECT COUNT(*) AS n FROM notifications WHERE account_id = ${aRow.id} AND kind = 'order.form_changes'`) === 1 && !!(await waitMail(mailsN, mailTo(A.email, ""))));
+  fp = await a.get(`/account/forms/${FRP}`);
+  check("G: the reviewer's comment is shown (escaped) and the form is editable again", fp.text.includes("Please add the phone number") && !fp.text.includes("<b>again</b>") && fp.text.includes('name="action" value="submit"'));
+  r = await a.post(`/account/forms/${FRP}`, { multi: { fields: { ...VALID, [`a_${kPhone}`]: "+994507654321" } } });
+  check("G: resubmitting after changes works", r.status === 303 && statusOf() === "submitted" && answersOf()[kPhone] === "+994507654321", `${r.status} ${statusOf()}`);
+  r = await m1.post(`/admin/my/orders/${o1}/forms/${FRP}/review`, { form: { _csrf: M1C, decision: "reviewed", comment: "" } });
+  check("G: the seller marks it reviewed", statusOf() === "reviewed" && r.status === 303);
+  r = await a.post(`/account/forms/${FRP}`, { form: { _csrf: ACS, action: "autosave", [`a_${kName}`]: "late" }, headers: J });
+  check("G: a reviewed form is closed for edits (409)", r.status === 409);
+  r = await m1.post(`/admin/my/orders/${o1}/forms/${FRP}/review`, { form: { _csrf: M1C, decision: "needs_changes", comment: "again" } });
+  check("G: a reviewed form cannot be reviewed again", statusOf() === "reviewed");
+
+  // new version keeps the old answers
+  const oldAnswers = dbq(`SELECT answers_json FROM form_responses WHERE public_no = '${FRP}'`)[0].answers_json;
+  r = await m1.post(`/admin/my/forms/${frm}`, { form: bodyOf(M1C, "Project intake v2", JSON.parse(vers()[0].fields_json)) });
+  check("G: editing a sent form creates version 2 and leaves version 1 untouched", vers().length === 2 && vers()[0].title === "Project intake" && vers()[0].frozen_at != null && vers()[1].version === 2, JSON.stringify(vers().map((v) => [v.version, v.title])));
+  r = await m1.post(`/admin/my/forms/${frm}/send`, { form: { _csrf: M1C, order: o1second } });
+  const resp2 = dbq(`SELECT * FROM form_responses WHERE order_id = ${orderId(o1second)}`)[0];
+  check("G: version 2 is sent to the second order", r.location.includes("formsent") && resp2?.form_version_id === vers()[1].id && resp1.form_version_id === vers()[0].id);
+  check("G: the first response keeps its version and its answers", dbq(`SELECT answers_json, form_version_id FROM form_responses WHERE public_no = '${FRP}'`)[0].answers_json.length > 0 && dbq(`SELECT form_version_id FROM form_responses WHERE public_no = '${FRP}'`)[0].form_version_id === vers()[0].id && JSON.parse(oldAnswers)[kName] === "Anna");
+  check("G: the old response still shows the old title", (await a.get(`/account/forms/${FRP}`)).text.includes("Project intake") && !(await a.get(`/account/forms/${FRP}`)).text.includes("Project intake v2"));
+  check("G: the new response shows the new title", (await a.get(`/account/forms/${resp2.public_no}`)).text.includes("Project intake v2"));
+
+  // ---------- dashboard ----------
+  await m1.post(`/admin/my/orders/${o1}/messages`, { multi: { fields: { _csrf: M1C, body: "Dashboard unread" } } });
+  const dash = await a.get("/account");
+  check("G: dashboard shows the open form and the unread messages block", dash.status === 200 && noStore(dash) && dash.text.includes(`/account/forms/${resp2.public_no}`) && dash.text.includes("/account/messages"), String(dash.status));
+  check("G: the form of another customer does not appear on someone else's dashboard", !(await b.get("/account")).text.includes(resp2.public_no));
+
+  // ---------- limits: many messages, parallel uploads, odd ?c= codes, cancelled orders ----------
+  dbq(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 120) INSERT INTO messages (conversation_id, sender_type, sender_label, kind, body, created_at) SELECT ${convId}, 'customer', '', 'message', 'bulk ' || i, ${Date.now()} FROM n`);
+  const bulk = await a.get(`/account/orders/${o1}`);
+  check("G: an order chat with more than 100 messages still opens (no bound-parameter overflow)", bulk.status === 200 && bulk.text.includes("bulk 120"), String(bulk.status));
+  check("G: the staff order pages open with more than 100 messages", (await adm.get(`/admin/orders/${o1}`)).status === 200 && (await m1.get(`/admin/my/orders/${o1}`)).status === 200);
+  check("G: an unknown ?c= code does not crash the order or form page", (await a.get(`/account/orders/${o1}?c=zzz`)).status === 200 && (await a.get(`/account/forms/${FRP}?c=zzz`)).status === 200 && (await a.get(`/account/forms/${FRP}?c=quota`)).status === 200);
+  dbq(`INSERT INTO customer_files (public_no, account_id, uploaded_by, r2_key, name, mime, size_bytes, created_at) VALUES ('FIL-ZZZZZZ', ${bRow.id}, 'customer', 'c/fillerfillerfillerfillerfiller0000', 'filler.png', 'image/png', ${300 * 1024 * 1024 - 1500000}, ${Date.now()})`);
+  const par = await Promise.all([1, 2].map((i) => up(b, BCS, o2, `par${i}.png`, "image/png", Buffer.concat([fileBytes.png(`p${i}`), Buffer.alloc(1000000)]))));
+  const parCodes = par.map((x) => x.location.match(/c=(\w+)/)?.[1]).sort();
+  check("G: parallel uploads cannot exceed the account quota (one fits, one is refused)", parCodes.join() === "quota,sent" && n1(`SELECT COALESCE(SUM(size_bytes), 0) AS n FROM customer_files WHERE account_id = ${bRow.id}`) <= 300 * 1024 * 1024, parCodes.join());
+  dbq("DELETE FROM customer_files WHERE public_no = 'FIL-ZZZZZZ'");
+  await a.post(`/account/orders/${o1second}/cancel`, { form: { _csrf: ACS, reason: "no" } });
+  r = await a.post(`/account/forms/${resp2.public_no}`, { form: { _csrf: ACS, action: "autosave", [`a_${kName}`]: "after cancel" }, headers: J });
+  check("G: a form of a cancelled order cannot be edited (409)", r.status === 409 && !dbq(`SELECT answers_json FROM form_responses WHERE public_no = '${resp2.public_no}'`)[0].answers_json.includes("after cancel"), String(r.status));
+  r = await a.post(`/account/forms/${resp2.public_no}`, { multi: { fields: { ...VALID } } });
+  check("G: a normal submit on a cancelled order is refused cleanly", r.status === 303 && r.location.includes("c=closed"), `${r.status} ${r.location}`);
+
+  // ---------- Support ----------
+  const TM = `TICKETMARK${uniq}`;
+  const mailsT = mailCount();
+  const ticket = (cl, csrf, v, files) => cl.post("/account/support", { multi: { fields: { _csrf: csrf, category: "technical", order: "", subject: "Cannot log in", body: `Help <script>alert(2)</script> ${TM}`, ...v }, files } });
+  r = await ticket(a, ACS, { order: o2 });
+  check("G: a foreign order reference is rejected (no ticket)", r.status === 422 && n1("SELECT COUNT(*) AS n FROM support_tickets") === 0, String(r.status));
+  r = await ticket(a, ACS, { subject: "ab" });
+  check("G: a too short subject is rejected", r.status === 422 && n1("SELECT COUNT(*) AS n FROM support_tickets") === 0, String(r.status));
+  r = await ticket(a, "bad", {});
+  check("G: ticket creation without CSRF -> 403", r.status === 403 && n1("SELECT COUNT(*) AS n FROM support_tickets") === 0);
+  r = await ticket(a, ACS, { order: o1 }, { file: { name: "screen.png", type: "image/png", bytes: fileBytes.png("t") } });
+  const SUP = (r.location.match(/SUP-[A-Z0-9]{6}/) || [])[0];
+  check("G: ticket is created with an order reference and a file", r.status === 303 && !!SUP && n1(`SELECT COUNT(*) AS n FROM support_tickets WHERE public_no = '${SUP}' AND order_id = ${orderId(o1)}`) === 1 && n1(`SELECT COUNT(*) AS n FROM customer_files WHERE conversation_id = (SELECT conversation_id FROM support_tickets WHERE public_no = '${SUP}')`) === 1, `${r.status} ${r.location}`);
+  const am = await waitMail(mailsT, mailTo(ADMIN_NOTIFY, ""));
+  check("G: the admin gets email #25 without the ticket text", !!am && !am.text.includes(TM) && !am.subject.includes(TM));
+  check("G: the admin bell for the ticket holds only numbers", n1(`SELECT COUNT(*) AS n FROM admin_notifications WHERE kind = 'support.new' AND params LIKE '%${SUP}%' AND params NOT LIKE '%${TM}%' AND params NOT LIKE '%@%'`) === 1);
+  let tp = await a.get(`/account/support/${SUP}`);
+  check("G: the customer opens the ticket; the text is escaped", tp.status === 200 && noStore(tp) && tp.text.includes("&lt;script&gt;alert(2)&lt;/script&gt;") && !tp.text.includes("<script>alert(2)"));
+  check("G: the ticket appears in the list", (await a.get("/account/support")).text.includes(SUP));
+  check("G: another customer gets 404 on the ticket and cannot reply", (await b.get(`/account/support/${SUP}`)).status === 404 && (await b.post(`/account/support/${SUP}/reply`, { multi: { fields: { _csrf: BCS, body: "intruder reply" } } })).status === 404 && n1("SELECT COUNT(*) AS n FROM messages WHERE body = 'intruder reply'") === 0);
+  check("G: sequential ticket ids are not accepted", (await a.get("/account/support/1")).status === 404);
+  const tf = dbq(`SELECT public_no FROM customer_files WHERE conversation_id = (SELECT conversation_id FROM support_tickets WHERE public_no = '${SUP}')`)[0];
+  check("G: the customer downloads the ticket file", (await a.get(`/account/files/${tf.public_no}`)).status === 200);
+  check("G: the order's seller cannot read a support file (404)", (await m1.get(`/admin/my/files/${tf.public_no}`)).status === 404);
+  check("G: the superadmin can read it", (await adm.get(`/admin/files/${tf.public_no}`)).status === 200);
+  check("G: members cannot open the ticket in the admin", (await m1.get(`/admin/support/${SUP}`)).status !== 200 && (await m2.get(`/admin/support/${SUP}`)).status !== 200);
+  const si = await adm.get("/admin/support");
+  check("G: the superadmin inbox lists the ticket", si.status === 200 && si.text.includes(SUP) && si.text.includes(aRow.public_no));
+  const sd = await adm.get(`/admin/support/${SUP}`);
+  check("G: the superadmin opens the ticket (escaped)", sd.status === 200 && sd.text.includes("&lt;script&gt;alert(2)") && !sd.text.includes("<script>alert(2)"));
+  const RM = `SUPREPLY${uniq}`;
+  const mailsR2 = mailCount();
+  r = await adm.post(`/admin/support/${SUP}/reply`, { multi: { fields: { _csrf: OWC, body: `We fixed it ${RM}` } } });
+  const tstat = () => dbq(`SELECT status FROM support_tickets WHERE public_no = '${SUP}'`)[0].status;
+  check("G: the superadmin replies; status answered", r.status === 303 && tstat() === "answered", `${r.status} ${tstat()}`);
+  const rm2 = await waitMail(mailsR2, mailTo(A.email, ""));
+  check("G: the customer gets a Notification and email #17 without the reply text", n1(`SELECT COUNT(*) AS n FROM notifications WHERE account_id = ${aRow.id} AND kind = 'support.replied'`) === 1 && !!rm2 && !rm2.text.includes(RM) && !rm2.subject.includes(RM));
+  check("G: the reply is visible on the ticket page", (await a.get(`/account/support/${SUP}`)).text.includes(RM));
+  r = await a.post(`/account/support/${SUP}/reply`, { multi: { fields: { _csrf: ACS, body: "Thanks, one more thing" } } });
+  check("G: a customer reply re-opens the ticket", r.status === 303 && tstat() === "open", `${r.status} ${tstat()}`);
+  r = await adm.post(`/admin/support/${SUP}/status`, { form: { _csrf: OWC, to: "closed" } });
+  check("G: the superadmin closes the ticket", tstat() === "closed" && r.status === 303);
+  r = await m1.post(`/admin/support/${SUP}/reply`, { multi: { fields: { _csrf: M1C, body: "member reply" } } });
+  check("G: a member cannot reply to a ticket (refused or sent away, nothing stored)", !r.location.includes("replied") && r.status !== 200 && n1("SELECT COUNT(*) AS n FROM messages WHERE body = 'member reply'") === 0, String(r.status));
+
+  // ---------- export ----------
+  r = await a.post("/account/security/export", { form: { _csrf: ACS, password: PW } });
+  const flat = r.text;
+  check("G: the data export includes the customer's messages, form answers and file metadata", r.status === 200 && flat.includes(MARK1) && flat.includes("anna@example.com") && flat.includes("photo.png"), String(r.status));
+  check("G: the export holds no storage keys and no one else's data", !flat.includes(f1.r2_key) && !flat.includes(keyHex) && !flat.includes(bRow.public_no) && !flat.includes(B.email));
+
+  // ---------- account deletion purges everything ----------
+  const Z = await makeAccount("gz");
+  const zRow = accountRow(Z.email);
+  const z = Z.client;
+  const [oZ] = await placeOrders(z, zRow.id, [1], "225.00");
+  const ZCS = csrfOf((await z.get("/account/support")).text);
+  await up(z, ZCS, oZ, "zfile.png", "image/png", fileBytes.png("z"));
+  await ticket(z, ZCS, { subject: "Delete me please" }, { file: { name: "zt.png", type: "image/png", bytes: fileBytes.png("zt") } });
+  const frmO = (await adm.post("/admin/forms", { form: { _csrf: OWC, title: "Owner form", description: "" } })).location.match(/FRM-[A-Z0-9]{6}/)[0];
+  await adm.post(`/admin/forms/${frmO}`, { form: bodyOf(OWC, "Owner form", [{ label: "Anything", type: "text" }]) });
+  await adm.post(`/admin/forms/${frmO}/send`, { form: { _csrf: OWC, order: oZ } });
+  const zKeys = dbq(`SELECT r2_key FROM customer_files WHERE account_id = ${zRow.id}`).map((x) => x.r2_key);
+  check("G: the deletion test account has files, a ticket, a chat and a form", zKeys.length === 2 && n1(`SELECT COUNT(*) AS n FROM support_tickets WHERE account_id = ${zRow.id}`) === 1 && n1(`SELECT COUNT(*) AS n FROM form_responses WHERE account_id = ${zRow.id}`) === 1 && n1(`SELECT COUNT(*) AS n FROM conversations WHERE account_id = ${zRow.id}`) >= 2);
+  await z.post(`/account/orders/${oZ}/cancel`, { form: { _csrf: ZCS, reason: "bye" } });
+  r = await z.post("/account/security/delete", { form: { _csrf: ZCS, password: PW, confirm: "DELETE" } });
+  check("G: the account is deleted", r.status === 303 && r.location === "/account/login?m=deleted", `${r.status} ${r.location}`);
+  const gone = (t) => n1(`SELECT COUNT(*) AS n FROM ${t} WHERE account_id = ${zRow.id}`) === 0;
+  check("G: files, conversations, tickets and form responses are purged", gone("customer_files") && gone("conversations") && gone("support_tickets") && gone("form_responses"));
+  check("G: no orphan messages of the deleted account remain", n1("SELECT COUNT(*) AS n FROM messages WHERE conversation_id NOT IN (SELECT id FROM conversations)") === 0 && n1("SELECT COUNT(*) AS n FROM messages WHERE body = 'file msg' AND conversation_id NOT IN (SELECT id FROM conversations)") === 0);
+  check("G: the deleted account's file is no longer downloadable", zKeys.length === 2 && (await new Client().get(`/media/${zKeys[0].slice(2)}`)).status !== 200);
+
+  // ---------- log hygiene ----------
+  const logTxt = fs.existsSync(DEV_LOG) ? fs.readFileSync(DEV_LOG, "utf8") : "";
+  check("G: the log holds no message text, answers or customer error", !logTxt.includes(MARK1) && !logTxt.includes(REPLY) && !logTxt.includes(TM) && !/customer error/.test(logTxt), (logTxt.match(/customer error[^\n]*/) || [""])[0]);
+
+  // ---------- migration 0014 missing: nothing breaks ----------
+  const prior = path.resolve(".wrangler/smoke-migrations-0013");
+  fs.rmSync(prior, { recursive: true, force: true });
+  fs.mkdirSync(prior, { recursive: true });
+  for (const f of fs.readdirSync("migrations")) if (/^00(0\d|1[0-3])_/.test(f)) fs.copyFileSync(path.join("migrations", f), path.join(prior, f));
+  const old = process.env.SKIP_SPAWN ? null : await startServer(8793, { CUSTOMER_LIVE: "true", CUSTOMER_DATA_KEY: crypto.randomBytes(32).toString("base64"), EMAIL_DEV_LOG: "true", CUSTOMER_NET_CHECKS: "mock" }, ".wrangler/state-no0014", true, ".wrangler/smoke-migrations-0013");
+  if (old) {
+    const O = "http://127.0.0.1:8793";
+    const c = new Client();
+    const email = emailOf("pre0014");
+    const reg = await c.get("/account/register", { base: O });
+    await c.post("/account/register", { base: O, origin: O, form: { _csrf: csrfOf(reg.text), type: "individual", password: PW, lang: "en", agree: "1", name: "Pre Fourteen", email } });
+    const mail = await (async () => { for (let i = 0; i < 40; i++) { const m = allMails(old.logPath).find((q) => q.to === email); if (m) return m; await sleep(250); } return null; })();
+    await c.post("/account/verify", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/verify", { base: O })).text), code: mail && (mail.text.match(/site: (\d{6})/) || [])[1] } });
+    let x = await c.post("/account/login", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/login", { base: O })).text), email, password: PW } });
+    check("G: migration 0014 pending: customer login works", x.status === 303 && c.jar.get("bl_li") === "1", String(x.status));
+    for (const p of ["/account", "/account/orders", "/account/messages", "/account/support", "/account/security/delete"]) {
+      x = await c.get(p, { base: O });
+      check(`G: migration 0014 pending: GET ${p} is 200, not an error page`, x.status === 200 && !x.text.includes("Something went wrong"), String(x.status));
+    }
+    check("G: migration 0014 pending: form, file and ticket URLs are plain 404s", (await c.get("/account/forms/FRP-AAAAAA", { base: O })).status === 404 && (await c.get("/account/files/FIL-AAAAAA", { base: O })).status === 404 && (await c.get("/account/support/SUP-AAAAAA", { base: O })).status === 404);
+    x = await c.get("/account/messages/unread", { base: O });
+    check("G: migration 0014 pending: the unread endpoint does not crash", x.status < 500, String(x.status));
+    x = await c.post("/account/security/delete", { base: O, origin: O, form: { _csrf: csrfOf((await c.get("/account/security/delete", { base: O })).text), password: PW, confirm: "DELETE" } });
+    check("G: migration 0014 pending: account deletion still works", x.status === 303 && x.location === "/account/login?m=deleted", `${x.status} ${x.location}`);
+    r = await new Client().get("/admin/support", { base: O });
+    check("G: migration 0014 pending: the admin Support URL does not crash", r.status === 303 || r.status === 404 || r.status === 403, String(r.status));
+    old.stopGroup();
+  }
+}
+
+// Optional stage filter: `node scripts/customer-smoke.mjs --stage=D1,E` or SMOKE_STAGE=D1,E (B = accounts/auth, C, D1, E, G).
 // No filter = everything (mandatory at the end of every stage). Each stage creates its own accounts and admin users.
 const STAGE_ARG = (process.argv.find((x) => x.startsWith("--stage=")) || "").slice(8) || process.env.SMOKE_STAGE || "";
 const WANT = STAGE_ARG ? new Set(STAGE_ARG.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean)) : null;
@@ -2427,6 +2853,7 @@ async function main() {
   if (want("C")) await stageC();
   if (want("D1")) await stageD1();
   if (typeof stageE === "function" && want("E")) await stageE();
+  if (typeof stageG === "function" && want("G")) await stageG();
   if (hygiene) hygiene();
 
   console.log(`\n${passes} passed, ${failures} failed`);

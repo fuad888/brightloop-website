@@ -196,4 +196,71 @@
     form.addEventListener("change", update);
     update();
   });
+
+  // ---------- stage G: form autosave, chat unread polling, upload size hint ----------
+  // Autosave: a form with data-autosave posts its non-file fields (debounced) to the same URL with action=autosave. Without
+  // JavaScript the "Save draft" button does the same with a normal page load.
+  Array.prototype.forEach.call(document.querySelectorAll("form[data-autosave]"), function (form) {
+    var status = form.querySelector("[data-autosave-status]");
+    var timer = null;
+    var busy = false;
+    var dirty = false;
+    var say = function (key) { if (status) status.textContent = (data.autosave && data.autosave[key]) || ""; };
+    var send = function () {
+      if (busy) { dirty = true; return; }
+      busy = true; dirty = false;
+      say("saving");
+      var fd = new FormData();
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (!el.name || el.disabled || el.type === "file" || el.type === "submit" || el.type === "button") return;
+        if ((el.type === "checkbox" || el.type === "radio") && !el.checked) return;
+        fd.append(el.name, el.value);
+      });
+      fd.set("action", "autosave");
+      fetch(form.getAttribute("action"), { method: "POST", body: fd, credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (j) {
+          if (j && j.ok) { say("saved"); if (status && j.at) status.textContent = (data.autosave.saved || "") + " " + new Date(j.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }); }
+          else say("failed");
+        })
+        .catch(function () { say("failed"); })
+        .then(function () { busy = false; if (dirty) send(); });
+    };
+    var schedule = function () { clearTimeout(timer); timer = setTimeout(send, 1200); };
+    form.addEventListener("input", schedule);
+    form.addEventListener("change", schedule);
+  });
+
+  // Unread badge of the Messages link: polls a tiny private JSON endpoint every 30 seconds while the tab is visible.
+  var msgLink = document.querySelector(".acct-nav a[href='/account/messages']");
+  if (msgLink && data.pollMessages) {
+    var setBadge = function (n) {
+      var b = msgLink.querySelector(".nav-badge");
+      if (n > 0) {
+        if (!b) { b = document.createElement("span"); b.className = "nav-badge"; msgLink.appendChild(b); }
+        b.textContent = n > 99 ? "99+" : String(n);
+      } else if (b) { b.remove(); }
+    };
+    var poll = function () {
+      if (document.hidden) return;
+      fetch("/account/messages/unread", { credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && typeof j.unread === "number") setBadge(j.unread); })
+        .catch(function () { /* next tick */ });
+    };
+    setInterval(poll, 30000);
+  }
+
+  // Files over 25 MB are refused by the server anyway; saying so before the upload saves the wait.
+  Array.prototype.forEach.call(document.querySelectorAll("input[type=file][data-max]"), function (input) {
+    input.addEventListener("change", function () {
+      var max = Number(input.getAttribute("data-max")) || 0;
+      var f = input.files && input.files[0];
+      var hint = input.parentElement && input.parentElement.querySelector("[data-file-error]");
+      if (f && max && f.size > max) {
+        input.value = "";
+        if (hint) { hint.textContent = (data.fileTooBig || "File too large"); hint.hidden = false; }
+      } else if (hint) { hint.hidden = true; }
+    });
+  });
 })();

@@ -25,6 +25,7 @@ export const NOTIF_KINDS = {
   "order.reminder": { category: "order", key: "n.order.reminder" },
   "receipt.payment_received": { category: "receipt", key: "n.receipt.payment_received" },
   "order.form_new": { category: "order", key: "n.order.form_new" },
+  "order.form_changes": { category: "order", key: "n.order.form_changes" },
   "order.status_changed": { category: "order", key: "n.order.status_changed" },
   "support.replied": { category: "support", key: "n.support.replied" },
   "news.post": { category: "news", key: "n.news.post" },

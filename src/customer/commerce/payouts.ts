@@ -48,10 +48,16 @@ export async function payoutOrders(db: D1Database, sellerId: number | null): Pro
   const ids = results.map((r) => r.id);
   const rows = new Map<number, PayoutOrder["payouts"]>();
   if (ids.length) {
-    const { results: pays } = await db
-      .prepare(`SELECT order_id, paid_at, amount_cents, reference FROM member_payouts WHERE order_id IN (${ids.map(() => "?").join(",")}) ORDER BY paid_at, id`)
-      .bind(...ids)
-      .all<{ order_id: number; paid_at: number; amount_cents: number; reference: string }>();
+    const pays: { order_id: number; paid_at: number; amount_cents: number; reference: string }[] = [];
+    for (let i = 0; i < ids.length; i += 90) { // D1: at most 100 bound parameters per statement
+      const part = ids.slice(i, i + 90);
+      const { results: chunk } = await db
+        .prepare(`SELECT order_id, paid_at, amount_cents, reference FROM member_payouts WHERE order_id IN (${part.map(() => "?").join(",")}) ORDER BY paid_at, id`)
+        .bind(...part)
+        .all<(typeof pays)[number]>();
+      pays.push(...chunk);
+    }
+    pays.sort((x, y) => x.paid_at - y.paid_at);
     for (const p of pays) {
       const a = rows.get(p.order_id) ?? [];
       a.push({ at: p.paid_at, amountCents: p.amount_cents, reference: p.reference });
