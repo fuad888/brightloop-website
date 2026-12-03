@@ -254,7 +254,7 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 ## Mərhələ G — Əməkdaşlıq: çat, formalar, fayllar, Support
 **Məqsəd:** satıcı ilə müştəri sifariş üzrə yazışır, forma və fayl mübadiləsi aparır, ümumi suallar üçün Support var.
 
-**Migration `0013_customer_collab.sql`:** `conversations`, `messages`, `conversation_reads`, `forms`, `form_versions`, `form_responses`, `customer_files`, `support_tickets`, `csp_reports` (`notifications` artıq `0010`-dadır).
+**Migration `0014_customer_collab.sql`:** `conversations`, `messages`, `conversation_reads`, `forms`, `form_versions`, `form_responses`, `customer_files`, `support_tickets`, `csp_reports` (`notifications` artıq `0010`-dadır).
 
 **İşlər:**
 - sifariş çatı:
@@ -283,7 +283,7 @@ Hook-lar (push, deploy, `--remote` və köhnə migration-ların dəyişdirilməs
 - mesajda `<script>` escape olunur.
 
 **Qəbul meyarı:** satıcı ilə müştəri sifariş üzrə iki tərəfli yazışır. Forma göndərilir və doldurulur, fayllar təhlükəsiz paylaşılır. Support işləyir.
-**Sahibin addımları:** `0013` migration-unu tətbiq etmək.
+**Sahibin addımları:** `0014` migration-unu tətbiq etmək.
 
 ---
 
