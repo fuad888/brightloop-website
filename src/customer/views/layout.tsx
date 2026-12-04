@@ -1,5 +1,5 @@
 /** @jsxImportSource hono/jsx */
-// Customer-panel page shell. Same look as the public site (style.css/app.css) but WITHOUT the Meta Pixel / GTM / GA
+// Customer-panel page shell. Same look as the public site (style.css) but WITHOUT the Meta Pixel / GTM / GA
 // loaders, consent banner, chat widget and i18n.js: customer pages are private and must not load trackers.
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
@@ -46,8 +46,8 @@ export function Shell(props: ShellProps) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="/assets/style.css?v=20261128" />
-        <link rel="stylesheet" href="/assets/app.css?v=20261124" />
+        {/* app.css merged into style.css 2026-12-04 (main): one render-blocking request instead of two. */}
+        <link rel="stylesheet" href="/assets/style.css?v=20261204" />
         <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} />
         <link rel="stylesheet" href={`/assets/account.css?v=${CSS_V}`} />
         <script type="application/json" id="bl-data">{raw(scriptJson({ lang, turnstile: props.turnstile ?? null, pollMessages: !!props.account, fileTooBig: ct(lang, "file.err.toolarge"), unreadLabel: ct(lang, "nav.unread", { n: "{n}" }), autosave: { saving: ct(lang, "form.saving"), saved: ct(lang, "form.saved"), failed: ct(lang, "form.saveFailed") } }))}</script>
