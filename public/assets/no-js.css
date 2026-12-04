@@ -1,0 +1,4 @@
+/* Loaded only inside <noscript> (layout.tsx). .reveal is hidden by default in style.css so that
+   hiding it doesn't depend on i18n.js running before first paint; without JS nothing ever adds
+   the "in" class to reveal it, so this restores visibility for that visitor. */
+.reveal { opacity: 1 !important; translate: 0 0 !important; }

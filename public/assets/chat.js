@@ -27,7 +27,7 @@
     div.className = "chat-msg chat-msg--" + role;
     div.textContent = text;
     log.appendChild(div);
-    log.scrollTop = log.scrollHeight;
+    requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; });
     return div;
   }
 
