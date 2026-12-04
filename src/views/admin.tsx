@@ -31,7 +31,7 @@ function Head({ title }: { title: string }) {
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-      <link rel="stylesheet" href="/assets/style.css?v=20261113" />
+      <link rel="stylesheet" href="/assets/style.css?v=20261204" />
       <link rel="stylesheet" href="/assets/admin.css?v=20261206" />
       <script src="/assets/admin.js?v=20261113" defer></script>
     </head>

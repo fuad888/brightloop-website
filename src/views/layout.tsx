@@ -124,13 +124,18 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="/assets/style.css?v=20261128" />
-        <link rel="stylesheet" href="/assets/app.css?v=20261124" />
+        {/* app.css merged into style.css 2026-12-04: one render-blocking request instead of two. */}
+        <link rel="stylesheet" href="/assets/style.css?v=20261204" />
         {props.customerLive ? <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} /> : null}
+        {/* Without JS, .reveal (hidden by default in style.css) is never revealed by script.js — restore it. */}
+        <noscript><link rel="stylesheet" href="/assets/no-js.css?v=20261204" /></noscript>
         <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
         {/* Structured data: a data block, never executed, so the strict CSP is unaffected. scriptJson escapes "<" so DB text can't close the tag. */}
         <script type="application/ld+json">{raw(scriptJson({ "@context": "https://schema.org", "@graph": [organization(siteUrl), ...(props.jsonLd ?? [])] }))}</script>
-        <script src="/assets/i18n.js?v=20261113"></script>
+        {/* defer: style.css no longer needs .js to be set before paint (see no-js.css above), so this
+            no longer has to block HTML parsing — it can download/run in parallel and still finishes
+            well before script.js/chat.js/consent.js at the end of body need window.BL. */}
+        <script src="/assets/i18n.js?v=20261113" defer></script>
       </head>
       <body>
         <header class={props.solidHeader ? "site-header scrolled" : "site-header"} id="siteHeader" data-solid={props.solidHeader ? "1" : undefined}>
@@ -187,11 +192,15 @@ export function Layout(props: PageMeta & { children: Child }) {
         <ChatWidget lang={lang} />
         <ConsentBanner lang={lang} path={path} />
 
-        <script src="/assets/script.js?v=20261124"></script>
-        <script src="/assets/chat.js?v=20261113"></script>
-        <script src="/assets/consent.js?v=20261115"></script>
-        {props.customerLive ? <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`}></script> : null}
-        {(props.scripts ?? []).map((src) => <script src={src}></script>)}
+        {/* defer, not plain: i18n.js (head) is now deferred too (see above), and deferred scripts
+            run after every plain <script> in the document — these three (plus customer-nav.js) read
+            window.BL, so they must stay deferred as well to keep running after it, in this same
+            relative order. */}
+        <script src="/assets/script.js?v=20261124" defer></script>
+        <script src="/assets/chat.js?v=20261113" defer></script>
+        <script src="/assets/consent.js?v=20261115" defer></script>
+        {props.customerLive ? <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`} defer></script> : null}
+        {(props.scripts ?? []).map((src) => <script src={src} defer></script>)}
       </body>
     </html>
   );
