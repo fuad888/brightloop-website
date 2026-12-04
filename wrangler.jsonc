@@ -52,6 +52,26 @@
   // reminder/cancel, handover reminders, queued emails, cleanup. A no-op while CUSTOMER_LIVE is not "true".
   "triggers": { "crons": ["17 3 * * *"] },
 
+  // PR preview deploys (Cloudflare Workers Builds, "wrangler preview"): runs automatically on every PR.
+  // Same D1/R2 as production for now, flags the same ("false") — revisit before CUSTOMER_LIVE is ever "true"
+  // in production, so a preview build never writes to the real customer database (see go-live checklist).
+  "previews": {
+    "vars": {
+      "SITE_URL": "https://brightloop.live",
+      "ABOUT_LIVE": "true",
+      "CUSTOMER_LIVE": "false",
+      "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
+      "PREVIEW_HOST": "brightloop.fuad-888.workers.dev",
+      "PAYMENTS_LIVE": "false"
+    },
+    "d1_databases": [
+      { "binding": "DB", "database_name": "brightloop", "database_id": "e2204717-5fed-4d8d-8a7d-942bb962ea1e", "migrations_dir": "migrations" }
+    ],
+    "r2_buckets": [
+      { "binding": "MEDIA", "bucket_name": "brightloop-media" }
+    ]
+  },
+
   // Staging: its own Worker, D1 database, R2 bucket and secrets; nothing is shared with production.
   // Create once:  npx wrangler d1 create brightloop-staging   and   npx wrangler r2 bucket create brightloop-media-staging
   // then replace REPLACE_WITH_STAGING_D1_ID below with the id printed by the first command.
