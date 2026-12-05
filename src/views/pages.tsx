@@ -45,7 +45,7 @@ const contactOf = (lang: Lang) => `/${lang}/contact`;
 export function ServicesPage({ lang, c, shop }: { lang: Lang; c: Content; shop?: Shop | null }) {
   return (
     <main id="top">
-      <PageHero title={t(lang, "nav.services")} sub={t(lang, "services.title")} />
+      <PageHero title={t(lang, "services.h1")} sub={t(lang, "services.intro")} />
       <Services lang={lang} services={c.services} more withTitle={false} showOwner={c.multiAuthor} shop={shop} />
       <Why lang={lang} />
       <Cta lang={lang} contactHref={contactOf(lang)} />

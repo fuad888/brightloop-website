@@ -57,6 +57,8 @@ const en: Dict = {
   "metrics.l3": "Typical time to launch",
 
   "services.title": "How we help your business grow",
+  "services.h1": "Websites, AI Chatbots and Automation for Small Businesses",
+  "services.intro": "Fixed-price websites, AI chatbots (AI agents that answer, collect leads and hand over to you) and workflow automation, built to work together.",
   "services.bot.try": "Try our demo bot →",
   "services.more": "Learn more →",
   "services.back": "← All services",
@@ -226,6 +228,8 @@ const az: Dict = {
   "metrics.l3": "Orta hesabla işə düşmə müddəti",
 
   "services.title": "Biznesinizə necə kömək edirik",
+  "services.h1": "Kiçik bizneslər üçün saytlar, AI çatbotlar və avtomatlaşdırma",
+  "services.intro": "Sabit qiymətli saytlar, AI çatbotlar (cavab verən, müraciət toplayan və sizə ötürən AI agentlər) və iş axını avtomatlaşdırması, birlikdə işləmək üçün qurulub.",
   "services.bot.try": "Demo botumuzu sınayın →",
   "services.more": "Ətraflı →",
   "services.back": "← Bütün xidmətlər",
@@ -393,6 +397,8 @@ const de: Dict = {
   "metrics.l3": "Übliche Zeit bis zum Launch",
 
   "services.title": "So bringen wir Ihr Geschäft voran",
+  "services.h1": "Websites, KI-Chatbots und Automatisierung für kleine Unternehmen",
+  "services.intro": "Websites zum Festpreis, KI-Chatbots (KI-Agenten, die antworten, Leads erfassen und an Sie übergeben) und Workflow-Automatisierung, gebaut, um zusammenzuarbeiten.",
   "services.bot.try": "Unseren Demo-Bot testen →",
   "services.more": "Mehr erfahren →",
   "services.back": "← Alle Leistungen",

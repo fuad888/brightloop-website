@@ -187,7 +187,7 @@ registerBlog(site, { render, notFound });
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services", jsonLd: content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} />);
+  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "services.h1")), description: t(lang, "services.intro"), nav: "services", jsonLd: content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} />);
 });
 
 page("/services/:slug", async (c, lang) => {
@@ -232,7 +232,7 @@ page("/compare/:slug", async (c, lang) => {
     : undefined;
   return render(
     c, lang, content,
-    { path: `/compare/${slug}`, title: copy.h1, description: copy.meta, nav: "services", jsonLd: faq ? [faq] : undefined },
+    { path: `/compare/${slug}`, title: copy.title ?? copy.h1, description: copy.meta, nav: "services", jsonLd: faq ? [faq] : undefined },
     <ComparePage lang={lang} slug={slug as CompareSlug} aboutLive={aboutLive(c)} />,
   );
 });

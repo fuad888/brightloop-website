@@ -15,6 +15,8 @@ export interface CompareFaqItem { q: string; a: string; }
 
 export interface CompareCopy {
   h1: string;
+  /** <title> tag text, when it should read differently from the on-page H1; falls back to h1. */
+  title?: string;
   meta: string;
   sections: CompareSection[];
   /** Same words as the page's "questions worth asking" list + "our answers" paragraph, paired up
@@ -210,10 +212,11 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
       footerNote: FOOTER_NOTE.en,
     },
     de: {
-      h1: "Webagentur oder Freelancer? So entscheiden Sie, und wo BrightLoop steht",
-      meta: "Agentur oder Freelancer für Ihre Website? Was Sie vergleichen sollten, und wie ein kleines Team mit namentlich genannter Person pro Projekt arbeitet.",
+      h1: "Webagentur oder Freelancer für Ihre Website? So entscheiden Sie",
+      title: "Webagentur oder Freelancer: Wer baut Ihre Website besser?",
+      meta: "Freelancer oder Agentur für Ihre Website? Was Sie vergleichen sollten und wie ein kleines Team mit namentlich genannter Person pro Projekt arbeitet.",
       sections: [
-        { lead: "Es gibt keine einzige richtige Antwort.", text: "Beide können Ihnen eine gute Website bauen. Der Unterschied liegt meist darin, mit wem Sie sprechen, wie die Arbeit organisiert ist und wie planbar der Preis ist." },
+        { lead: "Freelancer oder Agentur für Ihre Website:", text: "Es gibt keine einzige richtige Antwort. Beide können Ihnen eine gute Website bauen. Der Unterschied liegt meist darin, mit wem Sie sprechen, wie die Arbeit organisiert ist und wie planbar der Preis ist. Hier der direkte Vergleich, ehrlich, auch dort, wo ein Freelancer besser passt." },
         { lead: "Ein Freelancer", text: "ist in der Regel eine Person. Sie sprechen direkt mit ihr, das ist einfach und persönlich. Zu prüfen: Was passiert bei Krankheit oder wenn die Person ausgelastet ist, und deckt sie Design, Entwicklung, SEO sowie Chatbot und Automatisierung ab oder nur einen Teil?" },
         { lead: "Eine große Agentur", text: "bringt meist mehr Menschen und definierte Prozesse mit. Zu prüfen: Sprechen Sie mit der Person, die Ihr Projekt tatsächlich baut, oder mit einem Account-Manager, und ist der Umfang fest oder wird nach Stunden abgerechnet?" },
         { lead: "Wo BrightLoop steht.", text: "Wir sind ein kleines Team, und hinter jedem Projekt steht eine namentlich genannte Person, sodass Sie mit der Person sprechen, die Ihr Projekt baut. Sie erhalten vor Arbeitsbeginn ein schriftliches Festpreis-Angebot, keine Überraschungen nach Stunden. Wir decken Websites, KI-Chatbots und Geschäftsautomatisierung an einem Ort ab, damit sie zusammenarbeiten." },
