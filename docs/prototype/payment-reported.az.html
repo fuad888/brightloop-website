@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Ödəniş bildirilib · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Xidmətlər</a>
+      <a href="#">Proses</a>
+      <a href="public-header.az.html">Qiymətlər</a>
+      <a href="#">Layihələr</a>
+      <a href="#">Bloq</a>
+      <a href="#">Suallar</a>
+      <a href="dashboard.az.html" class="nav-mobile-only">Hesabım</a><a href="login.az.html" class="nav-mobile-only">Çıxış</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Əlaqə</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Dili dəyiş">AZ</summary>
+        <ul class="lang-list">
+          <li><a href="payment-reported.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="payment-reported.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="payment-reported.az.html" hreflang="az" lang="az" aria-current="true"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.az.html" class="icon-btn icon-btn--on" aria-label="Hesabım" title="Hesabım"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Əlaqə</a>
+      <button class="menu-btn" type="button" aria-label="Menyunu aç" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Hesabım">
+  <a href="dashboard.az.html">İcmal</a>
+  <a href="orders.az.html">Sifarişlər<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="4 oxunmamış">4</span></a>
+  <a href="payments.az.html" aria-current="page">Ödənişlər</a>
+  <a href="support.az.html">Dəstək<span class="nav-badge" aria-label="1 oxunmamış">1</span></a>
+  <a href="profile.az.html">Profil</a>
+  <a href="security.az.html">Təhlükəsizlik</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="payment-reported.en.html" lang="en">EN</a><a href="payment-reported.de.html" lang="de">DE</a><a href="payment-reported.az.html" lang="az" aria-current="true">AZ</a></span>
+  <a href="login.az.html">Çıxış</a>
+</nav>
+<div class="acct-content">
+<a class="back-link-top" href="payments.az.html">← Bütün ödənişlər</a>
+<h1 class="acct-title">AI çatbot — yekun ödəniş</h1>
+<section class="glass-card cp-card pay-card"><div class="pay-amount"><span class="money money--big">$400.00</span></div>
+  <p class="pay-meta">Bildirilib 2 dek 2026, 17:10 · ORD-2MZ8RP</p>
+  <span class="status-badge status-badge--reported">Təsdiq gözlənilir</span>
+    <p class="mt-14">Təşəkkürlər. 2 iş günü ərzində təsdiq edir və qaiməni e-poçtla göndəririk.</p>
+    <p class="muted mt-10">Ödəniş bildirilmiş olduqca sifariş ləğv olunmur.</p></section>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototip qeydi (saytın hissəsi deyil)</strong><ul><li>Ödəniş ekranları (Buraxılış 1): Pay düyməsi yoxdur. Müştəri həmişə məhz göstərilən qiyməti ödəyir (provayder haqqı göstərilmir). Yekun ödəniş tələbdən sonra 14 gün ərzində ödənilməlidir (“Son tarix: {tarix}”); ondan sonra iş tam müştərinin olur. Bildirilən ödəniş dərhal tarixçədə “Təsdiq gözlənilir”, sonra qaimə ilə “Ödənilib” görünür. Ekranlar qəsdən minimaldır: bir məbləğ, bir əməliyyat, ən çoxu 2 qısa sətir. Müştəri “Ödəniş etdim” düyməsini basa bilər (istəyə görə referans + qəbz faylı). Bu yalnız superadmin üçün bildiriş yaradır və “Ödəniş bildirilib — təsdiq gözlənilir” göstərir; heç nəyi ödənilmiş etmir.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Bütün hüquqlar qorunur.</span>
+    <div class="footer-links">
+      <a href="#">Bloq</a>
+      <a href="dashboard.az.html">Hesabım</a>
+      <a href="#">Şərtlər</a>
+      <a href="#">Geri ödəmə siyasəti</a>
+      <a href="#">Gizlilik</a>
+      <a href="#">Hüquqi məlumat</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

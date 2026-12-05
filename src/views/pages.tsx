@@ -4,17 +4,21 @@ import { tr } from "../models/db";
 import { memberPricing, ownerNames, priceText, type Content, type Price, type Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
 import type { TeamMember } from "../models/team";
+import type { Shop } from "../customer/shop";
+import { PackageChips } from "../customer/views/shop";
 import { focusTags } from "../models/team";
 import { isEmail, linesOf } from "../lib/validate";
 import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, Why, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
 import { SERVICE_EXTRA } from "../content/services-extra";
-import { PRICING_INTRO } from "../content/pricing-extra";
+import { PRICING_DEPOSIT, PRICING_INTRO } from "../content/pricing-extra";
 import { MEMBER_PRICING_EXTRA } from "../content/member-pricing-extra";
 import type { AboutCopy } from "../content/about";
 import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
+import { LEGAL_DOCS } from "./legal-docs";
+import { LegalMarkdown } from "./legal-md";
 
 export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: AboutCopy }) {
   return (
@@ -38,18 +42,18 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
 
 const contactOf = (lang: Lang) => `/${lang}/contact`;
 
-export function ServicesPage({ lang, c }: { lang: Lang; c: Content }) {
+export function ServicesPage({ lang, c, shop }: { lang: Lang; c: Content; shop?: Shop | null }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "nav.services")} sub={t(lang, "services.title")} />
-      <Services lang={lang} services={c.services} more withTitle={false} showOwner={c.multiAuthor} />
+      <Services lang={lang} services={c.services} more withTitle={false} showOwner={c.multiAuthor} shop={shop} />
       <Why lang={lang} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>
   );
 }
 
-export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: Service }) {
+export function ServiceDetailPage({ lang, c, s, shop }: { lang: Lang; c: Content; s: Service; shop?: Shop | null }) {
   const body = tr(s, "body", lang);
   const extra = (SERVICE_EXTRA as Record<string, Record<Lang, string>>)[s.slug]?.[lang];
   const hasProse = Boolean(body || extra);
@@ -88,6 +92,12 @@ export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: S
               </ul>
             </div>
           ) : null}
+          {shop ? (
+            <PackageChips
+              lang={lang} shop={shop} path={`/${lang}/services/${s.slug}`}
+              packages={(shop.byService.get(s.id) ?? []).map((id) => c.prices.find((p) => p.id === id)).filter((p): p is Price => !!p).map((p) => ({ id: p.id, slug: p.slug, name: tr(p, "name", lang), amount: p.amount }))}
+            />
+          ) : null}
           <div class="related-links reveal">
             <ul class="related-list">
               <li><a href={`/${lang}/pricing`} class="text-link">{t(lang, "services.seePricing")}</a></li>
@@ -97,9 +107,9 @@ export function ServiceDetailPage({ lang, c, s }: { lang: Lang; c: Content; s: S
           <p class="back-link"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.back")}</a></p>
         </div>
       </section>
-      {ownRates.length ? <Pricing lang={lang} prices={ownRates} onHome={false} id="owner-pricing" title={t(lang, "services.ownRates")} sub="" /> : null}
+      {ownRates.length ? <Pricing lang={lang} prices={ownRates} onHome={false} id="owner-pricing" title={t(lang, "services.ownRates")} sub="" shop={shop} /> : null}
       <Process lang={lang} />
-      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} />
+      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} shop={shop} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>
   );
@@ -116,13 +126,14 @@ export function ProcessPage({ lang }: { lang: Lang }) {
   );
 }
 
-export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
+export function PricingPage({ lang, c, shop }: { lang: Lang; c: Content; shop?: Shop | null }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")}>
         <p class="hero-sub">{PRICING_INTRO[lang]}</p>
+        {shop ? <p class="hero-sub">{PRICING_DEPOSIT[lang]}</p> : null}
       </PageHero>
-      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full />
+      <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full shop={shop} />
       <div class="container">
         <p class="pricing-blog-link reveal"><a href={`/${lang}/blog/small-business-website-cost-2026`} class="text-link">{t(lang, "pricing.blogLink")}</a></p>
       </div>
@@ -141,6 +152,7 @@ export function PricingPage({ lang, c }: { lang: Lang; c: Content }) {
             id={`pricing-${g.service.owner_user_id}`}
             title={extra ? extra.heading[lang] : `${tr(g.service, "title", lang)} — ${name}`}
             sub={extra ? extra.intro[lang] : ""}
+            shop={shop}
           />
         );
       })}
@@ -300,11 +312,24 @@ export function ProjectDetailPage({ lang, d }: { lang: Lang; d: ProjectDetail })
   );
 }
 
-export function LegalPage({ lang, kind }: { lang: Lang; kind: "privacy" | "impressum" }) {
+export function LegalPage({ lang, kind, customerLive = false }: { lang: Lang; kind: "privacy" | "impressum"; customerLive?: boolean }) {
   return (
     <main class="legal" id="top">
       <div class="container">
         {kind === "privacy" ? <PrivacyBody lang={lang} base="" /> : <ImpressumBody lang={lang} base="" />}
+        {/* Customer-account additions: only while the customer panel is live, so the current Privacy page is unchanged until launch. */}
+        {kind === "privacy" && customerLive ? <LegalMarkdown md={LEGAL_DOCS.privacy[lang]} lang={lang} /> : null}
+      </div>
+    </main>
+  );
+}
+
+/** Terms of Service / Refund Policy (rendered from docs/legal/*.md through src/views/legal-docs.ts). */
+export function LegalDocPage({ lang, kind }: { lang: Lang; kind: "terms" | "refund" }) {
+  return (
+    <main class="legal" id="top">
+      <div class="container">
+        <LegalMarkdown md={LEGAL_DOCS[kind][lang]} lang={lang} />
       </div>
     </main>
   );

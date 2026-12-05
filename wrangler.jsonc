@@ -38,10 +38,74 @@
     // Added to the chat origin allow-list. Leave empty to allow only brightloop.live and www.
     // About/Founder page and homepage teaser. "false" = hidden (/about is 404). Set to "true" to launch.
     "ABOUT_LIVE": "true",
-    "PREVIEW_HOST": "brightloop.fuad-888.workers.dev"
+    // Customer panel (/account/*). "false" = every /account route is 404. Set to "true" only when the whole
+    // release is ready (migration 0009 applied + CUSTOMER_DATA_KEY secret set). Local dev: .dev.vars.
+    "CUSTOMER_LIVE": "false",
+    // Where the customer module emails the owner (new order, payment reported, ...). Not a secret; empty = bell only.
+    "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
+    "PREVIEW_HOST": "brightloop.fuad-888.workers.dev",
+    // Online payments (Release 2). Stays "false" in production for Release 1: only manual payments exist.
+    "PAYMENTS_LIVE": "false"
+  },
+
+  // Daily housekeeping of the customer module (src/customer/cron.ts): expired payment requests, 14-day unpaid-order
+  // reminder/cancel, handover reminders, queued emails, cleanup. A no-op while CUSTOMER_LIVE is not "true".
+  "triggers": { "crons": ["17 3 * * *"] },
+
+  // PR preview deploys (Cloudflare Workers Builds, "wrangler preview"): runs automatically on every PR.
+  // Same D1/R2 as production for now, flags the same ("false") — revisit before CUSTOMER_LIVE is ever "true"
+  // in production, so a preview build never writes to the real customer database (see go-live checklist).
+  "previews": {
+    "vars": {
+      "SITE_URL": "https://brightloop.live",
+      "ABOUT_LIVE": "true",
+      "CUSTOMER_LIVE": "false",
+      "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
+      "PREVIEW_HOST": "brightloop.fuad-888.workers.dev",
+      "PAYMENTS_LIVE": "false"
+    },
+    "d1_databases": [
+      { "binding": "DB", "database_name": "brightloop", "database_id": "e2204717-5fed-4d8d-8a7d-942bb962ea1e", "migrations_dir": "migrations" }
+    ],
+    "r2_buckets": [
+      { "binding": "MEDIA", "bucket_name": "brightloop-media" }
+    ]
+  },
+
+  // Staging: its own Worker, D1 database, R2 bucket and secrets; nothing is shared with production.
+  // Create once:  npx wrangler d1 create brightloop-staging   and   npx wrangler r2 bucket create brightloop-media-staging
+  // then replace REPLACE_WITH_STAGING_D1_ID below with the id printed by the first command.
+  // Deploy it with the staging environment flag (see README, "Customer module").
+  // Environments do not inherit bindings or vars, so everything is repeated here.
+  "env": {
+    "staging": {
+      "name": "brightloop-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "observability": { "enabled": true },
+      "assets": { "directory": "./public", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "brightloop-staging", "database_id": "REPLACE_WITH_STAGING_D1_ID", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "brightloop-media-staging" }],
+      "vars": {
+        // The staging origin is the workers.dev URL printed by the first staging deploy; set it here afterwards.
+        "SITE_URL": "https://brightloop-staging.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
+        "PREVIEW_HOST": "",
+        "ABOUT_LIVE": "true",
+        "CUSTOMER_LIVE": "true",
+        "PAYMENTS_LIVE": "false",
+        "ADMIN_NOTIFY_EMAIL": ""
+      },
+      "triggers": { "crons": ["17 3 * * *"] }
+    }
   }
 
-  // Secrets (set with `npx wrangler secret put NAME`, never committed):
-  //   ANTHROPIC_API_KEY  - enables the chat assistant
-  //   SETUP_TOKEN        - one-time token for /admin/setup (delete it after setup)
+  // Secrets (set one by one with the wrangler secret command, add the staging environment flag for staging; never committed):
+  //   ANTHROPIC_API_KEY     - enables the chat assistant
+  //   SETUP_TOKEN           - one-time token for /admin/setup (delete it after setup)
+  //   CUSTOMER_DATA_KEY     - base64 of 32 random bytes; encrypts customer phone/VOEN/2FA secrets (customer module)
+  //   TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY - bot protection on register/login (mandatory outside local development)
+  //   RESEND_API_KEY        - customer emails via Resend
+  //   EMAIL_FROM            - sender address for customer emails, e.g. "BrightLoop <noreply@brightloop.live>" (var or secret)
 }

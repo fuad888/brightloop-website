@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Form builder · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 6 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">6</span></a>
+      <span class="admin-user">Owner · superadmin</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#">Customers</a>
+    <a href="#">Orders</a>
+    <a href="#">Payments</a>
+    <a href="#">Payment requests</a>
+    <a href="#">Payouts</a>
+    <a href="#">Support</a>
+    <a href="#" aria-current="page">Forms</a>
+    <a href="#">Audit log</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">Form builder</h1>
+    <div class="admin-grid fb-layout">
+<form class="glass-card admin-form" method="post" action="#"><div class="field"><label for="fb-t">Form title</label><input id="fb-t" type="text" value="Room details"></div>
+<div class="field"><label for="fb-d">Description for the customer</label><textarea id="fb-d" rows="2">A few questions so we can plan your room.</textarea></div>
+<h2 class="admin-subtitle m-0">Fields</h2><ol class="fb-list">
+<li class="glass-card fb-field"><div class="fb-head"><strong>1. Room name</strong><span class="status-badge status-badge--planned">Short text</span><span class="status-badge status-badge--open">Required</span><span class="row-actions"><button class="btn btn-glass btn-sm" type="button" aria-label="Move up">↑</button><button class="btn btn-glass btn-sm" type="button" aria-label="Move down">↓</button><button class="btn btn-danger btn-sm" type="button">Remove</button></span></div>
+  <div class="i18n-grid"><label class="field">Label<input type="text" value="Room name"></label><label class="field">Type<select><option>Short text</option></select></label><label class="check-field"><input type="checkbox" checked> Required</label></div></li>
+<li class="glass-card fb-field"><div class="fb-head"><strong>2. Describe how you use the room</strong><span class="status-badge status-badge--planned">Long text</span><span class="status-badge status-badge--open">Required</span><span class="row-actions"><button class="btn btn-glass btn-sm" type="button" aria-label="Move up">↑</button><button class="btn btn-glass btn-sm" type="button" aria-label="Move down">↓</button><button class="btn btn-danger btn-sm" type="button">Remove</button></span></div>
+  <div class="i18n-grid"><label class="field">Label<input type="text" value="Describe how you use the room"></label><label class="field">Type<select><option>Long text</option></select></label><label class="check-field"><input type="checkbox" checked> Required</label></div></li>
+<li class="glass-card fb-field"><div class="fb-head"><strong>3. Preferred style</strong><span class="status-badge status-badge--planned">Single select</span><span class="status-badge status-badge--open">Required</span><span class="row-actions"><button class="btn btn-glass btn-sm" type="button" aria-label="Move up">↑</button><button class="btn btn-glass btn-sm" type="button" aria-label="Move down">↓</button><button class="btn btn-danger btn-sm" type="button">Remove</button></span></div>
+  <div class="i18n-grid"><label class="field">Label<input type="text" value="Preferred style"></label><label class="field">Type<select><option>Single select</option></select></label><label class="check-field"><input type="checkbox" checked> Required</label></div><label class="field">Options (one per line)<textarea rows="3">Modern
+Classic
+Minimal</textarea></label></li>
+<li class="glass-card fb-field"><div class="fb-head"><strong>4. What should we plan?</strong><span class="status-badge status-badge--planned">Multi select</span><span class="row-actions"><button class="btn btn-glass btn-sm" type="button" aria-label="Move up">↑</button><button class="btn btn-glass btn-sm" type="button" aria-label="Move down">↓</button><button class="btn btn-danger btn-sm" type="button">Remove</button></span></div>
+  <div class="i18n-grid"><label class="field">Label<input type="text" value="What should we plan?"></label><label class="field">Type<select><option>Multi select</option></select></label><label class="check-field"><input type="checkbox"> Required</label></div><label class="field">Options (one per line)<textarea rows="3">Lighting
+Furniture layout
+Color palette</textarea></label></li>
+<li class="glass-card fb-field"><div class="fb-head"><strong>5. Desired start date</strong><span class="status-badge status-badge--planned">Date</span><span class="row-actions"><button class="btn btn-glass btn-sm" type="button" aria-label="Move up">↑</button><button class="btn btn-glass btn-sm" type="button" aria-label="Move down">↓</button><button class="btn btn-danger btn-sm" type="button">Remove</button></span></div>
+  <div class="i18n-grid"><label class="field">Label<input type="text" value="Desired start date"></label><label class="field">Type<select><option>Date</option></select></label><label class="check-field"><input type="checkbox"> Required</label></div></li>
+<li class="glass-card fb-field"><div class="fb-head"><strong>6. Photos or plans</strong><span class="status-badge status-badge--planned">File upload</span><span class="row-actions"><button class="btn btn-glass btn-sm" type="button" aria-label="Move up">↑</button><button class="btn btn-glass btn-sm" type="button" aria-label="Move down">↓</button><button class="btn btn-danger btn-sm" type="button">Remove</button></span></div>
+  <div class="i18n-grid"><label class="field">Label<input type="text" value="Photos or plans"></label><label class="field">Type<select><option>File upload</option></select></label><label class="check-field"><input type="checkbox"> Required</label></div></li>
+</ol>
+<div class="fb-add"><label class="sr-only" for="fb-type">Field type</label><select id="fb-type" class="tb-input"><option>Short text</option><option>Long text</option><option>Email</option><option>Phone</option><option>URL</option><option>Single select</option><option>Multi select</option><option>Date</option><option>File upload</option></select><button class="btn btn-glass btn-sm" type="button">Add field</button></div>
+<div class="admin-notice admin-notice--error m-0"><p>Sending freezes this version (v1). If you edit it later, a new version (v2) is created. Answers already given stay linked to v1.</p></div>
+<label class="field">Send to customer in the order chat of<select><option>ORD-9XJ3TA — Example LLC</option><option>ORD-4KQ7M2 — Example LLC</option></select></label>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Send to customer in order chat</button><button class="btn btn-glass" type="button">Save as draft</button></div></form>
+<section class="glass-card cp-card"><h2>Preview</h2><p class="card-hint">This is what the customer sees.</p><div class="preview-form"><strong>Room details</strong><p class="muted">A few questions so we can plan your room.</p>
+<label class="field"><span class="lbl">Room name <span class="req" aria-hidden="true">*</span></span><input type="text"></label><label class="field"><span class="lbl">Describe how you use the room <span class="req" aria-hidden="true">*</span></span><textarea rows="2"></textarea></label>
+<fieldset class="field"><legend>Preferred style *</legend><label class="check-field"><input type="radio" name="pv"> Modern</label><label class="check-field"><input type="radio" name="pv"> Classic</label><label class="check-field"><input type="radio" name="pv"> Minimal</label></fieldset>
+<label class="field">Desired start date<input type="date"></label></div></section></div>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Superadmin form builder: title, description, add / reorder / remove fields (short and long text, email, phone, URL, single and multi select with options, date, file), required toggle, preview, “Send to customer in order chat”. The sent version is frozen; later edits become a new version, and answers stay linked to the version they answered.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

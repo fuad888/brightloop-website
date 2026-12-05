@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { Hono } from "hono";
+import { cronContext, mountCustomer, runCustomerCron } from "./customer/public";
 import type { AppEnv } from "./env";
 import { LANGS, isLang } from "./i18n/strings";
 import { applySecurityHeaders } from "./lib/security";
@@ -36,6 +37,8 @@ app.route("/media", media);
 app.route("/mcp", mcp);
 app.route("/admin", admin);
 app.get("/admin/", (c) => c.redirect("/admin", 301));
+// Customer panel: /account/* (404 unless CUSTOMER_LIVE="true"). Deliberately NOT under /{lang}/, which is edge-cached.
+mountCustomer(app);
 
 for (const l of LANGS) {
   app.use(`/${l}`, edgeCache);
@@ -58,4 +61,11 @@ app.onError((err, c) => {
   return c.text("Something went wrong. Please try again later.", 500);
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  // Daily Cron Trigger (wrangler.jsonc): customer-module housekeeping. A no-op while CUSTOMER_LIVE is not "true".
+  async scheduled(_event: ScheduledController, env: AppEnv["Bindings"], ctx: ExecutionContext): Promise<void> {
+    const report = await runCustomerCron(env, cronContext(env, ctx));
+    console.log("cron finished", JSON.stringify(report));
+  },
+};

@@ -17,6 +17,18 @@ export const PRIVACY_DESC: Record<Lang, string> = {
   de: "Wie BrightLoop mit den Informationen umgeht, die Sie über diese Website teilen.",
   az: "BrightLoop bu sayt vasitəsilə paylaşdığınız məlumatlarla necə davranır.",
 };
+export const TERMS_TITLE: Record<Lang, string> = { en: "Terms of Service", de: "Nutzungsbedingungen", az: "İstifadə şərtləri" };
+export const TERMS_DESC: Record<Lang, string> = {
+  en: "The terms that apply to your BrightLoop customer account and every order placed through it.",
+  de: "Die Bedingungen für Ihr BrightLoop-Kundenkonto und jede darüber aufgegebene Bestellung.",
+  az: "BrightLoop müştəri hesabınıza və onun vasitəsilə verilən hər sifarişə tətbiq olunan şərtlər.",
+};
+export const REFUND_TITLE: Record<Lang, string> = { en: "Refund Policy", de: "Rückerstattungsrichtlinie", az: "Geri qaytarma siyasəti" };
+export const REFUND_DESC: Record<Lang, string> = {
+  en: "When and how you get money back for orders in your BrightLoop account.",
+  de: "Wann und wie Sie für Bestellungen in Ihrem BrightLoop-Konto Geld zurückerhalten.",
+  az: "BrightLoop hesabınızdakı sifarişlər üçün pulun nə vaxt və necə geri qaytarılması.",
+};
 export const IMPRESSUM_TITLE: Record<Lang, string> = {
   en: "Impressum",
   de: "Impressum",

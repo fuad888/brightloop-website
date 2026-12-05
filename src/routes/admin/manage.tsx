@@ -14,6 +14,7 @@ import { TEAM_FIELDS, ensureProfile, getProfileByUserId, parseProfileForm, setPu
 import { invalidateContent } from "../../models/content";
 import { Csrf, DeleteButton, FieldRow, Notice, Pager, fmtTime } from "../../views/admin";
 import { adminPage, back, formOf, requireSuper } from "./auth";
+import { onMemberDeactivated } from "../../customer/admin/public";
 
 export const manage = new Hono<AppEnv>();
 
@@ -290,6 +291,7 @@ async function setActive(c: Context<AppEnv>, activate: boolean) {
   if (!activate && u.role === "superadmin" && (await activeSuperadmins(c.env.DB)) <= 1) return c.redirect(`/admin/users/${u.id}?err=last`, 303);
   await c.env.DB.prepare("UPDATE users SET active = ?, failed_attempts = 0, locked_until = NULL, updated_at = ? WHERE id = ?").bind(activate ? 1 : 0, Date.now(), u.id).run();
   if (!activate) await deleteUserSessions(c.env.DB, u.id);
+  if (!activate && u.role === "member") await onMemberDeactivated(c.env, u.id); // customer module: their open orders go to the superadmin
   await audit(c.env.DB, c.get("user"), activate ? "user.activate" : "user.deactivate", "users", u.id);
   return back(c, `/admin/users/${u.id}`, "user");
 }

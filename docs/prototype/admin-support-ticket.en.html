@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Support: Invoice for deposit · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 6 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">6</span></a>
+      <span class="admin-user">Owner · superadmin</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#">Customers</a>
+    <a href="#">Orders</a>
+    <a href="#">Payments</a>
+    <a href="#">Payment requests</a>
+    <a href="#">Payouts</a>
+    <a href="#" aria-current="page">Support</a>
+    <a href="#">Forms</a>
+    <a href="#">Audit log</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">Support: Invoice for deposit</h1>
+    <div class="admin-grid">
+<section class="glass-card cp-chat"><div class="chat-log pt-18" role="log">
+  <div class="msg"><span class="msg-who">Example LLC</span><div class="chat-msg chat-msg--bot">Hello, can you send an invoice for the deposit of ORD-4KQ7M2?<br><span class="file-chip"><span aria-hidden="true">📎</span> company-details.pdf <small>120 KB</small></span></div><time class="msg-meta">1 Dec 2026, 18:02</time></div>
+  <div class="msg msg--me"><span class="msg-who">BrightLoop Support</span><div class="chat-msg chat-msg--user">Hi, yes. Please send your company e-taxes details.</div><time class="msg-meta">1 Dec 2026, 18:30</time></div>
+</div>
+<form class="cp-composer" method="post" action="#"><label class="sr-only" for="tr">Reply to customer</label><textarea id="tr" rows="3" placeholder="Reply to the customer…"></textarea>
+<div class="row"><span class="limits">Max 25 MB per file</span><span class="cp-actions"><label class="btn btn-glass btn-sm" for="tf">📎 Attach file</label><input class="sr-only" id="tf" type="file"><button class="btn btn-primary btn-sm" type="submit">Send reply</button></span></div></form></section>
+<div class="cp-stack">
+<section class="glass-card admin-form"><h2 class="admin-subtitle m-0">Ticket</h2><table class="admin-table"><tbody><tr><td>Customer</td><td><a href="admin-customer.en.html">Example LLC</a></td></tr><tr><td>Topic</td><td>Payment</td></tr><tr><td>Linked order</td><td><a href="admin-order.en.html">ORD-4KQ7M2</a></td></tr><tr><td>Status</td><td><span class="status-badge status-badge--open">Open</span></td></tr></tbody></table>
+<label class="field">Change status<select><option>Open</option><option>Answered</option><option>Closed</option></select></label><div class="form-actions"><button class="btn btn-glass btn-sm" type="button">Update status</button></div></section>
+<section class="glass-card admin-form"><h2 class="admin-subtitle m-0">Internal note</h2><p class="admin-hint m-0">Only admins see this. The customer never does.</p><label class="sr-only" for="in">Internal note</label><textarea id="in" class="tb-input" rows="4">Check VÖEN before issuing the e-qaimə.</textarea><div class="form-actions"><button class="btn btn-glass btn-sm" type="button">Save note</button></div></section></div></div>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Ticket reply view: message history, attachments, reply box, INTERNAL note (never shown to the customer), status change (Open / Answered / Closed), linked order and customer.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

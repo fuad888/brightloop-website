@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Member payouts · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 6 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">6</span></a>
+      <span class="admin-user">Owner · superadmin</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#">Customers</a>
+    <a href="#">Orders</a>
+    <a href="#">Payments</a>
+    <a href="#">Payment requests</a>
+    <a href="#" aria-current="page">Payouts</a>
+    <a href="#">Support</a>
+    <a href="#">Forms</a>
+    <a href="#">Audit log</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">Member payouts</h1>
+    <p class="admin-hint">BrightLoop commission: <strong>0%</strong>. The money arrives in BrightLoop’s account; you transfer each member’s share and record it here.</p>
+<div class="stat-grid"><div class="glass-card stat-card"><span class="admin-hint is1">Total due to members</span><span class="stat-num">$150</span></div><div class="glass-card stat-card"><span class="admin-hint is1">Paid out</span><span class="stat-num">$300</span></div><div class="glass-card stat-card"><span class="admin-hint is1">Commission</span><span class="stat-num">0%</span></div></div>
+<table class="admin-table"><thead><tr><th>Member</th><th>Paid orders</th><th>Collected</th><th>Amount due</th><th>Mark as paid</th></tr></thead><tbody>
+<tr><td>Namina</td><td>2</td><td>$450.00</td><td><strong>$150.00</strong></td><td><form class="row-actions is34" method="post" action="#"><label class="sr-only" for="pr1">Reference</label><input id="pr1" type="text" placeholder="REF-0000" class="is35"><button class="btn btn-primary btn-sm" type="submit">Mark as paid</button></form></td></tr></tbody></table>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Payouts per member: paid orders, amount due, “Mark as paid” with a reference (audited). Commission 0%.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

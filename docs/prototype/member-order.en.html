@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>My order ORD-9XJ3TA · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      
+      <span class="admin-user">Namina · member</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#" aria-current="page">My orders</a>
+    <a href="#">Payouts</a>
+    <a href="#">My services</a>
+    <a href="#">My projects</a>
+    <a href="#">My profile</a>
+    <a href="#">My account</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">My order ORD-9XJ3TA</h1>
+    <div class="admin-notice admin-notice--ok"><p>You can see only your own orders. Payment and card details are not shown to members.</p></div>
+<div class="stat-grid">
+  <div class="glass-card stat-card"><span class="admin-hint is1">Order</span><strong>ORD-9XJ3TA</strong><span class="status-badge status-badge--in_progress">In progress</span></div>
+  <div class="glass-card stat-card"><span class="admin-hint is1">Customer</span><strong>Aysel M.</strong><span class="lead-meta">Company account</span></div>
+  <div class="glass-card stat-card"><span class="admin-hint is1">Order amount</span><span class="stat-num">$300</span><span class="lead-meta">Deposit: paid · Final: not requested</span></div>
+</div>
+<div class="admin-grid">
+  <section class="glass-card admin-form" aria-labelledby="ws-h"><h2 id="ws-h" class="admin-subtitle is1">Work status</h2>
+    <p class="admin-hint is1">The customer sees one simple status and gets a notification on each change.</p>
+    <div class="form-actions"><button class="btn btn-glass btn-sm" type="button">In progress</button><button class="btn btn-glass btn-sm" type="button">Send for client review</button><button class="btn btn-glass btn-sm" type="button">Revision</button></div>
+    <div class="admin-notice admin-notice--ok is1"><p><strong>Ready for final payment</strong> asks the customer for the remaining 50% ($150). Final delivery happens after it is paid.</p></div>
+    <div class="form-actions"><button class="btn btn-primary" type="button">Ready for final payment</button></div></section>
+  <section class="glass-card admin-form"><h2 class="admin-subtitle is1">Forms</h2>
+    <table class="admin-table"><tbody><tr><td>Room details</td><td><span class="status-badge status-badge--in_progress">in progress 6/9</span></td><td><a href="#">View answers</a></td></tr></tbody></table>
+    <label class="field">Send a new form<select><option>Revision feedback</option><option>Material choices</option></select></label>
+    <div class="form-actions"><button class="btn btn-glass btn-sm" type="button">Send form</button></div>
+    <h3 class="admin-subtitle is26">Files</h3>
+    <table class="admin-table"><tbody><tr><td>living-room.jpg</td><td>2.4 MB</td><td><a href="#">Download</a></td></tr><tr><td>floor-plan.pdf</td><td>310 KB</td><td><a href="#">Download</a></td></tr></tbody></table></section>
+</div>
+<h2 class="admin-subtitle">Handover of the delivered work</h2>
+<section class="glass-card admin-form"><p class="admin-hint m-0">Available once the order is completed and fully paid.</p>
+
+<table class="admin-table"><thead><tr><th>#</th><th>Step</th><th>Status</th><th>Date</th></tr></thead><tbody>
+<tr><td>1</td><td>Handover link sent to the customer<br><small class="lead-meta">The customer gets the email “Your project is ready — create your admin account”.</small></td><td><span class="status-badge status-badge--planned">Pending</span></td><td>—</td></tr>
+<tr><td>2</td><td>Customer confirmed access<br><small class="lead-meta">The customer pressed “Confirm I have access”.</small></td><td><span class="status-badge status-badge--planned">Pending</span></td><td>—</td></tr>
+<tr><td>3</td><td>BrightLoop’s managing user deleted<br><small class="lead-meta">Only the superadmin deletes our user, and only after step 2. Recorded with their name.</small></td><td><span class="status-badge status-badge--planned">Pending</span></td><td>—</td></tr>
+<tr><td>⏱</td><td>Reminder email to the customer<br><small class="lead-meta">Sent automatically if access is not confirmed 7 days after the link.</small></td><td><span class="status-badge status-badge--planned">Not needed</span></td><td>—</td></tr>
+<tr><td>⏱</td><td>Notification to the superadmin<br><small class="lead-meta">Raised automatically if access is still not confirmed 30 days after the link.</small></td><td><span class="status-badge status-badge--planned">Not needed</span></td><td>—</td></tr></tbody></table>
+<div class="form-actions"><button class="btn btn-primary btn-sm" type="button" disabled>Send link to customer</button></div>
+<p class="admin-hint m-0">Only the superadmin deletes BrightLoop’s user, after the customer confirms.</p></section>
+<h2 class="admin-subtitle">Order chat with Aysel</h2>
+<section class="glass-card cp-chat"><div class="chat-log is27" role="log">
+  <div class="msg"><span class="msg-who">Aysel</span><div class="chat-msg chat-msg--bot">Of course, here they are.<br><span class="file-chip"><span aria-hidden="true">📎</span> living-room.jpg <small>2.4 MB</small></span></div><time class="msg-meta">20 Nov 2026, 12:12</time></div>
+  <div class="msg msg--me"><span class="msg-who">Namina</span><div class="chat-msg chat-msg--user">Great, the first concept is coming on Friday.</div><time class="msg-meta">1 Dec 2026, 15:41</time></div>
+</div><form class="cp-composer" method="post" action="#"><label class="sr-only" for="mm">Message</label><textarea id="mm" rows="2" placeholder="Write to the customer…"></textarea><div class="row"><span class="limits">Max 25 MB per file</span><button class="btn btn-primary btn-sm" type="submit">Send</button></div></form></section>
+<h2 class="admin-subtitle">My payouts</h2>
+<p class="admin-hint">BrightLoop commission: <strong>0%</strong> — we are a team. You see only your own share.</p>
+<div class="stat-grid">
+  <div class="glass-card stat-card"><span class="admin-hint is1">Collected from customers</span><span class="stat-num">$150</span></div>
+  <div class="glass-card stat-card"><span class="admin-hint is1">Paid out to you</span><span class="stat-num">$0</span></div>
+  <div class="glass-card stat-card"><span class="admin-hint is1">Awaiting payout</span><span class="stat-num">$150</span></div>
+</div>
+<table class="admin-table"><thead><tr><th>Order</th><th>Collected</th><th>Your share (100%)</th><th>Payout</th></tr></thead><tbody>
+<tr><td>ORD-9XJ3TA</td><td>$150.00</td><td>$150.00</td><td>pending</td></tr></tbody></table>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Member view (/admin/my/orders, admin.css): own order only; no payment/card details (only paid / pending); chat, forms, files; work-status buttons incl. “Ready for final payment”; payouts summary with 0% commission.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

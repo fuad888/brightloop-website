@@ -32,7 +32,7 @@ function Head({ title }: { title: string }) {
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
       <link rel="stylesheet" href="/assets/style.css?v=20261204" />
-      <link rel="stylesheet" href="/assets/admin.css?v=20261113" />
+      <link rel="stylesheet" href="/assets/admin.css?v=20261206" />
       <script src="/assets/admin.js?v=20261113" defer></script>
     </head>
   );
@@ -104,7 +104,24 @@ const MEMBER_NAV: { href: string; label: string }[] = [
   { href: "/admin/account", label: "My account" },
 ];
 
-export function AdminLayout({ title, user, csrf, active, children }: { title: string; user: AdminUser; csrf: string; active: string; children: Child }) {
+// Customer module sections (superadmin only; shown when CUSTOMER_LIVE is on, i.e. when `bell` is set).
+const CUSTOMER_NAV = [
+  { href: "/admin/orders", label: "Customer orders" },
+  { href: "/admin/payments", label: "Payments" },
+  { href: "/admin/payment-requests", label: "Payment requests" },
+  { href: "/admin/customers", label: "Customers" },
+  { href: "/admin/payouts", label: "Payouts" },
+  { href: "/admin/forms", label: "Forms" },
+  { href: "/admin/support", label: "Support" },
+];
+// Member links of the same module (shown to members while CUSTOMER_LIVE is on).
+const MEMBER_CUSTOMER_NAV = [
+  { href: "/admin/my/orders", label: "My orders" },
+  { href: "/admin/my/forms", label: "My forms" },
+  { href: "/admin/my/payouts", label: "My payouts" },
+];
+
+export function AdminLayout({ title, user, csrf, active, bell, children }: { title: string; user: AdminUser; csrf: string; active: string; bell?: { unread: number }; children: Child }) {
   return (
     <html lang="en">
       <Head title={title} />
@@ -131,6 +148,15 @@ export function AdminLayout({ title, user, csrf, active, children }: { title: st
             {(user.role === "member" ? MEMBER_NAV : NAV.filter((n) => !n.super || user.role === "superadmin")).map((n) => (
               <a href={n.href} aria-current={active === n.href ? "page" : undefined}>{n.label}</a>
             ))}
+            {bell && user.role === "member" ? MEMBER_CUSTOMER_NAV.map((n) => <a href={n.href} aria-current={active === n.href ? "page" : undefined}>{n.label}</a>) : null}
+            {bell && user.role === "superadmin" ? (
+              <>
+                {CUSTOMER_NAV.map((n) => <a href={n.href} aria-current={active === n.href ? "page" : undefined}>{n.label}</a>)}
+                <a href="/admin/notifications" aria-current={active === "/admin/notifications" ? "page" : undefined} aria-label={`Notifications, ${bell.unread} unread`}>
+                  Notifications{bell.unread > 0 ? <span class="nav-badge">{bell.unread > 99 ? "99+" : bell.unread}</span> : null}
+                </a>
+              </>
+            ) : null}
           </nav>
           <main class="admin-main">
             <h1 class="admin-title">{title}</h1>
@@ -211,12 +237,13 @@ export function OwnerSelect({ users, value }: { users: AdminUser[]; value: unkno
   );
 }
 
-export function ResourceForm({ def, row, action, csrf, users }: { def: ResourceDef; row: Record<string, unknown>; action: string; csrf: string; users?: AdminUser[] }) {
+export function ResourceForm({ def, row, action, csrf, users, extra }: { def: ResourceDef; row: Record<string, unknown>; action: string; csrf: string; users?: AdminUser[]; extra?: Child }) {
   return (
     <form method="post" action={action} class="glass-card admin-form">
       <Csrf token={csrf} />
       {def.fields.map((f) => <FieldRow f={f} row={row} />)}
       {def.ownable && users ? <OwnerSelect users={users} value={row.owner_user_id} /> : null}
+      {extra}
       <div class="form-actions">
         <button type="submit" class="btn btn-primary">Save</button>
         <a href={`/admin/${def.key}`} class="btn btn-glass">Cancel</a>

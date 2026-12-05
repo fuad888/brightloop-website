@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Sicherheit · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Leistungen</a>
+      <a href="#">Ablauf</a>
+      <a href="public-header.de.html">Preise</a>
+      <a href="#">Projekte</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.de.html" class="nav-mobile-only">Mein Konto</a><a href="login.de.html" class="nav-mobile-only">Abmelden</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Kontakt aufnehmen</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
+        <ul class="lang-list">
+          <li><a href="security.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="security.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="security.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.de.html" class="icon-btn icon-btn--on" aria-label="Mein Konto" title="Mein Konto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Kontakt aufnehmen</a>
+      <button class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Mein Konto">
+  <a href="dashboard.de.html">Übersicht</a>
+  <a href="orders.de.html">Bestellungen<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="messages.de.html">Nachrichten<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="notifications.de.html">Benachrichtigungen<span class="nav-badge" aria-label="4 ungelesen">4</span></a>
+  <a href="payments.de.html">Zahlungen</a>
+  <a href="support.de.html">Support<span class="nav-badge" aria-label="1 ungelesen">1</span></a>
+  <a href="profile.de.html">Profil</a>
+  <a href="security.de.html" aria-current="page">Sicherheit</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="security.en.html" lang="en">EN</a><a href="security.de.html" lang="de" aria-current="true">DE</a><a href="security.az.html" lang="az">AZ</a></span>
+  <a href="login.de.html">Abmelden</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Sicherheit</h1>
+<p class="acct-lead">Schützen Sie Ihr Konto und verwalten Sie Ihre Daten.</p>
+<div class="cp-stack is22">
+<section class="glass-card cp-card" aria-labelledby="tfa-h"><h2 id="tfa-h">Zwei-Faktor-Authentifizierung (optional)</h2>
+  <p class="card-hint">Verwenden Sie eine Authenticator-App wie Google Authenticator oder Microsoft Authenticator.</p>
+  <ol class="check-list is23"><li>Installieren Sie eine Authenticator-App.</li><li>Scannen Sie diesen QR-Code oder geben Sie den Schlüssel ein.</li><li>Geben Sie den 6-stelligen Code ein, um sie zu aktivieren.</li></ol>
+  <div class="setup-grid"><div class="qr" role="img" aria-label="QR code placeholder"><span>QR</span></div>
+    <div><p>Scannen nicht möglich? Geben Sie diesen Schlüssel ein:</p><p class="is24"><span class="key-box">JBSW Y3DP EHPK 3PXP</span></p>
+    <form class="contact-form is25" method="post" action="#"><label for="tfa">6-stelliger Code<input id="tfa" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label><button class="btn btn-primary btn-sm" type="submit">Aktivieren</button></form></div></div>
+  <h3>Wiederherstellungscodes</h3>
+  <p class="card-hint">Werden nur einmal angezeigt, direkt nach dem Aktivieren der 2FA. Jeder Code funktioniert nur einmal. Bewahren Sie sie sicher auf.</p>
+  <ul class="codes"><li>k7f2-9qxa</li><li>m3zp-t84c</li><li>b6ve-1ndw</li><li>x9rh-5ljs</li><li>d2ya-o7ut</li><li>q4gc-w0em</li><li>h8ns-3fzk</li><li>v1bt-6pri</li><li>a5uo-e9yd</li><li>z0lj-c2xq</li></ul>
+  <div class="cp-actions"><button class="btn btn-glass btn-sm" type="button">Herunterladen</button><button class="btn btn-glass btn-sm" type="button" data-print>Drucken</button></div></section>
+<section class="glass-card cp-card" aria-labelledby="ses-h"><h2 id="ses-h">Aktive Sitzungen</h2>
+  <ul class="cp-list">
+    <li class="cp-row"><span><strong>Chrome · Windows</strong><small>Dieses Gerät · gerade aktiv</small></span><span class="status-badge status-badge--in_progress">Aktuell</span></li>
+    <li class="cp-row"><span><strong>Safari · iPhone</strong><small>Zuletzt aktiv 1. Dez. 2026, 18:40 Uhr</small></span><button type="button" class="btn btn-glass btn-sm">Abmelden</button></li>
+  </ul>
+  <div class="cp-actions is5"><button type="button" class="btn btn-glass btn-sm">Überall abmelden</button></div></section>
+<section class="glass-card cp-card" aria-labelledby="dl-h"><h2 id="dl-h">Ihre Daten</h2>
+  <p class="card-hint">Laden Sie eine Kopie der personenbezogenen Daten herunter, die wir über Sie gespeichert haben (JSON).</p>
+  <button type="button" class="btn btn-glass btn-sm">Meine Daten herunterladen</button></section>
+<section class="glass-card cp-card danger-zone" aria-labelledby="del-h"><h2 id="del-h">Konto löschen</h2>
+  <div class="notice notice--warn"><p>Sie können Ihr Konto nur löschen, wenn alle Bestellungen abgeschlossen oder storniert sind und nichts offen ist. Aktuell haben Sie <strong>1 offene Bestellung und 1 offenen Betrag</strong> — bitte erledigen Sie diese zuerst. <a class="link" href="delete-blocked.de.html">Details ansehen</a></p></div>
+  <p class="card-hint">Nach der Löschung werden Ihre personenbezogenen Daten gelöscht oder anonymisiert. Wir behalten nur die Mindestaufzeichnungen zu Zahlungen, die das Gesetz vorschreibt.</p>
+  <form class="contact-form is25" method="post" action="#"><label for="del-pw">Mit Ihrem Passwort bestätigen<input id="del-pw" type="password" disabled></label><button class="btn btn-danger btn-sm" type="submit" disabled>Mein Konto löschen</button></form></section>
+</div>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Security: optional 2FA setup (QR placeholder, manual key, code, 10 recovery codes shown once), active sessions + sign out everywhere, data export, account deletion with the “settle open orders first” rule.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.de.html">Mein Konto</a>
+      <a href="#">AGB</a>
+      <a href="#">Rückerstattungsrichtlinie</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

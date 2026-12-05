@@ -9,6 +9,13 @@ export const PRICING_INTRO: Record<Lang, string> = {
   az: "Hər qiymət birdəfəlik layihə qiymətidir və iş başlamazdan əvvəl yazılı verilir. Hər paketə nələrin daxil olduğunu və olmadığını aşağıda dəqiq görürsünüz.",
 };
 
+/** Shown under the intro only while the customer panel is live (deposit model: min. 50% at order, the rest on delivery). */
+export const PRICING_DEPOSIT: Record<Lang, string> = {
+  en: "When you order, you pay a deposit of at least 50% (more if you like, up to the full price); the rest is due when the work is ready for delivery.",
+  de: "Bei der Bestellung zahlen Sie eine Anzahlung von mindestens 50 % (gern auch mehr, bis zum vollen Preis); der Rest ist fällig, sobald die Arbeit zur Übergabe bereit ist.",
+  az: "Sifariş zamanı ən azı 50% depozit ödəyirsiniz (istəsəniz daha çox, tam qiymətə qədər); qalan hissə iş təhvilə hazır olduqda ödənilir.",
+};
+
 export const PRICING_LABELS: Record<Lang, { included: string; notIncluded: string }> = {
   en: { included: "What's included:", notIncluded: "What's not included:" },
   de: { included: "Enthalten:", notIncluded: "Nicht enthalten:" },

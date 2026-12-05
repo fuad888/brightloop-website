@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Prüfen Sie Ihre E-Mails · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Leistungen</a>
+      <a href="#">Ablauf</a>
+      <a href="public-header.de.html">Preise</a>
+      <a href="#">Projekte</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="login.de.html" class="nav-mobile-only">Anmelden / Registrieren</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Kontakt aufnehmen</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
+        <ul class="lang-list">
+          <li><a href="verify.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="verify.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="verify.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="login.de.html" class="icon-btn icon-btn--login" aria-label="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__label">Anmelden</span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Kontakt aufnehmen</a>
+      <button class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="hero cp-auth"><div class="hero-bg" aria-hidden="true"><span class="rod rod--1"></span><span class="rod rod--3"></span><span class="rod rod--5"></span></div>
+<div class="cp-narrow">
+<div class="glass-card contact-form cp-form">
+  <div>
+    <h1>Prüfen Sie Ihre E-Mails</h1>
+    <p class="lead">Wir haben eine E-Mail an <strong>aysel@example.com</strong> gesendet. Wenn Sie sie nicht sehen, schauen Sie in Ihren Spam-Ordner.</p>
+  </div>
+  <form class="cp-form-inner is2" method="post" action="#">
+    <label for="code">Geben Sie den 6-stelligen Code aus der E-Mail ein
+      <input class="code-input" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" value="482910"></label>
+    <p class="code-help">Oder klicken Sie einfach auf die Schaltfläche in der E-Mail. Der Code ist 10 Minuten gültig.</p>
+    <button type="submit" class="btn btn-primary btn-block">E-Mail bestätigen</button>
+  </form>
+  <div class="btn-row is3">
+    <button type="button" class="btn btn-glass btn-sm" disabled aria-describedby="cool">E-Mail erneut senden</button>
+    <span class="code-help" id="cool">Erneut senden in 45 s möglich</span>
+  </div>
+  <p class="form-foot">Falsche Adresse? <a href="register.de.html">E-Mail ändern</a> · Ihr Warenkorb ist gespeichert.</p>
+</div>
+</div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Verify screen: on-site Spam hint (risk #7), 6-digit code + link in the email, Resend with cooldown, cart kept (risk #6). Code valid 10 min, 5 attempts.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.de.html">Mein Konto</a>
+      <a href="#">AGB</a>
+      <a href="#">Rückerstattungsrichtlinie</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

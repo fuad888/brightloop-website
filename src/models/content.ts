@@ -221,7 +221,12 @@ export function teamServicesLine(c: Content): string {
   return `\n- Team members' own services (each one is that person's own, not a BrightLoop plan — never merge these rates into BrightLoop's own pricing):\n${lines.join("\n")}`;
 }
 
-export function buildSystemPrompt(c: Content): string {
+/** Only while the customer panel is live: how deposits work and where personal order questions go. No customer data is involved. */
+const PROMPT_CUSTOMER = `
+- Ordering online: a customer account lets visitors order packages with a deposit of at least 50% (they may pay more, up to the full price); the rest is paid when the work is ready for delivery.
+- Questions about a visitor's own order, payment, invoice or account: you cannot see any account or order information. Ask them to log in to their account and use the order chat or Support there (or WhatsApp / email if they have no account).`;
+
+export function buildSystemPrompt(c: Content, o: { panelLive?: boolean } = {}): string {
   // Never let the chatbot quote a team member's personal rates as BrightLoop's own pricing.
   const ownPrices = c.prices.filter((p) => p.owner_user_id == null);
   const ready = c.quick.length
@@ -230,5 +235,5 @@ export function buildSystemPrompt(c: Content): string {
         .map((x) => `  - "${tr(x, "question", "en")}": ${expandTokens(tr(x, "answer", "en"), ownPrices, "en")}`)
         .join("\n")
     : "";
-  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}${teamServicesLine(c)}\n${PROMPT_FACTS}${ready}\n\n${PROMPT_RULES}`;
+  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}${teamServicesLine(c)}\n${PROMPT_FACTS}${o.panelLive ? PROMPT_CUSTOMER : ""}${ready}\n\n${PROMPT_RULES}`;
 }

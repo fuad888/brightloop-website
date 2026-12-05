@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Bestellung prüfen und aufgeben · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Leistungen</a>
+      <a href="#">Ablauf</a>
+      <a href="public-header.de.html" aria-current="page">Preise</a>
+      <a href="#">Projekte</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.de.html" class="nav-mobile-only">Mein Konto</a><a href="login.de.html" class="nav-mobile-only">Abmelden</a>
+      <a href="cart.de.html" class="nav-mobile-only">Warenkorb (2)</a>
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Kontakt aufnehmen</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
+        <ul class="lang-list">
+          <li><a href="checkout.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="checkout.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="checkout.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.de.html" class="icon-btn icon-btn--on" aria-label="Mein Konto" title="Mein Konto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      <a href="cart.de.html" class="icon-btn" aria-label="Warenkorb, 2 Artikel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.1l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="icon-btn__count" aria-hidden="true">2</span></a>
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Kontakt aufnehmen</a>
+      <button class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Mein Konto">
+  <a href="dashboard.de.html">Übersicht</a>
+  <a href="orders.de.html" aria-current="page">Bestellungen<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="messages.de.html">Nachrichten<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="notifications.de.html">Benachrichtigungen<span class="nav-badge" aria-label="4 ungelesen">4</span></a>
+  <a href="payments.de.html">Zahlungen</a>
+  <a href="support.de.html">Support<span class="nav-badge" aria-label="1 ungelesen">1</span></a>
+  <a href="profile.de.html">Profil</a>
+  <a href="security.de.html">Sicherheit</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="checkout.en.html" lang="en">EN</a><a href="checkout.de.html" lang="de" aria-current="true">DE</a><a href="checkout.az.html" lang="az">AZ</a></span>
+  <a href="login.de.html">Abmelden</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Bestellung prüfen und aufgeben</h1>
+<p class="acct-lead">Auf dieser Seite wird nichts abgebucht.</p>
+<div class="cp-grid">
+  <div class="cp-stack">
+    <section class="glass-card cp-card"><h2>Ihre Bestellungen</h2>
+      <ul class="cp-list">
+        <li class="cp-row"><span><strong>Starter-Website</strong><small>BrightLoop · gesamt 450 $ · Anzahlung 225 $</small></span><span class="money">$225.00</span></li>
+        <li class="cp-row"><span><strong>Beleuchtungsplan</strong><small>Namina — Interior Design · gesamt 200 $ · Anzahlung 100 $</small></span><span class="money">$100.00</span></li>
+      </ul></section>
+    <section class="glass-card cp-card"><h2>Rechnungsdaten</h2>
+      <dl class="kv"><dt>Unternehmen</dt><dd>Example LLC</dd><dt>VÖEN</dt><dd>0000000000</dd><dt>Ansprechperson</dt><dd>Aysel Məmmədova</dd><dt>E-Mail</dt><dd>aysel@example.com ✓</dd></dl>
+      <p class="is9"><a class="link" href="profile.de.html">Daten ändern</a></p></section>
+    <section class="glass-card cp-card"><fieldset class="amount-pick"><legend><h2>Wie viel möchten Sie jetzt zahlen?</h2></legend>
+      <p class="card-hint">Die Arbeit beginnt, sobald mindestens 50 % bezahlt sind. Der Rest ist fällig, wenn die Arbeit fertig ist.</p>
+      <div class="quick-btns"><button type="button" class="ghost-btn ghost-btn--on">50% · $325.00</button><button type="button" class="ghost-btn">100% · $650.00</button></div>
+      <label class="amt-input">Betrag (USD)<input type="text" inputmode="decimal" value="325.00"><span class="hint">Mindestens 325,00 $ (50 %)</span></label></fieldset></section>
+    <form class="glass-card contact-form cp-form" method="post" action="checkout-done.de.html" data-gate>
+      <h2>Bevor Sie bestellen</h2>
+      <p class="card-hint">Die restlichen 50 % werden angefordert, wenn die Arbeit fertig ist. Beide Felder unten sind Pflicht.</p>
+      <label class="check"><input type="checkbox" data-gate-req> <span>Ich stimme den <a href="#">Nutzungsbedingungen</a><span class="lbl"> zu. <span class="req" aria-hidden="true">*</span></span></span></label>
+      <label class="check"><input type="checkbox" data-gate-req> <span>Ich stimme der <a href="#">Rückerstattungsrichtlinie</a><span class="lbl"> zu. <span class="req" aria-hidden="true">*</span></span></span></label>
+      <label class="check"><input type="checkbox"> <span>Optional: Bitte beginnen Sie sofort mit der Arbeit. Mir ist bewusst, dass ich bei einem Widerruf innerhalb von 14 Tagen die bereits erbrachte Arbeit bezahle.</span></label>
+      <button type="submit" class="btn btn-primary" data-gate-btn disabled>Bestellung aufgeben</button>
+      <p class="form-note is4">Die Schaltfläche wird aktiv, sobald beide Pflichtfelder angekreuzt sind.</p>
+    </form>
+  </div>
+  <aside class="glass-card cp-card sticky-card" aria-label="Bestellübersicht">
+    <h2>Wie es weitergeht</h2>
+    <div class="sum-row"><span>Heute fällig (mindestens 50 %)</span><span class="money">$325.00</span></div>
+    <div class="sum-row"><span>Rest später (bei Zahlung des Minimums)</span><span class="money">$325.00</span></div>
+    <div class="sum-row sum-row--total"><span>Gesamt</span><span class="money">$650.00</span></div>
+    <p class="muted is10">Preise inklusive MwSt. Sie zahlen genau den angegebenen Preis, ohne Zusatzgebühren.</p>
+    <div class="notice notice--info is11"><p>Nach der Bestellung <strong>melden wir uns wegen der Anzahlung bei Ihnen</strong>. Ein Kartenformular gibt es noch nicht.</p></div>
+  </aside>
+</div>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Checkout: consents recorded (Terms + Refund Policy), invoice details with company name + VÖEN, 50/50 terms, and the Release 1 message: no card form, no Pay button.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.de.html">Mein Konto</a>
+      <a href="#">AGB</a>
+      <a href="#">Rückerstattungsrichtlinie</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

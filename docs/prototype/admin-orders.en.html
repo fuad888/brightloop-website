@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Orders · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="../../public/assets/admin.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body class="admin">
+<header class="site-header scrolled admin-header">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+      <span class="admin-badge">admin</span>
+    </a>
+    <div class="nav-actions">
+      <a href="admin-notifications.en.html" class="icon-btn admin-bell" aria-label="Notifications, 6 unread" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="icon-btn__count" aria-hidden="true">6</span></a>
+      <span class="admin-user">Owner · superadmin</span>
+      <a href="index.html" class="btn btn-glass btn-sm">View site</a>
+      <a href="#" class="btn btn-glass btn-sm">Log out</a>
+    </div>
+  </div>
+</header>
+<div class="container admin-shell">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="#">Dashboard</a>
+    <a href="#">Customers</a>
+    <a href="#" aria-current="page">Orders</a>
+    <a href="#">Payments</a>
+    <a href="#">Payment requests</a>
+    <a href="#">Payouts</a>
+    <a href="#">Support</a>
+    <a href="#">Forms</a>
+    <a href="#">Audit log</a>
+  </nav>
+  <main class="admin-main">
+    <h1 class="admin-title">Orders</h1>
+    <form class="toolbar" method="get" action="#">
+<label class="sr-only" for="oq">Search</label><input id="oq" class="tb-input tb-grow" type="search" placeholder="Search order no. or customer">
+<label class="sr-only" for="o-st">Status</label><select id="o-st" class="tb-input"><option>All statuses</option><option>Deposit due</option><option>Your input needed</option><option>In progress</option><option>Awaiting your review</option><option>Final payment due</option><option>Completed</option><option>Cancelled</option></select>
+<label class="sr-only" for="o-se">Seller</label><select id="o-se" class="tb-input"><option>All sellers</option><option>BrightLoop (owner)</option><option>Namina</option></select>
+<label class="sr-only" for="o-pa">Payment status</label><select id="o-pa" class="tb-input"><option>All payment states</option><option>Deposit unpaid</option><option>Deposit paid</option><option>Final unpaid</option><option>Fully paid</option><option>Payment reported</option></select>
+<label class="sr-only" for="o-d1">Created from</label><input id="o-d1" class="tb-input" type="date" value="2026-11-01"><label class="sr-only" for="o-d2">Created to</label><input id="o-d2" class="tb-input" type="date" value="2026-12-02">
+<button class="btn btn-glass btn-sm" type="submit">Filter</button></form>
+<div class="table-scroll"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Seller</th><th>Status</th><th>Deposit</th><th>Final payment</th><th>Created</th><th>Chat</th></tr></thead><tbody>
+<tr><td><a href="admin-order.en.html">ORD-2MZ8RP</a><br><small class="lead-meta">AI chatbot · $800</small></td><td>Example LLC</td><td>BrightLoop</td><td><span class="status-badge status-badge--final">Final payment due</span></td><td>paid</td><td><span class="status-badge status-badge--reported">reported — to confirm</span></td><td>9 Nov 2026</td><td><span class="nav-badge">1</span> unread</td></tr>
+<tr><td><a href="admin-order-refund.en.html">ORD-9XJ3TA</a><br><small class="lead-meta">Room design concept · $300</small></td><td>Example LLC</td><td>Namina</td><td><span class="status-badge status-badge--in_progress">In progress</span></td><td>paid</td><td>not requested</td><td>18 Nov 2026</td><td>—</td></tr>
+<tr><td><a href="admin-order.en.html">ORD-6HT5CB</a><br><small class="lead-meta">Starter website · $450</small></td><td>Example LLC</td><td>BrightLoop</td><td><span class="status-badge status-badge--deposit">Deposit due</span></td><td>unpaid · $225</td><td>—</td><td>2 Dec 2026</td><td><span class="nav-badge">2</span> unread</td></tr>
+<tr><td><a href="admin-order.en.html">ORD-7YC1QD</a><br><small class="lead-meta">Lighting plan · $200</small></td><td>Example LLC</td><td>Namina</td><td><span class="status-badge status-badge--deposit">Deposit due</span></td><td>unpaid · $100</td><td>—</td><td>2 Dec 2026</td><td>—</td></tr>
+<tr><td><a href="admin-order.en.html">ORD-3WD9LN</a><br><small class="lead-meta">Landing page · $450</small></td><td>Elvin Quliyev</td><td>BrightLoop</td><td><span class="status-badge status-badge--done">Completed</span></td><td>paid</td><td>paid</td><td>3 Oct 2026</td><td>—</td></tr></tbody></table></div>
+  </main>
+</div>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Orders list: filters (status, seller, payment status, date), search by order no. or customer, simple status, deposit / final payment state, created date, unread-message indicator.</li></ul></aside></div>
+<script src="prototype.js"></script>
+</body>
+</html>

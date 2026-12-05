@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Meine Bestellungen · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Leistungen</a>
+      <a href="#">Ablauf</a>
+      <a href="public-header.de.html">Preise</a>
+      <a href="#">Projekte</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.de.html" class="nav-mobile-only">Mein Konto</a><a href="login.de.html" class="nav-mobile-only">Abmelden</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Kontakt aufnehmen</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
+        <ul class="lang-list">
+          <li><a href="orders.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="orders.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="orders.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.de.html" class="icon-btn icon-btn--on" aria-label="Mein Konto" title="Mein Konto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Kontakt aufnehmen</a>
+      <button class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Mein Konto">
+  <a href="dashboard.de.html">Übersicht</a>
+  <a href="orders.de.html" aria-current="page">Bestellungen<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="messages.de.html">Nachrichten<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="notifications.de.html">Benachrichtigungen<span class="nav-badge" aria-label="4 ungelesen">4</span></a>
+  <a href="payments.de.html">Zahlungen</a>
+  <a href="support.de.html">Support<span class="nav-badge" aria-label="1 ungelesen">1</span></a>
+  <a href="profile.de.html">Profil</a>
+  <a href="security.de.html">Sicherheit</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="orders.en.html" lang="en">EN</a><a href="orders.de.html" lang="de" aria-current="true">DE</a><a href="orders.az.html" lang="az">AZ</a></span>
+  <a href="login.de.html">Abmelden</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Meine Bestellungen</h1>
+<p class="acct-lead">Jede Bestellung hat einen einfachen Status. Öffnen Sie eine Bestellung, um mit dem Anbieter zu chatten, Formulare auszufüllen und Dateien zu teilen.</p>
+<div class="table-scroll"><table class="cp-table"><thead><tr><th>Bestellung</th><th>Anbieter</th><th class="num">Gesamt</th><th>Status</th><th>Aktualisiert</th><th></th></tr></thead><tbody>
+<tr><td><strong>Business-Website</strong><br><small class="muted">ORD-4KQ7M2</small></td><td>BrightLoop</td><td class="num money">$1,200</td><td><span class="status-badge status-badge--input">Ihre Angaben werden benötigt</span></td><td>30. Nov. 2026</td><td><a class="link" href="order.de.html">Öffnen</a></td></tr>
+<tr><td><strong>KI-Chatbot</strong><br><small class="muted">ORD-2MZ8RP</small></td><td>BrightLoop</td><td class="num money">$800</td><td><span class="status-badge status-badge--final">Schlusszahlung fällig</span></td><td>1. Dez. 2026</td><td><a class="link" href="order.de.html">Öffnen</a></td></tr>
+<tr><td><strong>Raumdesign-Konzept</strong><br><small class="muted">ORD-9XJ3TA</small></td><td>Namina</td><td class="num money">$300</td><td><span class="status-badge status-badge--in_progress">In Bearbeitung</span></td><td>2. Dez. 2026</td><td><a class="link" href="order.de.html">Öffnen</a></td></tr>
+<tr><td><strong>Logo-Auffrischung</strong><br><small class="muted">ORD-5PA4EY</small></td><td>BrightLoop</td><td class="num money">$300</td><td><span class="status-badge status-badge--review">Wartet auf Ihre Prüfung</span></td><td>28. Nov. 2026</td><td><a class="link" href="order.de.html">Öffnen</a></td></tr>
+<tr><td><strong>Starter-Website</strong><br><small class="muted">ORD-6HT5CB</small></td><td>BrightLoop</td><td class="num money">$450</td><td><span class="status-badge status-badge--deposit">Anzahlung fällig</span></td><td>2. Dez. 2026</td><td><a class="link" href="order.de.html">Öffnen</a></td></tr>
+<tr><td><strong>Landingpage</strong><br><small class="muted">ORD-3WD9LN</small></td><td>BrightLoop</td><td class="num money">$450</td><td><span class="status-badge status-badge--done">Abgeschlossen</span></td><td>1. Dez. 2026</td><td><a class="link" href="order.de.html">Öffnen</a></td></tr>
+<tr><td><strong>Chatbot-Erweiterung</strong><br><small class="muted">ORD-8RF2VX</small></td><td>BrightLoop</td><td class="num money">$250</td><td><span class="status-badge status-badge--cancelled">Storniert</span></td><td>12. Sep. 2026</td><td><a class="link" href="order.de.html">Öffnen</a></td></tr>
+</tbody></table></div>
+<section class="glass-card cp-card is16"><h2>Was jeder Status bedeutet</h2><ul class="cp-list">
+<li class="cp-row"><span><span class="status-badge status-badge--deposit">Anzahlung fällig</span></span><span class="is17">Wir warten auf die Anzahlung von 50 %. Unbezahlte Bestellungen werden nach 14 Tagen storniert.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--input">Ihre Angaben werden benötigt</span></span><span class="is17">Der Anbieter braucht etwas von Ihnen: ein auszufüllendes Formular oder eine Antwort im Chat.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--in_progress">In Bearbeitung</span></span><span class="is17">Der Anbieter arbeitet daran. Auf Ihrer Seite ist nichts zu tun.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--review">Wartet auf Ihre Prüfung</span></span><span class="is17">Die Arbeit ist bereit für Ihre Prüfung. Geben Sie sie frei oder bitten Sie im Bestell-Chat um Änderungen.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--final">Schlusszahlung fällig</span></span><span class="is17">Die Arbeit ist fertig. Die restlichen 50 % sind fällig, danach erhalten Sie die endgültige Lieferung.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--done">Abgeschlossen</span></span><span class="is17">Bezahlt und geliefert.</span></li>
+<li class="cp-row"><span><span class="status-badge status-badge--cancelled">Storniert</span></span><span class="is17">Die Bestellung wurde storniert.</span></li>
+</ul></section>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Orders list showing all 7 customer statuses, plus a status guide so every status has a plain meaning.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.de.html">Mein Konto</a>
+      <a href="#">AGB</a>
+      <a href="#">Rückerstattungsrichtlinie</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

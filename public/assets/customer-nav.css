@@ -1,0 +1,84 @@
+/* Header icons (user + cart) and the extra mobile-menu links of the customer module.
+   Loaded by the public site layout (only when CUSTOMER_LIVE is on) and by the customer panel shell.
+   Ported from docs/prototype/prototype.css. No inline styles anywhere (strict CSP). */
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .05);
+  color: var(--text);
+  transition: border-color .2s, background .2s;
+}
+.icon-btn:hover { border-color: var(--cyan); background: rgba(34, 211, 238, .1); }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn--on { border-color: var(--cyan); color: var(--cyan); }
+.icon-btn--login { width: auto; border-radius: 999px; padding: 0 14px 0 10px; gap: 6px; display: inline-flex; align-items: center; font: 600 14px var(--font-body); }
+.icon-btn--login svg { width: 18px; height: 18px; }
+.icon-btn__dot { position: absolute; right: 1px; bottom: 1px; width: 10px; height: 10px; border-radius: 50%; background: #4ADE80; border: 2px solid var(--bg); }
+.icon-btn__count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--cyan);
+  color: var(--bg);
+  font: 700 12px/20px var(--font-body);
+  text-align: center;
+}
+/* The markup carries both the logged-out and the logged-in variants; customer-nav.js reveals the right ones. */
+.nav-links [hidden], .nav-actions [hidden] { display: none !important; }
+.nav-links .nav-mobile-only { display: none; }
+@media (max-width: 760px) {
+  .nav-links .nav-mobile-only { display: block; }
+  .nav-actions { gap: 8px; }
+  .icon-btn__label { display: none; }
+  .icon-btn--login { width: 38px; padding: 0; justify-content: center; }
+}
+@media (max-width: 440px) {
+  .nav-actions { gap: 6px; }
+  .icon-btn, .icon-btn--login { width: 36px; height: 36px; }
+  .icon-btn__count { top: -3px; right: -3px; }
+}
+
+/* ---------- stage D1: add to cart on the public pages ---------- */
+/* ---------- Pricing card (public) ---------- */
+.price-card .price-split { font-size: 13px; color: var(--text-muted); margin: -22px 0 22px; text-align: center; }
+.price-card .btn-stack { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.price-card .btn-stack .btn { align-self: stretch; }
+.toast { position: fixed; top: calc(var(--header-h) + 14px); right: 24px; z-index: 80; display: flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 14px; background: rgba(14, 21, 41, .96); border: 1px solid var(--cyan); box-shadow: 0 20px 50px rgba(34, 211, 238, .25); font-size: 14.5px; color: var(--text); }
+.toast a { color: var(--cyan); font-weight: 700; text-decoration: underline; }
+@media (max-width: 900px) { .pkg-grid, .svc-grid { grid-template-columns: 1fr; } .toast { right: 12px; left: 12px; } }
+.price-card .btn-stack .btn { white-space: normal; text-align: center; }
+.pkg-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pkg-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 14px; border: 1px solid var(--glass-border); border-radius: 999px; font-size: 14px; color: var(--text-muted); }
+.pkg-pill .p { color: var(--text); font-weight: 600; }
+.pkg-pill .add { min-width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--cyan); background: none; color: var(--cyan); font: 700 16px/1 var(--font-body); cursor: pointer; display: inline-grid; place-items: center; }
+.pkg-pill .add--on { padding: 0 12px; font-size: 12.5px; color: #86EFAC; border-color: rgba(134, 239, 172, .4); }
+.from-chip { font-size: 13px; padding: 4px 12px; border: 1px solid var(--glass-border); border-radius: 999px; color: var(--text-muted); }.pkg-pill--link { padding-right: 14px; }
+.cart-add { display: inline; margin: 0; }
+.price-card .btn-stack .cart-add { display: flex; flex-direction: column; }
+.price-card .btn-stack .cart-add .btn { width: 100%; }
+.pkg-section { margin: 28px 0 8px; }
+.pkg-section h3 { font-size: 18px; margin-bottom: 12px; }
+.card-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Legal documents rendered from markdown (Terms, Refund Policy, privacy additions): tables, quotes, placeholders. */
+.legal ol { padding-left: 22px; margin: 8px 0 0; }
+.legal li { margin: 4px 0; }
+.legal-table { overflow-x: auto; margin: 14px 0; }
+.legal table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.legal th, .legal td { border: 1px solid var(--glass-border); padding: 8px 10px; text-align: left; vertical-align: top; color: var(--text-muted); }
+.legal th { color: var(--text); }
+.legal blockquote { margin: 14px 0; padding: 8px 16px; border-left: 3px solid var(--cyan); color: var(--text-muted); }
+.legal mark.legal-todo { background: rgba(255, 196, 0, .22); color: inherit; border-radius: 4px; padding: 0 3px; outline: 1px dashed rgba(255, 196, 0, .7); }
+
+/* The footer gains two links when the panel is live: let the row wrap instead of overflowing small screens. */
+.footer-links { flex-wrap: wrap; row-gap: 8px; }
+@media (max-width: 640px) { .footer-links { justify-content: center; gap: 8px 18px; } }

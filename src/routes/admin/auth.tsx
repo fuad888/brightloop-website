@@ -49,7 +49,7 @@ export async function formOf(c: Context<AppEnv>): Promise<FormData> {
 
 export function adminPage(c: Context<AppEnv>, title: string, active: string, body: Child, status = 200) {
   const page = (
-    <AdminLayout title={title} user={c.get("user")} csrf={c.get("session").csrf} active={active}>
+    <AdminLayout title={title} user={c.get("user")} csrf={c.get("session").csrf} active={active} bell={c.get("adminBell")}>
       {body}
     </AdminLayout>
   );

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Zahlungen · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Leistungen</a>
+      <a href="#">Ablauf</a>
+      <a href="public-header.de.html">Preise</a>
+      <a href="#">Projekte</a>
+      <a href="#">Blog</a>
+      <a href="#">FAQ</a>
+      <a href="dashboard.de.html" class="nav-mobile-only">Mein Konto</a><a href="login.de.html" class="nav-mobile-only">Abmelden</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Kontakt aufnehmen</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Sprache wechseln">DE</summary>
+        <ul class="lang-list">
+          <li><a href="payments.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="payments.de.html" hreflang="de" lang="de" aria-current="true"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="payments.az.html" hreflang="az" lang="az"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.de.html" class="icon-btn icon-btn--on" aria-label="Mein Konto" title="Mein Konto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Kontakt aufnehmen</a>
+      <button class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Mein Konto">
+  <a href="dashboard.de.html">Übersicht</a>
+  <a href="orders.de.html">Bestellungen<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="messages.de.html">Nachrichten<span class="nav-badge" aria-label="2 ungelesen">2</span></a>
+  <a href="notifications.de.html">Benachrichtigungen<span class="nav-badge" aria-label="4 ungelesen">4</span></a>
+  <a href="payments.de.html" aria-current="page">Zahlungen</a>
+  <a href="support.de.html">Support<span class="nav-badge" aria-label="1 ungelesen">1</span></a>
+  <a href="profile.de.html">Profil</a>
+  <a href="security.de.html">Sicherheit</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="payments.en.html" lang="en">EN</a><a href="payments.de.html" lang="de" aria-current="true">DE</a><a href="payments.az.html" lang="az">AZ</a></span>
+  <a href="login.de.html">Abmelden</a>
+</nav>
+<div class="acct-content">
+<h1 class="acct-title">Zahlungen</h1>
+<p class="acct-lead">Wir bestätigen Zahlungen innerhalb von 2 Werktagen und senden Ihnen einen Beleg per E-Mail.</p>
+<section class="glass-card cp-card" aria-labelledby="to-pay"><h2 id="to-pay">Zu zahlen</h2><ul class="cp-list">
+<li class="cp-row"><span><strong>Starter-Website — Anzahlung</strong><small>Fällig bis 16. Dez. 2026</small></span><span class="cp-actions"><span class="money">$225.00</span><a class="btn btn-primary btn-sm" href="payment-deposit.de.html">Ich habe bezahlt</a></span></li>
+<li class="cp-row"><span><strong>Beleuchtungsplan — Anzahlung</strong><small>Fällig bis 16. Dez. 2026</small></span><span class="cp-actions"><span class="money">$100.00</span><a class="btn btn-primary btn-sm" href="payment-deposit.de.html">Ich habe bezahlt</a></span></li>
+</ul></section>
+<h2 class="acct-sub">Zahlungsverlauf</h2>
+<table class="cp-table pay-hist"><thead><tr><th>Datum</th><th>Leistung</th><th class="num">Betrag</th><th>Status</th><th>Beleg</th></tr></thead><tbody>
+<tr><td class="h-date">2. Dez. 2026</td><td class="h-svc"><strong>KI-Chatbot — Schlusszahlung</strong><small class="muted">ORD-2MZ8RP</small></td><td class="h-amt money">$400.00</td><td class="h-st"><span class="status-badge status-badge--reported">Wartet auf Bestätigung</span></td><td class="h-rc h-rc--none">—</td></tr>
+<tr><td class="h-date">20. Nov. 2026</td><td class="h-svc"><strong>Raumdesign-Konzept — Anzahlung</strong><small class="muted">ORD-9XJ3TA</small></td><td class="h-amt money">$150.00</td><td class="h-st"><span class="status-badge status-badge--done">Bezahlt</span></td><td class="h-rc"><a class="rc-ico" href="receipt.de.html" aria-label="Beleg BL-2026-000131" title="BL-2026-000131"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15l-3-1.5L12 21l-3-1.5L6 21z"/><path d="M9 9h6M9 13h6"/></svg></a></td></tr>
+<tr><td class="h-date">14. Nov. 2026</td><td class="h-svc"><strong>Business-Website — Anzahlung</strong><small class="muted">ORD-4KQ7M2</small></td><td class="h-amt money">$600.00</td><td class="h-st"><span class="status-badge status-badge--done">Bezahlt</span></td><td class="h-rc"><a class="rc-ico" href="receipt.de.html" aria-label="Beleg BL-2026-000123" title="BL-2026-000123"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15l-3-1.5L12 21l-3-1.5L6 21z"/><path d="M9 9h6M9 13h6"/></svg></a></td></tr>
+<tr><td class="h-date">10. Nov. 2026</td><td class="h-svc"><strong>KI-Chatbot — Anzahlung</strong><small class="muted">ORD-2MZ8RP</small></td><td class="h-amt money">$400.00</td><td class="h-st"><span class="status-badge status-badge--done">Bezahlt</span></td><td class="h-rc"><a class="rc-ico" href="receipt.de.html" aria-label="Beleg BL-2026-000118" title="BL-2026-000118"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15l-3-1.5L12 21l-3-1.5L6 21z"/><path d="M9 9h6M9 13h6"/></svg></a></td></tr>
+<tr><td class="h-date">12. Okt. 2026</td><td class="h-svc"><strong>Chatbot-Erweiterung — Anzahlung</strong><small class="muted">ORD-8RF2VX</small></td><td class="h-amt money">$125.00</td><td class="h-st"><span class="status-badge status-badge--planned">Erstattet</span></td><td class="h-rc"><a class="rc-ico" href="receipt.de.html" aria-label="Beleg BL-2026-000097" title="BL-2026-000097"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15l-3-1.5L12 21l-3-1.5L6 21z"/><path d="M9 9h6M9 13h6"/></svg></a></td></tr>
+</tbody></table>
+<p class="muted mt-14">Brauchen Sie für Ihr Unternehmen eine offizielle e-Qaimə? <a class="link" href="support.de.html">Fragen Sie den Support</a>, wir kümmern uns darum.</p>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototype note (not part of the site)</strong><ul><li>Simplified Payments page: “To pay” = only items that need action, one row each (what, amount, due date, one button). A reported payment moves straight to the history as “Awaiting confirmation”. History has 5 columns (date, service, amount, status, receipt) and is a stacked list on mobile. Official e-qaimə only via Support.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Alle Rechte vorbehalten.</span>
+    <div class="footer-links">
+      <a href="#">Blog</a>
+      <a href="dashboard.de.html">Mein Konto</a>
+      <a href="#">AGB</a>
+      <a href="#">Rückerstattungsrichtlinie</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Impressum</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

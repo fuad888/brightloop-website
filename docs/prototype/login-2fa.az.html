@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>İkiaddımlı doğrulama · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Xidmətlər</a>
+      <a href="#">Proses</a>
+      <a href="public-header.az.html">Qiymətlər</a>
+      <a href="#">Layihələr</a>
+      <a href="#">Bloq</a>
+      <a href="#">Suallar</a>
+      <a href="login.az.html" class="nav-mobile-only">Daxil ol / Qeydiyyat</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Əlaqə</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Dili dəyiş">AZ</summary>
+        <ul class="lang-list">
+          <li><a href="login-2fa.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="login-2fa.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="login-2fa.az.html" hreflang="az" lang="az" aria-current="true"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="login.az.html" class="icon-btn icon-btn--login" aria-label="Daxil ol"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__label">Daxil ol</span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Əlaqə</a>
+      <button class="menu-btn" type="button" aria-label="Menyunu aç" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="hero cp-auth"><div class="hero-bg" aria-hidden="true"><span class="rod rod--1"></span><span class="rod rod--3"></span><span class="rod rod--5"></span></div>
+<div class="cp-narrow">
+<form class="glass-card contact-form cp-form" method="post" action="#">
+  <div><h1>İkiaddımlı doğrulama</h1><p class="lead">Authenticator tətbiqini açın və BrightLoop üçün 6 rəqəmli kodu daxil edin.</p></div>
+  <label for="otp">Doğrulama kodu
+    <input class="code-input" id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" value="305176"></label>
+  <button type="submit" class="btn btn-primary btn-block">Davam et</button>
+  <p class="form-foot"><a href="#">Bərpa kodundan istifadə et</a></p>
+  <p class="form-foot">Cihazınızı və bərpa kodlarını itirmisiniz? <a href="#">Support-a yazın</a> — şəxsiyyətinizi yoxlayacağıq.</p>
+</form>
+</div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototip qeydi (saytın hissəsi deyil)</strong><ul><li>Düzgün şifrədən sonra 2FA addımı. Authenticator kodu və ya bərpa kodu (10-dan biri, birdəfəlik). İkisi də itibsə: Support-a yazın (risk #11).</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Bütün hüquqlar qorunur.</span>
+    <div class="footer-links">
+      <a href="#">Bloq</a>
+      <a href="dashboard.az.html">Hesabım</a>
+      <a href="#">Şərtlər</a>
+      <a href="#">Geri ödəmə siyasəti</a>
+      <a href="#">Gizlilik</a>
+      <a href="#">Hüquqi məlumat</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>

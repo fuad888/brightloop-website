@@ -12,12 +12,13 @@ import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
 import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
+import { loadShop } from "../customer/shop";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { Layout, orgId, type PageMeta } from "../views/layout";
-import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE } from "../views/legal";
+import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE, REFUND_DESC, REFUND_TITLE, TERMS_DESC, TERMS_TITLE } from "../views/legal";
 import {
-  ContactPage, FaqPage, HomePage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
+  ContactPage, FaqPage, HomePage, LegalDocPage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
   ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage, ComparePage,
 } from "../views/pages";
 import type { Child } from "hono/jsx";
@@ -85,7 +86,7 @@ type Meta = Omit<PageMeta, "lang" | "siteUrl" | "data">;
 
 export async function render(c: Context<AppEnv>, lang: Lang, content: Content, meta: Meta, body: Child, status = 200) {
   const html = (
-    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} aboutLive={c.env.ABOUT_LIVE === "true"} data={clientData(c, lang, content)}>
+    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} aboutLive={c.env.ABOUT_LIVE === "true"} customerLive={c.env.CUSTOMER_LIVE === "true"} data={clientData(c, lang, content)}>
       {body}
     </Layout>
   );
@@ -186,7 +187,7 @@ registerBlog(site, { render, notFound });
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services", jsonLd: content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "nav.services")), description: t(lang, "services.title"), nav: "services", jsonLd: content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} />);
 });
 
 page("/services/:slug", async (c, lang) => {
@@ -200,7 +201,7 @@ page("/services/:slug", async (c, lang) => {
   return render(
     c, lang, content,
     { path: `/services/${s.slug}`, title, description, nav: "services", jsonLd: [serviceSchema(c, s, lang)] },
-    <ServiceDetailPage lang={lang} c={content} s={s} />,
+    <ServiceDetailPage lang={lang} c={content} s={s} shop={await loadShop(c.env)} />,
   );
 });
 
@@ -294,7 +295,7 @@ page("/pricing", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   // PricingPage also renders the general FAQ block (collapsed after 5, still in the HTML — see
   // FaqSection), so it gets the same FAQPage schema as /faq and home (SEO review, 2026-11-30).
-  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "nav.pricing")), description: t(lang, "pricing.sub"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "nav.pricing")), description: t(lang, "pricing.sub"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} shop={await loadShop(c.env)} />);
 });
 
 page("/faq", async (c, lang) => {
@@ -335,8 +336,17 @@ page("/projects/:slug", async (c, lang) => {
 page("/privacy", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   // The original privacy page was noindex; that is kept.
-  return render(c, lang, content, { path: "/privacy", title: siteTitle(lang, PRIVACY_TITLE[lang]), description: PRIVACY_DESC[lang], nav: "legal", noindex: true, solidHeader: true }, <LegalPage lang={lang} kind="privacy" />);
+  return render(c, lang, content, { path: "/privacy", title: siteTitle(lang, PRIVACY_TITLE[lang]), description: PRIVACY_DESC[lang], nav: "legal", noindex: true, solidHeader: true }, <LegalPage lang={lang} kind="privacy" customerLive={c.env.CUSTOMER_LIVE === "true"} />);
 });
+
+// Terms of Service and Refund Policy belong to the customer panel: 404 (like any unknown page) until CUSTOMER_LIVE="true".
+for (const [slug, kind, title, desc] of [["/terms", "terms", TERMS_TITLE, TERMS_DESC], ["/refund-policy", "refund", REFUND_TITLE, REFUND_DESC]] as const) {
+  page(slug, async (c, lang) => {
+    const content = await loadContent(c.env.DB);
+    if (c.env.CUSTOMER_LIVE !== "true") return notFound(c, lang, content);
+    return render(c, lang, content, { path: slug, title: siteTitle(lang, title[lang]), description: desc[lang], nav: "legal", solidHeader: true }, <LegalDocPage lang={lang} kind={kind} />);
+  });
+}
 
 page("/impressum", async (c, lang) => {
   const content = await loadContent(c.env.DB);

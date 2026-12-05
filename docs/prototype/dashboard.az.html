@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>İcmal · BrightLoop (prototype)</title>
+<link rel="icon" type="image/svg+xml" href="../../public/assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/assets/style.css">
+<link rel="stylesheet" href="../../public/assets/app.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="site-header scrolled" id="siteHeader">
+  <div class="container nav">
+    <a href="#" class="brand" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="34" height="34" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#">Xidmətlər</a>
+      <a href="#">Proses</a>
+      <a href="public-header.az.html">Qiymətlər</a>
+      <a href="#">Layihələr</a>
+      <a href="#">Bloq</a>
+      <a href="#">Suallar</a>
+      <a href="dashboard.az.html" class="nav-mobile-only">Hesabım</a><a href="login.az.html" class="nav-mobile-only">Çıxış</a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta-mobile">Əlaqə</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="lang-menu">
+        <summary class="lang-toggle" aria-label="Dili dəyiş">AZ</summary>
+        <ul class="lang-list">
+          <li><a href="dashboard.en.html" hreflang="en" lang="en"><span class="lang-code">EN</span> English</a></li>
+          <li><a href="dashboard.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span> Deutsch</a></li>
+          <li><a href="dashboard.az.html" hreflang="az" lang="az" aria-current="true"><span class="lang-code">AZ</span> Azərbaycanca</a></li>
+        </ul>
+      </details>
+      <a href="dashboard.az.html" class="icon-btn icon-btn--on" aria-label="Hesabım" title="Hesabım"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span class="icon-btn__dot" aria-hidden="true"></span></a>
+      
+      <a href="#" class="btn btn-primary btn-sm nav-cta">Əlaqə</a>
+      <button class="menu-btn" type="button" aria-label="Menyunu aç" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main class="cp-main"><div class="container acct-shell">
+<nav class="acct-nav" aria-label="Hesabım">
+  <a href="dashboard.az.html" aria-current="page">İcmal</a>
+  <a href="orders.az.html">Sifarişlər<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="messages.az.html">Mesajlar<span class="nav-badge" aria-label="2 oxunmamış">2</span></a>
+  <a href="notifications.az.html">Bildirişlər<span class="nav-badge" aria-label="4 oxunmamış">4</span></a>
+  <a href="payments.az.html">Ödənişlər</a>
+  <a href="support.az.html">Dəstək<span class="nav-badge" aria-label="1 oxunmamış">1</span></a>
+  <a href="profile.az.html">Profil</a>
+  <a href="security.az.html">Təhlükəsizlik</a>
+  <span class="nav-sep" role="presentation"></span>
+  <span class="acct-lang"><a href="dashboard.en.html" lang="en">EN</a><a href="dashboard.de.html" lang="de">DE</a><a href="dashboard.az.html" lang="az" aria-current="true">AZ</a></span>
+  <a href="login.az.html">Çıxış</a>
+</nav>
+<div class="acct-content">
+<div class="tfa-wrap"><div class="tfa-banner" role="region" aria-label="İkiaddımlı doğrulama xatırlatması"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Hesabınızı qoruyun — ikiaddımlı doğrulamanı aktiv edin</strong><a class="btn btn-primary btn-sm" href="security.az.html">2FA-nı aktiv et</a><button type="button" class="tfa-close" aria-label="Bağla">×</button></div></div>
+<h1 class="acct-title">Salam, Aysel</h1>
+<p class="acct-lead">Example LLC · Vaxtlar sizin saat qurşağınızda göstərilir (Asia/Baku, UTC+4).</p>
+<div class="cp-grid">
+  <div class="cp-stack">
+    <section class="glass-card glass-card--accent cp-card" aria-labelledby="h-input">
+      <h2 id="h-input">Sizin cavabınız lazımdır</h2>
+      <p class="card-hint">İşin davam etməsi üçün bunlar sizi gözləyir.</p>
+      <ul class="cp-list">
+        <li class="cp-row"><span><strong>Forma: Sayt brifi</strong><small>BrightLoop · Biznes saytı · ORD-4KQ7M2</small></span><a class="btn btn-primary btn-sm" href="form.az.html">Doldur</a></li>
+        <li class="cp-row"><span><strong>Yekun ödəniş $400</strong><small>BrightLoop · AI çatbot · ORD-2MZ8RP</small></span><a class="btn btn-glass btn-sm" href="payments.az.html">Bax</a></li>
+      </ul>
+    </section>
+    <section class="glass-card cp-card" aria-labelledby="h-orders">
+      <h2 id="h-orders">Aktiv sifarişlər</h2>
+      <ul class="cp-list">
+        <li class="cp-row"><span><strong>Biznes saytı</strong><small>BrightLoop · ORD-4KQ7M2</small></span><span class="cp-actions"><span class="status-badge status-badge--input">Sizin cavabınız lazımdır</span><a class="link" href="order.az.html">Aç</a></span></li>
+        <li class="cp-row"><span><strong>Otaq dizayn konsepti</strong><small>Namina — Interior Design · ORD-9XJ3TA</small></span><span class="cp-actions"><span class="status-badge status-badge--in_progress">İş gedir</span><a class="link" href="order.az.html">Aç</a></span></li>
+        <li class="cp-row"><span><strong>AI çatbot</strong><small>BrightLoop · ORD-2MZ8RP</small></span><span class="cp-actions"><span class="status-badge status-badge--final">Yekun ödəniş gözlənilir</span><a class="link" href="order.az.html">Aç</a></span></li>
+      </ul>
+      <p class="is5"><a class="link" href="orders.az.html">Bütün sifarişlər →</a></p>
+    </section>
+  </div>
+  <div class="cp-stack">
+    <section class="glass-card cp-card" aria-labelledby="h-msg">
+      <h2 id="h-msg">Oxunmamış mesajlar</h2>
+      <ul class="cp-list"><li class="cp-row"><span><strong>2 yeni mesaj</strong><small>Namina — Interior Design · ORD-9XJ3TA</small></span><a class="link" href="order.az.html">Oxu</a></li></ul>
+    </section>
+    <section class="glass-card cp-card" aria-labelledby="h-pay">
+      <h2 id="h-pay">Son ödənişlər</h2>
+      <ul class="cp-list">
+        <li class="cp-row"><span><strong class="money">$150.00</strong><small>20 noy 2026 · BL-2026-000131</small></span><a class="link" href="receipt.az.html">Qaimə</a></li>
+        <li class="cp-row"><span><strong class="money">$600.00</strong><small>14 noy 2026 · BL-2026-000123</small></span><a class="link" href="receipt.az.html">Qaimə</a></li>
+      </ul>
+    </section>
+    <section class="glass-card cp-card" aria-labelledby="h-not">
+      <h2 id="h-not">Bildirişlər</h2>
+      <ul class="cp-list">
+        <li class="cp-row"><span>ORD-2MZ8RP üçün yekun ödəniş tələb olundu<small>1 dek 2026, 16:05</small></span></li>
+        <li class="cp-row"><span>Yeni forma: Sayt brifi<small>30 noy 2026, 11:20</small></span></li>
+        <li class="cp-row"><span>Ödəniş alındı, qaimə BL-2026-000131<small>20 noy 2026, 10:02</small></span></li>
+      </ul>
+      <p class="is5"><a class="link" href="notifications.az.html">Bütün bildirişlər →</a></p>
+    </section>
+  </div>
+</div>
+</div></div></main>
+<div class="container"><aside class="proto-note" aria-label="Prototype note"><strong>Prototip qeydi (saytın hissəsi deyil)</strong><ul><li>2FA xatırlatma banneri (2FA aktiv olana qədər hər girişdən sonra görünür): yuxarıdan təxminən 400 ms ərzində yumşaq (ease-out) enir (azaldılmış hərəkət seçilibsə animasiya yoxdur); sağ yuxarıdakı × növbəti girişə qədər gizlədir. Dashboard blokları: Sizin cavabınız lazımdır (formalar, yekun ödənişlər), aktiv sifarişlər, oxunmamış mesajlar, son ödənişlər, bildirişlər. Hər sifariş üçün tək sadə status. Tarixlər müştərinin saat qurşağında.</li></ul></aside></div>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="#" class="brand brand--small" aria-label="BrightLoop">
+      <img src="../../public/assets/logo.svg" alt="" width="24" height="24" class="brand-mark">
+      <span class="brand-word">Bright<span>Loop</span></span>
+    </a>
+    <span class="footer-copy">© 2026 BrightLoop. Bütün hüquqlar qorunur.</span>
+    <div class="footer-links">
+      <a href="#">Bloq</a>
+      <a href="dashboard.az.html">Hesabım</a>
+      <a href="#">Şərtlər</a>
+      <a href="#">Geri ödəmə siyasəti</a>
+      <a href="#">Gizlilik</a>
+      <a href="#">Hüquqi məlumat</a>
+      <a href="#">Instagram</a>
+      <a href="#">Email</a>
+    </div>
+  </div>
+</footer>
+<script src="prototype.js"></script>
+</body>
+</html>
