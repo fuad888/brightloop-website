@@ -344,7 +344,8 @@ for (const [slug, kind, title, desc] of [["/terms", "terms", TERMS_TITLE, TERMS_
   page(slug, async (c, lang) => {
     const content = await loadContent(c.env.DB);
     if (c.env.CUSTOMER_LIVE !== "true") return notFound(c, lang, content);
-    return render(c, lang, content, { path: slug, title: siteTitle(lang, title[lang]), description: desc[lang], nav: "legal", solidHeader: true }, <LegalDocPage lang={lang} kind={kind} />);
+    // Boilerplate legal pages, same reasoning as /privacy above: noindex, no keyword value.
+    return render(c, lang, content, { path: slug, title: siteTitle(lang, title[lang]), description: desc[lang], nav: "legal", noindex: true, solidHeader: true }, <LegalDocPage lang={lang} kind={kind} />);
   });
 }
 
