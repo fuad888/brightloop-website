@@ -6,6 +6,7 @@ import type { AppEnv, Env } from "../env";
 import { LANGS } from "../i18n/strings";
 import { safeEqual } from "../lib/crypto";
 import { clientIp } from "../lib/security";
+import { isAccessToken } from "./oauth";
 import { audit } from "../models/audit";
 import { clearChatCache } from "../models/chat";
 import { invalidateContent } from "../models/content";
@@ -815,7 +816,10 @@ mcp.use("*", async (c, next) => {
 async function authorized(c: Context<AppEnv>): Promise<boolean> {
   const h = c.req.header("Authorization") || "";
   const m = /^Bearer\s+(\S{1,512})$/.exec(h);
-  return !!m && (await safeEqual(m[1], c.env.MCP_TOKEN!));
+  if (!m) return false;
+  // Either the static owner token (Claude Code / scripts) or an OAuth access token (Claude Desktop).
+  if (await safeEqual(m[1], c.env.MCP_TOKEN!)) return true;
+  return isAccessToken(c.env.MCP_TOKEN!, m[1]);
 }
 
 mcp.on(["GET", "DELETE", "PUT", "PATCH"], "/", (c) => {
@@ -834,7 +838,8 @@ mcp.post("/", async (c) => {
     return c.json(rpcError(null, -32000, "Rate limited"), 429);
   }
   if (!(await authorized(c))) {
-    c.header("WWW-Authenticate", 'Bearer realm="brightloop-mcp"');
+    const meta = `${new URL(c.req.url).origin}/.well-known/oauth-protected-resource`;
+    c.header("WWW-Authenticate", `Bearer realm="brightloop-mcp", resource_metadata="${meta}"`);
     return c.json(rpcError(null, -32001, "Unauthorized"), 401);
   }
 

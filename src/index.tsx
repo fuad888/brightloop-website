@@ -8,6 +8,7 @@ import { loadContent } from "./models/content";
 import { admin } from "./routes/admin";
 import { api } from "./routes/api";
 import { mcp } from "./routes/mcp";
+import { oauth } from "./routes/oauth";
 import { media } from "./routes/media";
 import { edgeCache, misc, notFound, pickLang, site } from "./routes/public";
 
@@ -35,6 +36,7 @@ app.use("*", async (c, next) => {
 app.route("/api", api);
 app.route("/media", media);
 app.route("/mcp", mcp);
+app.route("/", oauth);
 app.route("/admin", admin);
 app.get("/admin/", (c) => c.redirect("/admin", 301));
 // Customer panel: /account/* (404 unless CUSTOMER_LIVE="true"). Deliberately NOT under /{lang}/, which is edge-cached.
