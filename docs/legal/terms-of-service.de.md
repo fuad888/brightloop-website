@@ -70,13 +70,17 @@ Der Verkäufer jeder Bestellung wird auf der Bestellseite und auf dem Beleg ange
 3. **Übergabe und Eigentum:** Nach der Schlusszahlung übergeben wir die fertige Arbeit (zum Beispiel Quellcode,
    Dateien, Zugänge zu Konten und Domains). Das Eigentum an den Arbeitsergebnissen und die in Abschnitt 9 beschriebenen
    Rechte gehen nach vollständiger Zahlung auf Sie über.
-4. **Zahlungsabwicklung:** Kartenzahlungen werden von unserem Zahlungsdienstleister Payriff abgewickelt. Ihre Kartendaten
-   geben Sie auf der gesicherten Seite des Dienstleisters ein; BrightLoop erhält oder speichert niemals Ihre vollständige
-   Kartennummer oder den Sicherheitscode. Wenn Sie eine Karte speichern, speichert der Dienstleister sie, und wir behalten nur
-   eine Referenz (Kartenmarke, letzte vier Ziffern, Ablaufdatum).
-5. **Verspätete Schlusszahlung:** Wird die Schlusszahlung nicht innerhalb von 14 Tagen nach der Anforderung geleistet,
+4. **Zahlungsabwicklung (aktuell):** Anzahlung und Schlusszahlung werden derzeit per Banküberweisung bezahlt. Wir senden
+   Ihnen die Zahlungsdetails in Ihrem Konto; sobald ein BrightLoop-Administrator den Zahlungseingang bestätigt hat, wird
+   die Zahlung Ihrer Bestellung zugeordnet, und Sie sehen die Bestätigung und den Beleg in Ihrem Konto. Online-Kartenzahlungen
+   über einen Zahlungsdienstleister sind für eine zukünftige Version geplant; dieser Abschnitt wird den Anbieter benennen
+   und beschreiben, wie Kartendaten gehandhabt werden, sobald diese Funktion live ist.
+5. **Eine Zahlung, mehrere Bestellungen:** Deckt eine einzelne von Ihnen gesendete Zahlung mehr als eine Ihrer offenen
+   Bestellungen ab, wenden wir sie zuerst auf Ihre älteste offene Bestellung an und begleichen dort den fälligen Betrag
+   vollständig, bevor wir zur nächsten Bestellung übergehen, bis die Zahlung aufgebraucht ist.
+6. **Verspätete Schlusszahlung:** Wird die Schlusszahlung nicht innerhalb von 14 Tagen nach der Anforderung geleistet,
    dürfen wir Übergabe und Support für die Bestellung bis zur Zahlung aussetzen.
-6. Eine Zahlung gilt erst als abgeschlossen, wenn unser Zahlungsdienstleister sie bestätigt.
+7. Eine Zahlung gilt erst als abgeschlossen, wenn sie bestätigt und Ihrer Bestellung zugeordnet wurde.
 
 ## 7. Ausführung der Arbeit
 

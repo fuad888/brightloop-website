@@ -56,12 +56,13 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
           <li><strong>AI chat köməkçisi:</strong> yazdığınız mesajlar cavab yaratmaq üçün Anthropic şirkətinin Claude API xidmətinə göndərilir. Zəhmət olmasa chatda həssas şəxsi məlumat paylaşmayın.</li>
           <li><strong>Hostinq:</strong> sayt Cloudflare Workers üzərində işləyir. Əlaqə formu mesajları Cloudflare D1-də, saytdakı şəkillər Cloudflare R2-də saxlanılır.</li>
           <li><strong>Analitika və reklam kukiləri:</strong> saytı birinci dəfə açanda kuki razılığı istəyirik. "Qəbul et" seçsəniz, Meta Pixel (Meta/Facebook) və Google Analytics (Google Tag Manager vasitəsilə) ziyarətinizi və əlaqə formu/WhatsApp/iMessage/email düymələrinə kliklərinizi ölçmək üçün aktivləşir; "Rədd et" seçsəniz, heç biri yüklənmir. Seçiminiz brauzerinizdə kuki olaraq saxlanılır və istədiyiniz vaxt brauzer parametrlərindən kukiləri silərək dəyişə bilərsiniz.</li>
+          <li><strong>Şriftlər:</strong> Bu sayt Google Fonts-u (Inter, Space Grotesk) birbaşa Google-un serverlərindən yükləyir; şrift yüklənərkən Google sizin IP ünvanınızı alır. Google-un onunla nə etdiyinə nəzarət etmirik; Google-un öz gizlilik siyasətinə baxın.</li>
           <li><strong>Spam qorunması:</strong> əlaqə formu və AI chat insanları botlardan ayırmaq üçün Cloudflare Turnstile istifadə edir. O, brauzerinizin və cihazınızın texniki siqnallarını yoxlayır; bu məlumatları Cloudflare öz gizlilik siyasətinə uyğun emal edir.</li>
           <li><strong>WhatsApp, iMessage, email və Instagram linkləri</strong> həmin xidmətləri açır və onların öz gizlilik siyasətləri tətbiq olunur.</li>
         </ul>
 
         <h2>Nə etmirik</h2>
-        <p>Məlumatlarınızı satmırıq, reklam izləyicilərindən istifadə etmirik və icazəniz olmadan sizi poçt siyahılarına əlavə etmirik.</p>
+        <p>Məlumatlarınızı satmırıq, icazəniz olmadan reklam izləyicilərindən istifadə etmirik və icazəniz olmadan sizi poçt siyahılarına əlavə etmirik.</p>
 
         <h2>Nə qədər saxlayırıq</h2>
         <p>Müraciətləri sorğunuzu və ondan sonrakı layihəni icra etmək üçün lazım olduğu müddətdə saxlayırıq. İstənilən vaxt mesajlarınızın silinməsini istəyə bilərsiniz.</p>
@@ -86,12 +87,13 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
           <li><strong>KI-Chat-Assistent:</strong> Die Nachrichten, die Sie eingeben, werden an die Claude API von Anthropic gesendet, um Antworten zu erzeugen. Bitte teilen Sie im Chat keine sensiblen personenbezogenen Daten.</li>
           <li><strong>Hosting:</strong> Diese Website läuft auf Cloudflare Workers. Nachrichten aus dem Kontaktformular werden in Cloudflare D1 gespeichert, Bilder der Website in Cloudflare R2.</li>
           <li><strong>Analyse- und Werbe-Cookies:</strong> Beim ersten Besuch bitten wir um Ihre Cookie-Einwilligung. Wählen Sie "Akzeptieren", aktivieren sich Meta Pixel (Meta/Facebook) und Google Analytics (über Google Tag Manager), um Ihren Besuch sowie Klicks auf das Kontaktformular/WhatsApp/iMessage/E-Mail-Buttons zu messen; wählen Sie "Ablehnen", wird keines von beiden geladen. Ihre Wahl wird als Cookie in Ihrem Browser gespeichert und kann jederzeit durch Löschen der Cookies geändert werden.</li>
+          <li><strong>Schriftarten:</strong> Diese Website lädt Google Fonts (Inter, Space Grotesk) direkt von den Servern von Google, die beim Laden der Schrift Ihre IP-Adresse erhalten. Wir haben keinen Einfluss darauf, was Google damit tut; siehe die eigene Datenschutzerklärung von Google.</li>
           <li><strong>Spamschutz:</strong> Das Kontaktformular und der KI-Chat nutzen Cloudflare Turnstile, um Menschen von Bots zu unterscheiden. Dabei werden technische Signale Ihres Browsers und Geräts geprüft; Cloudflare verarbeitet diese Daten nach seiner eigenen Datenschutzrichtlinie.</li>
           <li><strong>Links zu WhatsApp, iMessage, E-Mail und Instagram</strong> öffnen diese Dienste; dort gelten deren eigene Datenschutzrichtlinien.</li>
         </ul>
 
         <h2>Was wir nicht tun</h2>
-        <p>Wir verkaufen Ihre Daten nicht, wir verwenden keine Werbe-Tracker und wir nehmen Sie nicht ohne Ihre Zustimmung in Mailinglisten auf.</p>
+        <p>Wir verkaufen Ihre Daten nicht, wir verwenden keine Werbe-Tracker ohne Ihre Einwilligung und wir nehmen Sie nicht ohne Ihre Zustimmung in Mailinglisten auf.</p>
 
         <h2>Wie lange wir Daten speichern</h2>
         <p>Wir bewahren Anfragen so lange auf, wie es für die Bearbeitung Ihrer Anfrage und eines sich daraus ergebenden Projekts nötig ist. Bitten Sie uns jederzeit, Ihre Nachrichten zu löschen, und wir tun es.</p>
@@ -115,12 +117,13 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
         <li><strong>AI chat assistant:</strong> the messages you type are sent to Anthropic's Claude API to generate replies. Please don't share sensitive personal information in the chat.</li>
         <li><strong>Hosting:</strong> this website runs on Cloudflare Workers. Contact form messages are stored in Cloudflare D1 and images on the site in Cloudflare R2.</li>
         <li><strong>Analytics and advertising cookies:</strong> on your first visit we ask for cookie consent. If you choose "Accept", Meta Pixel (Meta/Facebook) and Google Analytics (via Google Tag Manager) turn on to measure your visit and clicks on the contact form/WhatsApp/iMessage/email buttons; if you choose "Decline", neither one loads. Your choice is stored as a cookie in your browser and you can change it at any time by clearing your cookies.</li>
+        <li><strong>Fonts:</strong> this site loads Google Fonts (Inter, Space Grotesk) directly from Google's servers, which receive your IP address when the font loads. We don't control what Google does with it; see Google's own privacy policy.</li>
         <li><strong>Spam protection:</strong> the contact form and the AI chat use Cloudflare Turnstile to tell people from bots. It checks technical signals from your browser and device; Cloudflare processes this data under its own privacy policy.</li>
         <li><strong>WhatsApp, iMessage, email, and Instagram links</strong> open those services, and their own privacy policies apply.</li>
       </ul>
 
       <h2>What we don't do</h2>
-      <p>We don't sell your data, we don't use advertising trackers, and we don't add you to mailing lists without asking.</p>
+      <p>We don't sell your data, we don't use advertising trackers without your consent, and we don't add you to mailing lists without asking.</p>
 
       <h2>How long we keep it</h2>
       <p>We keep inquiries for as long as needed to handle your request and any project that follows. Ask us at any time to delete your messages and we will.</p>
@@ -148,7 +151,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
         <p>Email: <Mail /><br />Telefon / WhatsApp: <Tel /><br />Sayt: <a href={home}>brightloop.live</a></p>
 
         <h2>Məzmuna görə məsuliyyət</h2>
-        <p>Saytın məzmununu diqqətlə hazırlayırıq, lakin onun tam, düzgün və aktual olacağına zəmanət vermirik. Saytdakı qiymətlər və xidmət təsvirləri ümumi məlumatdır; layihə yalnız yazılı təkliflə razılaşdırılır.</p>
+        <p>Saytın məzmununu diqqətlə hazırlayırıq, lakin onun tam, düzgün və aktual olacağına zəmanət vermirik. Saytdakı qiymətlər və xidmət təsvirləri ümumi məlumatdır; layihə yazılı təklif və ya İstifadə şərtlərimizə əsasən müştəri hesabınızdan verilən sifarişlə razılaşdırılır.</p>
 
         <h2>Linklərə görə məsuliyyət</h2>
         <p>Sayt WhatsApp və Instagram kimi kənar saytlara linklər verir. Onların məzmununa nəzarət etmirik və ona görə məsuliyyət daşımırıq.</p>
@@ -175,7 +178,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
         <p>E-Mail: <Mail /><br />Telefon / WhatsApp: <Tel /><br />Website: <a href={home}>brightloop.live</a></p>
 
         <h2>Haftung für Inhalte</h2>
-        <p>Wir erstellen die Inhalte dieser Website mit Sorgfalt, können aber nicht garantieren, dass sie vollständig, richtig und aktuell sind. Preise und Leistungsbeschreibungen auf dieser Website sind allgemeine Informationen; ein Projekt wird erst mit einem schriftlichen Angebot vereinbart.</p>
+        <p>Wir erstellen die Inhalte dieser Website mit Sorgfalt, können aber nicht garantieren, dass sie vollständig, richtig und aktuell sind. Preise und Leistungsbeschreibungen auf dieser Website sind allgemeine Informationen; ein Projekt wird mit einem schriftlichen Angebot oder durch eine über Ihr Kundenkonto aufgegebene Bestellung gemäß unseren Nutzungsbedingungen vereinbart.</p>
 
         <h2>Haftung für Links</h2>
         <p>Diese Website verlinkt auf externe Seiten wie WhatsApp und Instagram. Auf deren Inhalte haben wir keinen Einfluss und sind dafür nicht verantwortlich.</p>
@@ -201,7 +204,7 @@ export function ImpressumBody({ lang, base }: { lang: Lang; base: string }) {
       <p>Email: <Mail /><br />Phone / WhatsApp: <Tel /><br />Website: <a href={home}>brightloop.live</a></p>
 
       <h2>Liability for content</h2>
-      <p>We prepare the content of this website with care, but we can't guarantee that it is complete, correct, or up to date. Prices and service details on this site are general information; a project is agreed only in a written offer.</p>
+      <p>We prepare the content of this website with care, but we can't guarantee that it is complete, correct, or up to date. Prices and service details on this site are general information; a project is agreed in a written offer or by an order placed in your customer account under our Terms of Service.</p>
 
       <h2>Liability for links</h2>
       <p>This website links to external sites such as WhatsApp and Instagram. We have no control over their content and are not responsible for it.</p>

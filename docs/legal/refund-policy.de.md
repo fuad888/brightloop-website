@@ -54,6 +54,10 @@ Sie können jederzeit vor der Schlusszahlung stornieren:
 3. **Nachdem die Arbeit als bereit zur Schlusszahlung markiert wurde:** Die Anzahlung wird nicht erstattet, da die Arbeit abgeschlossen ist. Wenn
    Sie die Arbeitsergebnisse nicht möchten, müssen Sie die Schlusszahlung nicht leisten; die Arbeitsergebnisse und Rechte gehen dann
    nicht über.
+4. **Eine Zahlung, mehrere Bestellungen:** Wurde eine einzelne von Ihnen gesendete Zahlung auf mehrere Ihrer Bestellungen
+   angewendet (zuerst die älteste Bestellung, wie in Abschnitt 6 der Bedingungen beschrieben), betrifft die Stornierung
+   einer Bestellung nur den auf diese Bestellung angewendeten Betrag; bereits auf Ihre anderen Bestellungen angewendete
+   Beträge werden durch diese Stornierung nicht erstattet.
 
 ## 4. Wenn die Arbeit nicht passt
 

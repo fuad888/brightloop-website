@@ -12,9 +12,11 @@ Wenn Sie ein Konto eröffnen, verarbeiten wir:
 - **Kontakt- und Adressdaten:** Telefonnummer und Adresse. Steuernummer, Telefon und Adresse werden verschlüsselt gespeichert.
 - **Bestelldaten:** die bestellten Leistungen, Preise, Bestellstatus und -verlauf, Nachrichten in Bestell-Chats und Support-Tickets,
   von Ihnen ausgefüllte Formulare und hochgeladene Dateien.
-- **Zahlungsdaten:** Zahlungsbeträge, Daten, Status, die Transaktions-ID des Zahlungsdienstleisters und — wenn Sie eine Karte speichern —
-  Kartenmarke, letzte vier Ziffern und Ablaufdatum. **Wir erhalten oder speichern niemals Ihre vollständige Kartennummer oder den
-  Sicherheitscode**; diese werden direkt bei unserem Zahlungsdienstleister Payriff eingegeben.
+- **Zahlungsdaten:** Zahlungsbeträge, Daten, Status und (bei Banküberweisungen) der von Ihnen oder Ihrer Bank angegebene
+  Verwendungszweck. Sobald Online-Kartenzahlungen in einer zukünftigen Version eingeführt werden, umfasst dies auch die
+  Transaktions-ID des Zahlungsdienstleisters und — wenn Sie eine Karte speichern — Kartenmarke, letzte vier Ziffern und
+  Ablaufdatum; **wir werden Ihre vollständige Kartennummer oder den Sicherheitscode niemals erhalten oder speichern**,
+  diese werden dann direkt bei diesem Dienstleister eingegeben.
 - **Sicherheitsdaten:** Anmelde-Sitzungen, Geräte-/Browsertyp, eine gehashte Form Ihrer IP-Adresse zur Ratenbegrenzung und —
   falls aktiviert — Ihre Einstellungen zur Zwei-Faktor-Authentifizierung.
 - **Einwilligungen:** wann und welche Version unserer Nutzungsbedingungen, Rückerstattungsrichtlinie, Abonnementbedingungen und dieser Erklärung Sie akzeptiert haben.
@@ -27,12 +29,14 @@ sicher zu halten und Betrug zu verhindern (berechtigtes Interesse) und um Buchha
 - **Teammitglieder:** Bestellen Sie eine Leistung, die ein BrightLoop-Teammitglied anbietet, sieht dieses Teammitglied Ihren Namen,
   Kontotyp und alles in dieser Bestellung (Chat, Formulare, Dateien) — nicht Ihre Zahlungsdaten oder andere Bestellungen.
 - **Cloudflare** (Hosting, Datenbank, Dateispeicher, Bot-Schutz).
-- **Payriff** (Kartenzahlungen, gespeicherte Karten, Abonnements) nach eigener Datenschutzerklärung und
-  PCI-DSS-Pflichten.
 - **Resend** (Versand von Konto- und Bestell-E-Mails).
 - **Have I Been Pwned (Pwned Passwords):** Wenn Sie ein Passwort festlegen, senden wir nur die ersten 5 Zeichen seines
   Hashs, um zu prüfen, ob es in bekannten Datenlecks vorkam. Ihr Passwort wird nie gesendet.
 - **Cloudflare DNS:** Wir prüfen, ob Ihre E-Mail-Domain E-Mails empfangen kann.
+
+Anzahlung und Schlusszahlung werden derzeit per Banküberweisung bezahlt und von einem BrightLoop-Administrator
+manuell bestätigt; es ist noch kein Zahlungsdienstleister für Kartenzahlungen beteiligt. Sobald Online-Kartenzahlungen
+in einer zukünftigen Version eingeführt werden, wird dieser Anbieter hier ergänzt.
 
 Einige dieser Anbieter verarbeiten Daten außerhalb Ihres Landes, auch in den Vereinigten Staaten, unter geeigneten
 Garantien wie den EU-Standardvertragsklauseln. Konto- und Zahlungsseiten laden **keine** Analyse- oder

@@ -72,13 +72,17 @@ The seller of each order is shown on the order page and the receipt.
 3. **Delivery and ownership:** after the final payment, we hand over the finished work (for example source code,
    files, access to accounts and domains). Ownership of the deliverables and the rights described in section 9
    pass to you after full payment.
-4. **Payment processing:** card payments are processed by our payment provider Payriff. Your card details are
-   entered on the provider's secure page; BrightLoop never receives or stores your full card number or security
-   code. If you choose to save a card, the provider stores it and we keep only a reference (card brand, last four
-   digits, expiry date).
-5. **Late final payment:** if the final payment is not made within 14 days of the request, we may pause
+4. **Payment processing (current):** deposits and final payments are currently paid by bank transfer. We send
+   you the payment details in your account; once a BrightLoop administrator confirms it has arrived, it is
+   recorded on your order and you can see the confirmation and receipt in your account. Online card payments
+   through a payment provider are planned for a future release; this section will name that provider and
+   describe how card details are handled once it is live.
+5. **One payment, several orders:** if a single payment you send covers more than one of your open orders, we
+   apply it to your oldest open order first, filling what is due on it before moving to the next order, until
+   the payment is used up.
+6. **Late final payment:** if the final payment is not made within 14 days of the request, we may pause
    delivery and support for the order until it is paid.
-6. A payment is treated as completed only when our payment provider confirms it.
+7. A payment is treated as completed only once it has been confirmed and recorded on your order.
 
 ## 7. Carrying out the work
 

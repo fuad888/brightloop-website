@@ -16,9 +16,10 @@ If you open an account, we process:
 - **Contact and address data:** phone number and address. Tax ID, phone and address are stored encrypted.
 - **Order data:** the services you order, prices, order status and history, messages in order chats and support
   tickets, forms you fill in, and files you upload.
-- **Payment data:** payment amounts, dates, status, the payment provider's transaction ID and, if you save a card,
-  the card brand, last four digits and expiry date. **We never receive or store your full card number or
-  security code**; these are entered directly with our payment provider Payriff.
+- **Payment data:** payment amounts, dates, status, and (for bank transfers) the reference you or your bank
+  provided. Once online card payments are added in a future release, this will also cover the payment provider's
+  transaction ID and, if you save a card, the card brand, last four digits and expiry date; **we will never
+  receive or store your full card number or security code**, which will be entered directly with that provider.
 - **Security data:** login sessions, device/browser type, a hashed form of your IP address for rate limiting, and
   — if you enable it — your two-factor authentication settings.
 - **Consents:** when and which version of our Terms, Refund Policy, Subscription Terms and this policy you accepted.
@@ -31,12 +32,14 @@ secure and prevent fraud (legitimate interest), and to keep accounting records (
 - **Team members:** if you order a service offered by a BrightLoop team member, that team member sees your name,
   account type and everything in that order (chat, forms, files) — not your payment details or other orders.
 - **Cloudflare** (hosting, database, file storage, bot protection).
-- **Payriff** (card payments, saved cards, subscriptions) under its own privacy policy and PCI DSS
-  obligations.
 - **Resend** (sending account and order emails).
 - **Have I Been Pwned (Pwned Passwords):** when you set a password, we send only the first 5 characters of its
   hash to check whether it has appeared in known data breaches. Your password is never sent.
 - **Cloudflare DNS:** we check that your email domain can receive email.
+
+Deposits and final payments are currently paid by bank transfer and confirmed manually by a BrightLoop
+administrator; no card-payment provider is involved yet. Once online card payments are added in a future
+release, that provider will be added to this list.
 
 Some of these providers process data outside your country, including in the United States, under appropriate
 safeguards such as the EU Standard Contractual Clauses. Account and payment pages load **no** analytics or
@@ -65,7 +68,7 @@ authority.
 
 ## Conflicts found in the current Privacy Policy / Impressum
 
-_Items 1 and 3 were fixed in `src/views/legal.tsx` on 2026-12-02 at the owner's request (EN/DE/AZ; Impressum wording: "a project is agreed in a written offer or a confirmed order"). Item 2 is covered by the additions above._
+_Items 1 and 3 were actually applied in `src/views/legal.tsx` on 2026-12-05 (EN/DE/AZ) — an earlier note here claimed they were done on 2026-12-02, but the live text still had the original wording until now. Item 2 is covered by the additions above._
 
 1. Privacy, "What we don't do": "we don't use advertising trackers" — but the same policy says Meta Pixel and Google
    Analytics turn on after consent. This sentence should be corrected (for example "we don't use advertising

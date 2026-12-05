@@ -50,9 +50,10 @@ E-poçt: office@brightloop.live · Telefon / WhatsApp: +994 50 442 22 24
 1. **Depozit:** sifariş qiymətinin 50%-i checkout zamanı (və ya qiymət təklifi qəbul edildikdə) ödənilir.
 2. **Yekun ödəniş:** iş hazır olduqda satıcı onu “yekun ödənişə hazırdır” kimi qeyd edir. Qalan 50% hesabınızın Ödənişlər bölməsində görünür və sizə e-poçt göndəririk. Zəhmət olmasa, onu 14 gün ərzində ödəyin.
 3. **Təhvil və mülkiyyət:** yekun ödənişdən sonra hazır işi təhvil veririk (məsələn, mənbə kodu, fayllar, hesablara və domenlərə giriş). Nəticələr üzərində mülkiyyət və 9-cu bənddə göstərilən hüquqlar tam ödənişdən sonra sizə keçir.
-4. **Ödənişin emalı:** kart ödənişlərini ödəniş provayderimiz Payriff emal edir. Kart məlumatlarınızı provayderin təhlükəsiz səhifəsində daxil edirsiniz; BrightLoop kartın tam nömrəsini və təhlükəsizlik kodunu heç vaxt almır və saxlamır. Kartı yadda saxlamağı seçsəniz, onu provayder saxlayır, biz isə yalnız istinad saxlayırıq (kart brendi, son dörd rəqəm, bitmə tarixi).
-5. **Gecikmiş yekun ödəniş:** yekun ödəniş tələbdən sonra 14 gün ərzində edilmədikdə, sifariş üzrə təhvili və dəstəyi ödənişə qədər dayandıra bilərik.
-6. Ödəniş yalnız ödəniş provayderimiz təsdiqlədikdə tamamlanmış sayılır.
+4. **Ödənişin emalı (hazırkı qayda):** depozit və yekun ödəniş hazırda bank köçürməsi ilə ödənilir. Ödəniş detallarını hesabınızda göndəririk; BrightLoop administratoru ödənişin daxil olduğunu təsdiqlədikdən sonra o, sifarişinizə yazılır və təsdiqi, qəbzi hesabınızda görürsünüz. Ödəniş provayderi vasitəsilə onlayn kart ödənişləri gələcək versiya üçün nəzərdə tutulub; bu bənd həmin funksiya canlıya çıxanda provayderin adını və kart məlumatlarının necə işləndiyini göstərəcək.
+5. **Bir ödəniş, bir neçə sifariş:** göndərdiyiniz bir ödəniş açıq sifarişlərinizdən birindən çoxunu əhatə edirsə, onu əvvəlcə ən köhnə açıq sifarişinizə tətbiq edirik və həmin sifarişdə borcu tam ödəyirik, sonra növbəti sifarişə keçirik — ödəniş bitənə qədər.
+6. **Gecikmiş yekun ödəniş:** yekun ödəniş tələbdən sonra 14 gün ərzində edilmədikdə, sifariş üzrə təhvili və dəstəyi ödənişə qədər dayandıra bilərik.
+7. Ödəniş yalnız təsdiqləndikdə və sifarişinizə yazıldıqda tamamlanmış sayılır.
 
 ## 7. İşin icrası
 

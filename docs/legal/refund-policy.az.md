@@ -41,6 +41,7 @@ Yekun ödənişdən əvvəl istənilən vaxt ləğv edə bilərsiniz:
 1. **İş başlamazdan əvvəl:** depozit tam qaytarılır.
 2. **İş başladıqdan sonra:** depozitdən artıq görülmüş işin dəyəri çıxılaraq qaytarılır. Bu dəyəri sizə yazılı göstəririk (paket qiymətinə əsasən saatlar və ya tamamlanmış mərhələlər). Heç vaxt depozitdən artıq saxlamırıq, yekun ödəniş isə tutulmur.
 3. **İş yekun ödənişə hazır qeyd olunduqdan sonra:** iş tamamlandığı üçün depozit qaytarılmır. Nəticələri istəmirsinizsə, yekun ödənişi etməyə ehtiyac yoxdur; bu halda nəticələr və hüquqlar təhvil verilmir.
+4. **Bir ödəniş, bir neçə sifariş:** göndərdiyiniz bir ödəniş bir neçə sifarişinizə bölüşdürülübsə (Şərtlərin 6-cı bəndində göstərildiyi kimi, əvvəlcə ən köhnə sifarişə), bir sifarişin ləğvi yalnız həmin sifarişə tətbiq olunan məbləğə təsir edir; digər sifarişlərinizə artıq tətbiq olunmuş məbləğlər bu ləğvlə qaytarılmır.
 
 ## 4. İş razılaşdırılana uyğun olmadıqda
 

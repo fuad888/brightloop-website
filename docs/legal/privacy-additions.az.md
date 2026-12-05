@@ -12,9 +12,10 @@ Hesab açsanız, aşağıdakıları emal edirik:
 - **Əlaqə və ünvan məlumatları:** telefon nömrəsi və ünvan. VÖEN, telefon və ünvan şifrələnmiş şəkildə saxlanılır.
 - **Sifariş məlumatları:** sifariş etdiyiniz xidmətlər, qiymətlər, sifarişin statusu və tarixçəsi, sifariş çatlarındakı və dəstək müraciətlərindəki
   mesajlar, doldurduğunuz formalar və yüklədiyiniz fayllar.
-- **Ödəniş məlumatları:** ödəniş məbləğləri, tarixlər, status, ödəniş provayderinin əməliyyat nömrəsi və — kartı yadda saxlasanız —
-  kartın markası, son dörd rəqəmi və bitmə tarixi. **Kartın tam nömrəsini və təhlükəsizlik kodunu heç vaxt almırıq və saxlamırıq**;
-  onlar birbaşa ödəniş provayderimiz Payriff-də daxil edilir.
+- **Ödəniş məlumatları:** ödəniş məbləğləri, tarixlər, status və (bank köçürmələri üçün) sizin və ya bankınızın göstərdiyi istinad.
+  Gələcək versiyada onlayn kart ödənişləri əlavə olunduqda, buna ödəniş provayderinin əməliyyat nömrəsi və — kartı yadda saxlasanız —
+  kartın markası, son dörd rəqəmi və bitmə tarixi də daxil olacaq; **kartın tam nömrəsini və təhlükəsizlik kodunu heç vaxt
+  almayacağıq və saxlamayacağıq**, onlar birbaşa həmin provayderdə daxil ediləcək.
 - **Təhlükəsizlik məlumatları:** giriş sessiyaları, cihaz/brauzer növü, sorğu limitləri üçün IP ünvanınızın hash şəkli və —
   aktiv etsəniz — iki mərhələli doğrulama parametrləri.
 - **Razılıqlar:** İstifadə Şərtlərinin, Geri Ödəniş Siyasətinin, Abunəlik Şərtlərinin və bu siyasətin hansı versiyasını nə vaxt qəbul etdiyiniz.
@@ -27,11 +28,14 @@ qorumaq və fırıldaqçılığın qarşısını almaq (qanuni maraq), mühasiba
 - **Komanda üzvləri:** BrightLoop komanda üzvünün təklif etdiyi xidməti sifariş etsəniz, həmin komanda üzvü adınızı, hesab növünüzü və
   həmin sifarişdəki hər şeyi (çat, formalar, fayllar) görür — ödəniş məlumatlarınızı və ya digər sifarişlərinizi görmür.
 - **Cloudflare** (hostinq, verilənlər bazası, fayl saxlanması, bot qorunması).
-- **Payriff** (kart ödənişləri, yadda saxlanmış kartlar, abunəliklər) öz gizlilik siyasəti və PCI DSS öhdəlikləri çərçivəsində.
 - **Resend** (hesab və sifariş e-poçtlarının göndərilməsi).
 - **Have I Been Pwned (Pwned Passwords):** parol təyin edəndə, onun məlum məlumat sızmalarında olub-olmadığını yoxlamaq üçün hash-in yalnız
   ilk 5 simvolunu göndəririk. Parolunuz heç vaxt göndərilmir.
 - **Cloudflare DNS:** e-poçt domeninizin məktub qəbul edə bildiyini yoxlayırıq.
+
+Depozit və yekun ödəniş hazırda bank köçürməsi ilə ödənilir və BrightLoop administratoru tərəfindən əl ilə
+təsdiqlənir; hələ heç bir kart ödənişi provayderi iştirak etmir. Gələcək versiyada onlayn kart ödənişləri əlavə
+olunduqda, həmin provayder bu siyahıya əlavə ediləcək.
 
 Bu provayderlərin bəziləri məlumatları ölkənizdən kənarda, o cümlədən Birləşmiş Ştatlarda, AB Standart Müqavilə Bəndləri kimi müvafiq
 təminatlarla emal edir. Hesab və ödəniş səhifələri **heç bir** analitika və ya reklam skripti yükləmir.

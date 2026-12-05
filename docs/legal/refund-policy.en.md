@@ -56,6 +56,10 @@ You can cancel at any time before the final payment:
 3. **After the work is marked ready for final payment:** the deposit is not refunded, as the work is complete. If
    you do not want the deliverables, you do not need to make the final payment; the deliverables and rights are
    then not transferred.
+4. **One payment, several orders:** if a single payment you sent was applied across more than one of your orders
+   (oldest order first, as described in section 6 of the Terms), cancelling one order only affects the amount
+   applied to that order; amounts already applied to your other orders are not refunded through this
+   cancellation.
 
 ## 4. When the work isn't right
 
