@@ -88,8 +88,7 @@
       ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "brightloop-media-staging" }],
       "vars": {
-        // The staging origin is the workers.dev URL printed by the first staging deploy; set it here afterwards.
-        "SITE_URL": "https://brightloop-staging.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
+        "SITE_URL": "https://brightloop-staging.fuad-888.workers.dev",
         "PREVIEW_HOST": "",
         "ABOUT_LIVE": "true",
         "CUSTOMER_LIVE": "true",
