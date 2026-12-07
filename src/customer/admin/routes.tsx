@@ -156,11 +156,15 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
       .bind(order.id)
       .all<{ public_no: string; method: string; amount_cents: number; reference: string; received_at: number; receipt_no: string; part: number; kind: string }>(),
   ]);
+  const orderReports = reports.filter((r) => r.orderId === order.id);
+  // A pending report tied to THIS order (the final/50%-balance flow) must be reconciled onto this order only, never
+  // pooled FIFO across the customer's other open orders — mirrors the same restriction in the POST handler below
+  // (2026-12 misallocation incident: an unrelated older order silently absorbed a customer's final payment).
+  const scopedOpen = orderReports.length > 0 ? open.filter((o) => o.id === order.id) : open;
   const preview = opts.previewRaw != null ? parseMoney(opts.previewRaw) : null;
-  const plan = preview != null ? allocateOldestFirst(open, preview) : null;
+  const plan = preview != null ? allocateOldestFirst(scopedOpen, preview) : null;
   const due = dueNow(order);
   const key = randomToken(16);
-  const orderReports = reports.filter((r) => r.orderId === order.id);
   const collab = await collabBlocks(c, order, { base: `/admin/orders/${order.publicNo}`, filesBase: "/admin/files", role: "admin", csrf });
   const canFinal = ["confirmed", "in_progress", "revision", "client_review"].includes(order.status) && order.cancelRequestedAt == null;
   return adminPage(c, `Order ${order.publicNo}`, "/admin/orders", (
@@ -199,7 +203,7 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
       {open.length ? (
         <section class="glass-card admin-form">
           <h2>Record a manual payment</h2>
-          <p class="admin-hint">One payment is split over this customer's open orders, oldest first, each in full. {due ? `This order now owes ${usd(due.cents)}.` : ""}</p>
+          <p class="admin-hint">{orderReports.length ? "This reconciles the reported payment above — the amount goes to this order only, not the customer's other open orders." : "One payment is split over this customer's open orders, oldest first, each in full."} {due ? `This order now owes ${usd(due.cents)}.` : ""}</p>
           <form method="get" action={`/admin/orders/${order.publicNo}`} class="inline-form">
             <label class="field"><span>Amount (USD)</span><input type="text" name="amount" inputmode="decimal" value={opts.previewRaw ?? (due ? plainAmount(due.cents) : "")} required /></label>
             <button type="submit" class="btn btn-glass btn-sm">Preview allocation</button>
@@ -285,18 +289,26 @@ customerAdmin.post("/orders/:no/payment", guard, async (c) => {
   if (!isManualMethod(method) || amount == null || received == null) return fail("Check the method, amount and date.");
   // A repeated submit: the first one already settled the orders, so they no longer take an allocation. Answer "duplicate".
   if (await paymentKeyUsed(c.env.DB, order.accountId, key)) return back(c, `/admin/orders/${order.publicNo}`, "duplicate");
-  const open = await openOrdersOf(c.env.DB, order.accountId);
-  const plan = allocateOldestFirst(open, amount);
-  if (!plan) return fail("That amount cannot be allocated to the customer's open orders.");
+  let open = await openOrdersOf(c.env.DB, order.accountId);
   let reportId: number | null = null;
+  let requestId: number | null = null;
   const reportNo = String(form.get("report") ?? "");
   if (reportNo) {
     const r = await getReportAdmin(c.env.DB, reportNo);
-    if (r && r.accountId === order.accountId && r.status === "reported") reportId = r.id;
+    if (r && r.accountId === order.accountId && r.status === "reported") {
+      reportId = r.id;
+      requestId = r.requestId;
+      // A report tied to a specific order (the final/50%-balance flow) must land on THAT order, never pooled FIFO
+      // across the customer's other open orders (2026-12 misallocation incident: the report looked resolved while
+      // an unrelated older order silently absorbed the actual payment).
+      if (r.orderId != null) open = open.filter((o) => o.id === r.orderId);
+    }
   }
+  const plan = allocateOldestFirst(open, amount);
+  if (!plan) return fail("That amount cannot be allocated to the customer's open orders.");
   const u = c.get("user");
   const res = await recordManualPayment(c.env, {
-    accountId: order.accountId, adminUserId: u.id, adminUsername: u.username, method, amountCents: amount, currency: "USD", reference, receivedAt: received, allocations: plan, reportId, idempotencyKey: key,
+    accountId: order.accountId, adminUserId: u.id, adminUsername: u.username, method, amountCents: amount, currency: "USD", reference, receivedAt: received, allocations: plan, reportId, requestId, idempotencyKey: key,
   }, c);
   if (!res.ok) return fail(res.error === "conflict" ? "The order changed in the meantime. Reload and try again." : "The payment could not be recorded.");
   return back(c, `/admin/orders/${order.publicNo}`, res.duplicate ? "duplicate" : "paid");
