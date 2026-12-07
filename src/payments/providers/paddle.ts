@@ -44,14 +44,23 @@ export interface PaddleTransaction {
 
 const TXN_ID_RE = /^txn_[a-zA-Z0-9]+$/;
 
-/** One non-catalog item for the full amount: our orders have per-checkout custom totals, never a fixed catalog price. */
+/** One non-catalog item for the full amount: our orders have per-checkout custom totals, never a fixed catalog price.
+ * Paddle rejects a non-catalog price with neither `product_id` nor an inline `product` — it has no catalog product to
+ * fall back to, so an inline `product` is required on every call (verified against the sandbox API). */
 export async function createTransaction(env: PaddleEnv, input: { amountCents: number; currency: string; description: string; customData: Record<string, unknown> }): Promise<PaddleTransaction> {
   if (!Number.isSafeInteger(input.amountCents) || input.amountCents <= 0) throw new PaddleApiError("bad amount");
   return call<PaddleTransaction>(env, "POST", "/transactions", {
     currency_code: input.currency,
     collection_mode: "automatic",
     custom_data: input.customData,
-    items: [{ quantity: 1, price: { description: input.description.slice(0, 190), unit_price: { amount: String(input.amountCents), currency_code: input.currency } } }],
+    items: [{
+      quantity: 1,
+      price: {
+        description: input.description.slice(0, 190),
+        unit_price: { amount: String(input.amountCents), currency_code: input.currency },
+        product: { name: "BrightLoop order payment", tax_category: "professional-services" },
+      },
+    }],
   });
 }
 
