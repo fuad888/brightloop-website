@@ -150,7 +150,7 @@ cartApp.post("/checkout", requireCustomer, requireVerified, async (c) => {
   if (!outcome.duplicate) {
     c.executionCtx.waitUntil(afterCheckout(c, c.env, a.id, outcome.ref, outcome.orders));
     if (isOnlinePaymentEnabled(c.env)) {
-      const r = await startCheckout(c.env, { accountId: a.id, orderIds: outcome.orders.map((o) => o.id), lang });
+      const r = await startCheckout(c.env, { accountId: a.id, orderIds: outcome.orders.map((o) => o.id), lang, checkoutRef: outcome.ref });
       if ("redirectUrl" in r) return c.redirect(r.redirectUrl, 303);
     }
   }

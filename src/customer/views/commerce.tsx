@@ -622,7 +622,7 @@ export function PayRequestPage(p: Base & { request: RequestView; orderNo: string
 export function ReceiptPage({ lang, csrf, path, panel, receipt }: Base & { receipt: ReceiptView }) {
   const p = receipt.person;
   const methodKey = (`m.${receipt.method}`) as CKey;
-  const method = (["bank_transfer", "payriff_link", "cash", "other"] as const).includes(receipt.method as never) ? ct(lang, methodKey) : receipt.method;
+  const method = (["bank_transfer", "payriff_link", "cash", "other", "card"] as const).includes(receipt.method as never) ? ct(lang, methodKey) : receipt.method;
   const lineText = (l: ReceiptView["lines"][number]) =>
     l.kind === "deposit" ? ct(lang, l.amountCents * 2 >= l.orderTotalCents && l.amountCents * 2 <= l.orderTotalCents + 1 ? "rc.dep50" : "rc.dep", { name: l.name, total: $(lang, l.orderTotalCents) })
     : l.kind === "final" ? ct(lang, "rc.fin", { name: l.name, total: $(lang, l.orderTotalCents) })

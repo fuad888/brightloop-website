@@ -988,6 +988,7 @@ const S = {
   "m.payriff_link": ["Payriff link", "Payriff-Link", "Payriff linki"],
   "m.cash": ["cash", "Barzahlung", "nağd"],
   "m.other": ["other", "andere", "digər"],
+  "m.card": ["card", "Karte", "kart"],
 
   "n.payment.reported": [
     "We received your payment report for {order}. We confirm within 2 business days.",

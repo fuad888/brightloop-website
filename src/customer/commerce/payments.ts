@@ -445,7 +445,8 @@ async function onPaid(ev: PaidEvent, rt: MailCtx, env: Env): Promise<void> {
   mailCustomer(rt, env, person, "receipt", {
     receiptNo: ev.receiptNo, customer: person.customer, companyLine: person.companyLine + (person.companyLine && person.voen ? `, VÖEN ${person.voen}` : ""), service, order: nos.join(", ") || "—", amount: money(L, ev.amountCents, ev.currency), date: fmtDate(L, ev.receivedAt),
   }, `receipt-${ev.paymentNo}`);
-  await adminNotify(db, "payment.confirmed", { acct: person.publicNo, when: ev.receivedAt, orders: nos.join(", "), amountCents: ev.amountCents, method: "Bank transfer (manual)", reference: ev.receiptNo }, nos[0] ? `/admin/orders/${nos[0]}` : "/admin/payments", `pay-${ev.paymentNo}`);
+  const method = ev.provider === "paddle" ? "Card (Paddle)" : "Bank transfer (manual)";
+  await adminNotify(db, "payment.confirmed", { acct: person.publicNo, when: ev.receivedAt, orders: nos.join(", "), amountCents: ev.amountCents, method, reference: ev.receiptNo }, nos[0] ? `/admin/orders/${nos[0]}` : "/admin/payments", `pay-${ev.paymentNo}`);
 }
 
 /** Called once from src/customer/index.ts. */

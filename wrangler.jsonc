@@ -108,4 +108,12 @@
   //   TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY - bot protection on register/login (mandatory outside local development)
   //   RESEND_API_KEY        - customer emails via Resend
   //   EMAIL_FROM            - sender address for customer emails, e.g. "BrightLoop <noreply@brightloop.live>" (var or secret)
+  //
+  // Payment module (Release 2, Paddle). Stays off everywhere until PAYMENTS_LIVE="true" AND PAYMENT_PROVIDER="paddle"
+  // vars are both set (migration 0015 applied first). PAYMENT_PROVIDER / PADDLE_ENV are plain vars (add them next to
+  // PAYMENTS_LIVE above when the release is ready); the rest are secrets:
+  //   PADDLE_API_KEY        - server-side Paddle API key (sandbox: pdl_sdbx_apikey_..., live: pdl_live_apikey_...)
+  //   PADDLE_WEBHOOK_SECRET - this notification destination's signing secret (pdl_ntfset_...)
+  //   PADDLE_CLIENT_TOKEN   - client-side token (safe to expose; loaded by /pay/:token). Still a secret here only
+  //                           because it is sandbox/production-specific like the others, not because it is sensitive.
 }
