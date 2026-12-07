@@ -73,8 +73,7 @@
   },
 
   // Staging: its own Worker, D1 database, R2 bucket and secrets; nothing is shared with production.
-  // Create once:  npx wrangler d1 create brightloop-staging   and   npx wrangler r2 bucket create brightloop-media-staging
-  // then replace REPLACE_WITH_STAGING_D1_ID below with the id printed by the first command.
+  // The D1 database and R2 bucket below already exist (brightloop-staging / brightloop-media-staging).
   // Deploy it with the staging environment flag (see README, "Customer module").
   // Environments do not inherit bindings or vars, so everything is repeated here.
   "env": {
@@ -85,7 +84,7 @@
       "observability": { "enabled": true },
       "assets": { "directory": "./public", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" },
       "d1_databases": [
-        { "binding": "DB", "database_name": "brightloop-staging", "database_id": "REPLACE_WITH_STAGING_D1_ID", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "brightloop-staging", "database_id": "7694b4bd-8642-4349-93ed-c03651f902d2", "migrations_dir": "migrations" }
       ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "brightloop-media-staging" }],
       "vars": {
