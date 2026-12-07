@@ -11,7 +11,7 @@ function apiBase(env: PaddleEnv): string {
 
 export class PaddleApiError extends Error {}
 
-interface PaddleErrorBody { error?: { code?: string; detail?: string } }
+interface PaddleErrorBody { error?: { code?: string; detail?: string; errors?: { field?: string; message?: string }[] } }
 
 async function call<T>(env: PaddleEnv, method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
   if (!env.PADDLE_API_KEY) throw new PaddleApiError("PADDLE_API_KEY not configured");
@@ -23,7 +23,10 @@ async function call<T>(env: PaddleEnv, method: "GET" | "POST", path: string, bod
   const json = (await res.json().catch(() => null)) as ({ data: T } & PaddleErrorBody) | null;
   if (!res.ok || !json) {
     const detail = json?.error?.detail ?? json?.error?.code ?? res.statusText;
-    throw new PaddleApiError(`Paddle ${method} ${path} -> ${res.status}: ${detail}`);
+    // Field-level validation messages (e.g. which item/price field failed) live here, not in `detail` — without them a
+    // bad_request is near-impossible to diagnose from logs alone (see Dec 2026 non-catalog-item incident).
+    const fields = (json?.error?.errors ?? []).map((e) => `${e.field}: ${e.message}`).join("; ");
+    throw new PaddleApiError(`Paddle ${method} ${path} -> ${res.status}: ${detail}${fields ? ` [${fields}]` : ""}`);
   }
   return json.data;
 }
@@ -58,7 +61,9 @@ export async function createTransaction(env: PaddleEnv, input: { amountCents: nu
       price: {
         description: input.description.slice(0, 190),
         unit_price: { amount: String(input.amountCents), currency_code: input.currency },
-        product: { name: "BrightLoop order payment", tax_category: "professional-services" },
+        // "standard" is the category already approved on this Paddle account (its one catalog product uses it);
+        // Paddle rejects an unapproved category on transactions.create with "Tax category not approved".
+        product: { name: "BrightLoop order payment", tax_category: "standard" },
       },
     }],
   });

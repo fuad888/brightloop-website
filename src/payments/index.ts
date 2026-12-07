@@ -28,7 +28,11 @@ payments.get("/pay/return", async (c) => {
   const txn = c.req.query("txn") ?? "";
   if (!TXN_ID_RE.test(txn)) return c.notFound();
   const result = await confirmPayment(env, txn, { req: c.req, executionCtx: c.executionCtx });
-  if (result.ok && result.status === "paid") {
+  // "duplicate" means a concurrent call (almost always the webhook, which commonly beats this bounce-back here in
+  // sandbox) already recorded this same transaction as paid — confirmPayment() only ever returns it for an
+  // already-paid row, never an already-failed one, so it belongs with "paid" here, not the generic pending/error
+  // fallback below (which would otherwise auto-refresh this page forever for a payment that in fact succeeded).
+  if (result.ok && (result.status === "paid" || result.status === "duplicate")) {
     return c.html(shell("Payment received", `<h1>Payment received</h1><p>Thank you — your payment has been recorded.</p><p><a href="/account/orders">View your orders</a></p>`));
   }
   if (result.ok && result.status === "failed") {
@@ -50,7 +54,10 @@ payments.get("/pay/:token", async (c) => {
   const paddleEnv = env.PADDLE_ENV === "production" ? "production" : "sandbox";
   c.header(
     "Content-Security-Policy",
-    `default-src 'self'; script-src 'self' https://cdn.paddle.com 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; ` +
+    // style-src needs Paddle's own CDN too: Paddle.js injects a <link> to its hosted checkout stylesheet, which
+    // 'unsafe-inline' alone does not cover — without it the overlay's CSS 404s silently (CSP violation, not a network
+    // error) and the checkout never gets past "Loading payment…".
+    `default-src 'self'; script-src 'self' https://cdn.paddle.com 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://*.paddle.com; ` +
       "img-src 'self' data: https://*.paddle.com; frame-src https://*.paddle.com; connect-src 'self' https://*.paddle.com; " +
       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
   );
@@ -61,7 +68,9 @@ payments.get("/pay/:token", async (c) => {
     `<script nonce="${nonce}">` +
     `Paddle.Environment.set(${JSON.stringify(paddleEnv)});` +
     `Paddle.Initialize({ token: ${JSON.stringify(env.PADDLE_CLIENT_TOKEN)}, eventCallback: function(e){ if(e.name==='checkout.error'){ document.getElementById('bl-msg').textContent='Something went wrong. Please go back and try again, or contact us.'; } } });` +
-    `Paddle.Checkout.open({ transactionId: ${JSON.stringify(token)}, settings: { displayMode: 'overlay', successUrl: ${JSON.stringify(`/pay/return?txn=${token}`)} } });` +
+    // Paddle Checkout rejects a relative successUrl ("not valid, specify http(s)://example.com") and silently
+    // stops initializing — it needs an absolute URL, same as SITE_URL is used for elsewhere in this codebase.
+    `Paddle.Checkout.open({ transactionId: ${JSON.stringify(token)}, settings: { displayMode: 'overlay', successUrl: ${JSON.stringify(`${env.SITE_URL}/pay/return?txn=${token}`)} } });` +
     `</script>`;
   return c.html(shell("Payment", body));
 });
