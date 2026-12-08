@@ -5,7 +5,7 @@ ENTWURF zur rechtlichen Prüfung — noch nicht veröffentlicht. Deutsche Übers
 
 # Rückerstattungsrichtlinie
 
-_Zuletzt aktualisiert: [Datum der Veröffentlichung] · Version 1.0_
+_Zuletzt aktualisiert: 8. Dezember 2026 · Version 1.1_
 
 Diese Richtlinie erklärt, wann und wie Sie für Bestellungen in Ihrem BrightLoop-Konto Geld zurückerhalten. Sie ist Teil
 unserer [Nutzungsbedingungen](/[lang]/terms).
@@ -80,7 +80,7 @@ Plug-ins, Lizenzen, Stockbilder, bezahlte Werbung), können nach dem Kauf nicht 
 
 - Erstattungen gehen auf das ursprüngliche Zahlungsmittel zurück, normalerweise innerhalb von **14 Tagen** nach unserer Entscheidung. Ihre Bank
   benötigt möglicherweise einige Tage mehr, bis sie angezeigt wird.
-- Erstattungen erfolgen in der Währung, in der Sie belastet wurden [USD / AZN], in Höhe des ursprünglich belasteten Betrags; wir haften nicht für Wechselkursunterschiede oder Gebühren Ihrer Bank.
+- Erstattungen erfolgen in der Währung, in der Sie belastet wurden (USD), in Höhe des ursprünglich belasteten Betrags; wir haften nicht für Wechselkursunterschiede oder Gebühren Ihrer Bank oder Ihres Kartenausstellers.
 - Jede Erstattung erscheint im Bereich „Zahlungen" Ihres Kontos und wird per E-Mail bestätigt.
 
 ## 8. Rückbuchungen

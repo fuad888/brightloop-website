@@ -16,7 +16,7 @@ import { loadShop } from "../customer/shop";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { Layout, orgId, type PageMeta } from "../views/layout";
-import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE, REFUND_DESC, REFUND_TITLE, TERMS_DESC, TERMS_TITLE } from "../views/legal";
+import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE, REFUND_DESC, REFUND_TITLE, SUBSCRIPTION_DESC, SUBSCRIPTION_TITLE, TERMS_DESC, TERMS_TITLE } from "../views/legal";
 import {
   ContactPage, FaqPage, HomePage, LegalDocPage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
   ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage, ComparePage,
@@ -339,8 +339,12 @@ page("/privacy", async (c, lang) => {
   return render(c, lang, content, { path: "/privacy", title: siteTitle(lang, PRIVACY_TITLE[lang]), description: PRIVACY_DESC[lang], nav: "legal", noindex: true, solidHeader: true }, <LegalPage lang={lang} kind="privacy" customerLive={c.env.CUSTOMER_LIVE === "true"} />);
 });
 
-// Terms of Service and Refund Policy belong to the customer panel: 404 (like any unknown page) until CUSTOMER_LIVE="true".
-for (const [slug, kind, title, desc] of [["/terms", "terms", TERMS_TITLE, TERMS_DESC], ["/refund-policy", "refund", REFUND_TITLE, REFUND_DESC]] as const) {
+// Terms of Service, Refund Policy and Subscription Terms belong to the customer panel: 404 (like any unknown page) until CUSTOMER_LIVE="true".
+for (const [slug, kind, title, desc] of [
+  ["/terms", "terms", TERMS_TITLE, TERMS_DESC],
+  ["/refund-policy", "refund", REFUND_TITLE, REFUND_DESC],
+  ["/subscription-terms", "subscription", SUBSCRIPTION_TITLE, SUBSCRIPTION_DESC],
+] as const) {
   page(slug, async (c, lang) => {
     const content = await loadContent(c.env.DB);
     if (c.env.CUSTOMER_LIVE !== "true") return notFound(c, lang, content);

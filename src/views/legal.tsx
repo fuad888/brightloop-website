@@ -29,6 +29,12 @@ export const REFUND_DESC: Record<Lang, string> = {
   de: "Wann und wie Sie für Bestellungen in Ihrem BrightLoop-Konto Geld zurückerhalten.",
   az: "BrightLoop hesabınızdakı sifarişlər üçün pulun nə vaxt və necə geri qaytarılması.",
 };
+export const SUBSCRIPTION_TITLE: Record<Lang, string> = { en: "Subscription Terms", de: "Abonnementbedingungen", az: "Abunəlik şərtləri" };
+export const SUBSCRIPTION_DESC: Record<Lang, string> = {
+  en: "The extra terms that apply to monthly subscriptions in your BrightLoop account.",
+  de: "Die zusätzlichen Bedingungen für monatliche Abonnements in Ihrem BrightLoop-Konto.",
+  az: "BrightLoop hesabınızdakı aylıq abunəliklərə tətbiq olunan əlavə şərtlər.",
+};
 export const IMPRESSUM_TITLE: Record<Lang, string> = {
   en: "Impressum",
   de: "Impressum",

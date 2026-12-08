@@ -5,7 +5,7 @@ ENTWURF zur rechtlichen Prüfung — noch nicht veröffentlicht. Deutsche Übers
 
 # Nutzungsbedingungen
 
-_Zuletzt aktualisiert: [Datum der Veröffentlichung] · Version 1.0_
+_Zuletzt aktualisiert: 8. Dezember 2026 · Version 1.1_
 
 ## 1. Wer wir sind
 
@@ -70,11 +70,13 @@ Der Verkäufer jeder Bestellung wird auf der Bestellseite und auf dem Beleg ange
 3. **Übergabe und Eigentum:** Nach der Schlusszahlung übergeben wir die fertige Arbeit (zum Beispiel Quellcode,
    Dateien, Zugänge zu Konten und Domains). Das Eigentum an den Arbeitsergebnissen und die in Abschnitt 9 beschriebenen
    Rechte gehen nach vollständiger Zahlung auf Sie über.
-4. **Zahlungsabwicklung (aktuell):** Anzahlung und Schlusszahlung werden derzeit per Banküberweisung bezahlt. Wir senden
-   Ihnen die Zahlungsdetails in Ihrem Konto; sobald ein BrightLoop-Administrator den Zahlungseingang bestätigt hat, wird
-   die Zahlung Ihrer Bestellung zugeordnet, und Sie sehen die Bestätigung und den Beleg in Ihrem Konto. Online-Kartenzahlungen
-   über einen Zahlungsdienstleister sind für eine zukünftige Version geplant; dieser Abschnitt wird den Anbieter benennen
-   und beschreiben, wie Kartendaten gehandhabt werden, sobald diese Funktion live ist.
+4. **Zahlungsabwicklung:** Anzahlung und Schlusszahlung können entweder per Karte über unseren Zahlungsdienstleister
+   Paddle.com (Paddle Payments Limited) oder per Banküberweisung bezahlt werden. Kartenzahlungen werden vollständig
+   von Paddle abgewickelt; wir sehen oder speichern Ihre Kartendaten nie. Paddle handelt als Merchant of Record für
+   Kartenzahlungen, und dessen eigene Bedingungen gelten zusätzlich zu unseren für diese Transaktion. Bei
+   Banküberweisungen senden wir Ihnen die Zahlungsdetails in Ihrem Konto; sobald ein BrightLoop-Administrator den
+   Zahlungseingang bestätigt hat, wird die Zahlung Ihrer Bestellung zugeordnet, und Sie sehen die Bestätigung und
+   den Beleg in Ihrem Konto.
 5. **Eine Zahlung, mehrere Bestellungen:** Deckt eine einzelne von Ihnen gesendete Zahlung mehr als eine Ihrer offenen
    Bestellungen ab, wenden wir sie zuerst auf Ihre älteste offene Bestellung an und begleichen dort den fälligen Betrag
    vollständig, bevor wir zur nächsten Bestellung übergehen, bis die Zahlung aufgebraucht ist.
@@ -140,7 +142,7 @@ Wir verarbeiten Ihre personenbezogenen Daten wie in unserer [Datenschutzerkläru
 ## 15. Änderungen dieser Bedingungen
 
 Wir dürfen diese Bedingungen für künftige Bestellungen aktualisieren. Auf Ihre bestehenden Bestellungen findet die von Ihnen
-akzeptierte Fassung Anwendung. Änderungen, die Ihr Konto oder Ihre Abonnements betreffen, kündigen wir Ihnen mindestens [30] Tage
+akzeptierte Fassung Anwendung. Änderungen, die Ihr Konto oder Ihre Abonnements betreffen, kündigen wir Ihnen mindestens 30 Tage
 vor dem Inkrafttreten per E-Mail an.
 
 ## 16. Anwendbares Recht und Streitigkeiten

@@ -7,7 +7,7 @@ Placeholders: [ ... ].
 
 # Refund Policy
 
-_Last updated: [date of publication] · Version 1.0_
+_Last updated: 8 December 2026 · Version 1.1_
 
 This policy explains when and how you get money back for orders placed in your BrightLoop account. It is part of
 our [Terms of Service](/[lang]/terms).
@@ -83,7 +83,7 @@ before buying.
 
 - Refunds go back to the original payment method, normally within **14 days** of our decision. Your bank may need a
   few extra days to show it.
-- Refunds are made in the currency in which you were charged [USD / AZN], for the amount originally charged; we are not responsible for exchange-rate differences or fees charged by your bank.
+- Refunds are made in the currency in which you were charged (USD), for the amount originally charged; we are not responsible for exchange-rate differences or fees charged by your bank or card issuer.
 - Every refund appears in the Payments section of your account and is confirmed by email.
 
 ## 8. Chargebacks

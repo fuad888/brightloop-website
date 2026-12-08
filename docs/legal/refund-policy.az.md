@@ -4,7 +4,7 @@ QARALAMA — hüquqi baxış üçün, hələ dərc olunmayıb. 2026-12-02. İngi
 
 # Geri qaytarma siyasəti
 
-_Son yenilənmə: [dərc tarixi] · Versiya 1.0_
+_Son yenilənmə: 8 dekabr 2026 · Versiya 1.1_
 
 Bu siyasət BrightLoop hesabınızda verdiyiniz sifarişlər üzrə pulun nə vaxt və necə qaytarıldığını izah edir. O, [İstifadə şərtlərimizin](/[lang]/terms) bir hissəsidir.
 
@@ -58,7 +58,7 @@ Sizin adınıza və razılığınızla üçüncü tərəflərə ödədiyimiz xə
 ## 7. Geri qaytarma necə edilir
 
 - Geri qaytarma ilkin ödəniş üsuluna, adətən qərarımızdan sonra **14 gün** ərzində edilir. Bankınızın onu göstərməsi bir neçə gün əlavə çəkə bilər.
-- Geri qaytarma ödənişin tutulduğu valyutada [USD / AZN], ilkin tutulmuş məbləğ üzrə edilir; bankınızın tutduğu məzənnə fərqlərinə və haqlarına görə məsuliyyət daşımırıq.
+- Geri qaytarma ödənişin tutulduğu valyutada (USD), ilkin tutulmuş məbləğ üzrə edilir; bankınızın və ya kart emitentinizin tutduğu məzənnə fərqlərinə və haqlarına görə məsuliyyət daşımırıq.
 - Hər geri qaytarma hesabınızın Ödənişlər bölməsində görünür və e-poçtla təsdiqlənir.
 
 ## 8. Chargeback (bank vasitəsilə etiraz)

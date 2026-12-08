@@ -325,7 +325,7 @@ export function LegalPage({ lang, kind, customerLive = false }: { lang: Lang; ki
 }
 
 /** Terms of Service / Refund Policy (rendered from docs/legal/*.md through src/views/legal-docs.ts). */
-export function LegalDocPage({ lang, kind }: { lang: Lang; kind: "terms" | "refund" }) {
+export function LegalDocPage({ lang, kind }: { lang: Lang; kind: "terms" | "refund" | "subscription" }) {
   return (
     <main class="legal" id="top">
       <div class="container">

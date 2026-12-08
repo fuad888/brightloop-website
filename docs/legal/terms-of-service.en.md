@@ -7,7 +7,7 @@ publication. Placeholders: [ ... ].
 
 # Terms of Service
 
-_Last updated: [date of publication] · Version 1.0_
+_Last updated: 8 December 2026 · Version 1.1_
 
 ## 1. Who we are
 
@@ -72,11 +72,12 @@ The seller of each order is shown on the order page and the receipt.
 3. **Delivery and ownership:** after the final payment, we hand over the finished work (for example source code,
    files, access to accounts and domains). Ownership of the deliverables and the rights described in section 9
    pass to you after full payment.
-4. **Payment processing (current):** deposits and final payments are currently paid by bank transfer. We send
-   you the payment details in your account; once a BrightLoop administrator confirms it has arrived, it is
-   recorded on your order and you can see the confirmation and receipt in your account. Online card payments
-   through a payment provider are planned for a future release; this section will name that provider and
-   describe how card details are handled once it is live.
+4. **Payment processing:** deposits and final payments can be paid either by card, through our payment provider
+   Paddle.com (Paddle Payments Limited), or by bank transfer. Card payments are processed entirely by Paddle; we
+   never see or store your card details. Paddle acts as the Merchant of Record for card payments and its own
+   terms apply to that transaction alongside ours. For bank transfers, we send you the payment details in your
+   account; once a BrightLoop administrator confirms it has arrived, it is recorded on your order and you can
+   see the confirmation and receipt in your account.
 5. **One payment, several orders:** if a single payment you send covers more than one of your open orders, we
    apply it to your oldest open order first, filling what is due on it before moving to the next order, until
    the payment is used up.
@@ -142,7 +143,7 @@ We process your personal data as described in our [Privacy Policy](/[lang]/priva
 ## 15. Changes to these Terms
 
 We may update these Terms for future orders. The version you accepted applies to your existing orders. We will
-notify you by email at least [30] days before changes that affect your account or subscriptions take effect.
+notify you by email at least 30 days before changes that affect your account or subscriptions take effect.
 
 ## 16. Governing law and disputes
 
