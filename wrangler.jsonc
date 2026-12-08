@@ -44,8 +44,14 @@
     // Where the customer module emails the owner (new order, payment reported, ...). Not a secret; empty = bell only.
     "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
     "PREVIEW_HOST": "brightloop.fuad-888.workers.dev",
-    // Online payments (Release 2). Stays "false" in production for Release 1: only manual payments exist.
-    "PAYMENTS_LIVE": "false"
+    // Online payments (Release 2). PAYMENT_PROVIDER/PADDLE_ENV are set so the rest of the release can be prepared
+    // (migration, secrets) ahead of time, but the module stays off until PAYMENTS_LIVE flips to "true" — see
+    // isOnlinePaymentEnabled(), which requires both. Flipping it also needs migration 0015 (and 0016, subscriptions)
+    // applied to production D1, and the live PADDLE_API_KEY / PADDLE_WEBHOOK_SECRET / PADDLE_CLIENT_TOKEN secrets
+    // set (a separate, production-only Paddle notification destination — never reuse the sandbox one).
+    "PAYMENTS_LIVE": "false",
+    "PAYMENT_PROVIDER": "paddle",
+    "PADDLE_ENV": "production"
   },
 
   // Daily housekeeping of the customer module (src/customer/cron.ts): expired payment requests, 14-day unpaid-order
@@ -111,9 +117,9 @@
   //   RESEND_API_KEY        - customer emails via Resend
   //   EMAIL_FROM            - sender address for customer emails, e.g. "BrightLoop <noreply@brightloop.live>" (var or secret)
   //
-  // Payment module (Release 2, Paddle). Stays off everywhere until PAYMENTS_LIVE="true" AND PAYMENT_PROVIDER="paddle"
-  // vars are both set (migration 0015 applied first). PAYMENT_PROVIDER / PADDLE_ENV are plain vars (add them next to
-  // PAYMENTS_LIVE above when the release is ready); the rest are secrets:
+  // Payment module (Release 2, Paddle). PAYMENT_PROVIDER/PADDLE_ENV are already set in the vars above (production
+  // and staging); the module still stays off everywhere until PAYMENTS_LIVE="true" too (migrations 0015 and 0016
+  // applied first). The following are secrets, not vars:
   //   PADDLE_API_KEY        - server-side Paddle API key (sandbox: pdl_sdbx_apikey_..., live: pdl_live_apikey_...)
   //   PADDLE_WEBHOOK_SECRET - this notification destination's signing secret (pdl_ntfset_...)
   //   PADDLE_CLIENT_TOKEN   - client-side token (safe to expose; loaded by /pay/:token). Still a secret here only
