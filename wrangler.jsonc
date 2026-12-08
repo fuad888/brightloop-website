@@ -44,12 +44,12 @@
     // Where the customer module emails the owner (new order, payment reported, ...). Not a secret; empty = bell only.
     "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
     "PREVIEW_HOST": "brightloop.fuad-888.workers.dev",
-    // Online payments (Release 2). PAYMENT_PROVIDER/PADDLE_ENV are set so the rest of the release can be prepared
-    // (migration, secrets) ahead of time, but the module stays off until PAYMENTS_LIVE flips to "true" — see
-    // isOnlinePaymentEnabled(), which requires both. Flipping it also needs migration 0015 (and 0016, subscriptions)
-    // applied to production D1, and the live PADDLE_API_KEY / PADDLE_WEBHOOK_SECRET / PADDLE_CLIENT_TOKEN secrets
-    // set (a separate, production-only Paddle notification destination — never reuse the sandbox one).
-    "PAYMENTS_LIVE": "true",
+    // Online payments (Release 2). Paddle REJECTED the account's "Get verified" review on 2026-12-08 (category:
+    // IT/software development & consulting services are outside its Acceptable Use Policy for a Merchant of
+    // Record) — Paddle checkout cannot process real charges regardless of this flag. Back to "false" until a
+    // payment provider that actually supports this business is wired in; manual/bank-transfer payments are
+    // unaffected either way.
+    "PAYMENTS_LIVE": "false",
     "PAYMENT_PROVIDER": "paddle",
     "PADDLE_ENV": "production"
   },
