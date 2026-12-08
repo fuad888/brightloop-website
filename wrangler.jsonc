@@ -98,12 +98,13 @@
         "PREVIEW_HOST": "",
         "ABOUT_LIVE": "true",
         "CUSTOMER_LIVE": "true",
-        // Inert until PAYMENTS_LIVE is also "true" (see isOnlinePaymentEnabled) — set here ahead of time so flipping
-        // PAYMENTS_LIVE is the only step left once the owner is ready to test Paddle on staging.
-        "PAYMENTS_LIVE": "false",
+        // On for staging QA (Paddle checkout testing). Still "false" in the top-level/production vars above.
+        "PAYMENTS_LIVE": "true",
         "PAYMENT_PROVIDER": "paddle",
         "PADDLE_ENV": "sandbox",
-        "ADMIN_NOTIFY_EMAIL": ""
+        "ADMIN_NOTIFY_EMAIL": "",
+        // Sender address for customer emails on staging; send.brightloop.live is the Resend-verified subdomain.
+        "EMAIL_FROM": "noreply@send.brightloop.live"
       },
       "triggers": { "crons": ["17 3 * * *"] }
     }
