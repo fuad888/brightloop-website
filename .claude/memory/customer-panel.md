@@ -15,8 +15,18 @@ Online card payments are Release 2 (`PAYMENTS_LIVE`), tracked in `payment-module
 
 ## Deliberately deferred (owner decisions, not gaps)
 
-- Legal pages (`/terms`, `/refund-policy`, Privacy additions) ship as-is; `release/customer-panel-launch` (Impressum/Privacy fix, `7687ca1`) was explicitly not merged - owner decision.
 - Staging environment (`docs/customer-golive-checklist.md` section 1) was not set up before launch - owner chose to launch Release 1 without it.
+
+## Legal pages (updated 2026-12-08)
+
+- `/terms`, `/refund-policy`, `/subscription-terms` (new), Privacy additions are live and were fixed on
+  2026-12-08 (commit `e18b9f0`): resolved unfilled `[bracket]` placeholders, rewrote the Terms payment
+  clause to match reality (card via Paddle *and* bank transfer, not "planned for a future release"), and
+  published `/subscription-terms` (previously a dead link to an unpublished, never-built draft). Source:
+  `docs/legal/*.md` -> `node scripts/gen-legal.mjs` -> `src/views/legal-docs.ts` (generated, do not hand-edit).
+- Known minor gap, not fixed, low priority: bare `/terms`, `/contact`, `/refund-policy` 404 without a
+  locale prefix (unlike `/privacy`, which 301-redirects via `pickLang()`). The locale-prefixed variants
+  (`/en/terms`, `/az/contact`, ...) all work.
 
 ## Open / not yet verified
 
