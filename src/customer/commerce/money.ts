@@ -105,7 +105,7 @@ export function newPublicNo(prefix: PublicPrefix): string {
   for (let i = 0; i < 6; i++) s += NO_CHARS[b[i] % 32];
   return `${prefix}-${s}`;
 }
-export type PublicPrefix = "ORD" | "REQ" | "RPT" | "FRM" | "FRP" | "FIL" | "SUP";
+export type PublicPrefix = "ORD" | "REQ" | "RPT" | "FRM" | "FRP" | "FIL" | "SUP" | "SUB";
 export const isPublicNo = (prefix: PublicPrefix, s: unknown): s is string => typeof s === "string" && new RegExp(`^${prefix}-[2-9A-HJ-NP-Z]{6}$`).test(s);
 
 // ---------- business days ----------

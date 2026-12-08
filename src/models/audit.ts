@@ -57,8 +57,8 @@ export async function audit(
  * and action prefixes. A NEW customer-module audit entity or action prefix MUST be added here; scripts/customer-smoke.mjs
  * scans the customer and payments sources and fails when an audit insert is not covered.
  */
-export const CUSTOMER_AUDIT_ENTITIES = ["order", "payment", "payment_request", "payment_report", "customer_account", "refund", "handover", "form", "ticket", "conversation", "file", "message", "support"] as const;
-export const CUSTOMER_AUDIT_ACTION_PREFIXES = ["order.", "payment.", "payment_", "payout.", "customer.", "refund.", "handover.", "form.", "support.", "ticket.", "file.", "chat."] as const;
+export const CUSTOMER_AUDIT_ENTITIES = ["order", "payment", "payment_request", "payment_report", "customer_account", "refund", "handover", "form", "ticket", "conversation", "file", "message", "support", "subscription"] as const;
+export const CUSTOMER_AUDIT_ACTION_PREFIXES = ["order.", "payment.", "payment_", "payout.", "customer.", "refund.", "handover.", "form.", "support.", "ticket.", "file.", "chat.", "subscription."] as const;
 
 export async function listAudit(db: D1Database, limit: number, offset: number, opts: { adminOnly?: boolean } = {}) {
   if (opts.adminOnly) {

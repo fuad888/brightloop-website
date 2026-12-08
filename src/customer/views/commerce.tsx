@@ -535,6 +535,48 @@ export function PaymentsPage({ lang, csrf, path, panel, toPay, history }: Base &
   );
 }
 
+export interface SubscriptionRow { publicNo: string; title: string; amountCents: number; currency: string; status: "active" | "paused"; nextDueAt: number; pausedAt: number | null }
+
+/** Status of the customer's monthly support subscription, separate from the Payments list (its invoices show there). */
+export function SubscriptionPage({ lang, csrf, path, panel, sub }: Base & { sub: SubscriptionRow | null }) {
+  return (
+    <Shell lang={lang} title={ct(lang, "nav.subscription")} account={{ csrf }} path={path}>
+      <PanelFrame lang={lang} active="subscription" csrf={csrf} path={path} panel={panel}>
+        <h1 class="acct-title">{ct(lang, "nav.subscription")}</h1>
+        <p class="acct-lead">{ct(lang, "sec.subscriptionLead")}</p>
+        <section class="glass-card cp-card" aria-labelledby="sub-status">
+          {sub ? (
+            <>
+              <h2 id="sub-status">{sub.title} · <span class={`status-badge status-badge--${sub.status === "active" ? "done" : "planned"}`}>{ct(lang, sub.status === "active" ? "sub.status.active" : "sub.status.paused")}</span></h2>
+              <dl class="kv">
+                <dt>{ct(lang, "sub.amount")}</dt><dd class="money">{money(lang, sub.amountCents, sub.currency)}</dd>
+                {sub.status === "active" ? (
+                  <><dt>{ct(lang, "sub.nextDue")}</dt><dd><LocalTime ms={sub.nextDueAt} lang={lang} kind="date" /></dd></>
+                ) : (
+                  <><dt>{ct(lang, "sub.status.paused")}</dt><dd>{sub.pausedAt ? ct(lang, "sub.pausedOn", { date: fmtDate(lang, sub.pausedAt) }) : ""}</dd></>
+                )}
+              </dl>
+              {sub.status === "active" ? (
+                <>
+                  <p class="muted mt-10">{ct(lang, "sub.pauseConfirm")}</p>
+                  <form method="post" action="/account/subscription/pause" class="inline-form">
+                    <Csrf token={csrf} />
+                    <button type="submit" class="btn btn-glass btn-sm">{ct(lang, "sub.pauseBtn")}</button>
+                  </form>
+                </>
+              ) : (
+                <p class="muted mt-14">{ct(lang, "sub.paused")} {ct(lang, "sub.resumeNote")}</p>
+              )}
+            </>
+          ) : (
+            <div class="cp-empty">{ct(lang, "sub.none")}</div>
+          )}
+        </section>
+      </PanelFrame>
+    </Shell>
+  );
+}
+
 /** "I have paid" form for a deposit (amount picker) or a request (fixed amount). */
 export function PayPage({ lang, csrf, path, panel, title, orderNo, amountCents, minCents, maxCents, dueAt, kind, target, rejected, error }: Base & { title: string; orderNo: string; amountCents: number; minCents: number; maxCents: number; dueAt: number | null; kind: "deposit" | "final" | "request"; target: { order?: string; request?: string }; rejected: ReportView | null; error?: string }) {
   const range = kind === "deposit";
@@ -622,7 +664,7 @@ export function PayRequestPage(p: Base & { request: RequestView; orderNo: string
 export function ReceiptPage({ lang, csrf, path, panel, receipt }: Base & { receipt: ReceiptView }) {
   const p = receipt.person;
   const methodKey = (`m.${receipt.method}`) as CKey;
-  const method = (["bank_transfer", "payriff_link", "cash", "other"] as const).includes(receipt.method as never) ? ct(lang, methodKey) : receipt.method;
+  const method = (["bank_transfer", "payriff_link", "cash", "other", "card"] as const).includes(receipt.method as never) ? ct(lang, methodKey) : receipt.method;
   const lineText = (l: ReceiptView["lines"][number]) =>
     l.kind === "deposit" ? ct(lang, l.amountCents * 2 >= l.orderTotalCents && l.amountCents * 2 <= l.orderTotalCents + 1 ? "rc.dep50" : "rc.dep", { name: l.name, total: $(lang, l.orderTotalCents) })
     : l.kind === "final" ? ct(lang, "rc.fin", { name: l.name, total: $(lang, l.orderTotalCents) })

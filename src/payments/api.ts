@@ -1,28 +1,272 @@
 // The ONLY file the customer module may import from src/payments/ (checked by /verify). src/payments never imports
 // src/customer: the customer module REGISTERS the callbacks below (PaymentEvents) and reads results from the database.
 //
-// Release 1 runs with the `null` provider: there is no online payment, checkout answers { manual: true }, and the only way
+// Release 1 ships with the `null` provider: no online payment, checkout answers { manual: true }, and the only way
 // money is recorded is recordManualPayment(), which the superadmin's admin screen calls (audited, provider = 'manual').
-// A payment is NEVER marked paid from a browser redirect or from a customer action ("I have paid" only creates a report).
+// Release 2 (this module, gated by PAYMENTS_LIVE) adds Paddle as the online provider: startCheckout() creates a Paddle
+// transaction and sends the customer to our own /pay/:token page (src/payments/index.ts); confirmPayment() is the ONLY
+// place a payment is ever marked paid online, and it always re-reads the transaction from Paddle's API itself — a
+// webhook or a browser redirect is just a signal to check, never trusted on its own. See providers/paddle.ts and
+// service.ts for the pieces that are specific to Paddle.
 import type { Env } from "../env";
 import { randomBytes } from "../lib/crypto";
 import { now } from "../models/db";
+import { createRefund, createTransaction, getTransaction, PaddleApiError, type PaddleTransaction } from "./providers/paddle";
+import { computeCheckoutAmount, buildCustomData, parseCustomData, isDeadStatus, isPaidStatus } from "./service";
 
-export type PaymentProvider = "manual" | "payriff";
+export type PaymentProvider = "manual" | "paddle";
 export const MANUAL_METHODS = ["bank_transfer", "payriff_link", "cash", "other"] as const;
 export type ManualMethod = (typeof MANUAL_METHODS)[number];
 export const isManualMethod = (m: unknown): m is ManualMethod => typeof m === "string" && (MANUAL_METHODS as readonly string[]).includes(m);
 
-/** Release 1: no provider is connected, so the customer never sees a card form or a Pay button. */
-export function isOnlinePaymentEnabled(_env: Pick<Env, "PAYMENTS_LIVE" | "PAYMENT_PROVIDER">): boolean {
-  return false;
+/** True once the owner has actually switched this on (PAYMENTS_LIVE="true") with Paddle configured as the provider. */
+export function isOnlinePaymentEnabled(env: Pick<Env, "PAYMENTS_LIVE" | "PAYMENT_PROVIDER">): boolean {
+  return env.PAYMENTS_LIVE === "true" && env.PAYMENT_PROVIDER === "paddle";
 }
 
 export type CheckoutResult = { manual: true } | { redirectUrl: string };
 
-/** What happens after "Place order". With the null provider: nothing to start, the owner contacts the customer. */
-export async function startCheckout(_env: Pick<Env, "PAYMENTS_LIVE" | "PAYMENT_PROVIDER">, _input: { accountId: number; orderIds: number[]; lang: string }): Promise<CheckoutResult> {
-  return { manual: true };
+const PENDING_COLS = "id, public_no, account_id, amount_cents, currency, reference, status";
+interface PendingRow { id: number; public_no: string; account_id: number; amount_cents: number; currency: string; reference: string; status: string }
+
+/**
+ * What happens after "Place order". Online disabled (or nothing left to charge): { manual: true }, same as Release 1.
+ * Otherwise: create one Paddle transaction for the sum of what these orders owe right now and send the customer to
+ * our own checkout page. Idempotent on `checkoutRef` (shared by every order from one checkout) — a retried or
+ * duplicated call (see afterCheckout's fire-and-forget call in orders.ts) reuses the same pending payment/transaction
+ * instead of creating a second one.
+ */
+export async function startCheckout(env: Env, input: { accountId: number; orderIds: number[]; lang: string; checkoutRef: string }): Promise<CheckoutResult> {
+  if (!isOnlinePaymentEnabled(env)) return { manual: true };
+  const db = env.DB;
+  const idemKey = `paddle_checkout:${input.checkoutRef}`;
+  const existing = await db.prepare(`SELECT ${PENDING_COLS} FROM payments WHERE idempotency_key = ?`).bind(idemKey).first<PendingRow>();
+  if (existing) return existing.status === "pending" ? { redirectUrl: `/pay/${existing.reference}` } : { manual: true };
+
+  const amount = await computeCheckoutAmount(db, input.accountId, input.orderIds);
+  if (!amount) return { manual: true };
+
+  let txn: PaddleTransaction;
+  try {
+    txn = await createTransaction(env, {
+      amountCents: amount.amountCents, currency: amount.currency, description: `BrightLoop checkout ${input.checkoutRef}`,
+      customData: buildCustomData(input.checkoutRef, input.accountId, input.orderIds),
+    });
+  } catch (e) {
+    if (e instanceof PaddleApiError) {
+      console.error("Paddle createTransaction failed", e.message.slice(0, 300));
+      return { manual: true };
+    }
+    throw e;
+  }
+
+  const t = now();
+  const no = randomNo("PAY");
+  try {
+    await db
+      .prepare(
+        `INSERT INTO payments (public_no, account_id, provider, method, status, amount_cents, currency, reference, received_at, idempotency_key, created_at)
+         VALUES (?, ?, 'paddle', 'card', 'pending', ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(no, input.accountId, amount.amountCents, amount.currency, txn.id, t, idemKey, t)
+      .run();
+  } catch (e) {
+    if (e instanceof Error && /UNIQUE constraint failed: payments\.idempotency_key/i.test(e.message)) {
+      // Lost a race against an identical concurrent call (see afterCheckout): the Paddle transaction just created is
+      // simply left unused on Paddle's side (never paid, no row of ours points at it) and the winner's row is reused.
+      const again = await db.prepare(`SELECT ${PENDING_COLS} FROM payments WHERE idempotency_key = ?`).bind(idemKey).first<PendingRow>();
+      if (again) return again.status === "pending" ? { redirectUrl: `/pay/${again.reference}` } : { manual: true };
+    }
+    throw e;
+  }
+  return { redirectUrl: `/pay/${txn.id}` };
+}
+
+export type ConfirmResult =
+  | { ok: true; status: "paid"; event: PaidEvent }
+  | { ok: true; status: "pending" | "failed" | "duplicate" }
+  | { ok: false; error: "not_found" | "unavailable" | "conflict" };
+
+/**
+ * The only place a Paddle payment is ever marked paid. Called from both the webhook and the /pay/return bounce-back
+ * — neither is trusted; this always re-reads the transaction from Paddle's own API first. Idempotent on
+ * (provider, transaction id, status) via payment_events, so a retried webhook or a page reload never double-records.
+ */
+export async function confirmPayment(env: Env, transactionId: string, rt: Runtime): Promise<ConfirmResult> {
+  const db = env.DB;
+  let txn: PaddleTransaction;
+  try {
+    txn = await getTransaction(env, transactionId);
+  } catch (e) {
+    if (e instanceof PaddleApiError) return { ok: false, error: "unavailable" };
+    throw e;
+  }
+  const row = await db.prepare(`SELECT ${PENDING_COLS} FROM payments WHERE provider = 'paddle' AND reference = ?`).bind(transactionId).first<PendingRow>();
+  if (!row) return { ok: false, error: "not_found" };
+  if (row.status !== "pending") {
+    // A charge really did happen for "paid"/"refunded"/"partially_refunded" — report it the same way "paid" is
+    // reported below (never "failed"), or a customer reloading /pay/return mid-refund sees "no charge was made"
+    // for a payment that was, in fact, charged. "processing" is refund()'s transitional lock (see below): still
+    // undecided, not a failure, so it gets the same "keep checking" treatment as a transaction Paddle hasn't
+    // settled yet. Only a genuinely dead/cancelled row is "failed".
+    if (row.status === "paid" || row.status === "refunded" || row.status === "partially_refunded") return { ok: true, status: "duplicate" };
+    if (row.status === "processing") return { ok: true, status: "pending" };
+    return { ok: true, status: "failed" };
+  }
+
+  if (isDeadStatus(txn.status)) {
+    await db.prepare("UPDATE payments SET status = 'failed' WHERE id = ? AND status = 'pending'").bind(row.id).run();
+    return { ok: true, status: "failed" };
+  }
+  if (!isPaidStatus(txn.status)) return { ok: true, status: "pending" };
+
+  // custom_data (round-tripped through Paddle, never attacker-editable) only tells us WHICH account/orders this
+  // transaction was for. The conflict check below — recomputing the amount fresh from our own orders table — runs
+  // BEFORE the payment_events dedup insert, not after: a transient conflict must stay retryable (status still
+  // 'pending', nothing recorded) rather than permanently reporting "duplicate" on every later retry because an
+  // unrelated-but-doomed first attempt already claimed that (provider, transaction id, status) tuple.
+  const custom = parseCustomData(txn.custom_data);
+  const amount = custom ? await computeCheckoutAmount(db, custom.bl_account_id, custom.bl_order_ids) : null;
+  if (!amount || amount.amountCents !== row.amount_cents || custom?.bl_account_id !== row.account_id) {
+    // The orders this transaction was for no longer owe what they did when startCheckout created it (shouldn't
+    // happen — nothing else can pay a brand-new order before this does). Fail safe rather than record a mismatch.
+    return { ok: false, error: "conflict" };
+  }
+
+  // Atomically claim the row before doing anything else: the earlier `row.status !== "pending"` check above is a
+  // plain SELECT, not synchronized with a concurrent call (the webhook racing the /pay/return bounce-back is the
+  // documented case). Two such calls can both pass that check while Paddle's live txn.status differs between their
+  // two reads, which means the payment_events UNIQUE key below (keyed on txn.status) would not catch the duplicate.
+  // This UPDATE's WHERE clause is what D1 actually serializes, so only one caller can ever win it; the loser bails
+  // out immediately instead of building and running the rest of this batch a second time.
+  const claim = await db.prepare("UPDATE payments SET status = 'processing' WHERE id = ? AND status = 'pending'").bind(row.id).run();
+  if (!claim.meta.changes) return { ok: true, status: "duplicate" };
+  const release = () => db.prepare("UPDATE payments SET status = 'pending' WHERE id = ? AND status = 'processing'").bind(row.id).run();
+
+  const t = now();
+  const year = new Date(t).getUTCFullYear();
+  const base: Omit<PaidEvent, "paymentId" | "receiptNo"> = {
+    paymentNo: row.public_no, accountId: row.account_id, provider: "paddle", amountCents: row.amount_cents, currency: row.currency,
+    receivedAt: t, allocations: amount.allocations, requestId: null, reportId: null,
+  };
+  const stmts: D1PreparedStatement[] = [
+    // Retained as defense in depth for a retried delivery with the exact same (transaction, status) pair; the claim
+    // above is what actually prevents two concurrent calls from both reaching this point for the same row.
+    db.prepare("INSERT INTO payment_events (provider, provider_order_id, status, created_at) VALUES ('paddle', ?, ?, ?)").bind(transactionId, txn.status, t),
+    db.prepare("INSERT INTO receipt_counters (year, last_no) VALUES (?1, 1) ON CONFLICT(year) DO UPDATE SET last_no = last_no + 1").bind(year),
+    db
+      .prepare(
+        `UPDATE payments SET status = 'paid', received_at = ?1,
+                receipt_no = 'BL-' || CAST(?2 AS INTEGER) || '-' || printf('%06d', (SELECT last_no FROM receipt_counters WHERE year = ?2))
+          WHERE id = ?3 AND status = 'processing'`,
+      )
+      .bind(t, year, row.id),
+  ];
+  for (const a of amount.allocations) {
+    stmts.push(
+      // The LEFT JOIN yields order_id NULL if the order no longer qualifies (wrong account, cancelled/completed since
+      // computeCheckoutAmount ran a moment ago): the NOT NULL constraint then rolls the whole batch back, rather than
+      // silently inserting fewer allocations than the payment's amount_cents (see recordManualPayment, same pattern).
+      db
+        .prepare(
+          `INSERT INTO payment_allocations (payment_id, order_id, amount_cents, kind, created_at)
+           SELECT p.id, o.id, ?2, ?3, ?4 FROM payments p
+             LEFT JOIN orders o ON o.id = ?5 AND o.account_id = p.account_id AND o.status NOT IN ('cancelled', 'completed')
+            WHERE p.id = ?1`,
+        )
+        .bind(row.id, a.amountCents, a.kind, t, a.orderId),
+    );
+  }
+  stmts.push(...(events.paidStatements?.(db, base) ?? []));
+  stmts.push(
+    db
+      .prepare("INSERT INTO audit_log (user_id, username, action, entity, entity_id, detail, created_at, actor_type) VALUES (NULL, 'paddle', 'payment.paddle_recorded', 'payment', ?, ?, ?, 'system')")
+      .bind(row.public_no, `card ${row.amount_cents} ${row.currency} ${transactionId}`.slice(0, 200), t),
+  );
+
+  try {
+    await db.batch(stmts);
+  } catch (e) {
+    // The claim above must not be left stuck in 'processing' — release it back to 'pending' so a later retry
+    // (webhook or bounce-back) can still complete the payment instead of finding it permanently wedged.
+    await release();
+    const msg = e instanceof Error ? e.message : "";
+    // A retried delivery for the exact same (transaction, status) pair that already committed in an earlier,
+    // now-released attempt — the winner already recorded this payment; nothing here was applied.
+    if (/UNIQUE constraint failed: payment_events/i.test(msg)) return { ok: true, status: "duplicate" };
+    if (/no such table/i.test(msg)) return { ok: false, error: "unavailable" };
+    if (/constraint/i.test(msg)) return { ok: false, error: "conflict" };
+    throw e;
+  }
+  const final = await db.prepare(`SELECT ${PAYMENT_COLS} FROM payments WHERE id = ?`).bind(row.id).first<PaymentRow>();
+  if (!final) return { ok: false, error: "conflict" };
+  const event = await eventFromRow(db, final);
+  try {
+    await events.onPaid?.(event, rt, env);
+  } catch (e) {
+    console.error("onPaid handler failed", e instanceof Error ? e.message.slice(0, 200) : "error");
+  }
+  return { ok: true, status: "paid", event };
+}
+
+export type RefundInput = { paymentId: number; amountCents: number | null; reason: string; adminUserId: number; adminUsername: string };
+export type RefundResult = { ok: true; refundId: number; providerRefundId: string } | { ok: false; error: "invalid" | "not_found" | "unavailable" | "provider_error" };
+
+/** Superadmin only — the caller enforces the role, this function enforces the data rules (see recordManualPayment). */
+export async function refund(env: Env, input: RefundInput): Promise<RefundResult> {
+  const db = env.DB;
+  const p = await db
+    .prepare("SELECT id, provider, amount_cents, currency, reference, status FROM payments WHERE id = ?")
+    .bind(input.paymentId)
+    .first<{ id: number; provider: PaymentProvider; amount_cents: number; currency: string; reference: string; status: string }>();
+  if (!p || p.provider !== "paddle" || p.status !== "paid") return { ok: false, error: "not_found" };
+  const amt = input.amountCents ?? p.amount_cents;
+  if (!Number.isSafeInteger(amt) || amt <= 0 || amt > p.amount_cents) return { ok: false, error: "invalid" };
+
+  // Claim the payment before calling Paddle: 'processing' is otherwise unused, borrowed here as a transitional lock
+  // so two concurrent refund() calls for the same payment can't both pass the status === 'paid' check above and
+  // both call Paddle's createRefund — only the caller that flips this row wins the right to refund it. Any exit
+  // below other than a successful refund MUST release the claim back to 'paid' so a retry is still possible.
+  const claim = await db.prepare("UPDATE payments SET status = 'processing' WHERE id = ? AND status = 'paid'").bind(p.id).run();
+  if (!claim.meta.changes) return { ok: false, error: "not_found" };
+  const release = () => db.prepare("UPDATE payments SET status = 'paid' WHERE id = ? AND status = 'processing'").bind(p.id).run();
+
+  let txn: PaddleTransaction;
+  try {
+    txn = await getTransaction(env, p.reference);
+  } catch (e) {
+    await release();
+    if (e instanceof PaddleApiError) return { ok: false, error: "unavailable" };
+    throw e;
+  }
+  const lineItem = txn.details?.line_items[0];
+  if (!lineItem) {
+    await release();
+    return { ok: false, error: "unavailable" };
+  }
+
+  let adj: { id: string };
+  try {
+    adj = await createRefund(env, { transactionId: p.reference, lineItemId: lineItem.id, amountCents: amt === p.amount_cents ? null : amt, fullAmountCents: p.amount_cents, reason: input.reason });
+  } catch (e) {
+    await release();
+    if (e instanceof PaddleApiError) return { ok: false, error: "provider_error" };
+    throw e;
+  }
+
+  const t = now();
+  const newStatus = amt === p.amount_cents ? "refunded" : "partially_refunded";
+  await db.batch([
+    db.prepare("UPDATE payments SET status = ? WHERE id = ?").bind(newStatus, p.id),
+    db
+      .prepare("INSERT INTO refunds (payment_id, amount_cents, currency, reason, provider_refund_id, status, requested_by, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)")
+      .bind(p.id, amt, p.currency, input.reason.slice(0, 200), adj.id, input.adminUserId, t),
+    db
+      .prepare("INSERT INTO audit_log (user_id, username, action, entity, entity_id, detail, created_at, actor_type) VALUES (?, ?, 'payment.refund_requested', 'payment', ?, ?, ?, 'admin')")
+      .bind(input.adminUserId, input.adminUsername, String(p.id), `${amt} ${p.currency} via Paddle adjustment ${adj.id}`.slice(0, 200), t),
+  ]);
+  const row = await db.prepare("SELECT id FROM refunds WHERE provider_refund_id = ?").bind(adj.id).first<{ id: number }>();
+  return { ok: true, refundId: row?.id ?? 0, providerRefundId: adj.id };
 }
 
 // ---------- events ----------

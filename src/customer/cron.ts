@@ -2,10 +2,11 @@
 // Every job is idempotent (claims use conditional UPDATEs, reminders carry dedupe keys), bounded (LIMIT per run: Free plan CPU)
 // and isolated (one failing job never stops the others). Logs hold job names and counts only: no addresses, no text.
 import type { Env } from "../env";
-import { commerceReady, financeReady, ordersExtReady } from "./commerce/ready";
+import { commerceReady, financeReady, ordersExtReady, subscriptionsReady } from "./commerce/ready";
 import { runUnpaidSweep } from "./commerce/orders";
 import { runHandoverReminders } from "./commerce/handover";
 import { runReportReminders } from "./commerce/payments";
+import { runSubscriptionCycle } from "./commerce/subscriptions";
 import { flushEmailOutbox } from "./notifications/outbox";
 import type { MailCtx } from "./notifications/email";
 
@@ -81,6 +82,7 @@ export async function runCustomerCron(env: Env, rt: MailCtx, o: { at?: number; i
   });
   await job(report, "reportReminders", async () => ({ reminded: (await financeReady(db)) ? await runReportReminders(env, rt, at) : 0 }));
   await job(report, "handover", async () => ((await ordersExtReady(db)) ? await runHandoverReminders(env, rt, at) : { reminded: 0, alerted: 0 }));
+  await job(report, "subscriptions", async () => ((await subscriptionsReady(db)) ? await runSubscriptionCycle(env, rt, at) : { invoiced: 0, reminded: 0, paused: 0 }));
   // Disposable-domain blocklist: there is no trusted automatic source yet (the list is seeded by migration 0009); nothing to update.
   await job(report, "blocklist", async () => ({ updated: 0 }));
   await job(report, "cleanup", () => cleanup(db, at));

@@ -44,8 +44,14 @@
     // Where the customer module emails the owner (new order, payment reported, ...). Not a secret; empty = bell only.
     "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
     "PREVIEW_HOST": "brightloop.fuad-888.workers.dev",
-    // Online payments (Release 2). Stays "false" in production for Release 1: only manual payments exist.
-    "PAYMENTS_LIVE": "false"
+    // Online payments (Release 2). PAYMENT_PROVIDER/PADDLE_ENV are set so the rest of the release can be prepared
+    // (migration, secrets) ahead of time, but the module stays off until PAYMENTS_LIVE flips to "true" — see
+    // isOnlinePaymentEnabled(), which requires both. Flipping it also needs migration 0015 (and 0016, subscriptions)
+    // applied to production D1, and the live PADDLE_API_KEY / PADDLE_WEBHOOK_SECRET / PADDLE_CLIENT_TOKEN secrets
+    // set (a separate, production-only Paddle notification destination — never reuse the sandbox one).
+    "PAYMENTS_LIVE": "false",
+    "PAYMENT_PROVIDER": "paddle",
+    "PADDLE_ENV": "production"
   },
 
   // Daily housekeeping of the customer module (src/customer/cron.ts): expired payment requests, 14-day unpaid-order
@@ -73,8 +79,7 @@
   },
 
   // Staging: its own Worker, D1 database, R2 bucket and secrets; nothing is shared with production.
-  // Create once:  npx wrangler d1 create brightloop-staging   and   npx wrangler r2 bucket create brightloop-media-staging
-  // then replace REPLACE_WITH_STAGING_D1_ID below with the id printed by the first command.
+  // The D1 database and R2 bucket below already exist (brightloop-staging / brightloop-media-staging).
   // Deploy it with the staging environment flag (see README, "Customer module").
   // Environments do not inherit bindings or vars, so everything is repeated here.
   "env": {
@@ -85,17 +90,21 @@
       "observability": { "enabled": true },
       "assets": { "directory": "./public", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" },
       "d1_databases": [
-        { "binding": "DB", "database_name": "brightloop-staging", "database_id": "REPLACE_WITH_STAGING_D1_ID", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "brightloop-staging", "database_id": "7694b4bd-8642-4349-93ed-c03651f902d2", "migrations_dir": "migrations" }
       ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "brightloop-media-staging" }],
       "vars": {
-        // The staging origin is the workers.dev URL printed by the first staging deploy; set it here afterwards.
-        "SITE_URL": "https://brightloop-staging.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
+        "SITE_URL": "https://brightloop-staging.fuad-888.workers.dev",
         "PREVIEW_HOST": "",
         "ABOUT_LIVE": "true",
         "CUSTOMER_LIVE": "true",
-        "PAYMENTS_LIVE": "false",
-        "ADMIN_NOTIFY_EMAIL": ""
+        // On for staging QA (Paddle checkout testing). Still "false" in the top-level/production vars above.
+        "PAYMENTS_LIVE": "true",
+        "PAYMENT_PROVIDER": "paddle",
+        "PADDLE_ENV": "sandbox",
+        "ADMIN_NOTIFY_EMAIL": "",
+        // Sender address for customer emails on staging; send.brightloop.live is the Resend-verified subdomain.
+        "EMAIL_FROM": "noreply@send.brightloop.live"
       },
       "triggers": { "crons": ["17 3 * * *"] }
     }
@@ -108,4 +117,12 @@
   //   TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY - bot protection on register/login (mandatory outside local development)
   //   RESEND_API_KEY        - customer emails via Resend
   //   EMAIL_FROM            - sender address for customer emails, e.g. "BrightLoop <noreply@brightloop.live>" (var or secret)
+  //
+  // Payment module (Release 2, Paddle). PAYMENT_PROVIDER/PADDLE_ENV are already set in the vars above (production
+  // and staging); the module still stays off everywhere until PAYMENTS_LIVE="true" too (migrations 0015 and 0016
+  // applied first). The following are secrets, not vars:
+  //   PADDLE_API_KEY        - server-side Paddle API key (sandbox: pdl_sdbx_apikey_..., live: pdl_live_apikey_...)
+  //   PADDLE_WEBHOOK_SECRET - this notification destination's signing secret (pdl_ntfset_...)
+  //   PADDLE_CLIENT_TOKEN   - client-side token (safe to expose; loaded by /pay/:token). Still a secret here only
+  //                           because it is sandbox/production-specific like the others, not because it is sensitive.
 }

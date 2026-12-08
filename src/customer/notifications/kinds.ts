@@ -15,6 +15,7 @@ export const NOTIF_KINDS = {
   "payment.reported": { category: "payment", key: "n.payment.reported" },
   "payment.rejected": { category: "payment", key: "n.payment.rejected" },
   "payment.request": { category: "payment", key: "n.payment.request" },
+  "subscription.paused": { category: "payment", key: "n.subscription.paused" },
   "order.cancelled": { category: "order", key: "n.order.cancelled" },
   "order.refund_proposed": { category: "order", key: "n.order.refund_proposed" },
   "order.cancel_requested": { category: "order", key: "n.order.cancel_requested" },

@@ -385,7 +385,10 @@ export async function placeOrder(env: Env, accountId: number, cartId: number, li
 export async function afterCheckout(rt: MailCtx, env: Env, accountId: number, ref: string, orders: OrderView[]): Promise<void> {
   try {
     const db = env.DB;
-    await startCheckout(env, { accountId, orderIds: orders.map((o) => o.id), lang: "en" }); // null provider: { manual: true }
+    // Races the synchronous startCheckout() call in routes.tsx (this runs via waitUntil, started just before it). The
+    // idempotency key both calls share (checkoutRef) means at most one Paddle transaction / pending payment is ever
+    // kept; this call's own result is unused either way. Online disabled: still a no-op, { manual: true }.
+    await startCheckout(env, { accountId, orderIds: orders.map((o) => o.id), lang: "en", checkoutRef: ref });
     const person = await loadPerson(db, env, accountId);
     if (!person) return;
     for (const o of orders) {

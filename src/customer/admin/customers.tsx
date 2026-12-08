@@ -10,6 +10,9 @@ import { Csrf } from "../../views/admin";
 import { adminPage, back } from "../../routes/admin/auth";
 import { getMfa, mfaEnabled } from "../model/mfa";
 import { decryptField } from "../security";
+import { subscriptionsReady } from "../commerce/ready";
+import { getSubscriptionByAccount, pauseSubscription, resumeSubscription } from "../commerce/subscriptions";
+import { money } from "../views/ui";
 import { guard, Msg, STATUS_BADGE, usd, when } from "./shared";
 import { customerAdmin } from "./routes";
 
@@ -74,11 +77,13 @@ async function detail(c: C, no: string, opts: { msg?: string; shown?: { field: F
   const db = c.env.DB;
   const a = await db.prepare("SELECT * FROM customer_accounts WHERE public_no = ? AND status = 'active'").bind(no).first<{ id: number; public_no: string; email: string; account_type: string; email_verified_at: number | null; last_login_at: number | null; created_at: number; lang: string }>();
   if (!a) return c.text("Customer not found.", 404);
-  const [p, mfa, orders] = await Promise.all([
+  const [p, mfa, orders, subReady] = await Promise.all([
     db.prepare("SELECT full_name, company_name, contact_person, country, phone_enc, address_enc, tax_id_enc FROM customer_profiles WHERE account_id = ?").bind(a.id).first<{ full_name: string; company_name: string; contact_person: string; country: string; phone_enc: string; address_enc: string; tax_id_enc: string }>(),
     getMfa(db, a.id),
     db.prepare("SELECT public_no, status, total_cents, paid_cents, seller_name, created_at FROM orders WHERE account_id = ? ORDER BY created_at DESC, id DESC LIMIT 50").bind(a.id).all<{ public_no: string; status: string; total_cents: number; paid_cents: number; seller_name: string; created_at: number }>(),
+    subscriptionsReady(db),
   ]);
+  const sub = subReady ? await getSubscriptionByAccount(db, a.id) : null;
   const csrf = c.get("session").csrf;
   const row = (f: Field) => {
     const has = !!(p && p[FIELDS[f].col]);
@@ -133,6 +138,28 @@ async function detail(c: C, no: string, opts: { msg?: string; shown?: { field: F
         </dl>
         <p class="admin-hint">2FA can be reset only from a Support ticket after identity checks.</p>
       </section>
+      {subReady ? (
+        <section class="glass-card admin-form">
+          <h2>Subscription</h2>
+          {sub ? (
+            <>
+              <dl class="kv">
+                <dt>Subscription</dt><dd>{sub.publicNo} · {sub.title}</dd>
+                <dt>Amount</dt><dd>{money("en", sub.amountCents, sub.currency)}/month</dd>
+                <dt>Status</dt><dd>{sub.status}</dd>
+                {sub.status === "active" ? <><dt>Next invoice</dt><dd>{when(sub.nextDueAt)}</dd></> : <><dt>Paused</dt><dd>{sub.pausedAt ? when(sub.pausedAt) : "—"}</dd></>}
+              </dl>
+              <div class="row-actions">
+                {sub.status === "active" ? (
+                  <form method="post" action={`/admin/customers/${a.public_no}/subscription/pause`} class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-glass btn-sm">Pause subscription</button></form>
+                ) : (
+                  <form method="post" action={`/admin/customers/${a.public_no}/subscription/resume`} class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-primary btn-sm">Resume subscription</button></form>
+                )}
+              </div>
+            </>
+          ) : <p class="admin-hint">No subscription. Start one from "New payment request" with Kind = Monthly.</p>}
+        </section>
+      ) : null}
       <section class="glass-card admin-form">
         <h2>Orders</h2>
         {orders.results.length === 0 ? <p class="admin-hint">No orders yet.</p> : (
@@ -171,6 +198,30 @@ customerAdmin.post("/customers/:no/reveal", guard, async (c) => {
   }
   await audit(c.env.DB, c.get("user"), "customer.field_revealed", "customer_account", a.public_no, field);
   return detail(c, no, { msg: "revealed", shown: { field, value } });
+});
+
+customerAdmin.post("/customers/:no/subscription/pause", guard, async (c) => {
+  const no = c.req.param("no");
+  if (!NO.test(no)) return c.text("Customer not found.", 404);
+  const a = await c.env.DB.prepare("SELECT id FROM customer_accounts WHERE public_no = ? AND status = 'active'").bind(no).first<{ id: number }>();
+  const sub = a && (await subscriptionsReady(c.env.DB)) ? await getSubscriptionByAccount(c.env.DB, a.id) : null;
+  if (sub && sub.status === "active") {
+    const u = c.get("user");
+    await pauseSubscription(c.env, sub, { type: "admin", adminUserId: u.id, adminUsername: u.username });
+  }
+  return back(c, `/admin/customers/${no}`, "subpaused");
+});
+
+customerAdmin.post("/customers/:no/subscription/resume", guard, async (c) => {
+  const no = c.req.param("no");
+  if (!NO.test(no)) return c.text("Customer not found.", 404);
+  const a = await c.env.DB.prepare("SELECT id FROM customer_accounts WHERE public_no = ? AND status = 'active'").bind(no).first<{ id: number }>();
+  const sub = a && (await subscriptionsReady(c.env.DB)) ? await getSubscriptionByAccount(c.env.DB, a.id) : null;
+  if (sub && sub.status === "paused") {
+    const u = c.get("user");
+    await resumeSubscription(c.env, sub, u.id, u.username);
+  }
+  return back(c, `/admin/customers/${no}`, "subresumed");
 });
 
 customerAdmin.post("/customers/:no/verify-email", guard, async (c) => {

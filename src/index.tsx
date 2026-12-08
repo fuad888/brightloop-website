@@ -10,6 +10,7 @@ import { api } from "./routes/api";
 import { mcp } from "./routes/mcp";
 import { oauth } from "./routes/oauth";
 import { media } from "./routes/media";
+import { payments } from "./payments";
 import { edgeCache, misc, notFound, pickLang, site } from "./routes/public";
 
 const app = new Hono<AppEnv>();
@@ -37,6 +38,7 @@ app.route("/api", api);
 app.route("/media", media);
 app.route("/mcp", mcp);
 app.route("/", oauth);
+app.route("/", payments); // /pay/:token, /pay/return, /webhooks/payments/paddle — 404 unless PAYMENTS_LIVE="true"
 app.route("/admin", admin);
 app.get("/admin/", (c) => c.redirect("/admin", 301));
 // Customer panel: /account/* (404 unless CUSTOMER_LIVE="true"). Deliberately NOT under /{lang}/, which is edge-cached.
