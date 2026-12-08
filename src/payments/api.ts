@@ -103,7 +103,16 @@ export async function confirmPayment(env: Env, transactionId: string, rt: Runtim
   }
   const row = await db.prepare(`SELECT ${PENDING_COLS} FROM payments WHERE provider = 'paddle' AND reference = ?`).bind(transactionId).first<PendingRow>();
   if (!row) return { ok: false, error: "not_found" };
-  if (row.status !== "pending") return { ok: true, status: row.status === "paid" ? "duplicate" : "failed" };
+  if (row.status !== "pending") {
+    // A charge really did happen for "paid"/"refunded"/"partially_refunded" — report it the same way "paid" is
+    // reported below (never "failed"), or a customer reloading /pay/return mid-refund sees "no charge was made"
+    // for a payment that was, in fact, charged. "processing" is refund()'s transitional lock (see below): still
+    // undecided, not a failure, so it gets the same "keep checking" treatment as a transaction Paddle hasn't
+    // settled yet. Only a genuinely dead/cancelled row is "failed".
+    if (row.status === "paid" || row.status === "refunded" || row.status === "partially_refunded") return { ok: true, status: "duplicate" };
+    if (row.status === "processing") return { ok: true, status: "pending" };
+    return { ok: true, status: "failed" };
+  }
 
   if (isDeadStatus(txn.status)) {
     await db.prepare("UPDATE payments SET status = 'failed' WHERE id = ? AND status = 'pending'").bind(row.id).run();
@@ -124,6 +133,16 @@ export async function confirmPayment(env: Env, transactionId: string, rt: Runtim
     return { ok: false, error: "conflict" };
   }
 
+  // Atomically claim the row before doing anything else: the earlier `row.status !== "pending"` check above is a
+  // plain SELECT, not synchronized with a concurrent call (the webhook racing the /pay/return bounce-back is the
+  // documented case). Two such calls can both pass that check while Paddle's live txn.status differs between their
+  // two reads, which means the payment_events UNIQUE key below (keyed on txn.status) would not catch the duplicate.
+  // This UPDATE's WHERE clause is what D1 actually serializes, so only one caller can ever win it; the loser bails
+  // out immediately instead of building and running the rest of this batch a second time.
+  const claim = await db.prepare("UPDATE payments SET status = 'processing' WHERE id = ? AND status = 'pending'").bind(row.id).run();
+  if (!claim.meta.changes) return { ok: true, status: "duplicate" };
+  const release = () => db.prepare("UPDATE payments SET status = 'pending' WHERE id = ? AND status = 'processing'").bind(row.id).run();
+
   const t = now();
   const year = new Date(t).getUTCFullYear();
   const base: Omit<PaidEvent, "paymentId" | "receiptNo"> = {
@@ -131,16 +150,15 @@ export async function confirmPayment(env: Env, transactionId: string, rt: Runtim
     receivedAt: t, allocations: amount.allocations, requestId: null, reportId: null,
   };
   const stmts: D1PreparedStatement[] = [
-    // First statement in the batch: if a concurrent confirmPayment() call for the same (transaction, status) already
-    // committed, this UNIQUE violation rolls back the whole batch atomically and is reported as "duplicate" below —
-    // nothing from this losing call is ever partially applied.
+    // Retained as defense in depth for a retried delivery with the exact same (transaction, status) pair; the claim
+    // above is what actually prevents two concurrent calls from both reaching this point for the same row.
     db.prepare("INSERT INTO payment_events (provider, provider_order_id, status, created_at) VALUES ('paddle', ?, ?, ?)").bind(transactionId, txn.status, t),
     db.prepare("INSERT INTO receipt_counters (year, last_no) VALUES (?1, 1) ON CONFLICT(year) DO UPDATE SET last_no = last_no + 1").bind(year),
     db
       .prepare(
         `UPDATE payments SET status = 'paid', received_at = ?1,
                 receipt_no = 'BL-' || CAST(?2 AS INTEGER) || '-' || printf('%06d', (SELECT last_no FROM receipt_counters WHERE year = ?2))
-          WHERE id = ?3 AND status = 'pending'`,
+          WHERE id = ?3 AND status = 'processing'`,
       )
       .bind(t, year, row.id),
   ];
@@ -169,9 +187,12 @@ export async function confirmPayment(env: Env, transactionId: string, rt: Runtim
   try {
     await db.batch(stmts);
   } catch (e) {
+    // The claim above must not be left stuck in 'processing' — release it back to 'pending' so a later retry
+    // (webhook or bounce-back) can still complete the payment instead of finding it permanently wedged.
+    await release();
     const msg = e instanceof Error ? e.message : "";
-    // Lost a race against a concurrent confirmPayment() call for the same transaction+status (see the comment on
-    // the payment_events insert above) — the winner already recorded this payment; nothing here was applied.
+    // A retried delivery for the exact same (transaction, status) pair that already committed in an earlier,
+    // now-released attempt — the winner already recorded this payment; nothing here was applied.
     if (/UNIQUE constraint failed: payment_events/i.test(msg)) return { ok: true, status: "duplicate" };
     if (/no such table/i.test(msg)) return { ok: false, error: "unavailable" };
     if (/constraint/i.test(msg)) return { ok: false, error: "conflict" };

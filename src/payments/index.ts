@@ -100,7 +100,12 @@ payments.post("/webhooks/payments/paddle", async (c) => {
   const result = await confirmPayment(env, txnId, { req: c.req, executionCtx: c.executionCtx });
   if (!result.ok) {
     console.error("paddle webhook: confirmPayment failed", result.error, txnId);
-    return c.text("error", 500);
+    // "not_found"/"conflict" are permanent — nothing about retrying this exact notification can ever resolve them
+    // (the row will never appear, or the amount mismatch will never un-happen), so ack it (2xx) rather than let
+    // Paddle spend its whole 3-day retry budget on something that will never succeed. "unavailable" (our DB or
+    // Paddle's API being transiently unreachable) is the one case a retry can actually fix.
+    if (result.error === "unavailable") return c.text("error", 500);
+    return c.json({ received: true });
   }
   return c.json({ received: true });
 });
