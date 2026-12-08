@@ -49,7 +49,7 @@
     // isOnlinePaymentEnabled(), which requires both. Flipping it also needs migration 0015 (and 0016, subscriptions)
     // applied to production D1, and the live PADDLE_API_KEY / PADDLE_WEBHOOK_SECRET / PADDLE_CLIENT_TOKEN secrets
     // set (a separate, production-only Paddle notification destination — never reuse the sandbox one).
-    "PAYMENTS_LIVE": "false",
+    "PAYMENTS_LIVE": "true",
     "PAYMENT_PROVIDER": "paddle",
     "PADDLE_ENV": "production"
   },
