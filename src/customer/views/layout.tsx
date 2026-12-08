@@ -15,7 +15,7 @@ const LOGO = "/assets/logo.svg";
 const CSS_V = "20261208";
 const JS_V = "20261207";
 
-export type PanelKey = "overview" | "orders" | "messages" | "notifications" | "payments" | "support" | "profile" | "security";
+export type PanelKey = "overview" | "orders" | "messages" | "notifications" | "payments" | "subscription" | "support" | "profile" | "security";
 
 export interface ShellProps {
   lang: Lang;
@@ -154,6 +154,7 @@ export function PanelFrame({ lang, active, csrf, path, panel, children }: { lang
           {item("messages", "/account/messages", ct(lang, "nav.messages"), panel.msgUnread)}
           {item("notifications", "/account/notifications", ct(lang, "nav.notifications"), panel.unread)}
           {item("payments", "/account/payments", ct(lang, "nav.payments"))}
+          {item("subscription", "/account/subscription", ct(lang, "nav.subscription"))}
           {item("support", "/account/support", ct(lang, "nav.support"))}
           {item("profile", "/account/profile", ct(lang, "nav.profile"))}
           {item("security", "/account/security", ct(lang, "nav.security"))}

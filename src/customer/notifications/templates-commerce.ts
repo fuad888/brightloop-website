@@ -10,7 +10,7 @@ import type { Block, Builder } from "./templates";
 
 export type CommerceEmailKind =
   | "orderReceived" | "depositDue" | "unpaidReminder" | "autoCancelled" | "finalPayment" | "receipt" | "paymentRequest"
-  | "orderCancelled" | "statusChanged" | "handover" | "handoverReminder"
+  | "orderCancelled" | "statusChanged" | "handover" | "handoverReminder" | "subscriptionPaused"
   | "memberNewOrder" | "adminNewOrder" | "adminPaymentReported" | "adminReportReminder";
 
 export const ADMIN_KINDS = ["adminNewOrder", "adminPaymentReported", "adminReportReminder", "adminNewTicket"] as const;
@@ -258,6 +258,37 @@ export const COMMERCE_T: Record<CommerceEmailKind, Record<Lang, Builder>> = {
         ...(v.note ? [p(v.note)] : []),
         p("Sizə ödəniş təfərrüatlarını göndərəcəyik. Artıq ödəmisiniz? Ödəniş tələbində “Ödəniş etdim” düyməsini basın."),
         btn("Ödəniş tələbinə bax", u.open),
+      ],
+    }),
+  },
+
+  // Not in the prototype: a monthly subscription auto-paused after 3 unpaid reminders (design 2026-12-07).
+  subscriptionPaused: {
+    en: (v, u) => ({
+      subject: "Your monthly support subscription was paused",
+      blocks: [
+        p(HI.en(v.name)),
+        p("We paused your monthly technical-support subscription because the latest invoice stayed unpaid after 3 reminders."),
+        p("No more monthly invoices will be sent until it is resumed. To resume, please contact Support."),
+        btn("Contact Support", u.support),
+      ],
+    }),
+    de: (v, u) => ({
+      subject: "Ihr monatliches Support-Abonnement wurde pausiert",
+      blocks: [
+        p(HI.de(v.name)),
+        p("wir haben Ihr monatliches Support-Abonnement pausiert, weil die letzte Rechnung auch nach 3 Erinnerungen unbezahlt blieb."),
+        p("Es werden keine weiteren monatlichen Rechnungen gesendet, bis es fortgesetzt wird. Wenden Sie sich zur Fortsetzung bitte an den Support."),
+        btn("Support kontaktieren", u.support),
+      ],
+    }),
+    az: (v, u) => ({
+      subject: "Aylıq dəstək abunəliyiniz dayandırıldı",
+      blocks: [
+        p(HI.az(v.name)),
+        p("3 xatırlatmadan sonra da son qaimə ödənilmədiyi üçün aylıq texniki dəstək abunəliyinizi dayandırdıq."),
+        p("Bərpa edilənə qədər yeni aylıq qaimə göndərilməyəcək. Bərpa üçün Dəstək ilə əlaqə saxlayın."),
+        btn("Dəstəklə əlaqə", u.support),
       ],
     }),
   },

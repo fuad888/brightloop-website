@@ -524,6 +524,7 @@ const S = {
   "nav.messages": ["Messages", "Nachrichten", "Mesajlar"],
   "nav.notifications": ["Notifications", "Benachrichtigungen", "Bildirişlər"],
   "nav.payments": ["Payments", "Zahlungen", "Ödənişlər"],
+  "nav.subscription": ["Subscription", "Abonnement", "Abunəlik"],
   "nav.support": ["Support", "Support", "Dəstək"],
   "nav.unread": ["{n} unread", "{n} ungelesen", "{n} oxunmamış"],
   "nav.loginRegister": ["Log in / Register", "Anmelden / Registrieren", "Daxil ol / Qeydiyyat"],
@@ -586,6 +587,11 @@ const S = {
     "We confirm payments within 2 business days and email you a receipt.",
     "Wir bestätigen Zahlungen innerhalb von 2 Werktagen und senden Ihnen einen Beleg per E-Mail.",
     "Ödənişləri 2 iş günü ərzində təsdiq edir və qaiməni e-poçtla göndəririk.",
+  ],
+  "sec.subscriptionLead": [
+    "Your monthly technical-support subscription. Invoices are listed on the Payments page; this is just the subscription's status.",
+    "Ihr monatliches Support-Abonnement. Rechnungen stehen auf der Zahlungsseite; hier sehen Sie nur den Status des Abonnements.",
+    "Aylıq texniki dəstək abunəliyiniz. Qaimələr Ödənişlər səhifəsindədir; burada yalnız abunəliyin statusu göstərilir.",
   ],
   "sec.supportLead": [
     "General questions not tied to a specific order. If you are asking about an order, use that order’s chat instead.",
@@ -926,6 +932,33 @@ const S = {
   "pay.back": ["← All payments", "← Alle Zahlungen", "← Bütün ödənişlər"],
   "pay.minimum": ["minimum (50%)", "Minimum (50 %)", "minimum (50%)"],
   "pay.dueRef": ["Due by {date} · {order}", "Fällig bis {date} · {order}", "Son tarix {date} · {order}"],
+
+  "sub.status.active": ["Active", "Aktiv", "Aktiv"],
+  "sub.status.paused": ["Paused", "Pausiert", "Dayandırılıb"],
+  "sub.amount": ["Monthly amount", "Monatlicher Betrag", "Aylıq məbləğ"],
+  "sub.nextDue": ["Next invoice", "Nächste Rechnung", "Növbəti qaimə"],
+  "sub.pausedOn": ["Paused on {date}", "Pausiert am {date}", "{date} tarixində dayandırılıb"],
+  "sub.pauseBtn": ["Pause subscription", "Abonnement pausieren", "Abunəliyi dayandır"],
+  "sub.pauseConfirm": [
+    "Pause your monthly subscription? No new invoices will be sent until you contact Support to resume it.",
+    "Ihr monatliches Abonnement pausieren? Es werden keine neuen Rechnungen gesendet, bis Sie es über den Support fortsetzen.",
+    "Aylıq abunəliyi dayandırmaq istəyirsiniz? Dəstək vasitəsilə bərpa edənə qədər yeni qaimə göndərilməyəcək.",
+  ],
+  "sub.resumeNote": [
+    "To resume, contact Support.",
+    "Zum Fortsetzen wenden Sie sich an den Support.",
+    "Bərpa üçün Dəstək ilə əlaqə saxlayın.",
+  ],
+  "sub.none": [
+    "You don't have an active subscription.",
+    "Sie haben kein aktives Abonnement.",
+    "Aktiv abunəliyiniz yoxdur.",
+  ],
+  "sub.paused": [
+    "Your subscription is paused. No new invoices are sent while it is paused.",
+    "Ihr Abonnement ist pausiert. Solange es pausiert ist, werden keine neuen Rechnungen gesendet.",
+    "Abunəliyiniz dayandırılıb. Dayandırılmış olduğu müddətdə yeni qaimə göndərilmir.",
+  ],
   "pay.noDue": ["{order}", "{order}", "{order}"],
   "pay.details": [
     "We will send you the payment details. Already paid? Tell us below.",
@@ -1004,6 +1037,11 @@ const S = {
     "New payment request: {subject} ({amount})",
     "Neue Zahlungsaufforderung: {subject} ({amount})",
     "Yeni ödəniş tələbi: {subject} ({amount})",
+  ], // not in prototype
+  "n.subscription.paused": [
+    "Your monthly support subscription was paused (unpaid after 3 reminders).",
+    "Ihr monatliches Support-Abonnement wurde pausiert (unbezahlt nach 3 Erinnerungen).",
+    "Aylıq dəstək abunəliyiniz dayandırıldı (3 xatırlatmadan sonra ödənilmədi).",
   ], // not in prototype
   "n.order.cancelled": ["Order {order} was cancelled", "Bestellung {order} wurde storniert", "{order} sifarişi ləğv edildi"], // not in prototype
   "n.order.reminder": [

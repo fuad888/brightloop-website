@@ -19,7 +19,8 @@ import { collabBlocks, registerCollabActions, registerFileDownload, registerForm
 import { registerOrderActions } from "./order-actions";
 import { getHandover, runHandoverReminders } from "../commerce/handover";
 import { currentRefund } from "../commerce/workflow";
-import { ordersExtReady } from "../commerce/ready";
+import { ordersExtReady, subscriptionsReady } from "../commerce/ready";
+import { createSubscription } from "../commerce/subscriptions";
 import { money } from "../views/ui";
 import { now } from "../../models/db";
 
@@ -415,37 +416,55 @@ customerAdmin.get("/payment-requests", guard, async (c) => {
   ));
 });
 
-function RequestForm({ csrf, error, v }: { csrf: string; error?: string; v?: Record<string, string> }) {
+function RequestForm({ csrf, error, v, subReady }: { csrf: string; error?: string; v?: Record<string, string>; subReady: boolean }) {
+  const kind = v?.kind === "monthly" ? "monthly" : "custom";
   return (
     <form method="post" action="/admin/payment-requests" class="glass-card admin-form">
       <Msg error={error} />
       <Csrf token={csrf} />
       <label class="field"><span>Customer email</span><input type="email" name="email" value={v?.email ?? ""} required maxlength={200} /></label>
+      {subReady ? (
+        <label class="field">
+          <span>Kind</span>
+          <select name="kind">
+            <option value="custom" selected={kind === "custom"}>Custom (one-off)</option>
+            <option value="monthly" selected={kind === "monthly"}>Monthly (starts a recurring subscription)</option>
+          </select>
+        </label>
+      ) : null}
       <label class="field"><span>Title (the customer sees it)</span><input type="text" name="title" value={v?.title ?? ""} required maxlength={160} /></label>
       <label class="field"><span>Note (optional)</span><textarea name="note" rows={3} maxlength={600}>{v?.note ?? ""}</textarea></label>
       <label class="field"><span>Amount (USD, VAT included)</span><input type="text" name="amount" inputmode="decimal" value={v?.amount ?? ""} required /></label>
-      <label class="field"><span>Due date (optional)</span><input type="date" name="due" value={v?.due ?? ""} /></label>
-      <label class="field"><span>Order number (optional)</span><input type="text" name="order" value={v?.order ?? ""} maxlength={12} placeholder="ORD-XXXXXX" /></label>
+      <label class="field"><span>Due date (optional, ignored for Monthly)</span><input type="date" name="due" value={v?.due ?? ""} /></label>
+      <label class="field"><span>Order number (optional, ignored for Monthly)</span><input type="text" name="order" value={v?.order ?? ""} maxlength={12} placeholder="ORD-XXXXXX" /></label>
       <div class="form-actions">
         <button type="submit" name="send" value="1" class="btn btn-primary">Create and send</button>
-        <button type="submit" name="send" value="0" class="btn btn-glass">Save as draft</button>
+        <button type="submit" name="send" value="0" class="btn btn-glass">Save as draft (Custom only)</button>
       </div>
     </form>
   );
 }
 
-customerAdmin.get("/payment-requests/new", guard, (c) => adminPage(c, "New payment request", "/admin/payment-requests", <RequestForm csrf={c.get("session").csrf} />));
+customerAdmin.get("/payment-requests/new", guard, async (c) => adminPage(c, "New payment request", "/admin/payment-requests", <RequestForm csrf={c.get("session").csrf} subReady={await subscriptionsReady(c.env.DB)} />));
 
 customerAdmin.post("/payment-requests", guard, async (c) => {
   const form = await formOf(c);
   const f = (k: string, max: number) => String(form.get(k) ?? "").replace(/[\u0000-\u0008\u000b-\u001f<>]/g, "").trim().slice(0, max);
-  const v = { email: f("email", 200), title: f("title", 160), note: f("note", 600), amount: f("amount", 20), due: f("due", 10), order: f("order", 12) };
+  const subReady = await subscriptionsReady(c.env.DB);
+  const kind = subReady && form.get("kind") === "monthly" ? "monthly" : "custom";
+  const v = { email: f("email", 200), title: f("title", 160), note: f("note", 600), amount: f("amount", 20), due: f("due", 10), order: f("order", 12), kind };
   const csrf = c.get("session").csrf;
-  const bad = (error: string) => adminPage(c, "New payment request", "/admin/payment-requests", <RequestForm csrf={csrf} error={error} v={v} />, 422);
+  const bad = (error: string) => adminPage(c, "New payment request", "/admin/payment-requests", <RequestForm csrf={csrf} error={error} v={v} subReady={subReady} />, 422);
   const acct = await c.env.DB.prepare("SELECT id FROM customer_accounts WHERE email = ? AND status = 'active'").bind(v.email).first<{ id: number }>();
   const amount = parseMoney(v.amount);
   if (!acct) return bad("No active customer account has that email.");
   if (v.title.length < 3 || amount == null) return bad("Enter a title and a valid amount.");
+  const u = c.get("user");
+  if (kind === "monthly") {
+    await createSubscription(c, c.env, { accountId: acct.id, title: v.title, note: v.note, amountCents: amount, adminUserId: u.id, adminUsername: u.username });
+    const acctNo = await c.env.DB.prepare("SELECT public_no FROM customer_accounts WHERE id = ?").bind(acct.id).first<{ public_no: string }>();
+    return back(c, `/admin/customers/${acctNo?.public_no ?? ""}`, "submonthly");
+  }
   let dueAt: number | null = null;
   if (v.due) {
     dueAt = Date.parse(`${v.due}T23:59:00Z`);
@@ -457,7 +476,6 @@ customerAdmin.post("/payment-requests", guard, async (c) => {
     if (!o || o.accountId !== acct.id) return bad("That order does not belong to this customer.");
     orderId = o.id;
   }
-  const u = c.get("user");
   const no = await createCustomRequest(c, c.env, { accountId: acct.id, title: v.title, note: v.note, amountCents: amount, dueAt, orderId, send: String(form.get("send")) === "1", adminUserId: u.id, adminUsername: u.username });
   return back(c, `/admin/payment-requests/${no}`, "saved");
 });
@@ -486,7 +504,7 @@ customerAdmin.get("/payment-requests/:no", guard, async (c) => {
           {r.status === "draft" || open ? <form method="post" action={`/admin/payment-requests/${r.publicNo}/cancel`} class="inline-form"><Csrf token={csrf} /><button type="submit" class="btn btn-glass btn-sm">Cancel request</button></form> : null}
         </div>
       </section>
-      {open && r.kind === "custom" ? (
+      {open && (r.kind === "custom" || r.kind === "monthly") ? (
         <form method="post" action={`/admin/payment-requests/${r.publicNo}/record`} class="glass-card admin-form">
           <h2>Record the payment for this request</h2>
           <Csrf token={csrf} />
@@ -523,7 +541,7 @@ customerAdmin.post("/payment-requests/:no/record", guard, async (c) => {
   const method = String(form.get("method") ?? "");
   const received = parseDay(form.get("date"));
   const dest = `/admin/payment-requests/${r.publicNo}`;
-  if (!isManualMethod(method) || received == null || !["sent", "viewed"].includes(r.status) || r.kind !== "custom") return back(c, dest, undefined);
+  if (!isManualMethod(method) || received == null || !["sent", "viewed"].includes(r.status) || (r.kind !== "custom" && r.kind !== "monthly")) return back(c, dest, undefined);
   const u = c.get("user");
   const res = await recordManualPayment(c.env, {
     accountId: r.accountId, adminUserId: u.id, adminUsername: u.username, method, amountCents: r.amountCents, currency: r.currency,
@@ -553,6 +571,7 @@ function describe(kind: string, p: Record<string, string | number>, names: Map<s
     case "handover.stalled": return `Handover of ${p.orders} (${who}) is still not confirmed 30 days after the link`;
     case "orders.reassigned": return `A member was deactivated: ${p.orders} moved to you`;
     case "payment.confirmed": return `Payment recorded: ${who} paid ${amt} for ${p.orders} on ${at} · receipt ${p.reference}`;
+    case "subscription.auto_paused": return `${who}'s monthly subscription was paused after 3 unpaid reminders`;
     default: return kind;
   }
 }

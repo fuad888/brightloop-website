@@ -27,3 +27,5 @@ export const financeReady = (db: D1Database) => tableReady(db, "finance", "recei
 export const collabReady = (db: D1Database) => tableReady(db, "collab", "support_tickets");
 /** Migration 0013 (cancellation, refunds, handover, payouts per order). Before it, orders behave exactly as in stage D1. */
 export const ordersExtReady = (db: D1Database) => tableReady(db, "orders-ext", "order_refunds");
+/** Migration 0016 (monthly technical-support subscriptions). Before it, the Subscription section and admin "Monthly" kind are hidden. */
+export const subscriptionsReady = (db: D1Database) => tableReady(db, "subscriptions", "subscriptions");

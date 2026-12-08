@@ -16,9 +16,10 @@ import { loadSession } from "../model/sessions";
 import { panelState } from "../panel";
 import { SID, getBody, keyedHash, preCsrfOk, preToken, requireCustomer, requireVerified, safeNext, sessionCsrfOk, type CCtx, type CEnv } from "../security";
 import { errorPage } from "../views/errors";
-import { CartPage, CheckoutDonePage, CheckoutPage, CheckoutUnverifiedPage, OrdersPage, OrderPage, PayPage, PayReportedPage, PayRequestPage, PaymentsPage, ReceiptPage, type OrderCollab, type ToPayRow } from "../views/commerce";
+import { CartPage, CheckoutDonePage, CheckoutPage, CheckoutUnverifiedPage, OrdersPage, OrderPage, PayPage, PayReportedPage, PayRequestPage, PaymentsPage, ReceiptPage, SubscriptionPage, type OrderCollab, type ToPayRow } from "../views/commerce";
 import { addLine, loadCartView, lineCount, removeLine, resolveCart, setCountCookie } from "./cart";
-import { collabReady, commerceReady, ordersExtReady } from "./ready";
+import { collabReady, commerceReady, ordersExtReady, subscriptionsReady } from "./ready";
+import { getSubscriptionByAccount, pauseSubscription } from "./subscriptions";
 import { ensureConversation, loadMessages, markRead } from "../collab/chat";
 import { responsesOfOrder } from "../collab/forms";
 import { getHandover } from "./handover";
@@ -312,6 +313,26 @@ commerceAccountRoutes.post("/payments/report", requireCustomer, async (c) => {
     ), 422);
   }
   return c.redirect("/account/payments", 303);
+});
+
+commerceAccountRoutes.get("/subscription", requireCustomer, async (c, next) => {
+  if (!(await subscriptionsReady(c.env.DB))) return next();
+  const a = c.get("acct");
+  const [sub, panel] = await Promise.all([getSubscriptionByAccount(c.env.DB, a.id), panelState(c)]);
+  return page(c, (
+    <SubscriptionPage
+      lang={a.lang} csrf={c.get("cs").csrf} path="/account/subscription" panel={panel}
+      sub={sub ? { publicNo: sub.publicNo, title: sub.title, amountCents: sub.amountCents, currency: sub.currency, status: sub.status, nextDueAt: sub.nextDueAt, pausedAt: sub.pausedAt } : null}
+    />
+  ));
+});
+
+commerceAccountRoutes.post("/subscription/pause", requireCustomer, async (c) => {
+  const a = c.get("acct");
+  if (!(await subscriptionsReady(c.env.DB))) return unavailable(c);
+  const sub = await getSubscriptionByAccount(c.env.DB, a.id);
+  if (sub && sub.status === "active") await pauseSubscription(c.env, sub, { type: "customer" });
+  return c.redirect("/account/subscription", 303);
 });
 
 commerceAccountRoutes.get("/payments/reported/:no", requireCustomer, async (c, next) => {

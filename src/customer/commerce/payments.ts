@@ -19,7 +19,7 @@ export interface RequestView {
   publicNo: string;
   accountId: number;
   orderId: number | null;
-  kind: "custom" | "final";
+  kind: "custom" | "final" | "monthly";
   title: string;
   note: string;
   amountCents: number;
@@ -30,7 +30,7 @@ export interface RequestView {
   sentAt: number | null;
   paidAt: number | null;
 }
-interface RawRequest { id: number; public_no: string; account_id: number; order_id: number | null; kind: "custom" | "final"; title: string; note: string; amount_cents: number; currency: string; due_at: number | null; status: RequestView["status"]; created_at: number; sent_at: number | null; paid_at: number | null }
+interface RawRequest { id: number; public_no: string; account_id: number; order_id: number | null; kind: "custom" | "final" | "monthly"; title: string; note: string; amount_cents: number; currency: string; due_at: number | null; status: RequestView["status"]; created_at: number; sent_at: number | null; paid_at: number | null }
 const REQ_COLS = "id, public_no, account_id, order_id, kind, title, note, amount_cents, currency, due_at, status, created_at, sent_at, paid_at";
 const toRequest = (r: RawRequest): RequestView => ({
   id: r.id, publicNo: r.public_no, accountId: r.account_id, orderId: r.order_id, kind: r.kind, title: r.title, note: r.note, amountCents: r.amount_cents, currency: r.currency,

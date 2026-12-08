@@ -21,6 +21,7 @@ export const MSG: Record<string, string> = {
   cancelstart: "Cancellation started on behalf of the customer.", handover: "Handover link sent to the customer.", resent: "Handover link sent again.", badlink: "The link must be a plain https address.",
   removed: "BrightLoop's managing user marked as deleted.", verified: "Email marked as verified.", revealed: "Shown below. The view was recorded in the audit log.", payout: "Payout recorded.", amount: "That amount is not valid.",
   reportfirst: "Confirm or reject the reported payment first.", resendlimit: "Handover link was already sent 5 times today.", nothing: "Nothing to pay out.", ref: "Enter a reference (3 to 80 characters).", reason: "Enter a reason of at least 3 characters.",
+  submonthly: "Monthly invoice sent. The subscription was started.", subpaused: "Subscription paused.", subresumed: "Subscription resumed. A new invoice will be sent on the next cycle.",
 };
 
 export function Msg({ msg, error }: { msg?: string; error?: string }) {
