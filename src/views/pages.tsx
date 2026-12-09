@@ -22,7 +22,16 @@ import { LegalMarkdown } from "./legal-md";
 
 export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: AboutCopy }) {
   return (
-    <main id="top">
+    <main id="top" class="home-3d">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div id="loader" role="status" aria-label="Loading BrightLoop">
+        <canvas id="loaderCanvas"></canvas>
+        <div id="loaderTop">
+          <p id="loaderSlogan">Closing the distance.</p>
+          <p id="loaderSub">between idea and launch</p>
+        </div>
+        <div id="loaderDistance">1,400,000,000 km</div>
+      </div>
       <Hero lang={lang} contactHref="#contact" services={c.services} />
       <Band lang={lang} />
       <Metrics lang={lang} />

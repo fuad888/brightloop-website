@@ -23,6 +23,10 @@ export interface PageMeta {
   solidHeader?: boolean;
   /** Extra page scripts from /assets (no inline JS). */
   scripts?: string[];
+  /** Extra page scripts loaded as ES modules (type="module"). */
+  moduleScripts?: string[];
+  /** Extra page stylesheets from /assets, beyond the shared style.css. */
+  styles?: string[];
   /** Data for the browser scripts (strings, chat chips, flags). */
   data: Record<string, unknown>;
   /** Set to false for pages that only exist in one language (404). */
@@ -127,6 +131,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         {/* app.css merged into style.css 2026-12-04: one render-blocking request instead of two. */}
         <link rel="stylesheet" href="/assets/style.css?v=20261204" />
         {props.customerLive ? <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} /> : null}
+        {(props.styles ?? []).map((href) => <link rel="stylesheet" href={href} />)}
         {/* Without JS, .reveal (hidden by default in style.css) is never revealed by script.js — restore it. */}
         <noscript><link rel="stylesheet" href="/assets/no-js.css?v=20261204" /></noscript>
         <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
@@ -170,7 +175,7 @@ export function Layout(props: PageMeta & { children: Child }) {
 
         {props.children}
 
-        <footer class="site-footer">
+        <footer class="site-footer" id="footer">
           <div class="container footer-inner">
             <a href={isHome ? "#top" : L("")} class="brand brand--small" aria-label={t(lang, "nav.home")}>
               <img src={LOGO} alt="" width="24" height="24" class="brand-mark" />
@@ -201,6 +206,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <script src="/assets/consent.js?v=20261115" defer></script>
         {props.customerLive ? <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`} defer></script> : null}
         {(props.scripts ?? []).map((src) => <script src={src} defer></script>)}
+        {(props.moduleScripts ?? []).map((src) => <script type="module" src={src}></script>)}
       </body>
     </html>
   );

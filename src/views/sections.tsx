@@ -611,7 +611,7 @@ const DIFFERENT_LINKS: Record<Lang, { label: string; path: string }[]> = {
 
 export function DifferentTeaser({ lang }: { lang: Lang }) {
   return (
-    <section class="different-teaser">
+    <section class="different-teaser" id="different-teaser">
       <div class="container">
         <h2 class="section-title reveal">{t(lang, "different.title")}</h2>
         <div class="glass-card different-card reveal">
