@@ -32,7 +32,7 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
         </div>
         <div id="loaderDistance">1,400,000,000 km</div>
       </div>
-      <Hero lang={lang} contactHref="#contact" services={c.services} />
+      <Hero lang={lang} contactHref="#contact" />
       <Band lang={lang} />
       <Metrics lang={lang} />
       <Services lang={lang} services={c.services} showOwner={c.multiAuthor} home />

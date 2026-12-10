@@ -3,7 +3,7 @@ import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, OG_LOCALE, t, type Lang } from "../i18n/strings";
 import { scriptJson } from "../lib/security";
-import { CustomerFooterLink, CustomerHeaderIcons, CustomerMobileLinks, NAV_CSS_V, NAV_JS_V } from "../customer/nav";
+import { CustomerFooterLink, CustomerHeaderIcons, NAV_CSS_V, NAV_JS_V } from "../customer/nav";
 
 export type NavKey = "home" | "about" | "services" | "process" | "pricing" | "projects" | "blog" | "faq" | "contact" | "legal" | "none";
 
@@ -88,7 +88,6 @@ export function Layout(props: PageMeta & { children: Child }) {
   const L = (p: string) => `/${lang}${p}`;
   const canonical = props.canonicalPath !== undefined ? `${siteUrl}${props.canonicalPath}` : `${siteUrl}/${lang}${path}`;
   const isHome = nav === "home";
-  const contactHref = isHome ? "#contact" : L("/contact");
   const navLink = (key: NavKey, href: string, label: string) => (
     <a href={href} aria-current={nav === key ? "page" : undefined}>{label}</a>
   );
@@ -130,6 +129,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         {/* app.css merged into style.css 2026-12-04: one render-blocking request instead of two. */}
         <link rel="stylesheet" href="/assets/style.css?v=20261204" />
+        <link rel="stylesheet" href="/assets/nav3d.css?v=2" />
         {props.customerLive ? <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} /> : null}
         {(props.styles ?? []).map((href) => <link rel="stylesheet" href={href} />)}
         {/* Without JS, .reveal (hidden by default in style.css) is never revealed by script.js — restore it. */}
@@ -143,33 +143,28 @@ export function Layout(props: PageMeta & { children: Child }) {
         <script src="/assets/i18n.js?v=20261113" defer></script>
       </head>
       <body>
-        <header class={props.solidHeader ? "site-header scrolled" : "site-header"} id="siteHeader" data-solid={props.solidHeader ? "1" : undefined}>
-          <div class="container nav">
-            <a href={isHome ? "#top" : L("")} class="brand" aria-label={t(lang, "nav.home")}>
-              <img src={LOGO} alt="" width="34" height="34" class="brand-mark" />
-              <span class="brand-word">Bright<span>Loop</span></span>
-            </a>
-
-            <nav class="nav-links" id="navLinks" aria-label="Main">
-              {navLink("services", L("/services"), t(lang, "nav.services"))}
-              {navLink("process", L("/process"), t(lang, "nav.process"))}
-              {navLink("pricing", L("/pricing"), t(lang, "nav.pricing"))}
-              {navLink("projects", L("/projects"), t(lang, "nav.projects"))}
-              {navLink("blog", L("/blog"), t(lang, "nav.blog"))}
-              {navLink("faq", L("/faq"), t(lang, "nav.faq"))}
-              {props.aboutLive ? navLink("about", L("/about"), t(lang, "nav.about")) : null}
-              {props.customerLive ? <CustomerMobileLinks lang={lang} /> : null}
-              <a href={contactHref} class="btn btn-primary btn-sm nav-cta-mobile">{t(lang, "nav.cta")}</a>
-            </nav>
-
-            <div class="nav-actions">
-              <LangMenu lang={lang} path={path} />
-              {props.customerLive ? <CustomerHeaderIcons lang={lang} /> : null}
-              <a href={contactHref} class="btn btn-primary btn-sm nav-cta">{t(lang, "nav.cta")}</a>
-              <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-                <span></span><span></span><span></span>
-              </button>
-            </div>
+        <header id="siteHeader">
+          <button class="corner" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navPanel">
+            <span class="pulseRing"></span>
+            <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#5EB1FF" stroke-width="9" stroke-linecap="round" stroke-dasharray="150 90" class="spin-slow" />
+            </svg>
+          </button>
+          <a href={isHome ? "#top" : L("")} class="brand brand--corner" aria-label={t(lang, "nav.home")}>
+            <span class="brand-word">Bright<span>Loop</span></span>
+          </a>
+          <nav id="navPanel" aria-label="Main">
+            {navLink("services", L("/services"), t(lang, "nav.services"))}
+            {navLink("process", L("/process"), t(lang, "nav.process"))}
+            {navLink("pricing", L("/pricing"), t(lang, "nav.pricing"))}
+            {navLink("projects", L("/projects"), t(lang, "nav.projects"))}
+            {navLink("blog", L("/blog"), t(lang, "nav.blog"))}
+            {navLink("faq", L("/faq"), t(lang, "nav.faq"))}
+            {props.aboutLive ? navLink("about", L("/about"), t(lang, "nav.about")) : null}
+          </nav>
+          <div class="nav-corner-right">
+            <LangMenu lang={lang} path={path} />
+            {props.customerLive ? <CustomerHeaderIcons lang={lang} /> : null}
           </div>
         </header>
 
@@ -201,7 +196,8 @@ export function Layout(props: PageMeta & { children: Child }) {
             run after every plain <script> in the document — these three (plus customer-nav.js) read
             window.BL, so they must stay deferred as well to keep running after it, in this same
             relative order. */}
-        <script src="/assets/script.js?v=20261124" defer></script>
+        <script src="/assets/script.js?v=20261209" defer></script>
+        <script src="/assets/nav3d.js?v=1" defer></script>
         <script src="/assets/chat.js?v=20261113" defer></script>
         <script src="/assets/consent.js?v=20261115" defer></script>
         {props.customerLive ? <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`} defer></script> : null}

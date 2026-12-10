@@ -11,20 +11,6 @@
   var lang = data.lang || document.documentElement.lang || "en";
   var locale = lang === "en" ? "en-GB" : lang === "de" ? "de-DE" : "az-AZ";
 
-  // ---------- header menu (same behaviour as the public site) ----------
-  var header = document.getElementById("siteHeader");
-  var menuBtn = document.getElementById("menuBtn");
-  var navLinks = document.getElementById("navLinks");
-  if (header && menuBtn && navLinks) {
-    var setMenu = function (open) {
-      header.classList.toggle("nav-open", open);
-      menuBtn.setAttribute("aria-expanded", String(open));
-      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    };
-    menuBtn.addEventListener("click", function () { setMenu(!header.classList.contains("nav-open")); });
-    navLinks.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
-  }
   var langMenu = document.getElementById("langMenu");
   if (langMenu) {
     document.addEventListener("click", function (e) { if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false; });

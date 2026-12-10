@@ -1,33 +1,6 @@
 (function () {
   var FORM_ENDPOINT = "/api/contact";
 
-  var header = document.getElementById("siteHeader");
-  var menuBtn = document.getElementById("menuBtn");
-  var navLinks = document.getElementById("navLinks");
-
-  function onScroll() {
-    header.classList.toggle("scrolled", window.scrollY > 10);
-  }
-  if (!header.hasAttribute("data-solid")) {
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-  }
-
-  function setMenu(open) {
-    header.classList.toggle("nav-open", open);
-    menuBtn.setAttribute("aria-expanded", String(open));
-    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  }
-  menuBtn.addEventListener("click", function () {
-    setMenu(!header.classList.contains("nav-open"));
-  });
-  navLinks.addEventListener("click", function (e) {
-    if (e.target.closest("a")) setMenu(false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") setMenu(false);
-  });
-
   // Language menu: close on outside click or Escape.
   var langMenu = document.getElementById("langMenu");
   if (langMenu) {

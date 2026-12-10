@@ -8,7 +8,6 @@ import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import type { AboutCopy } from "../content/about";
 import { PRICING_DETAILS, PRICING_FAQ, PRICING_LABELS, WHO_FOR_SHORT, type PriceSlug } from "../content/pricing-extra";
-import { HERO_CARD_EXTRA } from "../content/hero-card-extra";
 import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/process-extra";
 import type { TeamMember } from "../models/team";
 import type { Shop } from "../customer/shop";
@@ -89,17 +88,7 @@ export function Rods() {
   );
 }
 
-/** Decorative floating-card accent next to the hero copy (aria-hidden, purely visual — no SEO/schema
- * impact from scaling it). One card per active service, BrightLoop's own and every team member's, at
- * equal visual weight: owner never privileges BrightLoop's cards over a team member's own service.
- * BrightLoop's three keep their hand-tuned punchy copy (HERO_CARD_EXTRA); anything else falls back to
- * its own icon/title/summary, so this scales to future team members automatically. Capped at 6 so the
- * stack can't grow unreasonably tall.
- * Position/rotation/stagger per card and the container's height come from bounded `--i0`..`--i5` /
- * `--n1`..`--n6` classes in style.css, not inline styles — the site's CSP (style-src 'self', no
- * unsafe-inline) silently drops a `style="..."` attribute in every real browser. */
-export function Hero({ lang, contactHref, services }: { lang: Lang; contactHref: string; services: Service[] }) {
-  const cards = services.slice(0, 6);
+export function Hero({ lang, contactHref }: { lang: Lang; contactHref: string }) {
   return (
     <section class="hero">
       <Rods />
@@ -112,21 +101,9 @@ export function Hero({ lang, contactHref, services }: { lang: Lang; contactHref:
           </h1>
           <p class="hero-sub">{t(lang, "hero.sub")}</p>
           <div class="hero-actions">
-            <a href={contactHref} class="btn btn-primary">{t(lang, "hero.cta1")}</a>
-            <a href={`/${lang}/services`} class="btn btn-glass">{t(lang, "hero.cta2")}</a>
+            <a href={contactHref} class="btn btn-primary btn-sm">{t(lang, "hero.cta1")}</a>
+            <a href={`/${lang}/services`} class="btn btn-glass btn-sm">{t(lang, "hero.cta2")}</a>
           </div>
-        </div>
-
-        <div class={`hero-cards hero-cards--n${cards.length}`} aria-hidden="true">
-          {cards.map((s, i) => {
-            const extra = HERO_CARD_EXTRA[s.slug];
-            return (
-              <div class={`float-card float-card--i${i}${i % 2 === 1 ? " float-card--accent" : ""}`}>
-                <strong>{extra ? extra.title[lang] : `${s.icon ? s.icon + " " : ""}${tr(s, "title", lang)}`}</strong>
-                <span>{extra ? extra.desc[lang] : tr(s, "summary", lang)}</span>
-              </div>
-            );
-          })}
         </div>
       </div>
     </section>
