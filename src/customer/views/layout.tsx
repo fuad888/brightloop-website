@@ -6,14 +6,14 @@ import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, t, type Lang } from "../../i18n/strings";
 import { scriptJson } from "../../lib/security";
 import { ct } from "../i18n";
-import { CustomerFooterLink, CustomerHeaderIcons, CustomerMobileLinks, NAV_CSS_V, NAV_JS_V } from "../nav";
+import { CustomerFooterLink, CustomerHeaderIcons, NAV_CSS_V, NAV_JS_V } from "../nav";
 import type { PanelState } from "../panel";
 import { Csrf } from "./ui";
 
 const LOGO = "/assets/logo.svg";
 // Bump a ?v= value whenever the matching file in public/assets/ changes.
 const CSS_V = "20261208";
-const JS_V = "20261207";
+const JS_V = "20261210";
 
 export type PanelKey = "overview" | "orders" | "messages" | "notifications" | "payments" | "subscription" | "support" | "profile" | "security";
 
@@ -48,48 +48,46 @@ export function Shell(props: ShellProps) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         {/* app.css merged into style.css 2026-12-04 (main): one render-blocking request instead of two. */}
         <link rel="stylesheet" href="/assets/style.css?v=20261204" />
+        <link rel="stylesheet" href="/assets/nav3d.css?v=2" />
         <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} />
         <link rel="stylesheet" href={`/assets/account.css?v=${CSS_V}`} />
         <script type="application/json" id="bl-data">{raw(scriptJson({ lang, turnstile: props.turnstile ?? null, pollMessages: !!props.account, fileTooBig: ct(lang, "file.err.toolarge"), unreadLabel: ct(lang, "nav.unread", { n: "{n}" }), autosave: { saving: ct(lang, "form.saving"), saved: ct(lang, "form.saved"), failed: ct(lang, "form.saveFailed") } }))}</script>
       </head>
       <body>
-        <header class="site-header scrolled" id="siteHeader" data-solid="1">
-          <div class="container nav">
-            <a href={L("")} class="brand" aria-label={t(lang, "nav.home")}>
-              <img src={LOGO} alt="" width="34" height="34" class="brand-mark" />
-              <span class="brand-word">Bright<span>Loop</span></span>
-            </a>
-            <nav class="nav-links" id="navLinks" aria-label="Main">
-              <a href={L("/services")}>{t(lang, "nav.services")}</a>
-              <a href={L("/process")}>{t(lang, "nav.process")}</a>
-              <a href={L("/pricing")}>{t(lang, "nav.pricing")}</a>
-              <a href={L("/projects")}>{t(lang, "nav.projects")}</a>
-              <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
-              <a href={L("/faq")}>{t(lang, "nav.faq")}</a>
-              <CustomerMobileLinks lang={lang} loggedIn={!!props.account} />
-              <a href={L("/contact")} class="btn btn-primary btn-sm nav-cta-mobile">{t(lang, "nav.cta")}</a>
-            </nav>
-            <div class="nav-actions">
-              {props.account ? null : (
-                <details class="lang-menu" id="langMenu">
-                  <summary class="lang-toggle" aria-label={t(lang, "lang.switch")}>{lang.toUpperCase()}</summary>
-                  <ul class="lang-list">
-                    {LANGS.map((l) => (
-                      <li>
-                        <a href={`/account/lang?l=${l}&next=${encodeURIComponent(next)}`} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>
-                          <span class="lang-code">{l.toUpperCase()}</span> {LANG_NAMES[l]}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-              <CustomerHeaderIcons lang={lang} loggedIn={!!props.account} />
-              <a href={L("/contact")} class="btn btn-primary btn-sm nav-cta">{t(lang, "nav.cta")}</a>
-              <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-                <span></span><span></span><span></span>
-              </button>
-            </div>
+        <header id="siteHeader">
+          <button class="corner" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navPanel">
+            <span class="pulseRing"></span>
+            <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#5EB1FF" stroke-width="9" stroke-linecap="round" stroke-dasharray="150 90" class="spin-slow" />
+            </svg>
+          </button>
+          <a href={L("")} class="brand brand--corner" aria-label={t(lang, "nav.home")}>
+            <span class="brand-word">Bright<span>Loop</span></span>
+          </a>
+          <nav id="navPanel" aria-label="Main">
+            <a href={L("/services")}>{t(lang, "nav.services")}</a>
+            <a href={L("/process")}>{t(lang, "nav.process")}</a>
+            <a href={L("/pricing")}>{t(lang, "nav.pricing")}</a>
+            <a href={L("/projects")}>{t(lang, "nav.projects")}</a>
+            <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
+            <a href={L("/faq")}>{t(lang, "nav.faq")}</a>
+          </nav>
+          <div class="nav-corner-right">
+            {props.account ? null : (
+              <details class="lang-menu" id="langMenu">
+                <summary class="lang-toggle" aria-label={t(lang, "lang.switch")}>{lang.toUpperCase()}</summary>
+                <ul class="lang-list">
+                  {LANGS.map((l) => (
+                    <li>
+                      <a href={`/account/lang?l=${l}&next=${encodeURIComponent(next)}`} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>
+                        <span class="lang-code">{l.toUpperCase()}</span> {LANG_NAMES[l]}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            <CustomerHeaderIcons lang={lang} loggedIn={!!props.account} />
           </div>
         </header>
 
@@ -111,6 +109,7 @@ export function Shell(props: ShellProps) {
             </div>
           </div>
         </footer>
+        <script src="/assets/nav3d.js?v=1"></script>
         <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`}></script>
         <script src={`/assets/account.js?v=${JS_V}`}></script>
       </body>

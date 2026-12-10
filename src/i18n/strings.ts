@@ -42,6 +42,7 @@ const en: Dict = {
   "hero.sub": "We design modern digital experiences, build intelligent chatbots, and automate the busywork for ambitious companies, local and global.",
   "hero.cta1": "Start a Project",
   "hero.cta2": "See our services",
+  "hero.or": "or",
 
   "band.label": "Built for local and international businesses",
   "band.i1": "Retail",
@@ -213,6 +214,7 @@ const az: Dict = {
   "hero.sub": "Yerli və beynəlxalq şirkətlər üçün müasir veb saytlar hazırlayır, ağıllı chatbotlar qurur və təkrarlanan işləri avtomatlaşdırırıq.",
   "hero.cta1": "Layihəyə başla",
   "hero.cta2": "Xidmətlərə bax",
+  "hero.or": "və ya",
 
   "band.label": "Yerli və beynəlxalq bizneslər üçün",
   "band.i1": "Pərakəndə",
@@ -382,6 +384,7 @@ const de: Dict = {
   "hero.sub": "Wir gestalten moderne digitale Erlebnisse, entwickeln intelligente Chatbots und automatisieren Routinearbeit für ambitionierte Unternehmen, lokal und international.",
   "hero.cta1": "Projekt starten",
   "hero.cta2": "Unsere Leistungen",
+  "hero.or": "oder",
 
   "band.label": "Für lokale und internationale Unternehmen",
   "band.i1": "Einzelhandel",

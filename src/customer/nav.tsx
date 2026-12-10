@@ -11,7 +11,7 @@ import type { Lang } from "../i18n/strings";
 import { ct } from "./i18n";
 
 /** Bump when public/assets/customer-nav.{css,js} change. */
-export const NAV_CSS_V = "20261206";
+export const NAV_CSS_V = "20261210";
 export const NAV_JS_V = "20261204";
 
 export function UserIcon() {
@@ -30,25 +30,6 @@ export function CartIcon() {
       <circle cx="9" cy="19.5" r="1.4" />
       <circle cx="17" cy="19.5" r="1.4" />
     </svg>
-  );
-}
-
-/** Extra links inside the mobile menu (<nav class="nav-links">). `loggedIn` is only used by the panel shell (private pages). */
-export function CustomerMobileLinks({ lang, loggedIn }: { lang: Lang; loggedIn?: boolean }) {
-  const cartLabel = ct(lang, "nav.cart") + " ({n})";
-  return (
-    <>
-      {loggedIn === true ? null : (
-        <a href="/account/login" class="nav-mobile-only" data-acct-out="">{ct(lang, "nav.loginRegister")}</a>
-      )}
-      {loggedIn === false ? null : (
-        <>
-          <a href="/account" class="nav-mobile-only" data-acct-in="" hidden={loggedIn === undefined}>{ct(lang, "nav.account")}</a>
-          <a href="/account/logout" class="nav-mobile-only" data-acct-in="" hidden={loggedIn === undefined}>{ct(lang, "nav.logout")}</a>
-        </>
-      )}
-      <a href="/cart" class="nav-mobile-only" data-cart-mobile="" data-label={cartLabel} hidden>{ct(lang, "nav.cart")}</a>
-    </>
   );
 }
 

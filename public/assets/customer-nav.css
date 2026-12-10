@@ -34,9 +34,7 @@
 }
 /* The markup carries both the logged-out and the logged-in variants; customer-nav.js reveals the right ones. */
 .nav-links [hidden], .nav-actions [hidden] { display: none !important; }
-.nav-links .nav-mobile-only { display: none; }
 @media (max-width: 760px) {
-  .nav-links .nav-mobile-only { display: block; }
   .nav-actions { gap: 8px; }
   .icon-btn__label { display: none; }
   .icon-btn--login { width: 38px; padding: 0; justify-content: center; }
