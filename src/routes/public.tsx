@@ -425,11 +425,14 @@ misc.get("/sitemap.xml", async (c) => {
   const base = c.env.SITE_URL;
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const urls = paths.flatMap((p) =>
+    // x-default matches layout.tsx's Layout: "/" is a real, reachable URL only for the home path
+    // (p === ""), so that's the x-default target there, consistent with the page's own <head>
+    // hreflang tags; every other path only exists under a language prefix, so x-default stays /en.
     LANGS.map(
       (l) =>
         `  <url>\n    <loc>${esc(`${base}/${l}${p}`)}</loc>\n` +
         LANGS.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${esc(`${base}/${a}${p}`)}"/>\n`).join("") +
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(`${base}/en${p}`)}"/>\n  </url>`,
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(p === "" ? `${base}/` : `${base}/en${p}`)}"/>\n  </url>`,
     ),
   );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;

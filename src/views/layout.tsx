@@ -105,7 +105,13 @@ export function Layout(props: PageMeta & { children: Child }) {
         {props.alternates !== false
           ? [
               ...LANGS.map((l) => <link rel="alternate" hreflang={l} href={`${siteUrl}/${l}${path}`} />),
-              <link rel="alternate" hreflang="x-default" href={`${siteUrl}/en${path}`} />,
+              // The home page is the one path with a real, reachable URL outside the /en /de /az
+              // set — the bare "/" (GeoIP/Accept-Language pick, no redirect; see canonicalPath
+              // above) — so it's the x-default there, completing a cluster where all four of /,
+              // /en, /de and /az reference each other consistently instead of leaving "/" out of
+              // every page's hreflang set while /en's own x-default pointed at itself. Every other
+              // path only exists under a language prefix, so x-default still falls back to /en.
+              <link rel="alternate" hreflang="x-default" href={path === "" ? `${siteUrl}/` : `${siteUrl}/en${path}`} />,
             ]
           : null}
         <meta property="og:title" content={isHome ? t(lang, "og.title") : props.title} />
