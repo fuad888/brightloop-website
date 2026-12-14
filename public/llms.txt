@@ -1,0 +1,61 @@
+# BrightLoop
+
+> BrightLoop is a small team, founded by Python/Django developer Fuad Tanirverdiyev, that builds fixed-price websites, AI chatbots and n8n automation for small businesses that don't have a tech team. Clients work directly with the person building their project. The site is available in English, German and Azerbaijani.
+
+Key facts:
+
+- Websites: built from scratch (not templates), fast, SEO-ready, from $450 one time; most go live in 1–2 weeks. After the final payment, the site, code, domain and content belong to the client.
+- AI chatbots: for the website, WhatsApp and Instagram DMs; they answer from the client's own prices, menu or FAQ, collect leads and booking requests, and hand over to a person when needed. Standalone setup is $230 one time, plus a usage fee based on message volume. Monthly care and management is an optional separate subscription.
+- Automation: n8n workflows that connect CRMs, forms, Google Sheets and messaging apps (new leads with instant alerts, follow-ups, scheduled reports and reminders).
+- Plans: Starter $450 (1 landing page or site, up to 5 sections, basic SEO, email support); Growth $1,350 (full multi-page website, AI chatbot integration, core automation workflows, 30 days of support); Enterprise custom.
+- Payments are usually 50% upfront and 50% on delivery. Two rounds of revisions at each stage. Works with clients worldwide.
+
+## Services
+
+- [Website design for small businesses](https://brightloop.live/en/services/web-development): fixed-price custom websites, from $450
+- [AI chatbots](https://brightloop.live/en/services/ai-chatbots): done-for-you chatbots for website, WhatsApp and Instagram, $230 setup
+- [n8n automation](https://brightloop.live/en/services/automation): workflow automation for small businesses
+- [All services](https://brightloop.live/en/services)
+
+## Pricing and process
+
+- [Pricing](https://brightloop.live/en/pricing): Starter, Growth, Enterprise and standalone chatbot setup
+- [Process](https://brightloop.live/en/process): how a project runs from first call to launch
+- [FAQ](https://brightloop.live/en/faq): timelines, ownership, running costs, payments, revisions
+
+## Comparisons
+
+- [BrightLoop vs ChatBot.com](https://brightloop.live/en/compare/chatbot-com)
+- [BrightLoop vs ManyChat](https://brightloop.live/en/compare/manychat)
+- [Web agency vs freelancer](https://brightloop.live/en/compare/web-agency-vs-freelancer)
+
+## Industries
+
+- [Hospitality](https://brightloop.live/en/industries/hospitality)
+- [Real estate](https://brightloop.live/en/industries/real-estate)
+- [Clinics](https://brightloop.live/en/industries/clinics)
+- [Retail](https://brightloop.live/en/industries/retail)
+- [E-commerce](https://brightloop.live/en/industries/e-commerce)
+
+## About and contact
+
+- [About the team](https://brightloop.live/en/about)
+- [Projects](https://brightloop.live/en/projects)
+- [Contact](https://brightloop.live/en/contact): contact form or WhatsApp, reply with a fixed quote
+
+## Deutsch
+
+- [Website erstellen lassen zum Festpreis](https://brightloop.live/de/services/web-development)
+- [KI-Chatbot erstellen lassen](https://brightloop.live/de/services/ai-chatbots)
+- [n8n-Automatisierung für kleine Unternehmen](https://brightloop.live/de/services/automation)
+- [Preise](https://brightloop.live/de/pricing)
+- [FAQ](https://brightloop.live/de/faq)
+- [Kontakt](https://brightloop.live/de/contact)
+
+## Optional
+
+- [Blog](https://brightloop.live/en/blog)
+- [How much does a small-business website cost in 2026?](https://brightloop.live/en/blog/small-business-website-cost-2026)
+- [AI shopping agents and small business websites](https://brightloop.live/en/blog/ai-shopping-agents-small-business-2027)
+- [Interior design by Namina](https://brightloop.live/en/services/naminahuseynli): interior design service by a BrightLoop team member, priced per m²
+- [Impressum](https://brightloop.live/en/impressum)
