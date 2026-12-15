@@ -86,7 +86,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "When is a self-serve platform the better choice?", a: "If you want full control, enjoy configuring bots yourself, or want to test an idea cheaply first. If you would rather not spend your own time building and maintaining it, BrightLoop may fit better." },
       ],
       cta: "Send us your prices and FAQ and we'll tell you what a bot would look like for you, with a fixed quote. Use the contact form or the WhatsApp button.",
-      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop vs ManyChat →", path: "/compare/manychat" }],
+      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop vs ManyChat", path: "/compare/manychat" }],
       footerNote: FOOTER_NOTE.en,
     },
     de: {
@@ -123,7 +123,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Wann ist eine Self-Service-Plattform die bessere Wahl?", a: "Wenn Sie volle Kontrolle möchten, gern selbst Bots konfigurieren oder eine Idee zunächst günstig testen wollen. Wenn Sie Ihre Zeit nicht in Aufbau und Pflege stecken möchten, passt BrightLoop womöglich besser." },
       ],
       cta: "Schicken Sie uns Ihre Preise und FAQ, und wir sagen Ihnen, wie ein Bot für Sie aussähe, mit Festpreis-Angebot. Über das Kontaktformular oder den WhatsApp-Button.",
-      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop vs. ManyChat →", path: "/compare/manychat" }],
+      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop vs. ManyChat", path: "/compare/manychat" }],
       footerNote: FOOTER_NOTE.de,
     },
     az: {
@@ -160,7 +160,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Özünəxidmət platforma nə vaxt daha yaxşı seçimdir?", a: "Tam nəzarət istəyirsinizsə, botları özünüz qurmağı sevirsinizsə və ya ideyanı əvvəlcə ucuz yoxlamaq istəyirsinizsə. Botun qurulmasına və idarəsinə vaxt ayırmaq istəmirsinizsə, BrightLoop daha uyğun ola bilər." },
       ],
       cta: "Qiymətlərinizi və FAQ-ınızı göndərin, sizin üçün botun necə görünəcəyini sabit qiymət təklifi ilə deyək. Əlaqə formu və ya WhatsApp düyməsi ilə.",
-      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop və ManyChat →", path: "/compare/manychat" }],
+      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop və ManyChat", path: "/compare/manychat" }],
       footerNote: FOOTER_NOTE.az,
     },
   },
@@ -201,7 +201,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "When is ManyChat the better choice?", a: "If you want to build and tweak your own flows and have time to maintain them, a self-serve tool gives you hands-on control. If you would rather hand the building to someone else and want a fixed price, BrightLoop may fit better." },
       ],
       cta: "Tell us where your customers message you most (website, WhatsApp or Instagram) and what they ask. We'll reply with a fixed quote.",
-      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "Business Automation", path: "/services/automation" }, { label: "BrightLoop vs ChatBot.com →", path: "/compare/chatbot-com" }],
+      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "Business Automation", path: "/services/automation" }, { label: "BrightLoop vs ChatBot.com", path: "/compare/chatbot-com" }],
       footerNote: FOOTER_NOTE.en,
     },
     de: {
@@ -240,7 +240,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Wann ist ManyChat die bessere Wahl?", a: "Wenn Sie Ihre Abläufe selbst bauen und anpassen möchten und Zeit für die Pflege haben, bietet ein Self-Service-Tool direkte Kontrolle. Wenn Sie den Aufbau lieber abgeben und einen Festpreis möchten, passt BrightLoop womöglich besser." },
       ],
       cta: "Sagen Sie uns, wo Ihre Kunden Sie am häufigsten anschreiben (Website, WhatsApp oder Instagram) und was sie fragen. Wir melden uns mit einem Festpreis-Angebot.",
-      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "Geschäftsautomatisierung", path: "/services/automation" }, { label: "BrightLoop vs. ChatBot.com →", path: "/compare/chatbot-com" }],
+      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "Geschäftsautomatisierung", path: "/services/automation" }, { label: "BrightLoop vs. ChatBot.com", path: "/compare/chatbot-com" }],
       footerNote: FOOTER_NOTE.de,
     },
     az: {
@@ -279,7 +279,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "ManyChat nə vaxt daha yaxşı seçimdir?", a: "Axınları özünüz qurub dəyişmək istəyirsinizsə və onları idarə etməyə vaxtınız varsa, özünəxidmət vasitə sizə birbaşa nəzarət verir. Qurulmanı kiməsə həvalə etmək və sabit qiymət istəyirsinizsə, BrightLoop daha uyğun ola bilər." },
       ],
       cta: "Müştərilərinizin sizə ən çox harada yazdığını (sayt, WhatsApp və ya Instagram) və nə soruşduqlarını deyin. Sabit qiymət təklifi ilə cavab verək.",
-      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "Biznes avtomatlaşdırması", path: "/services/automation" }, { label: "BrightLoop və ChatBot.com →", path: "/compare/chatbot-com" }],
+      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "Biznes avtomatlaşdırması", path: "/services/automation" }, { label: "BrightLoop və ChatBot.com", path: "/compare/chatbot-com" }],
       footerNote: FOOTER_NOTE.az,
     },
   },
