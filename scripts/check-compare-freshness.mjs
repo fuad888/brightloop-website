@@ -8,6 +8,10 @@ import { readFileSync } from "node:fs";
 
 const maxAgeArg = process.argv.find((a) => a.startsWith("--max-age-days="));
 const maxAgeDays = maxAgeArg ? Number(maxAgeArg.split("=")[1]) : 90;
+if (Number.isNaN(maxAgeDays)) {
+  console.error(`Invalid --max-age-days value: ${maxAgeArg}`);
+  process.exit(1);
+}
 
 const src = readFileSync(new URL("../src/content/compare.ts", import.meta.url), "utf8");
 
