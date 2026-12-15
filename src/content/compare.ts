@@ -13,12 +13,29 @@ export interface CompareSection { lead: string; text?: string; list?: string[]; 
 
 export interface CompareFaqItem { q: string; a: string; }
 
+/** A real comparison table, not prose — one row of labelled facts per `columns` entry, e.g.
+ * columns ["ChatBot.com", "BrightLoop"] or a 3-way ["Freelancer", "Large agency", "BrightLoop"].
+ * `values` must line up with `columns` 1:1. Required (not optional) on CompareCopy on purpose:
+ * a comparison page without a table is exactly the thin-content failure mode this type exists to
+ * structurally prevent (see the SEO backlink/content plan, item 1). */
+export interface CompareTableRow { label: string; values: string[]; }
+export interface CompareTable { columns: string[]; rows: CompareTableRow[]; }
+
+/** A skeptical pushback framed in the reader's voice ("q"), answered honestly ("a") — distinct
+ * from the FAQ block, which is neutral informational Q&A. Required for the same reason as `table`. */
+export interface CompareObjection { q: string; a: string; }
+
 export interface CompareCopy {
   h1: string;
   /** <title> tag text, when it should read differently from the on-page H1; falls back to h1. */
   title?: string;
   meta: string;
   sections: CompareSection[];
+  table: CompareTable;
+  objections: CompareObjection[];
+  /** ISO date (YYYY-MM-DD) the facts in `table`/`objections` were last checked. Rendered visibly
+   * on the page (not just metadata), so a quarterly review pass can `grep` for stale dates. */
+  lastUpdated: string;
   /** Same words as the page's "questions worth asking" list + "our answers" paragraph, paired up
    * for FAQPage structured data — not new copy, just the existing content split into Q/A pairs. */
   faq?: CompareFaqItem[];
@@ -46,6 +63,21 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "When ChatBot.com may be the better choice.", text: "If you want full control, enjoy configuring bots yourself, or need to test an idea cheaply before committing, a self-serve platform can be a good fit." },
         { lead: "When BrightLoop may be the better choice.", text: "If you'd rather not spend your own time building and maintaining the bot, want it set up around your real business information, and prefer a fixed price over a subscription." },
       ],
+      table: {
+        columns: ["ChatBot.com", "BrightLoop"],
+        rows: [
+          { label: "Who builds it", values: ["You, with their flow editor", "We build it for you"] },
+          { label: "How you pay", values: ["Recurring subscription, for as long as you use it", "Fixed price, quoted in writing before we start"] },
+          { label: "Keeping it current", values: ["Yours to maintain", "You can update it yourself, or ask us to"] },
+          { label: "Hard or sensitive questions", values: ["Depends on how you built your own flows", "Hands over to a person, by design"] },
+          { label: "Best for", values: ["Full control, enjoy configuring tools", "Want it handled, built on your real business info"] },
+        ],
+      },
+      objections: [
+        { q: "A subscription is cheaper month to month.", a: "Often, yes, at first. But it continues for as long as you use it, plus your own time writing and maintaining the flows. BrightLoop is one fixed price, quoted in writing before we start, with no ongoing platform fee from us. Domain and hosting costs apply where relevant either way." },
+        { q: "What if I need to change something later?", a: "You can update what the bot knows yourself — a new price, new hours, a new FAQ answer — without touching code. If you'd rather not do it, ask us." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "What is the main difference between BrightLoop and ChatBot.com?", a: "ChatBot.com is a self-serve chatbot platform: you build and maintain the bot yourself. BrightLoop builds the bot for you, on your real prices, menu or FAQ, and hands it over for a fixed price." },
         { q: "Do I pay a subscription with BrightLoop?", a: "No. BrightLoop is a fixed-price project, quoted in writing before we start. The bot has a small usage cost based on how many messages it handles, which we estimate with you up front. Domain and hosting costs apply where relevant." },
@@ -68,6 +100,21 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "Wann ChatBot.com besser passen kann.", text: "Wenn Sie volle Kontrolle wollen, gern selbst konfigurieren oder eine Idee günstig testen möchten, kann eine Selbstbedienungs-Plattform passen." },
         { lead: "Wann BrightLoop besser passen kann.", text: "Wenn Sie Ihre Zeit nicht in Bau und Pflege des Bots stecken wollen, ihn auf Ihren echten Geschäftsinformationen aufgebaut haben möchten und einen Festpreis dem Abo vorziehen." },
       ],
+      table: {
+        columns: ["ChatBot.com", "BrightLoop"],
+        rows: [
+          { label: "Wer es baut", values: ["Sie, mit deren Flow-Editor", "Wir bauen es für Sie"] },
+          { label: "Wie Sie bezahlen", values: ["Laufendes Abo, solange Sie es nutzen", "Festpreis, schriftlich vor dem Start"] },
+          { label: "Aktuell halten", values: ["Ihre Aufgabe", "Sie können es selbst ändern, oder wir übernehmen es"] },
+          { label: "Schwierige oder heikle Fragen", values: ["Hängt von Ihren eigenen Abläufen ab", "Übergabe an einen Menschen, von Anfang an so gebaut"] },
+          { label: "Am besten für", values: ["Volle Kontrolle, Freude am Konfigurieren", "Will es einfach erledigt haben, auf echten Geschäftsdaten"] },
+        ],
+      },
+      objections: [
+        { q: "Ein Abo ist pro Monat günstiger.", a: "Anfangs oft schon. Aber es läuft, solange Sie es nutzen, dazu Ihre eigene Zeit für Abläufe und Pflege. BrightLoop ist ein fester Preis, schriftlich vor dem Start, ohne laufende Plattformgebühr von uns. Domain- und Hostingkosten fallen in beiden Fällen an, wo relevant." },
+        { q: "Was, wenn ich später etwas ändern muss?", a: "Sie können das Wissen des Bots selbst ändern — einen neuen Preis, neue Öffnungszeiten, eine neue FAQ-Antwort — ohne Code. Wenn Sie das lieber abgeben möchten, übernehmen wir es." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "Was ist der Hauptunterschied zwischen BrightLoop und ChatBot.com?", a: "ChatBot.com ist eine Self-Service-Chatbot-Plattform: Sie bauen und pflegen den Bot selbst. BrightLoop baut den Bot für Sie, auf Basis Ihrer echten Preise, Speisekarte oder FAQ, und übergibt ihn zum Festpreis." },
         { q: "Zahle ich bei BrightLoop ein Abo?", a: "Nein. BrightLoop ist ein Festpreisprojekt, das wir vor Projektstart schriftlich anbieten. Für den Bot fällt eine geringe nutzungsabhängige Gebühr nach Nachrichtenmenge an, die wir vorab gemeinsam mit Ihnen schätzen. Domain- und Hosting-Kosten kommen hinzu, wo sie relevant sind." },
@@ -90,6 +137,21 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "ChatBot.com nə vaxt daha yaxşı seçim ola bilər.", text: "Tam nəzarət istəyirsinizsə, botları özünüz konfiqurasiya etməyi sevirsinizsə və ya ideyanı ucuz sınamaq istəyirsinizsə, özünəxidmət platforma uyğun ola bilər." },
         { lead: "BrightLoop nə vaxt daha yaxşı seçim ola bilər.", text: "Vaxtınızı botu qurmağa və saxlamağa sərf etmək istəmirsinizsə, onun real biznes məlumatınız əsasında qurulmasını və abunəlik yerinə sabit qiyməti üstün tutursunuzsa." },
       ],
+      table: {
+        columns: ["ChatBot.com", "BrightLoop"],
+        rows: [
+          { label: "Kim qurur", values: ["Siz, onların flow redaktoru ilə", "Sizin üçün biz qururuq"] },
+          { label: "Necə ödəyirsiniz", values: ["İstifadə etdiyiniz müddətcə davam edən abunəlik", "Başlamazdan əvvəl yazılı sabit qiymət"] },
+          { label: "Aktual saxlamaq", values: ["Sizin işiniz", "Özünüz dəyişə bilərsiniz, ya da biz edərik"] },
+          { label: "Çətin və ya həssas suallar", values: ["Öz qurduğunuz axından asılıdır", "Əvvəlcədən belə qurulub: insana ötürülür"] },
+          { label: "Kimə uyğundur", values: ["Tam nəzarət, alətləri özü qurmağı sevən", "Hazır istəyən, real biznes məlumatı əsasında"] },
+        ],
+      },
+      objections: [
+        { q: "Abunə aylıq daha ucuzdur.", a: "Əvvəlcə çox vaxt elədir. Amma istifadə etdiyiniz müddətcə davam edir, üstəlik öz vaxtınızı da axın qurmağa və saxlamağa sərf edirsiniz. BrightLoop bizdən davamlı platforma haqqı olmadan, başlamazdan əvvəl yazılı sabit qiymətdir. Domen və hosting xərcləri hər iki halda lazım olan yerdə tətbiq olunur." },
+        { q: "Sonra nəyisə dəyişməli olsam?", a: "Botun biliyini — yeni qiymət, yeni iş saatı, yeni FAQ cavabı — kodsuz özünüz dəyişə bilərsiniz. İstəməsəniz, bunu bizdən xahiş edə bilərsiniz." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "BrightLoop ilə ChatBot.com arasında əsas fərq nədir?", a: "ChatBot.com özünəxidmət çatbot platformasıdır: botu özünüz qurur və idarə edirsiniz. BrightLoop botu sizin real qiymətləriniz, menyunuz və ya FAQ-nız əsasında sizin üçün qurur və sabit qiymətə təhvil verir." },
         { q: "BrightLoop-da abunə ödəyirəm?", a: "Xeyr. BrightLoop sabit qiymətli layihədir, başlamazdan əvvəl yazılı təklif verilir. Botun mesaj sayına görə kiçik istifadə xərci var, bunu əvvəlcədən sizinlə birlikdə qiymətləndiririk. Lazım olduqda domen və hosting xərcləri əlavə olunur." },
@@ -115,6 +177,21 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "When ManyChat may be the better choice.", text: "If you want to build and tweak your own flows and have the time to maintain them, a self-serve tool gives you hands-on control." },
         { lead: "When BrightLoop may be the better choice.", text: "If you'd rather hand the building to someone else, want the bot grounded in your real business information, and want a fixed price." },
       ],
+      table: {
+        columns: ["ManyChat", "BrightLoop"],
+        rows: [
+          { label: "Who builds it", values: ["You, with their flow builder", "We build it for you"] },
+          { label: "Where it runs", values: ["Mainly social messaging channels", "Website, WhatsApp and Instagram DMs, one source"] },
+          { label: "Setup time", values: ["Starts from a blank canvas and templates", "About a week for a typical bot"] },
+          { label: "How you pay", values: ["Recurring subscription", "Fixed price, plus a usage fee estimated up front"] },
+          { label: "Leads and bookings", values: ["Can sit in a DM thread", "Logged, not left in a DM thread"] },
+        ],
+      },
+      objections: [
+        { q: "I already use ManyChat for social messaging.", a: "That's fine — some businesses keep ManyChat for social DMs and add a BrightLoop bot for their website, so every channel still answers from the same source." },
+        { q: "A self-serve tool lets me tweak things myself.", a: "Fair, if you have the time and enjoy it — that's a real reason to pick ManyChat. If you'd rather hand the building over and want a fixed price instead of a subscription, that's where we fit." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "What is the main difference between BrightLoop and ManyChat?", a: "ManyChat is a self-serve tool for building chat automation, popular for social messaging. You build and manage the flows yourself. BrightLoop builds the chatbot for you, trained on your real prices, menu or FAQ, and hands it over for a fixed price." },
         { q: "Where does the BrightLoop chatbot work?", a: "On your website, on WhatsApp and on Instagram DMs, all answering from the same source, so a customer gets the same answer whichever way they reach you." },
@@ -139,6 +216,21 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "Wann ManyChat besser passen kann.", text: "Wenn Sie Abläufe selbst bauen und anpassen wollen und Zeit zur Pflege haben, gibt Ihnen ein Selbstbedienungs-Werkzeug direkte Kontrolle." },
         { lead: "Wann BrightLoop besser passen kann.", text: "Wenn Sie das Bauen abgeben möchten, den Bot auf Ihren echten Geschäftsinformationen aufbauen lassen wollen und einen Festpreis bevorzugen." },
       ],
+      table: {
+        columns: ["ManyChat", "BrightLoop"],
+        rows: [
+          { label: "Wer es baut", values: ["Sie, mit deren Flow-Builder", "Wir bauen es für Sie"] },
+          { label: "Wo es läuft", values: ["Vor allem soziale Messaging-Kanäle", "Website, WhatsApp und Instagram-DMs, eine Quelle"] },
+          { label: "Einrichtungszeit", values: ["Start mit leerer Fläche und Vorlagen", "Etwa eine Woche für einen typischen Bot"] },
+          { label: "Wie Sie bezahlen", values: ["Laufendes Abo", "Festpreis, plus vorab geschätzte Nutzungsgebühr"] },
+          { label: "Leads und Buchungen", values: ["Können im DM-Verlauf untergehen", "Protokolliert, nicht im DM-Verlauf verloren"] },
+        ],
+      },
+      objections: [
+        { q: "Ich nutze ManyChat bereits für Social-Messaging.", a: "Kein Problem — manche Betriebe behalten ManyChat für Social-DMs und ergänzen einen BrightLoop-Bot für die Website, sodass jeder Kanal weiterhin aus derselben Quelle antwortet." },
+        { q: "Mit einem Selbstbedienungs-Werkzeug kann ich selbst anpassen.", a: "Fair, wenn Sie die Zeit und Lust dazu haben — das ist ein echter Grund für ManyChat. Wenn Sie das Bauen lieber abgeben und einen Festpreis statt Abo möchten, passt BrightLoop besser." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "Was ist der Hauptunterschied zwischen BrightLoop und ManyChat?", a: "ManyChat ist ein Self-Service-Tool zum Aufbau von Chat-Automatisierung, beliebt für Social-Media-Messaging. Sie bauen und verwalten die Abläufe selbst. BrightLoop baut den Chatbot für Sie, auf Basis Ihrer echten Preise, Speisekarte oder FAQ, und übergibt ihn zum Festpreis." },
         { q: "Wo funktioniert der BrightLoop-Chatbot?", a: "Auf Ihrer Website, über WhatsApp und in Instagram-DMs. Alle antworten aus derselben Quelle, Kunden erhalten also überall dieselbe Antwort." },
@@ -163,6 +255,21 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "ManyChat nə vaxt daha yaxşı seçim ola bilər.", text: "Axınları özünüz qurub dəyişmək istəyirsinizsə və saxlamağa vaxtınız varsa, özünəxidmət alət sizə birbaşa nəzarət verir." },
         { lead: "BrightLoop nə vaxt daha yaxşı seçim ola bilər.", text: "Qurmağı başqasına verməyi, botun real biznes məlumatınıza əsaslanmasını və sabit qiyməti istəyirsinizsə." },
       ],
+      table: {
+        columns: ["ManyChat", "BrightLoop"],
+        rows: [
+          { label: "Kim qurur", values: ["Siz, onların flow builder-i ilə", "Sizin üçün biz qururuq"] },
+          { label: "Harada işləyir", values: ["Əsasən sosial mesajlaşma kanalları", "Sayt, WhatsApp və Instagram DM, bir mənbədən"] },
+          { label: "Qurulma müddəti", values: ["Boş səhifə və şablonlarla başlanır", "Tipik bot üçün təxminən bir həftə"] },
+          { label: "Necə ödəyirsiniz", values: ["Davam edən abunəlik", "Sabit qiymət, üstəlik əvvəlcədən hesablanan istifadə haqqı"] },
+          { label: "Müraciət və rezervasiyalar", values: ["DM yazışmasında itə bilər", "Qeydə alınır, DM-də itmir"] },
+        ],
+      },
+      objections: [
+        { q: "Sosial mesajlaşma üçün artıq ManyChat istifadə edirəm.", a: "Problem deyil — bəzi bizneslər sosial DM-lər üçün ManyChat-i saxlayır və saytı üçün BrightLoop botu əlavə edir, beləcə hər kanal eyni mənbədən cavab verməyə davam edir." },
+        { q: "Özünəxidmət alət özüm dəyişmək imkanı verir.", a: "Vaxtınız və həvəsiniz varsa haqlısınız — bu, ManyChat seçmək üçün real səbəbdir. Qurmağı həvalə etmək və abunəlik əvəzinə sabit qiymət istəyirsinizsə, burada uyğun gəlirik." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "BrightLoop ilə ManyChat arasında əsas fərq nədir?", a: "ManyChat söhbət avtomatlaşdırması qurmaq üçün özünəxidmət vasitədir, sosial şəbəkə mesajlaşmasında populyardır. Axınları özünüz qurur və idarə edirsiniz. BrightLoop çatbotu sizin real qiymətləriniz, menyunuz və ya FAQ-nız əsasında sizin üçün qurur və sabit qiymətə təhvil verir." },
         { q: "BrightLoop çatbotu harada işləyir?", a: "Saytınızda, WhatsApp-da və Instagram DM-lərində. Hamısı eyni mənbədən cavab verir, ona görə müştəri hansı yolla yazsa, eyni cavabı alır." },
@@ -199,6 +306,20 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "Our answers:", text: "a named person; fixed quote; you own it all after final payment; two rounds of revisions at each stage; a support window with every plan; your logo, business information and photos, and most websites launch in 1–2 weeks, chatbots and automations in 1–3." },
         { lead: "When a freelancer or a bigger agency may fit better.", text: "If you need a very large team for a big, ongoing programme, or you already have a trusted individual, that can be the right call." },
       ],
+      table: {
+        columns: ["Freelancer", "Large agency", "BrightLoop"],
+        rows: [
+          { label: "Who builds it", values: ["You deal with them directly", "Varies — sometimes an account manager, not the builder", "A named person, who actually builds it"] },
+          { label: "Price", values: ["Varies by agreement", "Often billed by the hour", "Fixed quote in writing before work starts"] },
+          { label: "Ownership at the end", values: ["Depends on the agreement", "Depends on the agreement", "You own it all after final payment"] },
+          { label: "What's covered", values: ["Often one specialty", "Can cover everything, at a cost", "Websites, AI chatbots and automation together"] },
+        ],
+      },
+      objections: [
+        { q: "I already have a freelancer I trust.", a: "If you already have a trusted individual, or need a very large team for a big ongoing programme, that can be the right call — we're not the fit for everyone." },
+        { q: "A big agency feels safer than a small team.", a: "Size alone isn't safety. Ask whether you'll talk to the person actually building your project or an account manager, and whether the price is fixed or billed hourly. We're small enough that you always talk to the person doing the work, with a fixed quote in writing." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "Who exactly will build my project, and can I talk to them directly?", a: "A named person." },
         { q: "Is the price fixed, in writing, before work starts?", a: "Fixed quote." },
@@ -234,6 +355,20 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "Unsere Antworten:", text: "eine namentlich genannte Person; Festpreis-Angebot; Ihnen gehört alles nach der Schlusszahlung; zwei Korrekturrunden pro Phase; ein Supportzeitraum in jedem Paket; Ihr Logo, Geschäftsinformationen und Fotos, und die meisten Websites gehen in 1–2 Wochen live, Chatbots und Automatisierungen in 1–3." },
         { lead: "Wann ein Freelancer oder eine größere Agentur besser passen kann.", text: "Wenn Sie ein sehr großes Team für ein umfangreiches, laufendes Programm brauchen oder bereits eine vertraute Einzelperson haben, kann das die richtige Wahl sein." },
       ],
+      table: {
+        columns: ["Freelancer", "Große Agentur", "BrightLoop"],
+        rows: [
+          { label: "Wer es baut", values: ["Sie sprechen direkt mit der Person", "Oft ein Account-Manager, nicht die bauende Person", "Eine namentlich genannte Person, die tatsächlich baut"] },
+          { label: "Preis", values: ["Je nach Vereinbarung", "Oft nach Stunden abgerechnet", "Schriftliches Festpreis-Angebot vor Arbeitsbeginn"] },
+          { label: "Eigentum am Ende", values: ["Je nach Vereinbarung", "Je nach Vereinbarung", "Ihnen gehört alles nach der Schlusszahlung"] },
+          { label: "Was abgedeckt ist", values: ["Oft eine Spezialisierung", "Kann alles abdecken, zu einem Preis", "Websites, KI-Chatbots und Automatisierung zusammen"] },
+        ],
+      },
+      objections: [
+        { q: "Ich habe bereits einen Freelancer, dem ich vertraue.", a: "Wenn Sie bereits eine vertraute Einzelperson haben oder ein sehr großes Team für ein umfangreiches, laufendes Programm brauchen, kann das die richtige Wahl sein — wir passen nicht für jeden." },
+        { q: "Eine große Agentur fühlt sich sicherer an als ein kleines Team.", a: "Größe allein ist keine Sicherheit. Fragen Sie, ob Sie mit der Person sprechen, die Ihr Projekt tatsächlich baut, oder mit einem Account-Manager, und ob der Preis fest oder stündlich ist. Wir sind klein genug, dass Sie immer mit der bauenden Person sprechen, mit einem schriftlichen Festpreis." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "Wer genau baut mein Projekt, und kann ich direkt mit der Person sprechen?", a: "Eine namentlich genannte Person." },
         { q: "Ist der Preis vor Arbeitsbeginn schriftlich festgelegt?", a: "Festpreis-Angebot." },
@@ -268,6 +403,20 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { lead: "Bizim cavablarımız:", text: "adı olan bir nəfər; sabit qiymət təklifi; son ödənişdən sonra hər şey sizindir; hər mərhələdə iki düzəliş raundu; hər paketdə dəstək müddəti; loqonuz, biznes məlumatınız və şəkilləriniz, əksər saytlar 1–2 həftəyə, chatbot və avtomatlaşdırmalar 1–3 həftəyə hazır olur." },
         { lead: "Freelancer və ya böyük agentlik nə vaxt daha uyğun ola bilər.", text: "Böyük və davamlı proqram üçün çox böyük komanda lazımdırsa və ya artıq etibar etdiyiniz bir nəfər varsa, bu düzgün seçim ola bilər." },
       ],
+      table: {
+        columns: ["Freelancer", "Böyük agentlik", "BrightLoop"],
+        rows: [
+          { label: "Kim qurur", values: ["Birbaşa onunla danışırsınız", "Çox vaxt akkaunt meneceri, quran şəxs yox", "Adı olan, həqiqətən quran bir nəfər"] },
+          { label: "Qiymət", values: ["Razılaşmadan asılı", "Çox vaxt saatla hesablanır", "İş başlamazdan əvvəl yazılı sabit qiymət"] },
+          { label: "Sonda mülkiyyət", values: ["Razılaşmadan asılı", "Razılaşmadan asılı", "Son ödənişdən sonra hər şey sizindir"] },
+          { label: "Nə daxildir", values: ["Çox vaxt bir ixtisas", "Hər şeyi əhatə edə bilər, müəyyən qiymətə", "Sayt, AI chatbot və avtomatlaşdırma birlikdə"] },
+        ],
+      },
+      objections: [
+        { q: "Artıq etibar etdiyim bir freelancer var.", a: "Artıq etibar etdiyiniz bir nəfər varsa, ya da böyük və davamlı proqram üçün çox böyük komanda lazımdırsa, bu düzgün seçim ola bilər — biz hər kəsə uyğun gəlmirik." },
+        { q: "Böyük agentlik kiçik komandadan daha etibarlı görünür.", a: "Təkcə böyüklük etibarlılıq demək deyil. Soruşun: layihənizi həqiqətən quran şəxslə, yoxsa akkaunt menecerlə danışacaqsınız, qiymət sabitdir, yoxsa saatla? Biz o qədər kiçikik ki, həmişə işi görən şəxslə danışırsınız, yazılı sabit qiymətlə." },
+      ],
+      lastUpdated: "2026-12-15",
       faq: [
         { q: "Layihəmi dəqiq kim quracaq və onunla birbaşa danışa bilərəm?", a: "Adı olan bir nəfər." },
         { q: "Qiymət iş başlamazdan əvvəl yazılı sabitdir?", a: "Sabit qiymət təklifi." },

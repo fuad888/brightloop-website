@@ -1,5 +1,5 @@
 /** @jsxImportSource hono/jsx */
-import { fromPriceLabel, projectsCountLabel, t, type Lang } from "../i18n/strings";
+import { compareUpdatedLabel, fromPriceLabel, projectsCountLabel, t, type Lang } from "../i18n/strings";
 import { tr } from "../models/db";
 import { memberPricing, ownerNames, priceText, type Content, type Price, type Service } from "../models/content";
 import type { Project, ProjectDetail, ImageRef } from "../models/projects";
@@ -391,6 +391,21 @@ export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: Compa
     <main id="top">
       <PageHero title={copy.h1} />
       <section class="service-detail">
+        <div class="container">
+          <p class="compare-updated reveal">{compareUpdatedLabel(lang, copy.lastUpdated)}</p>
+          <div class="compare-table-wrap reveal">
+            <table class="compare-table">
+              <thead>
+                <tr><th></th>{copy.table.columns.map((c) => <th>{c}</th>)}</tr>
+              </thead>
+              <tbody>
+                {copy.table.rows.map((r) => (
+                  <tr><td>{r.label}</td>{r.values.map((v) => <td>{v}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
         <div class="container service-detail-inner">
           <div class="prose reveal">
             {copy.sections.map((s) => (
@@ -409,7 +424,15 @@ export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: Compa
             </ul>
           </article>
         </div>
-        <div class="container"><p class="compare-footnote reveal">{copy.footerNote}</p></div>
+        <div class="container">
+          <h2>{t(lang, "compare.objections")}</h2>
+          <div class="compare-objections reveal">
+            {copy.objections.map((o) => (
+              <div class="compare-objection"><p>{o.q}</p><p>{o.a}</p></div>
+            ))}
+          </div>
+          <p class="compare-footnote reveal">{copy.footerNote}</p>
+        </div>
       </section>
       {faqs ? <FaqSection lang={lang} faqs={faqs} /> : null}
       <Cta lang={lang} contactHref={`/${lang}/contact`} />

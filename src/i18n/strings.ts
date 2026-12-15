@@ -31,6 +31,7 @@ const en: Dict = {
   "nav.cta": "Get in touch",
   "nav.home": "BrightLoop home",
   "lang.switch": "Switch language",
+  "compare.objections": "Common objections",
 
   "consent.message": "We use cookies to measure how visitors use this site and to show you relevant ads.",
   "consent.accept": "Accept",
@@ -202,6 +203,7 @@ const az: Dict = {
   "nav.blog": "Bloq",
   "nav.cta": "Əlaqə",
   "nav.home": "BrightLoop ana səhifə",
+  "compare.objections": "Tez-tez verilən etirazlar",
   "lang.switch": "Dili dəyiş",
 
   "consent.message": "Sayta necə baxıldığını ölçmək və sizə uyğun reklamlar göstərmək üçün kukilərdən istifadə edirik.",
@@ -372,6 +374,7 @@ const de: Dict = {
   "nav.blog": "Blog",
   "nav.cta": "Kontakt aufnehmen",
   "nav.home": "BrightLoop Startseite",
+  "compare.objections": "Häufige Einwände",
   "lang.switch": "Sprache wechseln",
 
   "consent.message": "Wir verwenden Cookies, um zu messen, wie Besucher diese Website nutzen, und um Ihnen relevante Werbung zu zeigen.",
@@ -537,6 +540,14 @@ export function attributionLabel(lang: Lang, firstName: string): string {
   if (lang === "de") return `von ${firstName}`;
   if (lang === "az") return `${firstName} tərəfindən`;
   return `by ${firstName}`;
+}
+
+/** "Last updated: {date}" / "Zuletzt aktualisiert: {date}" / "Son yenilənmə: {date}" — the visible,
+ * grep-able date on a /compare/* page, so a quarterly review pass can find stale ones. */
+export function compareUpdatedLabel(lang: Lang, date: string): string {
+  if (lang === "de") return `Zuletzt aktualisiert: ${date}`;
+  if (lang === "az") return `Son yenilənmə: ${date}`;
+  return `Last updated: ${date}`;
 }
 
 /** "from $499" / "ab 499 €"-style / "$499-dan" — the homepage pricing pill's price line. Composes per
