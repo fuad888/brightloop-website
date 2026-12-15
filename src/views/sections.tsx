@@ -6,6 +6,7 @@ import { tr } from "../models/db";
 import { priceText, serviceOptions, type Content, type Faq, type Price, type Service } from "../models/content";
 import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
+import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
 import type { AboutCopy } from "../content/about";
 import { PRICING_DETAILS, PRICING_FAQ, PRICING_LABELS, WHO_FOR_SHORT, type PriceSlug } from "../content/pricing-extra";
 import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/process-extra";
@@ -54,6 +55,15 @@ export function OwnerBadge({ name, lang }: { name: string | null | undefined; la
   if (!firstName) return null;
   return <span class="owner-badge">{attributionLabel(lang, firstName)}</span>;
 }
+
+/** Comparison pages whose approved copy links to the given service — same derivation as
+ * industriesForService below, so the service page can link back without new content. */
+export function comparisonsForService(serviceSlug: string): CompareSlug[] {
+  return COMPARE_SLUGS.filter((s) => COMPARE[s].en.links.some((l) => l.path === `/services/${serviceSlug}`));
+}
+/** Short approved label for a compare-page link, reusing the homepage "How we're different" copy. */
+export const compareLabel = (slug: CompareSlug, lang: Lang) =>
+  DIFFERENT_LINKS[lang].find((l) => l.path === `/compare/${slug}`)?.label ?? slug;
 
 /** Industries whose approved copy links to the given service. */
 export function industriesForService(serviceSlug: string): IndustrySlug[] {

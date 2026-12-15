@@ -8,7 +8,7 @@ import type { Shop } from "../customer/shop";
 import { PackageChips } from "../customer/views/shop";
 import { focusTags } from "../models/team";
 import { isEmail, linesOf } from "../lib/validate";
-import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, Why, industriesForService, industryLabel } from "./sections";
+import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, Why, comparisonsForService, compareLabel, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
 import { SERVICE_EXTRA } from "../content/services-extra";
@@ -97,6 +97,16 @@ export function ServiceDetailPage({ lang, c, s, shop }: { lang: Lang; c: Content
               <ul>
                 {industriesForService(s.slug).map((slug) => (
                   <li><a href={`/${lang}/industries/${slug}`} class="text-link">{industryLabel(slug, lang)} →</a></li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {comparisonsForService(s.slug).length ? (
+            <div class="related-links reveal">
+              <h3>{t(lang, "different.title")}</h3>
+              <ul>
+                {comparisonsForService(s.slug).map((slug) => (
+                  <li><a href={`/${lang}/compare/${slug}`} class="text-link">{compareLabel(slug, lang)}</a></li>
                 ))}
               </ul>
             </div>
