@@ -8,7 +8,7 @@ import { turnstileSiteKey } from "../lib/turnstile";
 import { submitIndexNow } from "../lib/indexnow";
 import { registerBlog, blogSitePaths } from "../blog/routes";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
-import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
+import { COMPARE, COMPARE_SLUGS, type CompareCopy, type CompareSlug } from "../content/compare";
 import { INTEGRATIONS } from "../content/integrations";
 import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
 import { pickAboutField, resolveAbout } from "../models/about";
@@ -231,9 +231,10 @@ page("/compare/:slug", async (c, lang) => {
   const faq = copy.faq
     ? { "@type": "FAQPage", inLanguage: lang, mainEntity: copy.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }
     : undefined;
+  const itemList = compareItemListSchema(c, copy, lang);
   return render(
     c, lang, content,
-    { path: `/compare/${slug}`, title: copy.title ?? copy.h1, description: copy.meta, nav: "services", jsonLd: faq ? [faq] : undefined },
+    { path: `/compare/${slug}`, title: copy.title ?? copy.h1, description: copy.meta, nav: "services", jsonLd: [itemList, ...(faq ? [faq] : [])] },
     <ComparePage lang={lang} slug={slug as CompareSlug} aboutLive={aboutLive(c)} />,
   );
 });
@@ -244,6 +245,26 @@ page("/integrations", async (c, lang) => {
   const faq = { "@type": "FAQPage", inLanguage: lang, mainEntity: copy.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
   return render(c, lang, content, { path: "/integrations", title: copy.h1, description: copy.meta, nav: "services", jsonLd: [faq] }, <IntegrationsPage lang={lang} />);
 });
+
+// Each /compare/* table column names one option being compared (2 columns for a head-to-head,
+// 3 for web-agency-vs-freelancer's freelancer/agency/BrightLoop spread). "BrightLoop" is the one
+// literal, unlocalized column name across every slug/language, so it's the only one that gets a
+// url -- the page's own first services link, which is already the slug's relevant service
+// (ai-chatbots for the two chatbot comparisons, web-development for web-agency-vs-freelancer).
+// Deliberately no url/offers/rating for the other columns: those are a competitor or a generic
+// category ("Freelancer", "Large agency"), not something this site can verify or link to.
+function compareItemListSchema(c: Context<AppEnv>, copy: CompareCopy, lang: Lang) {
+  const brightLoopUrl = copy.links[0]?.path.startsWith("/services/") ? `${c.env.SITE_URL}/${lang}${copy.links[0].path}` : undefined;
+  return {
+    "@type": "ItemList",
+    inLanguage: lang,
+    itemListElement: copy.table.columns.map((name, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: { "@type": "Service", name, ...(name === "BrightLoop" && brightLoopUrl ? { url: brightLoopUrl } : {}) },
+    })),
+  };
+}
 
 // About/Founder page: hidden (404) until the ABOUT_LIVE var is "true".
 const aboutLive = (c: Context<AppEnv>) => c.env.ABOUT_LIVE === "true";
