@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply brightloop --local",
     "db:migrate:remote": "wrangler d1 migrations apply brightloop --remote",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "check:compare-freshness": "node scripts/check-compare-freshness.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",
