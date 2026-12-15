@@ -11,6 +11,7 @@ import { isEmail, linesOf } from "../lib/validate";
 import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, Why, comparisonsForService, compareLabel, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
+import { INTEGRATIONS } from "../content/integrations";
 import { SERVICE_EXTRA } from "../content/services-extra";
 import { PRICING_DEPOSIT, PRICING_INTRO } from "../content/pricing-extra";
 import { MEMBER_PRICING_EXTRA } from "../content/member-pricing-extra";
@@ -121,6 +122,9 @@ export function ServiceDetailPage({ lang, c, s, shop }: { lang: Lang; c: Content
             <ul class="related-list">
               <li><a href={`/${lang}/pricing`} class="text-link">{t(lang, "services.seePricing")}</a></li>
               <li><a href={`/${lang}/faq`} class="text-link">{t(lang, "services.seeFaq")}</a></li>
+              {s.slug === "ai-chatbots" || s.slug === "automation" ? (
+                <li><a href={`/${lang}/integrations`} class="text-link">{t(lang, "services.seeIntegrations")}</a></li>
+              ) : null}
             </ul>
           </div>
           <p class="back-link"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.back")}</a></p>
@@ -445,6 +449,29 @@ export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: Compa
         </div>
       </section>
       {faqs ? <FaqSection lang={lang} faqs={faqs} /> : null}
+      <Cta lang={lang} contactHref={`/${lang}/contact`} />
+    </main>
+  );
+}
+
+export function IntegrationsPage({ lang }: { lang: Lang }) {
+  const copy = INTEGRATIONS[lang];
+  const faqs = copy.faq.map((f, i) => ({ id: i, sort: i, active: 1, [`question_${lang}`]: f.q, [`answer_${lang}`]: f.a })) as unknown as Faq[];
+  return (
+    <main id="top">
+      <PageHero title={copy.h1} sub={copy.intro} />
+      <section class="service-detail">
+        <div class="container">
+          <ul class="compare-list reveal">
+            {copy.items.map((it) => <li><strong>{it.name}.</strong> {it.description}</li>)}
+          </ul>
+          <article class="glass-card service-detail-card reveal">
+            <p>{copy.cta}</p>
+            <a href={`/${lang}/contact`} class="btn btn-primary">{t(lang, "nav.cta")}</a>
+          </article>
+        </div>
+      </section>
+      <FaqSection lang={lang} faqs={faqs} />
       <Cta lang={lang} contactHref={`/${lang}/contact`} />
     </main>
   );

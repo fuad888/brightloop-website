@@ -9,6 +9,7 @@ import { submitIndexNow } from "../lib/indexnow";
 import { registerBlog, blogSitePaths } from "../blog/routes";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
+import { INTEGRATIONS } from "../content/integrations";
 import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
@@ -19,7 +20,7 @@ import { Layout, orgId, type PageMeta } from "../views/layout";
 import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE, REFUND_DESC, REFUND_TITLE, SUBSCRIPTION_DESC, SUBSCRIPTION_TITLE, TERMS_DESC, TERMS_TITLE } from "../views/legal";
 import {
   ContactPage, FaqPage, HomePage, LegalDocPage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
-  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage, ComparePage,
+  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage, ComparePage, IntegrationsPage,
 } from "../views/pages";
 import type { Child } from "hono/jsx";
 
@@ -237,6 +238,13 @@ page("/compare/:slug", async (c, lang) => {
   );
 });
 
+page("/integrations", async (c, lang) => {
+  const content = await loadContent(c.env.DB);
+  const copy = INTEGRATIONS[lang];
+  const faq = { "@type": "FAQPage", inLanguage: lang, mainEntity: copy.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
+  return render(c, lang, content, { path: "/integrations", title: copy.h1, description: copy.meta, nav: "services", jsonLd: [faq] }, <IntegrationsPage lang={lang} />);
+});
+
 // About/Founder page: hidden (404) until the ABOUT_LIVE var is "true".
 const aboutLive = (c: Context<AppEnv>) => c.env.ABOUT_LIVE === "true";
 
@@ -413,6 +421,7 @@ async function sitePaths(c: Context<AppEnv>): Promise<string[]> {
     "", "/services", ...content.services.map((s) => `/services/${s.slug}`), "/process", "/pricing",
     ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
     ...COMPARE_SLUGS.map((s) => `/compare/${s}`),
+    "/integrations",
     ...(aboutLive(c) ? ["/about"] : []),
     // The projects list is only listed once something is published (it is noindex while empty).
     ...(projects.length ? ["/projects"] : []), ...projects.map((p) => `/projects/${p.slug}`), "/faq", "/contact", "/impressum",
