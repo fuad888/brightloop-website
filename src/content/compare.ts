@@ -2,7 +2,7 @@
 // content, like src/content/industries.ts, rather than an admin/MCP-editable DB table.
 import type { Lang } from "../i18n/strings";
 
-export const COMPARE_SLUGS = ["chatbot-com", "manychat", "web-agency-vs-freelancer"] as const;
+export const COMPARE_SLUGS = ["chatbot-com", "manychat", "tidio", "web-agency-vs-freelancer"] as const;
 export type CompareSlug = (typeof COMPARE_SLUGS)[number];
 
 export interface CompareLink { label: string; path: string; }
@@ -86,7 +86,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "When is a self-serve platform the better choice?", a: "If you want full control, enjoy configuring bots yourself, or want to test an idea cheaply first. If you would rather not spend your own time building and maintaining it, BrightLoop may fit better." },
       ],
       cta: "Send us your prices and FAQ and we'll tell you what a bot would look like for you, with a fixed quote. Use the contact form or the WhatsApp button.",
-      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop vs ManyChat", path: "/compare/manychat" }],
+      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop vs ManyChat", path: "/compare/manychat" }, { label: "BrightLoop vs Tidio", path: "/compare/tidio" }],
       footerNote: FOOTER_NOTE.en,
     },
     de: {
@@ -123,7 +123,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Wann ist eine Self-Service-Plattform die bessere Wahl?", a: "Wenn Sie volle Kontrolle möchten, gern selbst Bots konfigurieren oder eine Idee zunächst günstig testen wollen. Wenn Sie Ihre Zeit nicht in Aufbau und Pflege stecken möchten, passt BrightLoop womöglich besser." },
       ],
       cta: "Schicken Sie uns Ihre Preise und FAQ, und wir sagen Ihnen, wie ein Bot für Sie aussähe, mit Festpreis-Angebot. Über das Kontaktformular oder den WhatsApp-Button.",
-      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop vs. ManyChat", path: "/compare/manychat" }],
+      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop vs. ManyChat", path: "/compare/manychat" }, { label: "BrightLoop vs. Tidio", path: "/compare/tidio" }],
       footerNote: FOOTER_NOTE.de,
     },
     az: {
@@ -160,7 +160,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Özünəxidmət platforma nə vaxt daha yaxşı seçimdir?", a: "Tam nəzarət istəyirsinizsə, botları özünüz qurmağı sevirsinizsə və ya ideyanı əvvəlcə ucuz yoxlamaq istəyirsinizsə. Botun qurulmasına və idarəsinə vaxt ayırmaq istəmirsinizsə, BrightLoop daha uyğun ola bilər." },
       ],
       cta: "Qiymətlərinizi və FAQ-ınızı göndərin, sizin üçün botun necə görünəcəyini sabit qiymət təklifi ilə deyək. Əlaqə formu və ya WhatsApp düyməsi ilə.",
-      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop və ManyChat", path: "/compare/manychat" }],
+      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "BrightLoop və ManyChat", path: "/compare/manychat" }, { label: "BrightLoop və Tidio", path: "/compare/tidio" }],
       footerNote: FOOTER_NOTE.az,
     },
   },
@@ -201,7 +201,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "When is ManyChat the better choice?", a: "If you want to build and tweak your own flows and have time to maintain them, a self-serve tool gives you hands-on control. If you would rather hand the building to someone else and want a fixed price, BrightLoop may fit better." },
       ],
       cta: "Tell us where your customers message you most (website, WhatsApp or Instagram) and what they ask. We'll reply with a fixed quote.",
-      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "Business Automation", path: "/services/automation" }, { label: "BrightLoop vs ChatBot.com", path: "/compare/chatbot-com" }],
+      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "Business Automation", path: "/services/automation" }, { label: "BrightLoop vs ChatBot.com", path: "/compare/chatbot-com" }, { label: "BrightLoop vs Tidio", path: "/compare/tidio" }],
       footerNote: FOOTER_NOTE.en,
     },
     de: {
@@ -240,7 +240,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Wann ist ManyChat die bessere Wahl?", a: "Wenn Sie Ihre Abläufe selbst bauen und anpassen möchten und Zeit für die Pflege haben, bietet ein Self-Service-Tool direkte Kontrolle. Wenn Sie den Aufbau lieber abgeben und einen Festpreis möchten, passt BrightLoop womöglich besser." },
       ],
       cta: "Sagen Sie uns, wo Ihre Kunden Sie am häufigsten anschreiben (Website, WhatsApp oder Instagram) und was sie fragen. Wir melden uns mit einem Festpreis-Angebot.",
-      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "Geschäftsautomatisierung", path: "/services/automation" }, { label: "BrightLoop vs. ChatBot.com", path: "/compare/chatbot-com" }],
+      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "Geschäftsautomatisierung", path: "/services/automation" }, { label: "BrightLoop vs. ChatBot.com", path: "/compare/chatbot-com" }, { label: "BrightLoop vs. Tidio", path: "/compare/tidio" }],
       footerNote: FOOTER_NOTE.de,
     },
     az: {
@@ -279,7 +279,132 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "ManyChat nə vaxt daha yaxşı seçimdir?", a: "Axınları özünüz qurub dəyişmək istəyirsinizsə və onları idarə etməyə vaxtınız varsa, özünəxidmət vasitə sizə birbaşa nəzarət verir. Qurulmanı kiməsə həvalə etmək və sabit qiymət istəyirsinizsə, BrightLoop daha uyğun ola bilər." },
       ],
       cta: "Müştərilərinizin sizə ən çox harada yazdığını (sayt, WhatsApp və ya Instagram) və nə soruşduqlarını deyin. Sabit qiymət təklifi ilə cavab verək.",
-      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "Biznes avtomatlaşdırması", path: "/services/automation" }, { label: "BrightLoop və ChatBot.com", path: "/compare/chatbot-com" }],
+      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "Biznes avtomatlaşdırması", path: "/services/automation" }, { label: "BrightLoop və ChatBot.com", path: "/compare/chatbot-com" }, { label: "BrightLoop və Tidio", path: "/compare/tidio" }],
+      footerNote: FOOTER_NOTE.az,
+    },
+  },
+  tidio: {
+    en: {
+      h1: "BrightLoop vs Tidio: a chatbot built for you, or one you build yourself?",
+      meta: "Tidio is a self-serve platform. BrightLoop builds and hands over your chatbot for a fixed price. See which fits your business.",
+      sections: [
+        { lead: "The short version.", text: "Tidio is a self-serve platform: you subscribe, set up the chat widget, build the flows and keep the answers current yourself, and the price follows your conversation volume. BrightLoop builds the chatbot for you at a fixed price, trained on your own prices, hours and FAQ." },
+        { lead: "What Tidio does well.", text: "A usable free plan and a 7-day trial on paid plans; live chat, a shared inbox and an AI agent in one product, with native Shopify actions on Growth; and templates, so you don't start from a blank page. If someone on your team will own the tool, it's a solid choice." },
+        { lead: "Where costs can surprise you.", text: "Price follows volume, so plans are sized by monthly conversations and a busy month can push you up a tier. Add-ons add up (Flows, Help Center, Voice and removing Tidio branding are all separate). And your own time writing, testing and keeping answers current is real work. We have costs too: a usage fee based on messages handled, and optional monthly care, both estimated with you before you commit." },
+        { lead: "What happens with complicated questions.", text: "In both cases the bot should hand over to a person. We design and test that path during the build." },
+        { lead: "When Tidio may be the better choice.", list: ["You want to start today on a free plan and tune it yourself.", "You run a Shopify store and want native store actions.", "A shared team inbox is the main thing you need."] },
+        { lead: "When BrightLoop may be the better choice.", list: ["You'd rather not learn or maintain a platform.", "You want a one-time setup price instead of volume-based billing.", "You want the bot trained on your own prices, menu or services and checked before launch."] },
+      ],
+      table: {
+        columns: ["Tidio", "BrightLoop"],
+        rows: [
+          { label: "Who builds it", values: ["You, with templates and the Flows editor", "We build it for you"] },
+          { label: "Price model", values: ["Subscription by conversation volume: Free; Starter $33/mo; Growth from $63/mo; Plus from $300/mo plus usage", "One-time setup: $230 for a standalone chatbot; Growth package $1,350 for a full site, chatbot and automations"] },
+          { label: "Free option", values: ["Free plan: 50 human conversations/month, plus a one-time 50 AI conversations", "No free plan"] },
+          { label: "Branding", values: ["\"No Tidio branding\" is a paid add-on ($20/mo)", "Your own branding, no BrightLoop badge"] },
+          { label: "Best for", values: ["Configuring it yourself, Shopify stores, a low starting price", "Want it handled, built on your real business info"] },
+        ],
+      },
+      objections: [
+        { q: "Tidio is cheaper.", a: "Per month, usually yes, especially on the free or Starter plan. Compare the total: subscription plus add-ons plus the hours you spend on setup and upkeep. For a very small business with time to spare, Tidio's entry price is hard to beat." },
+        { q: "What do I own if I leave?", a: "With BrightLoop the bot is handed over as something you own outright: your content, your flows and your accounts. On Tidio you rent a platform: if you stop paying, the setup stops with it." },
+        { q: "What if the bot cannot answer?", a: "In both cases it should hand over to a person. We design and test that path during the build." },
+        { q: "Do I need a custom bot at all?", a: "Maybe not. If you get only a few messages a week, a clear FAQ page may be enough. Our chatbot ROI guide, linked below, shows how to check in 30 minutes." },
+      ],
+      lastUpdated: "2026-12-15",
+      faq: [
+        { q: "Is BrightLoop a Tidio competitor?", a: "Partly. Tidio is software you subscribe to; we build and set up the chatbot for you. The closer comparison is do-it-yourself vs. have-it-built." },
+        { q: "How much does Tidio cost in 2026?", a: "Per its pricing page (checked 2026-12-15): Free; Starter $33/mo; Growth from $63/mo; Plus from $300/mo plus usage; Premium by quote. Annual billing gives two months free on Starter and Growth." },
+        { q: "Does Tidio have a free plan?", a: "Yes: 50 human conversations a month and a one-time quota of 50 AI conversations." },
+        { q: "Can Tidio answer with AI?", a: "Yes, through Lyro, counted in the plan's conversation quota." },
+        { q: "How much does a BrightLoop chatbot cost?", a: "$230 one-time setup, plus a usage fee based on messages handled. A website with chatbot and automations is from $1,350." },
+        { q: "Can I use both?", a: "Yes. Some businesses use a live-chat tool for their team and a purpose-built bot on the website." },
+        { q: "What happens if I outgrow Tidio?", a: "Above 1,000 conversations a month you need the Plus plan, sold through Tidio's sales team." },
+      ],
+      cta: "Not sure which fits? Tell us your monthly message volume and we'll say honestly whether you need us.",
+      links: [{ label: "AI Chatbots", path: "/services/ai-chatbots" }, { label: "Pricing", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "Chatbot ROI guide", path: "/blog/chatbot-roi-guide" }, { label: "BrightLoop vs ChatBot.com", path: "/compare/chatbot-com" }, { label: "BrightLoop vs ManyChat", path: "/compare/manychat" }],
+      footerNote: FOOTER_NOTE.en,
+    },
+    de: {
+      h1: "BrightLoop vs. Tidio: ein Chatbot für Sie gebaut oder selbst gebaut?",
+      meta: "Tidio ist eine Selbstbedienungs-Plattform. BrightLoop baut und übergibt Ihren Chatbot zum Festpreis. Sehen Sie, was zu Ihnen passt.",
+      sections: [
+        { lead: "Kurzfassung.", text: "Tidio ist eine Selbstbedienungs-Plattform: Sie abonnieren, richten das Chat-Widget ein, bauen die Flows und halten die Antworten selbst aktuell, und der Preis folgt Ihrem Gesprächsvolumen. BrightLoop baut den Chatbot für Sie zum festen Preis, trainiert auf Ihre eigenen Preise, Öffnungszeiten und FAQ." },
+        { lead: "Was Tidio gut kann.", text: "Ein brauchbarer Free-Plan und 7 Tage Testzeit bei bezahlten Plänen; Live-Chat, gemeinsamer Posteingang und KI-Agent in einem Produkt, mit nativen Shopify-Aktionen im Growth-Plan; und Vorlagen, damit Sie nicht bei null anfangen. Wenn jemand in Ihrem Team das Tool betreut, ist es eine solide Wahl." },
+        { lead: "Wo Kosten überraschen können.", text: "Der Preis folgt dem Volumen, Pläne richten sich nach Gesprächen pro Monat, und ein starker Monat kann Sie in eine höhere Stufe drücken. Add-ons summieren sich (Flows, Help Center, Voice und „kein Tidio-Branding\" sind getrennte Posten). Und Ihre eigene Zeit für Antworten schreiben, testen und aktuell halten ist echte Arbeit. Auch bei uns fallen Kosten an: eine Nutzungsgebühr nach bearbeiteten Nachrichten und optionale monatliche Betreuung, beide vorab mit Ihnen geschätzt." },
+        { lead: "Bei komplizierten Fragen.", text: "In beiden Fällen sollte der Bot an einen Menschen übergeben. Diesen Weg gestalten und testen wir beim Bau." },
+        { lead: "Wann Tidio die bessere Wahl sein kann.", list: ["Sie wollen heute im Free-Plan starten und selbst feinjustieren.", "Sie betreiben einen Shopify-Shop und wollen native Shop-Aktionen.", "Ein gemeinsamer Team-Posteingang ist Ihnen am wichtigsten."] },
+        { lead: "Wann BrightLoop die bessere Wahl sein kann.", list: ["Sie wollen keine Plattform lernen oder pflegen.", "Sie wollen einen einmaligen Einrichtungspreis statt volumenbasierter Abrechnung.", "Sie wollen den Bot auf Ihre Preise, Speisekarte oder Leistungen trainiert und vor dem Start geprüft."] },
+      ],
+      table: {
+        columns: ["Tidio", "BrightLoop"],
+        rows: [
+          { label: "Wer es baut", values: ["Sie, mit Vorlagen und dem Flows-Editor", "Wir bauen ihn für Sie"] },
+          { label: "Preismodell", values: ["Abo nach Gesprächsvolumen: Free; Starter 33 $/Monat; Growth ab 63 $/Monat; Plus ab 300 $/Monat plus Nutzung", "Einmalige Einrichtung: 230 $ für einen einzelnen Chatbot; Growth-Paket 1.350 $ mit vollständiger Website, Chatbot und Automatisierungen"] },
+          { label: "Kostenlose Option", values: ["Free-Plan: 50 menschliche Gespräche/Monat plus einmalig 50 KI-Gespräche", "Kein Free-Plan"] },
+          { label: "Branding", values: ["„Kein Tidio-Branding\" ist ein kostenpflichtiges Add-on (20 $/Monat)", "Ihr eigenes Branding, kein BrightLoop-Badge"] },
+          { label: "Am besten für", values: ["Selbst konfigurieren, Shopify-Shops, niedriger Startpreis", "Will es erledigt haben, auf echten Geschäftsdaten"] },
+        ],
+      },
+      objections: [
+        { q: "Tidio ist günstiger.", a: "Pro Monat meist ja, besonders im Free- oder Starter-Plan. Vergleichen Sie die Gesamtkosten: Abo plus Add-ons plus die Stunden für Einrichtung und Pflege. Für ein sehr kleines Unternehmen mit Zeit ist der Einstiegspreis von Tidio schwer zu schlagen." },
+        { q: "Was gehört mir, wenn ich wechsle?", a: "Bei BrightLoop wird der Bot als etwas übergeben, das Ihnen vollständig gehört: Ihre Inhalte, Ihre Flows, Ihre Konten. Bei Tidio mieten Sie eine Plattform: Wenn Sie nicht mehr zahlen, endet auch das Setup." },
+        { q: "Und wenn der Bot nicht antworten kann?", a: "In beiden Fällen sollte er an einen Menschen übergeben. Diesen Weg gestalten und testen wir beim Bau." },
+        { q: "Brauche ich überhaupt einen eigenen Bot?", a: "Vielleicht nicht. Bei nur wenigen Nachrichten pro Woche reicht oft eine klare FAQ-Seite. Unser Chatbot-ROI-Leitfaden, unten verlinkt, zeigt, wie Sie das in 30 Minuten prüfen." },
+      ],
+      lastUpdated: "2026-12-15",
+      faq: [
+        { q: "Ist BrightLoop ein Tidio-Konkurrent?", a: "Teilweise. Tidio ist Software im Abo; wir bauen und richten den Chatbot für Sie ein. Der passendere Vergleich ist selbst machen oder bauen lassen." },
+        { q: "Was kostet Tidio 2026?", a: "Laut Preisseite (geprüft 15.12.2026): Free; Starter 33 $/Monat; Growth ab 63 $/Monat; Plus ab 300 $/Monat plus Nutzung; Premium auf Angebot. Bei Jahreszahlung gibt es zwei Monate gratis bei Starter und Growth." },
+        { q: "Hat Tidio einen kostenlosen Plan?", a: "Ja: 50 menschliche Gespräche pro Monat und ein einmaliges Kontingent von 50 KI-Gesprächen." },
+        { q: "Kann Tidio mit KI antworten?", a: "Ja, über Lyro, gezählt im Gesprächskontingent des Plans." },
+        { q: "Was kostet ein BrightLoop-Chatbot?", a: "Einmalig 230 $ Einrichtung plus Nutzungsgebühr nach bearbeiteten Nachrichten. Eine Website mit Chatbot und Automatisierungen gibt es ab 1.350 $." },
+        { q: "Kann ich beides nutzen?", a: "Ja. Manche nutzen ein Live-Chat-Tool fürs Team und einen gezielt gebauten Bot auf der Website." },
+        { q: "Was, wenn ich Tidio entwachse?", a: "Über 1.000 Gespräche pro Monat brauchen Sie den Plus-Plan, der über Tidios Vertrieb verkauft wird." },
+      ],
+      cta: "Unsicher, was passt? Nennen Sie uns Ihr monatliches Nachrichtenvolumen, und wir sagen ehrlich, ob Sie uns brauchen.",
+      links: [{ label: "KI-Chatbots", path: "/services/ai-chatbots" }, { label: "Preise", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "Chatbot-ROI-Leitfaden", path: "/blog/chatbot-roi-guide" }, { label: "BrightLoop vs. ChatBot.com", path: "/compare/chatbot-com" }, { label: "BrightLoop vs. ManyChat", path: "/compare/manychat" }],
+      footerNote: FOOTER_NOTE.de,
+    },
+    az: {
+      h1: "BrightLoop və Tidio: sizin üçün qurulan chatbot, yoxsa özünüzün qurduğunuz?",
+      meta: "Tidio özünəxidmət platformasıdır. BrightLoop chatbotunuzu sabit qiymətlə qurub təhvil verir. Hansının uyğun olduğuna baxın.",
+      sections: [
+        { lead: "Qısa cavab.", text: "Tidio özünəxidmət platformasıdır: abunə olursunuz, çat vidcetini özünüz qurursunuz, axınları (Flows) yaradırsınız, cavabları aktual saxlayırsınız, qiymət isə söhbət həcminizdən asılıdır. BrightLoop çatbotu sizin əvəzinizə sabit qiymətlə qurur, öz qiymətləriniz, iş saatlarınız və FAQ-nız əsasında." },
+        { lead: "Tidio nəyi yaxşı edir.", text: "İşlək pulsuz plan və ödənişli planlarda 7 günlük sınaq; canlı çat, ümumi gələn qutusu və AI agent bir məhsulda, Growth planında Shopify ilə hazır əməliyyatlar; şablonlar, sıfırdan başlamırsınız. Komandanızda aləti idarə edəcək kimsə varsa, bu, yaxşı seçimdir." },
+        { lead: "Xərclər harada təəccübləndirə bilər.", text: "Qiymət həcmi izləyir, planlar aylıq söhbət sayına görə bölünür, məşğul ay sizi növbəti pilləyə keçirə bilər. Əlavələr toplanır (Flows, Help Center, Voice və \"Tidio brendinqi olmasın\" hamısı ayrıdır). Sizin vaxtınız — cavabları yazmaq, test etmək və aktual saxlamaq — real işdir. Bizdə də xərc var: emal olunan mesaj sayına görə istifadə haqqı və könüllü aylıq baxış, hər ikisi başlamazdan əvvəl sizinlə hesablanır." },
+        { lead: "Mürəkkəb suallarda.", text: "Hər iki halda bot insana ötürülməlidir. Bu yolu qurulma zamanı layihələndirib test edirik." },
+        { lead: "Tidio nə vaxt daha yaxşı seçim ola bilər.", list: ["Bu gün pulsuz planda başlayıb özünüz tənzimləmək istəyirsiniz.", "Shopify mağazanız var və hazır mağaza əməliyyatları istəyirsiniz.", "Sizə ən vacib olan ümumi komanda gələn qutusudur."] },
+        { lead: "BrightLoop nə vaxt daha yaxşı seçim ola bilər.", list: ["Platformanı öyrənmək və saxlamaq istəmirsiniz.", "Həcmə görə hesablama əvəzinə birdəfəlik qurulma qiyməti istəyirsiniz.", "Botun öz qiymət, menyu və ya xidmətləriniz əsasında öyrədilməsini və işə düşməzdən əvvəl yoxlanmasını istəyirsiniz."] },
+      ],
+      table: {
+        columns: ["Tidio", "BrightLoop"],
+        rows: [
+          { label: "Kim qurur", values: ["Siz, şablonlar və Flows redaktoru ilə", "Biz sizin üçün qururuq"] },
+          { label: "Qiymət modeli", values: ["Söhbət həcminə görə abunə: Free; Starter $33/ay; Growth $63/aydan; Plus $300/aydan + istifadə", "Birdəfəlik qurulma: tək çatbot üçün $230; Growth paketi $1350, tam sayt, çatbot və avtomatlaşdırma"] },
+          { label: "Pulsuz variant", values: ["Free plan: ayda 50 insan söhbəti + birdəfəlik 50 AI söhbəti", "Pulsuz plan yoxdur"] },
+          { label: "Brendinq", values: ["\"Tidio brendinqi olmasın\" ayrıca ödənişli əlavədir ($20/ay)", "Öz brendinqiniz, BrightLoop nişanı yoxdur"] },
+          { label: "Kimə uyğundur", values: ["Özü konfiqurasiya etmək, Shopify mağazaları, aşağı başlanğıc qiymət", "Hazır istəyən, real biznes məlumatı əsasında"] },
+        ],
+      },
+      objections: [
+        { q: "Tidio daha ucuzdur.", a: "Aylıq bəli, xüsusilə Free və ya Starter planda. Ümumi xərci müqayisə edin: abunə + əlavələr + qurulma və baxışa sərf etdiyiniz saatlar. Vaxtı olan çox kiçik biznes üçün Tidio-nun başlanğıc qiymətini keçmək çətindir." },
+        { q: "Ayrılsam, nə mənə məxsus qalır?", a: "BrightLoop-da bot sizə tam məxsus olan şəkildə təhvil verilir: məzmununuz, axınlarınız və hesablarınız. Tidio-da platformanı icarəyə götürürsünüz: ödəməyi dayandırsanız, quruluş da dayanır." },
+        { q: "Bot cavab verə bilməsə?", a: "Hər iki halda söhbəti insana ötürməlidir. Bu yolu qurulma zamanı layihələndirib test edirik." },
+        { q: "Fərdi bot mənə ümumiyyətlə lazımdırmı?", a: "Bəlkə yox. Həftədə cəmi bir neçə mesaj alırsınızsa, aydın FAQ səhifəsi kifayət edə bilər. Aşağıda keçid verilən ROI bələdçimiz bunu 30 dəqiqədə yoxlamağı göstərir." },
+      ],
+      lastUpdated: "2026-12-15",
+      faq: [
+        { q: "BrightLoop Tidio-nun rəqibidirmi?", a: "Qismən. Tidio abunə ilə işlədiyiniz proqramdır; biz çatbotu sizin üçün qurur və işə salırıq. Daha dəqiq müqayisə özün et, yoxsa qurdur sualıdır." },
+        { q: "2026-da Tidio neçəyədir?", a: "Qiymət səhifəsinə görə (15.12.2026-da yoxlanıb): Free; Starter $33/ay; Growth $63/aydan; Plus $300/aydan + istifadə; Premium təklif əsasında. İllik ödənişdə Starter və Growth üçün iki ay pulsuzdur." },
+        { q: "Tidio-nun pulsuz planı varmı?", a: "Bəli: ayda 50 insan söhbəti və birdəfəlik 50 AI söhbəti kvotası." },
+        { q: "Tidio AI ilə cavab verə bilirmi?", a: "Bəli, Lyro vasitəsilə, planın söhbət kvotasına daxildir." },
+        { q: "BrightLoop çatbotu neçəyədir?", a: "Birdəfəlik $230 qurulma + emal olunan mesaj sayına görə istifadə haqqı. Çatbot və avtomatlaşdırmalı sayt $1350-dan." },
+        { q: "İkisini birlikdə işlədə bilərəmmi?", a: "Bəli. Bəziləri komanda üçün canlı çat aləti, saytda isə xüsusi qurulmuş bot istifadə edir." },
+        { q: "Tidio-dan böyüsəm nə olur?", a: "Ayda 1000 söhbətdən çox üçün Plus plan lazımdır, onu Tidio-nun satış komandası satır." },
+      ],
+      cta: "Hansının uyğun olduğuna əmin deyilsiniz? Aylıq mesaj həcminizi yazın, sizə bizim lazım olub-olmadığını dürüst deyək.",
+      links: [{ label: "AI chatbotlar", path: "/services/ai-chatbots" }, { label: "Qiymətlər", path: "/pricing" }, { label: "FAQ", path: "/faq" }, { label: "Chatbot ROI bələdçisi", path: "/blog/chatbot-roi-guide" }, { label: "BrightLoop və ChatBot.com", path: "/compare/chatbot-com" }, { label: "BrightLoop və ManyChat", path: "/compare/manychat" }],
       footerNote: FOOTER_NOTE.az,
     },
   },
