@@ -1,6 +1,7 @@
 PALLETO-NUN BRIGHTLOOP.LIVE SAYTINA İNTEQRASİYASI — PLAN
 Tarix: 2026-12-22
-Status: plan (kod hələ dəyişməyib). Bu fayl yalnız plandır.
+Status: plan, qərarlar verilib (kod hələ dəyişməyib). Bu fayl yalnız plandır.
+Yenilənib: 2026-12-22, sahibin 5 cavabı əlavə olundu.
 
 ==================================================================
 1. MƏQSƏD
@@ -26,7 +27,7 @@ Hazır olanlar:
   az qalıq xəbərdarlığı; Excel hesabat və import; audit jurnalı; rollar və 2FA;
   PWA (telefona quraşdırılır); AZ / EN / RU interfeys.
 - Paketlər: Starter (5 istifadəçi, 1 anbar), Professional (15 istifadəçi, 3 anbar),
-  Enterprise (limitsiz, 79 USD/ay). Starter və Professional qiyməti hələ açıqlanmayıb.
+  Enterprise (limitsiz). Qiymətlər BrightLoop saytında yazılmır (sahibin qərarı).
 - 14 gün pulsuz sınaq, kart tələb olunmur.
 - Brend: amber #F5A300 (imza rəngi), ink #111827, isti fon #F6F4EF; loqo "palleto" wordmark.
 - Provayder: BrightLoop (Palleto kodunda PROVIDER = BrightLoop).
@@ -39,8 +40,9 @@ Hazır olanlar:
   Fayl: public/assets/three/palleto.js (yeni), public/assets/three/index.js (bir neçə sətir).
   - Palleto torus-un (loqo halqası) ətrafında ayrıca maili orbitdə fırlanan kiçik planetdir:
     radius ~0.3, orbit r ~3.75, tiltX ~1.32, tiltZ ~0.22.
-  - Tekstura: Palleto amber-i (#F5A300) ilə palet taxtası kimi üfüqi zolaqlar (canvas texture).
+  - Tekstura: Palleto amber-i (#F5A300, sahib təsdiqlədi) ilə palet taxtası kimi üfüqi zolaqlar (canvas texture).
   - Planetin özü linkdir: klik -> https://palleto.guru/{dil} (az/en; de üçün en).
+    Dil: az -> palleto.guru/az, en -> palleto.guru/en, de -> palleto.guru/en (Palleto-da almanca yoxdur).
     Raycaster artıq torus hover üçün var, eyni raycaster planet üçün də istifadə olunur.
   - Hover: planet 25% böyüyür, yavaşıyır, altında HTML etiket açılır:
     "Palleto · warehouse software by BrightLoop · palleto.guru ↗".
@@ -54,11 +56,31 @@ Hazır olanlar:
   - Səhifənin sonunda galaxy açılanda (state.blended.galaxy) Palleto böyük, halqalı planet kimi
     "Let's talk" bölməsinin yanında görünür. Eyni link və etiket.
 
-3.3. Mobil (vacib)
-  - Sayt 821px-dən dar ekranlarda və reduced-motion-da 3D-ni ümumiyyətlə yükləmir
-    (loaderBootstrap.js). Ona görə telefonda 3D planet görünməyəcək.
-  - Mobil üçün: hero-da düymələrin altında kiçik statik planet ikonu + "Palleto" linki
-    (CSS ilə, 3D-siz). Yalnız .is-mobile3d halında göstərilir. (Sual 1-ə bax.)
+3.3. Mobil: telefonda 3D-ni işə salmaq (sahibin qərarı, 2026-12-22)
+  Hazırkı vəziyyət: bu xəta deyil, qəsdən edilib. loaderBootstrap.js 821px-dən dar ekranlarda və
+  reduced-motion-da 3D-ni ümumiyyətlə yükləmir (batareya və zəif telefonlarda donma üçün).
+  Ona görə telefonda nə halqa, nə də Palleto planeti görünür. Sahib bunu düzəltmək istəyir.
+
+  Plan: telefonda "yüngül 3D" (3D-lite) rejimi.
+  - loaderBootstrap.js: 3 hal olacaq: desktop (tam 3D), mobile-lite (yüngül 3D), off
+    (reduced-motion və ya zəif cihaz). .home-3d-yə is-desktop3d / is-lite3d / is-mobile3d class-ı.
+  - index.js-də lite rejimdə yük azaldılır:
+      PARTICLE_COUNT 4500 -> ~1500, galaxy 3200 -> ~1200, starfield 900 -> ~400;
+      pixelRatio 1, antialias yox; bloom ya söndürülür, ya da yarım ölçüdə;
+      torus seqmentləri 48x220 -> 24x110.
+  - Loader ekranı (Earth -> Saturn) telefonda qısa olur və ya ümumiyyətlə göstərilmir,
+    birinci ekran gecikməsin.
+  - Toxunma: hover yoxdur. Palleto etiketi telefonda həmişə görünür, planetə toxunanda
+    palleto.guru açılır. Halqanın sürüklə-fırlat effekti telefonda scroll-u bloklamamalıdır
+    (touch-action: pan-y; sürükləmə yalnız üfüqi hərəkətdə).
+  - hero3d.css: hazırda bölmələrin şəffaf fonu yalnız .is-desktop3d üçündür; .is-lite3d də əlavə olunur.
+  - Qoruyucu: quality watchdog lite rejimdə də işləyir. İlk 3 saniyədə orta kadr 1/30 saniyədən
+    yavaşdırsa, 3D tam söndürülür və statik ehtiyat görünür (hero-da kiçik statik Palleto planet-linki,
+    CSS ilə). Səhifə görünməyəndə (visibilitychange) render dayanır.
+  - Yoxlama: real telefonlarda (iPhone Safari, orta səviyyəli Android Chrome) FPS və batareya;
+    Lighthouse mobil performans balı 3D-dən əvvəl və sonra müqayisə olunur.
+  - Risk: telefonda 3D səhifəni ağırlaşdırır (three.js ~600 KB + GPU yükü). Lighthouse balı düşərsə,
+    lite rejim yalnız hero ilə məhdudlaşdırılır (scroll animasiyası telefonda yox).
 
 3.4. Services bölməsində "Our product" kartı
   - Miqrasiya 0017_service_kind.sql:
@@ -70,17 +92,19 @@ Hazır olanlar:
       * yuxarıda "Our product" nişanı;
       * ikon yerinə kiçik Palleto planeti / wordmark;
       * CTA: "Visit Palleto ↗" -> external_url (yeni tab), "Add to cart"/qiymət düyməsi yox.
+      * Kartda email: office@palleto.guru.
   - Məzmun (bölmə 2-dən): başlıq, qısa təsvir, 5-6 funksiya, "14 gün pulsuz sınaq", AZ/EN/RU.
+    Qiymətlər yazılmır (heç bir paketin qiyməti, Enterprise də daxil).
     EN / DE / AZ mətnləri hazırlanacaq (sayt 3 dildədir).
   - JSON-LD: product kartı serviceSchema-ya düşməsin; əvəzinə SoftwareApplication sxemi
-    (name Palleto, url palleto.guru, offers: 14 gün pulsuz), provider/brand BrightLoop.
+    (name Palleto, url palleto.guru), provider/brand BrightLoop. Qiymət (offers/price) sxemə yazılmır.
   - Kartı sayta əlavə etmək: miqrasiyadan sonra brightloop_MCP / admin paneldə kind və
     external_url sahələri də olmalıdır (MCP create_service/update_service-ə əlavə).
 
 3.5. Footer
-  - footer-links-ə "Our product: Palleto" linki (L dilində): https://palleto.guru
-  - Footer-də office@palleto.guru göstərilmir (BrightLoop footer-i BrightLoop-a aiddir);
-    Palleto email-i yalnız Palleto kartında və Palleto saytında. (Sual 3-ə bax.)
+  - footer-links-ə "Our product: Palleto" linki: https://palleto.guru/{dil}
+  - Footer-də Palleto email-i də görünür: office@palleto.guru (mailto). BrightLoop email-i
+    (office@brightloop.live) olduğu kimi qalır, ikisi ayrı yazılır ki qarışmasın.
 
 3.6. About səhifəsi
   - content/about/copy-{az,en,de}.md: "Our products" kiçik bölməsi:
@@ -113,12 +137,10 @@ Hazır olanlar:
      sahib deyəndə true.
 
 ==================================================================
-5. AÇIQ SUALLAR (plan bunlardan asılıdır)
+5. SAHİBİN QƏRARLARI (2026-12-22)
 ==================================================================
-  1. Mobil: telefonda 3D yoxdur. Hero-da düymələrin altında kiçik statik "Palleto" planet-linki
-     qoyulsun, yoxsa telefonda yalnız Services kartı və footer linki kifayətdir?
-  2. Palleto kartında qiymət: Starter və Professional qiyməti açıqlanmayıb. Kartda
-     "14 gün pulsuz sınaq" yazılsın, yoxsa "Enterprise 79 USD/ay" da göstərilsin?
-  3. office@palleto.guru harada görünsün: yalnız Palleto kartında, yoxsa footer-də də?
-  4. Almanca (DE) ziyarətçi Palleto-ya keçəndə palleto.guru/en açılsın? (Palleto-da DE yoxdur.)
-  5. Planetin rəngi: Palleto brend amber-i (#F5A300) — prototipdə belədir. Qalsın?
+  1. Telefonda 3D yüklənməməsi düzəldilsin: bölmə 3.3 (yüngül 3D rejimi).
+  2. Qiymətlər heç yerdə yazılmır (kart, JSON-LD, footer).
+  3. office@palleto.guru footer-də də görünür (və Palleto kartında).
+  4. Almanca ziyarətçi üçün palleto.guru/en açılır.
+  5. Planetin rəngi Palleto amber-i #F5A300 qalır.
