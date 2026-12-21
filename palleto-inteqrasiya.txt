@@ -1,0 +1,124 @@
+PALLETO-NUN BRIGHTLOOP.LIVE SAYTINA İNTEQRASİYASI — PLAN
+Tarix: 2026-12-22
+Status: plan (kod hələ dəyişməyib). Bu fayl yalnız plandır.
+
+==================================================================
+1. MƏQSƏD
+==================================================================
+Palleto (anbar idarəetmə SaaS-ı) BrightLoop-un öz məhsulu kimi saytda görünsün.
+Ziyarətçi BrightLoop-u "xidmət + öz məhsulu olan şirkət" kimi görsün (holdinq məntiqi).
+Navbara heç nə əlavə olunmur. Palleto saytın mövcud "kosmos" hekayəsinə planet kimi girir.
+
+Hazır olanlar:
+- Domen: palleto.guru (alınıb, DNS ayarları qalıb).
+- Email: office@palleto.guru
+- Canlı 3D prototip: claude.ai-da "Palleto planet prototype" (hero orbiti + footer qalaktikası).
+
+==================================================================
+2. PALLETO HAQQINDA FAKTLAR (fuad888/Warehouse_system reposundan)
+==================================================================
+- Ad: Palleto. Tam ad: "Palleto — Warehouse Management System".
+- Təsvir (en): Cloud warehouse and inventory software: goods receipts, real-time stock,
+  internal requests, barcode scanning, branch transfers, stock counts and reports.
+  Works in the browser and on the phone, nothing to install.
+- Əsas funksiyalar: mal qəbulu və qaimələr; real vaxtda qalıq; daxili sorğular və
+  təhvil qaimələri; barkod/SKU skanı; filiallar arası transfer; inventarizasiya;
+  az qalıq xəbərdarlığı; Excel hesabat və import; audit jurnalı; rollar və 2FA;
+  PWA (telefona quraşdırılır); AZ / EN / RU interfeys.
+- Paketlər: Starter (5 istifadəçi, 1 anbar), Professional (15 istifadəçi, 3 anbar),
+  Enterprise (limitsiz, 79 USD/ay). Starter və Professional qiyməti hələ açıqlanmayıb.
+- 14 gün pulsuz sınaq, kart tələb olunmur.
+- Brend: amber #F5A300 (imza rəngi), ink #111827, isti fon #F6F4EF; loqo "palleto" wordmark.
+- Provayder: BrightLoop (Palleto kodunda PROVIDER = BrightLoop).
+
+==================================================================
+3. İŞLƏR (ardıcıllıqla)
+==================================================================
+
+3.1. Hero-da 3D planet (əsas yer)
+  Fayl: public/assets/three/palleto.js (yeni), public/assets/three/index.js (bir neçə sətir).
+  - Palleto torus-un (loqo halqası) ətrafında ayrıca maili orbitdə fırlanan kiçik planetdir:
+    radius ~0.3, orbit r ~3.75, tiltX ~1.32, tiltZ ~0.22.
+  - Tekstura: Palleto amber-i (#F5A300) ilə palet taxtası kimi üfüqi zolaqlar (canvas texture).
+  - Planetin özü linkdir: klik -> https://palleto.guru/{dil} (az/en; de üçün en).
+    Raycaster artıq torus hover üçün var, eyni raycaster planet üçün də istifadə olunur.
+  - Hover: planet 25% böyüyür, yavaşıyır, altında HTML etiket açılır:
+    "Palleto · warehouse software by BrightLoop · palleto.guru ↗".
+  - Kamera halqanın içindən keçəndə (solidOpacity) planet də halqa ilə birlikdə sönür.
+  - Əlçatanlıq: 3D klik ekran oxuyucusu üçün görünmür, ona görə hero-da gizli olmayan,
+    amma vizual olaraq planetin etiketinə bağlı real <a href> olacaq (klaviatura ilə Tab).
+  - prefers-reduced-motion: planet hərəkət etmir, yerində dayanır.
+  - Performans: bir sfera (48x32) + bir xətt; quality watchdog dəyişmir.
+
+3.2. Footer qalaktikasında planet
+  - Səhifənin sonunda galaxy açılanda (state.blended.galaxy) Palleto böyük, halqalı planet kimi
+    "Let's talk" bölməsinin yanında görünür. Eyni link və etiket.
+
+3.3. Mobil (vacib)
+  - Sayt 821px-dən dar ekranlarda və reduced-motion-da 3D-ni ümumiyyətlə yükləmir
+    (loaderBootstrap.js). Ona görə telefonda 3D planet görünməyəcək.
+  - Mobil üçün: hero-da düymələrin altında kiçik statik planet ikonu + "Palleto" linki
+    (CSS ilə, 3D-siz). Yalnız .is-mobile3d halında göstərilir. (Sual 1-ə bax.)
+
+3.4. Services bölməsində "Our product" kartı
+  - Miqrasiya 0017_service_kind.sql:
+      ALTER TABLE services ADD COLUMN kind TEXT NOT NULL DEFAULT 'service';   -- 'service' | 'product'
+      ALTER TABLE services ADD COLUMN external_url TEXT NOT NULL DEFAULT '';
+  - ServiceCard (src/views/sections.tsx və services səhifəsi src/views/pages.tsx):
+    kind='product' olanda kart fərqlənir:
+      * amber (#F5A300) nazik haşiyə və yüngül amber parıltı, digər kartlar firuzəyi qalır;
+      * yuxarıda "Our product" nişanı;
+      * ikon yerinə kiçik Palleto planeti / wordmark;
+      * CTA: "Visit Palleto ↗" -> external_url (yeni tab), "Add to cart"/qiymət düyməsi yox.
+  - Məzmun (bölmə 2-dən): başlıq, qısa təsvir, 5-6 funksiya, "14 gün pulsuz sınaq", AZ/EN/RU.
+    EN / DE / AZ mətnləri hazırlanacaq (sayt 3 dildədir).
+  - JSON-LD: product kartı serviceSchema-ya düşməsin; əvəzinə SoftwareApplication sxemi
+    (name Palleto, url palleto.guru, offers: 14 gün pulsuz), provider/brand BrightLoop.
+  - Kartı sayta əlavə etmək: miqrasiyadan sonra brightloop_MCP / admin paneldə kind və
+    external_url sahələri də olmalıdır (MCP create_service/update_service-ə əlavə).
+
+3.5. Footer
+  - footer-links-ə "Our product: Palleto" linki (L dilində): https://palleto.guru
+  - Footer-də office@palleto.guru göstərilmir (BrightLoop footer-i BrightLoop-a aiddir);
+    Palleto email-i yalnız Palleto kartında və Palleto saytında. (Sual 3-ə bax.)
+
+3.6. About səhifəsi
+  - content/about/copy-{az,en,de}.md: "Our products" kiçik bölməsi:
+    "BrightLoop also builds and runs its own software. Palleto is our warehouse management
+     platform, used by companies to receive, store and issue goods. palleto.guru"
+  - Teaser chip-lərində "Warehouse_system" -> "Palleto" (3 dildə).
+  - Sonra: node scripts/gen-about.mjs (src/content/about.ts əl ilə redaktə olunmur).
+
+3.7. Projects
+  - "Warehouse Management System" layihəsinin adı -> "Palleto", palleto.guru linki
+    (brightloop_MCP update_project, 3 dil).
+
+3.8. Palleto tərəfi (Warehouse_system reposu)
+  - Palleto saytının footer-ində "Made by BrightLoop" -> https://brightloop.live (PROVIDER artıq var,
+    görünüşü yoxlanmalıdır).
+  - palleto.guru DNS/TLS/APP_URL/email SPF-DKIM-DMARC işləri HAVE_TO_DO.md-də var.
+
+==================================================================
+4. İŞ QAYDASI VƏ SIRALAMA
+==================================================================
+  1) palleto.guru açılsın (DNS). Link canlı deyilsə, saytda heç bir Palleto linki yayımlanmır.
+  2) Ayrıca worktree/branch: feature/palleto-integration (origin/main-dən).
+  3) Kod: 3.1 -> 3.2 -> 3.3 -> 3.4 -> 3.5 -> 3.6 -> 3.7.
+  4) Miqrasiya 0017 əvvəl staging-ə, sonra production-a (sahib işə salır):
+       npx wrangler d1 migrations apply brightloop-staging --env staging --remote
+       npx wrangler d1 migrations apply brightloop --remote
+  5) /verify + security review + desktop və mobil yoxlama (3D yalnız desktop).
+  6) Sahib "push" deyəndən sonra main-ə. Main-ə push production deploy-u işə salır.
+  7) Yeni flag: PRODUCTS_LIVE=false (kart, footer linki, 3D planet onun arxasında),
+     sahib deyəndə true.
+
+==================================================================
+5. AÇIQ SUALLAR (plan bunlardan asılıdır)
+==================================================================
+  1. Mobil: telefonda 3D yoxdur. Hero-da düymələrin altında kiçik statik "Palleto" planet-linki
+     qoyulsun, yoxsa telefonda yalnız Services kartı və footer linki kifayətdir?
+  2. Palleto kartında qiymət: Starter və Professional qiyməti açıqlanmayıb. Kartda
+     "14 gün pulsuz sınaq" yazılsın, yoxsa "Enterprise 79 USD/ay" da göstərilsin?
+  3. office@palleto.guru harada görünsün: yalnız Palleto kartında, yoxsa footer-də də?
+  4. Almanca (DE) ziyarətçi Palleto-ya keçəndə palleto.guru/en açılsın? (Palleto-da DE yoxdur.)
+  5. Planetin rəngi: Palleto brend amber-i (#F5A300) — prototipdə belədir. Qalsın?
