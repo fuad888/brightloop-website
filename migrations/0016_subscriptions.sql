@@ -24,7 +24,12 @@ CREATE INDEX subscriptions_account ON subscriptions(account_id, created_at);
 -- The cron cycle job scans active subscriptions whose next invoice is due.
 CREATE INDEX subscriptions_due ON subscriptions(status, next_due_at);
 
-CREATE TABLE payment_requests_new (
+-- Copy the rows aside first, then recreate payment_requests under its own name and copy them back. Re-inserting
+-- under the real name lets SQLite see that payments / payment_reports rows have their parents again; the older
+-- create-new + rename pattern leaves a deferred FK violation whenever child rows exist (staging failed on it).
+CREATE TABLE payment_requests_old AS SELECT id, public_no, account_id, order_id, kind, title, note, amount_cents, currency, due_at, status, created_by, created_at, sent_at, viewed_at, paid_at FROM payment_requests;
+DROP TABLE payment_requests;
+CREATE TABLE payment_requests (
   id              INTEGER PRIMARY KEY,
   public_no       TEXT NOT NULL UNIQUE,
   account_id      INTEGER NOT NULL REFERENCES customer_accounts(id),
@@ -43,14 +48,9 @@ CREATE TABLE payment_requests_new (
   viewed_at       INTEGER,
   paid_at         INTEGER
 );
-INSERT INTO payment_requests_new (
-  id, public_no, account_id, order_id, kind, title, note, amount_cents, currency, due_at, status, created_by, created_at, sent_at, viewed_at, paid_at
-)
-SELECT
-  id, public_no, account_id, order_id, kind, title, note, amount_cents, currency, due_at, status, created_by, created_at, sent_at, viewed_at, paid_at
-FROM payment_requests;
-DROP TABLE payment_requests;
-ALTER TABLE payment_requests_new RENAME TO payment_requests;
+INSERT INTO payment_requests (id, public_no, account_id, order_id, kind, title, note, amount_cents, currency, due_at, status, created_by, created_at, sent_at, viewed_at, paid_at)
+SELECT id, public_no, account_id, order_id, kind, title, note, amount_cents, currency, due_at, status, created_by, created_at, sent_at, viewed_at, paid_at FROM payment_requests_old;
+DROP TABLE payment_requests_old;
 CREATE INDEX payment_requests_account ON payment_requests(account_id, created_at);
 -- At most one open final-payment request per order: a double click on "Request final payment" cannot create two.
 CREATE UNIQUE INDEX payment_requests_one_open_final ON payment_requests(order_id) WHERE kind = 'final' AND status IN ('sent', 'viewed');
