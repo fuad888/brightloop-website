@@ -3,7 +3,7 @@ import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, OG_LOCALE, t, type Lang } from "../i18n/strings";
 import { scriptJson } from "../lib/security";
-import { PALLETO_EMAIL, palletoHref } from "../lib/palleto";
+import { PALLETO_EMAIL, palletoHref, palletoTarget } from "../lib/palleto";
 import { CustomerFooterLink, CustomerHeaderIcons, NAV_CSS_V, NAV_JS_V } from "../customer/nav";
 
 export type NavKey = "home" | "about" | "services" | "process" | "pricing" | "projects" | "blog" | "faq" | "contact" | "legal" | "none";
@@ -189,7 +189,7 @@ export function Layout(props: PageMeta & { children: Child }) {
             <div class="footer-links">
               {props.aboutLive ? <a href={L("/about")}>{t(lang, "nav.about")}</a> : null}
               <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
-              {props.productsLive ? <a href={palletoHref(lang)} target="_blank" rel="noopener">{t(lang, "footer.product")}</a> : null}
+              {props.productsLive ? <a href={palletoHref(lang)} {...palletoTarget}>{t(lang, "footer.product")}</a> : null}
               {props.customerLive ? <CustomerFooterLink lang={lang} /> : null}
               <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>
               <a href={L("/impressum")}>{t(lang, "footer.impressum")}</a>

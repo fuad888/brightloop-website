@@ -13,7 +13,7 @@ import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/proce
 import type { TeamMember } from "../models/team";
 import type { Shop } from "../customer/shop";
 import { PriceCardActions, ServiceFrom } from "../customer/views/shop";
-import { PALLETO_EMAIL, productHref } from "../lib/palleto";
+import { PALLETO_EMAIL, palletoTarget, productHref } from "../lib/palleto";
 
 // Short industry names reuse the approved band labels from the home page.
 const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
@@ -206,7 +206,7 @@ function ProductCard({ s, lang }: { s: Service; lang: Lang }) {
         {linesOf(tr(s, "features", lang)).map((f) => <li>{f}</li>)}
       </ul>
       <div class="card-meta-row">
-        <a href={productHref(s, lang)} class="btn btn-glass btn-sm btn--product" target="_blank" rel="noopener">{t(lang, "product.visit")}</a>
+        <a href={productHref(s, lang)} class="btn btn-glass btn-sm btn--product" {...palletoTarget}>{t(lang, "product.visit")}</a>
         <a href={`mailto:${PALLETO_EMAIL}`} class="text-link product-mail">{PALLETO_EMAIL}</a>
       </div>
     </article>
@@ -221,7 +221,7 @@ function ServicesStrip({ lang, services, products, showOwner }: { lang: Lang; se
   return (
     <div class="services-strip reveal">
       {products.map((s) => (
-        <a class="services-strip-tile product-tile" href={productHref(s, lang)} target="_blank" rel="noopener">
+        <a class="services-strip-tile product-tile" href={productHref(s, lang)} {...palletoTarget}>
           <div class="services-strip-ring palleto-ring" aria-hidden="true"><span class="palleto-orb"></span></div>
           <span class="product-badge">{t(lang, "product.badge")}</span>
           <h3>{tr(s, "title", lang)}</h3>

@@ -77,7 +77,7 @@ export function bindPalletoClick(h, canvas, raycaster, camera) {
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
     p.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     raycaster.setFromCamera(p, camera);
-    if (pick(h, raycaster)) window.open(h.href, '_blank', 'noopener');
+    if (pick(h, raycaster)) { if (h.linkEl.target === '_blank') window.open(h.href, '_blank', 'noopener'); else location.href = h.href; }
   });
 }
 

@@ -8,6 +8,7 @@ import type { Shop } from "../customer/shop";
 import { PackageChips } from "../customer/views/shop";
 import { focusTags } from "../models/team";
 import { isEmail, linesOf } from "../lib/validate";
+import { palletoTarget } from "../lib/palleto";
 import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, Why, comparisonsForService, compareLabel, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
@@ -26,7 +27,7 @@ export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lan
     <main id="top" class="home-3d">
       <canvas id="gl" aria-hidden="true"></canvas>
       {palleto ? (
-        <a id="palletoPlanet" class="palleto-planet-link" href={palleto} target="_blank" rel="noopener">
+        <a id="palletoPlanet" class="palleto-planet-link" href={palleto} {...palletoTarget}>
           <span class="palleto-orb" aria-hidden="true"></span>
           <span>{t(lang, "product.planet")} · palleto.guru ↗</span>
         </a>
@@ -662,7 +663,7 @@ export function TeamPage(
               <p class="pmodal-subhead">{t(lang, "about.products.title")}</p>
               <p class="about-built-intro">
                 {t(lang, "about.products.text")}{" "}
-                <a href={palleto} class="text-link" target="_blank" rel="noopener">palleto.guru ↗</a>
+                <a href={palleto} class="text-link" {...palletoTarget}>palleto.guru ↗</a>
               </p>
             </div>
           ) : null}

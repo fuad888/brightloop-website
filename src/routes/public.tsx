@@ -15,6 +15,7 @@ import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
 import { loadShop } from "../customer/shop";
 import { liveProducts, productHref, productsLive } from "../lib/palleto";
+import { PalletoSoonPage } from "../views/palletoSoon";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { Layout, orgId, type PageMeta } from "../views/layout";
@@ -129,7 +130,7 @@ function productSchema(c: Context<AppEnv>, s: Service, lang: Lang) {
     "@type": "SoftwareApplication",
     name: tr(s, "title", lang),
     description: tr(s, "summary", lang),
-    url: productHref(s, lang),
+    url: new URL(productHref(s, lang), c.env.SITE_URL).href,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web, Android, iOS (PWA)",
     inLanguage: ["az", "en", "ru"],
@@ -198,6 +199,13 @@ async function renderHome(c: Context<AppEnv>, lang: Lang, canonicalPath?: string
 }
 
 page("", async (c, lang) => renderHome(c, lang));
+
+// Palleto "coming soon" (standalone page, not the site layout). Every Palleto link points here while
+// palleto.guru is not up; like every other Palleto surface it exists only while PRODUCTS_LIVE is on.
+page("/palleto", async (c, lang) => {
+  if (!productsLive(c.env)) return notFound(c, lang, await loadContent(c.env.DB));
+  return c.html("<!doctype html>" + (<PalletoSoonPage lang={lang} />).toString());
+});
 
 // Blog: all model/view/route code is in src/blog/ — see that folder for anything blog-related.
 registerBlog(site, { render, notFound });

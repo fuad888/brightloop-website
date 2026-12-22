@@ -1,0 +1,77 @@
+/* Palleto "coming soon" (src/views/palletoSoon.tsx). Ink #0A0F1C / #111827, amber #F5A300 (brand). */
+:root { --ink: #0A0F1C; --amber: #F5A300; --text: #F3F5F9; --muted: #A9B3C6; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(120% 90% at 75% 40%, #1A2338 0%, var(--ink) 60%) fixed;
+  color: var(--text);
+  font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; opacity: 0; transition: opacity 1.4s ease; }
+.gl-ready #scene { opacity: 1; }
+
+/* keeps the copy readable over the racks */
+.scrim {
+  position: fixed; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(10, 15, 28, 0.88) 0%, rgba(10, 15, 28, 0.45) 34%, rgba(10, 15, 28, 0) 55%),
+    linear-gradient(0deg, rgba(10, 15, 28, 0.85) 0%, rgba(10, 15, 28, 0) 35%);
+}
+
+.top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: clamp(18px, 3.2vw, 40px) clamp(20px, 5vw, 72px);
+  padding-top: max(clamp(18px, 3.2vw, 40px), env(safe-area-inset-top));
+}
+.logo { width: clamp(120px, 12vw, 176px); height: auto; display: block; }
+.back {
+  color: var(--muted); text-decoration: none; font-size: 14px; letter-spacing: 0.01em;
+  padding: 8px 14px; border: 1px solid rgba(169, 179, 198, 0.25); border-radius: 999px;
+  backdrop-filter: blur(6px); transition: color 0.2s, border-color 0.2s;
+}
+.back:hover, .back:focus-visible { color: var(--text); border-color: var(--amber); outline: none; }
+
+.copy {
+  position: fixed; z-index: 2; left: 0; bottom: 0;
+  padding: 0 clamp(20px, 5vw, 72px) clamp(32px, 7vh, 88px);
+  padding-bottom: max(clamp(32px, 7vh, 88px), env(safe-area-inset-bottom));
+  max-width: 640px;
+}
+.eyebrow {
+  margin: 0 0 14px; color: var(--amber); font-weight: 500; font-size: 13px;
+  letter-spacing: 0.18em;
+}
+h1 {
+  margin: 0; font-weight: 700; letter-spacing: -0.035em; line-height: 0.95;
+  font-size: clamp(52px, 9vw, 128px);
+}
+h1 .dot { color: var(--amber); }
+.lead { margin: 22px 0 0; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; max-width: 34ch; }
+.test {
+  margin: 30px 0 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  font-size: 15px; color: var(--muted);
+  padding: 12px 18px; border-radius: 14px;
+  background: rgba(245, 163, 0, 0.08); border: 1px solid rgba(245, 163, 0, 0.35);
+}
+.test a { color: var(--text); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--amber); }
+.test a:hover, .test a:focus-visible { color: var(--amber); outline: none; }
+
+/* entrance */
+.copy > *, .top > * { opacity: 0; transform: translateY(14px); animation: rise 0.9s cubic-bezier(.2, .7, .2, 1) forwards; }
+.top > .logo { animation-delay: 0.1s; } .top > .back { animation-delay: 0.2s; }
+.eyebrow { animation-delay: 0.35s !important; } h1 { animation-delay: 0.5s !important; }
+.lead { animation-delay: 0.65s !important; } .test { animation-delay: 0.8s !important; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+@media (max-width: 720px) {
+  .scrim { background: linear-gradient(0deg, rgba(10, 15, 28, 0.96) 0%, rgba(10, 15, 28, 0.75) 45%, rgba(10, 15, 28, 0.1) 75%); }
+  .back { font-size: 13px; padding: 7px 12px; }
+  .test { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy > *, .top > * { animation: none; opacity: 1; transform: none; }
+  #scene { transition: none; }
+}
