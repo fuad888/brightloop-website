@@ -22,7 +22,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "headline": "One person builds it. One person answers you.",
       "bio": "I'm Fuad Tanirverdiyev, the person behind BrightLoop. You talk to me, not an account manager, and the same person who quotes your project builds it. No wall of famous logos yet, so here's what I've actually built.",
       "chips": [
-        "Warehouse_system",
+        "Palleto",
         "saas-reservations",
         "as-artgroup"
       ],
@@ -54,7 +54,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "headline": "Eine Person baut es. Eine Person antwortet Ihnen.",
       "bio": "Ich bin Fuad Tanirverdiyev, die Person hinter BrightLoop. Sie sprechen mit mir, nicht mit einem Account-Manager, und wer Ihr Angebot schreibt, baut auch Ihr Projekt. Große Kundenlogos gibt es noch nicht — dafür das, was ich tatsächlich gebaut habe.",
       "chips": [
-        "Warehouse_system",
+        "Palleto",
         "saas-reservations",
         "as-artgroup"
       ],
@@ -86,7 +86,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "headline": "Onu bir nəfər qurur. Sizə də bir nəfər cavab verir.",
       "bio": "Mən Fuad Tanirverdiyev, BrightLoop-un arxasındakı insanam. Siz akkaunt menecerlə yox, mənimlə danışırsınız, qiyməti verən də, layihəni quran da eyni adamdır. Hələ məşhur loqolardan ibarət portfel yoxdur, amma həqiqətən qurduğum real işlər var.",
       "chips": [
-        "Warehouse_system",
+        "Palleto",
         "saas-reservations",
         "as-artgroup"
       ],

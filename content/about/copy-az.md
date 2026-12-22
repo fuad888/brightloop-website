@@ -12,7 +12,7 @@
 
 **Bio:** Mən Fuad Tanirverdiyev, BrightLoop-un arxasındakı insanam. Siz akkaunt menecerlə yox, mənimlə danışırsınız, qiyməti verən də, layihəni quran da eyni adamdır. Hələ məşhur loqolardan ibarət portfel yoxdur, amma həqiqətən qurduğum real işlər var.
 
-**Layihə çipləri:** Warehouse_system · saas-reservations · as-artgroup
+**Layihə çipləri:** Palleto · saas-reservations · as-artgroup
 
 **CTA:** Nə qurduğuma baxın
 
@@ -33,7 +33,7 @@
 **Nə qurmuşam**
 BrightLoop yenidir, ona görə qeyri-müəyyən iddialar yoxdur. Bunlar özümün qurduğum real layihələrdir:
 
-- **Warehouse_system** — Öz serverində işləyən anbar idarəetmə sistemi: sifarişlər, mal qəbulu, real vaxt qalıq, QR/barkod etiketləri, rəf yerləri, minimum qalıq xəbərdarlıqları, rol əsaslı giriş və hesabatlar. Next.js, PostgreSQL və Docker ilə qurulub. Status: tamamlanıb. *(İctimai link yoxdur — repo özəldir. Yalnız sahib açıq etsə əlavə edin.)*
+- **Palleto** — BrightLoop-un öz bulud anbar idarəetmə proqramı, eyni anda bir neçə şirkət üçün: mal qəbulu, real vaxtda qalıq, barkod skanı, filiallar arası transfer, inventarizasiya və hesabatlar. Brauzerdə və telefonda işləyir. Next.js, PostgreSQL və Docker ilə qurulub. Status: tamamlanıb. *(Hələ açıq link yoxdur.)*
 - **saas-reservations** — Restoranlar üçün çoxkirayəçili rezervasiya platformasının backend-i: ikiqat bron qorunması, xatırlatmalar və WhatsApp/Instagram kanalları. Məqsəd: çat üzərindən bronları qəbul edən və dəyişən AI resepşn. Python, FastAPI və PostgreSQL ilə qurulub. Status: hazırlanır, təxminən 60% tamamlanıb. *(İctimai link yoxdur — repo özəldir.)*
 - **as-artgroup** — Müştəri olan AS-ART Group (tədbir və konsert təşkilatçısı) üçün qurduğum, Azərbaycan və rus dillərində sayt: məzmunu idarə və tərcümə etmək üçün admin panel, SEO dostu URL-lər və REST API. Django, PostgreSQL, Redis və Docker ilə qurulub. Status: tamamlanıb. [Link: github.com/fuad888/as-artgroup — açıq repo.]
 **CTA:** Nəyə ehtiyacınız olduğunu əlaqə formu və ya WhatsApp düyməsi ilə yazın, sabit qiymət təklifi ilə cavab verəcəyəm.

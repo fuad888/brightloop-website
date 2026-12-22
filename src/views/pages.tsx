@@ -570,8 +570,10 @@ function MemberServices({ lang, services, prices }: { lang: Lang; services: Serv
  * a member with nothing further to show gets a plain, non-interactive card.
  */
 export function TeamPage(
-  { lang, team, projectsByMember, servicesByMember, pricesByMember, h1, intro, cta }:
+  { lang, team, projectsByMember, servicesByMember, pricesByMember, h1, intro, cta, palleto }:
   {
+    /** Palleto link; set only while PRODUCTS_LIVE, which also shows the "Our products" block. */
+    palleto?: string;
     lang: Lang; team: TeamMember[]; projectsByMember: Map<number, Project[]>; servicesByMember: Map<number, Service[]>;
     pricesByMember: Map<number, Price[]>;
     /** Admin-editable (via /admin/about), already resolved with the team.* i18n strings as fallback. */
@@ -654,6 +656,16 @@ export function TeamPage(
           })}
 
           {team.map((m) => <ProjectModals lang={lang} projects={projectsByMember.get(m.user_id) ?? []} />)}
+
+          {palleto ? (
+            <div class="about-products reveal">
+              <p class="pmodal-subhead">{t(lang, "about.products.title")}</p>
+              <p class="about-built-intro">
+                {t(lang, "about.products.text")}{" "}
+                <a href={palleto} class="text-link" target="_blank" rel="noopener">palleto.guru ↗</a>
+              </p>
+            </div>
+          ) : null}
 
           <p class="about-cta reveal">{cta}</p>
           <p class="reveal"><a href={`/${lang}/contact`} class="btn btn-primary">{t(lang, "nav.cta")}</a></p>

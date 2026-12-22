@@ -327,7 +327,7 @@ page("/about", async (c, lang) => {
   return render(
     c, lang, content,
     { path: "/about", title: siteTitle(lang, t(lang, "team.metaTitle")), description: metaDescription, nav: "about", scripts: ["/assets/about.js?v=20261113b"], jsonLd },
-    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} servicesByMember={servicesByMember} pricesByMember={pricesByMember} h1={h1} intro={intro} cta={pageCta} />,
+    <TeamPage lang={lang} team={team} projectsByMember={projectsByMember} servicesByMember={servicesByMember} pricesByMember={pricesByMember} h1={h1} intro={intro} cta={pageCta} palleto={productsLive(c.env) ? productHref(content.products[0] ?? ({} as Service), lang) : undefined} />,
   );
 });
 

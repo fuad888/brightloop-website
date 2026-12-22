@@ -1314,3 +1314,4 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .palleto-ring .palleto-orb { width: 22px; height: 22px; }
 .product-tile .product-badge { margin-bottom: 10px; }
 @media (max-width: 767px) { .product-card .check-list { columns: 1; } .bento > .product-card { padding: 28px 24px; } }
+.about-products { max-width: 720px; margin: 48px auto 0; text-align: center; }

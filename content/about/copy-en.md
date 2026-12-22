@@ -12,7 +12,7 @@ Placeholders in [brackets] = facts the owner or website-builder must supply. Not
 
 **Bio (2–3 lines):** I'm Fuad Tanirverdiyev, the person behind BrightLoop. You talk to me, not an account manager, and the same person who quotes your project builds it. No wall of famous logos yet, so here's what I've actually built.
 
-**Project chips:** Warehouse_system · saas-reservations · as-artgroup
+**Project chips:** Palleto · saas-reservations · as-artgroup
 
 **CTA:** See what I've built
 
@@ -33,7 +33,7 @@ Placeholders in [brackets] = facts the owner or website-builder must supply. Not
 **What I've built**
 BrightLoop is new, so I won't dress it up with vague claims. These are real projects I built myself:
 
-- **Warehouse_system** — A self-hosted warehouse management system: orders, goods receipts, real-time stock, QR/barcode labels, rack locations, low-stock alerts, role-based access and reports. Built with Next.js, PostgreSQL and Docker. Status: finished. *(No public link — private repo. Add one only if the owner makes it public.)*
+- **Palleto** — BrightLoop's own cloud warehouse management software for several companies at once: goods receipts, real-time stock, barcode scanning, branch transfers, stock counts and reports. Works in the browser and on the phone. Built with Next.js, PostgreSQL and Docker. Status: finished. *(No public link yet.)*
 - **saas-reservations** — The backend of a multi-tenant restaurant reservation platform, with double-booking protection, reminders and WhatsApp/Instagram channels. The goal: an AI receptionist that takes and changes bookings over chat. Built with Python, FastAPI and PostgreSQL. Status: in development, about 60% complete. *(No public link — private repo.)*
 - **as-artgroup** — A website in Azerbaijani and Russian that I built for a client, AS-ART Group, an events and concert organiser, with an admin panel for managing and translating content, SEO-friendly URLs and a REST API. Built with Django, PostgreSQL, Redis and Docker. Status: finished. [Link: github.com/fuad888/as-artgroup — public repo.]
 **CTA:** Tell me what you need via the contact form or the WhatsApp button, and I'll reply with a fixed quote.
