@@ -29,7 +29,7 @@ export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lan
       {palleto ? (
         <a id="palletoPlanet" class="palleto-planet-link" href={palleto} {...palletoTarget}>
           <span class="palleto-orb" aria-hidden="true"></span>
-          <span>{t(lang, "product.planet")} · palleto.guru ↗</span>
+          <span>{t(lang, "product.planet")}</span>
         </a>
       ) : null}
       <div id="loader" role="status" aria-label="Loading BrightLoop">
