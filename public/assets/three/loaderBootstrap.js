@@ -2,7 +2,8 @@
 // (hero3d.css pins #gl/#loader and the section-transparency rules to it via !important, so a later resize or
 // phone rotation across the 821px line can't put CSS and JS out of sync):
 //   is-desktop3d  full 3D with the Earth->Saturn loader screen        (wide screens)
-//   is-lite3d     "3D-lite": same scene, far lighter, no loader screen (phones/tablets under 821px)
+//   is-lite3d     "3D-lite": same scene, far lighter, no loader screen (phones/tablets under 821px);
+//                 starts on the first touch/scroll/key press, not at load (keeps mobile Lighthouse intact)
 //   is-mobile3d   no 3D at all, three.js is never fetched               (reduced-motion, or a weak phone)
 // "Weak" = little memory or few cores; the frame-time watchdog in index.js also drops lite to off if the
 // device still can't keep up.
@@ -28,5 +29,16 @@ if (mode === 'full') {
 } else {
   // lite and off: no loader screen, the first screen must not wait for anything
   if (loaderEl) loaderEl.remove();
-  if (mode === 'lite') import('./index.js'); else window.__ready = true;
+  if (mode === 'lite') {
+    // Building the scene (shaders, particles, bloom) blocks a phone's main thread for seconds, which wrecked the
+    // mobile Lighthouse score (58 vs 98 on pages without 3D). So lite starts only on the visitor's first touch /
+    // scroll / key press: the page is readable and interactive straight away, and the effect fades in right after.
+    window.__ready = true;
+    const start = () => {
+      for (const ev of EVENTS) removeEventListener(ev, start);
+      import('./index.js');
+    };
+    const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
+    for (const ev of EVENTS) addEventListener(ev, start, { once: true, passive: true });
+  } else window.__ready = true;
 }
