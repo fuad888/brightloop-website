@@ -38,8 +38,9 @@
     // Added to the chat origin allow-list. Leave empty to allow only brightloop.live and www.
     // About/Founder page and homepage teaser. "false" = hidden (/about is 404). Set to "true" to launch.
     "ABOUT_LIVE": "true",
-    // Own products (Palleto card, footer link, 3D planet). "false" until palleto.guru is live and the owner says so.
-    "PRODUCTS_LIVE": "false",
+    // Own products (Palleto card, footer link, 3D planet). Links open the /<lang>/palleto coming-soon page
+    // until PALLETO_SITE_LIVE (src/lib/palleto.ts) is flipped for palleto.guru.
+    "PRODUCTS_LIVE": "true",
     // Customer panel (/account/*). "false" = every /account route is 404. Set to "true" only when the whole
     // release is ready (migration 0009 applied + CUSTOMER_DATA_KEY secret set). Local dev: .dev.vars.
     "CUSTOMER_LIVE": "true",
@@ -67,7 +68,7 @@
     "vars": {
       "SITE_URL": "https://brightloop.live",
       "ABOUT_LIVE": "true",
-      "PRODUCTS_LIVE": "false",
+      "PRODUCTS_LIVE": "true",
       "CUSTOMER_LIVE": "false",
       "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
       "PREVIEW_HOST": "brightloop.fuad-888.workers.dev",
