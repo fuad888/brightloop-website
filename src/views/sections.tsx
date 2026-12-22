@@ -13,6 +13,7 @@ import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/proce
 import type { TeamMember } from "../models/team";
 import type { Shop } from "../customer/shop";
 import { PriceCardActions, ServiceFrom } from "../customer/views/shop";
+import { PALLETO_EMAIL, productHref } from "../lib/palleto";
 
 // Short industry names reuse the approved band labels from the home page.
 const INDUSTRY_LABEL: Record<IndustrySlug, string> = {
@@ -191,13 +192,42 @@ function ServiceCard({ s, i, lang, more, showOwner, shop }: { s: Service; i: num
   );
 }
 
+/** Own product (Palleto): amber-edged card with a "Our product" badge, no price, no cart — just a link out. */
+function ProductCard({ s, lang }: { s: Service; lang: Lang }) {
+  return (
+    <article class="glass-card product-card bento-wide tilt reveal">
+      <span class="product-badge">{t(lang, "product.badge")}</span>
+      <div class="product-head">
+        <span class="palleto-orb" aria-hidden="true"></span>
+        <h3>{tr(s, "title", lang)}</h3>
+      </div>
+      <p>{tr(s, "summary", lang)}</p>
+      <ul class="check-list check-list--compact">
+        {linesOf(tr(s, "features", lang)).map((f) => <li>{f}</li>)}
+      </ul>
+      <div class="card-meta-row">
+        <a href={productHref(s, lang)} class="btn btn-glass btn-sm btn--product" target="_blank" rel="noopener">{t(lang, "product.visit")}</a>
+        <a href={`mailto:${PALLETO_EMAIL}`} class="text-link product-mail">{PALLETO_EMAIL}</a>
+      </div>
+    </article>
+  );
+}
+
 /** Homepage teaser: a borderless icon-strip (ring + icon, title, one line), not the boxed cards the
  * full /services page uses — the visual cue that this is a teaser, not a duplicate of the inner page.
  * Same tile for every service, BrightLoop's own and every team member's (owner: equal weight) —
  * `showOwner` adds the small "by {name}" attribution, same as the /services bento grid. */
-function ServicesStrip({ lang, services, showOwner }: { lang: Lang; services: Service[]; showOwner: boolean }) {
+function ServicesStrip({ lang, services, products, showOwner }: { lang: Lang; services: Service[]; products: Service[]; showOwner: boolean }) {
   return (
     <div class="services-strip reveal">
+      {products.map((s) => (
+        <a class="services-strip-tile product-tile" href={productHref(s, lang)} target="_blank" rel="noopener">
+          <div class="services-strip-ring palleto-ring" aria-hidden="true"><span class="palleto-orb"></span></div>
+          <span class="product-badge">{t(lang, "product.badge")}</span>
+          <h3>{tr(s, "title", lang)}</h3>
+          <p>{tr(s, "summary", lang)}</p>
+        </a>
+      ))}
       {services.map((s) => (
         <div class="services-strip-tile">
           <div class="services-strip-ring" aria-hidden="true">{s.icon}</div>
@@ -211,8 +241,8 @@ function ServicesStrip({ lang, services, showOwner }: { lang: Lang; services: Se
 }
 
 export function Services(
-  { lang, services, more = false, withTitle = true, showOwner = false, home = false, shop }:
-  { lang: Lang; services: Service[]; more?: boolean; withTitle?: boolean; showOwner?: boolean; home?: boolean; shop?: Shop | null },
+  { lang, services, products = [], more = false, withTitle = true, showOwner = false, home = false, shop }:
+  { lang: Lang; services: Service[]; products?: Service[]; more?: boolean; withTitle?: boolean; showOwner?: boolean; home?: boolean; shop?: Shop | null },
 ) {
   return (
     <section class="services" id="services">
@@ -220,12 +250,13 @@ export function Services(
         {withTitle ? <h2 class="section-title reveal">{t(lang, "services.title")}</h2> : null}
         {home ? (
           <>
-            <ServicesStrip lang={lang} services={services} showOwner={showOwner} />
+            <ServicesStrip lang={lang} services={services} products={products} showOwner={showOwner} />
             <p class="section-teaser-link reveal"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.seeAll")}</a></p>
           </>
         ) : (
           <div class="bento">
             {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} showOwner={showOwner} shop={shop} />)}
+            {products.map((s) => <ProductCard s={s} lang={lang} />)}
           </div>
         )}
       </div>

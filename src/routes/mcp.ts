@@ -128,7 +128,7 @@ function fieldSchema(f: Field): Record<string, Schema> {
     case "slug":
       return { [f.name]: S(`${f.label}${f.help ? " " + f.help : ""}`, { pattern: "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$" }) };
     default:
-      return { [f.name]: S(f.label, { maxLength: f.max ?? 200 }) };
+      return { [f.name]: S(f.label, { maxLength: f.max ?? 200, ...(f.options ? { enum: f.options } : {}) }) };
   }
 }
 

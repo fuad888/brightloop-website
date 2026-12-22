@@ -18,6 +18,10 @@ export interface Field {
   nullable?: boolean; // number fields: empty input stores NULL
   help?: string;
   rows?: number;
+  /** Text field limited to these values (validated server-side; MCP shows them as an enum). */
+  options?: string[];
+  /** Text field that must be empty or an https:// link. */
+  https?: boolean;
 }
 
 export interface ResourceDef {
@@ -51,6 +55,8 @@ export const RESOURCES: ResourceDef[] = [
       { name: "summary", label: "Summary", type: "textarea", i18n: true, max: 600, rows: 3 },
       { name: "features", label: "Features (one per line)", type: "textarea", i18n: true, max: 2000, rows: 5 },
       { name: "body", label: "Detail page text (blank line = new paragraph)", type: "textarea", i18n: true, max: 10000, rows: 8 },
+      { name: "kind", label: "Kind", type: "text", max: 10, options: ["service", "product"], help: "service = a client service (default). product = one of BrightLoop's own products (e.g. Palleto): shown as a separate card behind PRODUCTS_LIVE, not in /services/<slug>, chat or the contact form." },
+      { name: "external_url", label: "Product link (https://…)", type: "text", max: 300, https: true, help: "Only for kind=product: where the card's Visit button goes." },
     ],
   },
   {
@@ -149,7 +155,10 @@ export function parseForm(def: ResourceDef, form: FormData): ParseResult {
           break;
         }
         default: {
-          const s = f.type === "textarea" ? str(raw, f.max ?? 2000) : str(raw, f.max ?? 200).replace(/\n/g, " ");
+          let s = f.type === "textarea" ? str(raw, f.max ?? 2000) : str(raw, f.max ?? 200).replace(/\n/g, " ");
+          if (f.options && s === "") s = f.options[0];
+          if (f.options && !f.options.includes(s)) errors.push(`${f.label}: must be one of ${f.options.join(", ")}.`);
+          if (f.https && s !== "" && !/^https:\/\/[^\s<>"']+$/i.test(s)) errors.push(`${f.label}: must be an https:// link.`);
           values[col] = s;
         }
       }

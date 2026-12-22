@@ -13,6 +13,8 @@ export interface Env {
   TURNSTILE_SECRET_KEY?: string;
   MCP_TOKEN?: string;
   ABOUT_LIVE?: string;
+  /** Own-products switch ("true" shows the Palleto card, footer link and 3D planet; anything else hides them all). */
+  PRODUCTS_LIVE?: string;
   /** Customer module switch: "true" opens /account/*, anything else = 404. */
   CUSTOMER_LIVE?: string;
   /** Sender address for customer emails, e.g. "BrightLoop <noreply@brightloop.live>" (Resend). */

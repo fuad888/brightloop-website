@@ -14,6 +14,10 @@ export interface Service extends I18nRow {
   owner_user_id: number | null;
   owner_name: string | null;
   owner_username: string | null;
+  /** 'service' (default, also when migration 0017 is not applied yet) or 'product' — BrightLoop's own product, e.g. Palleto. */
+  kind?: string;
+  /** Where a product card's Visit button goes (https). */
+  external_url?: string;
 }
 export interface Price extends I18nRow {
   id: number;
@@ -40,7 +44,10 @@ export interface QuickAnswer extends I18nRow {
 }
 
 export interface Content {
+  /** Client services only. Own products (kind='product') are kept out so chat, contact form, sitemap and shop never see them. */
   services: Service[];
+  /** Own products (e.g. Palleto), rendered by the product card behind PRODUCTS_LIVE. */
+  products: Service[];
   prices: Price[];
   faqs: Faq[];
   quick: QuickAnswer[];
@@ -77,7 +84,8 @@ export async function loadContent(db: D1Database): Promise<Content> {
     db.prepare("SELECT * FROM quick_answers WHERE active = 1 ORDER BY sort, id"),
   ]);
   const data: Content = {
-    services: s.results as Service[],
+    services: (s.results as Service[]).filter((x) => x.kind !== "product"),
+    products: (s.results as Service[]).filter((x) => x.kind === "product"),
     prices: p.results as Price[],
     faqs: f.results as Faq[],
     quick: q.results as QuickAnswer[],

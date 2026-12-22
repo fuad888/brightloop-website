@@ -14,6 +14,7 @@ import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
 import { loadShop } from "../customer/shop";
+import { liveProducts, productHref, productsLive } from "../lib/palleto";
 import { getPublishedProject, listProjects, type Project } from "../models/projects";
 import type { TeamMember } from "../models/team";
 import { Layout, orgId, type PageMeta } from "../views/layout";
@@ -87,7 +88,7 @@ type Meta = Omit<PageMeta, "lang" | "siteUrl" | "data">;
 
 export async function render(c: Context<AppEnv>, lang: Lang, content: Content, meta: Meta, body: Child, status = 200) {
   const html = (
-    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} aboutLive={c.env.ABOUT_LIVE === "true"} customerLive={c.env.CUSTOMER_LIVE === "true"} data={clientData(c, lang, content)}>
+    <Layout {...meta} lang={lang} siteUrl={c.env.SITE_URL} aboutLive={c.env.ABOUT_LIVE === "true"} customerLive={c.env.CUSTOMER_LIVE === "true"} productsLive={productsLive(c.env)} data={clientData(c, lang, content)}>
       {body}
     </Layout>
   );
@@ -119,6 +120,21 @@ function personSchema(c: Context<AppEnv>, m: TeamMember, lang: Lang) {
     name: m.display_name,
     ...(role ? { jobTitle: role } : {}),
     worksFor: { "@id": orgId(c.env.SITE_URL) },
+  };
+}
+
+/** schema.org SoftwareApplication for the own product (no price/offers by owner decision). Only emitted while PRODUCTS_LIVE. */
+function productSchema(c: Context<AppEnv>, s: Service, lang: Lang) {
+  return {
+    "@type": "SoftwareApplication",
+    name: tr(s, "title", lang),
+    description: tr(s, "summary", lang),
+    url: productHref(s, lang),
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web, Android, iOS (PWA)",
+    inLanguage: ["az", "en", "ru"],
+    provider: { "@id": orgId(c.env.SITE_URL) },
+    brand: { "@id": orgId(c.env.SITE_URL) },
   };
 }
 
@@ -178,7 +194,7 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
 // detected language; omitted for the real /en, /de, /az routes, which canonicalize to themselves as before.
 async function renderHome(c: Context<AppEnv>, lang: Lang, canonicalPath?: string) {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "", canonicalPath, title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", styles: ["/assets/hero3d.css?v=13"], scripts: ["/assets/home-interactive.js?v=1"], moduleScripts: ["/assets/three/loaderBootstrap.js?v=1"], jsonLd: [faqSchema(content, lang), ...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} />);
+  return render(c, lang, content, { path: "", canonicalPath, title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", styles: ["/assets/hero3d.css?v=13"], scripts: ["/assets/home-interactive.js?v=1"], moduleScripts: ["/assets/three/loaderBootstrap.js?v=1"], jsonLd: [faqSchema(content, lang), ...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} products={liveProducts(c.env, content)} />);
 }
 
 page("", async (c, lang) => renderHome(c, lang));
@@ -188,7 +204,7 @@ registerBlog(site, { render, notFound });
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "services.h1")), description: t(lang, "services.intro"), nav: "services", jsonLd: content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)) }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} />);
+  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "services.h1")), description: t(lang, "services.intro"), nav: "services", jsonLd: [...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} products={liveProducts(c.env, content)} />);
 });
 
 page("/services/:slug", async (c, lang) => {

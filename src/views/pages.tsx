@@ -21,7 +21,7 @@ import { ImpressumBody, PrivacyBody } from "./legal";
 import { LEGAL_DOCS } from "./legal-docs";
 import { LegalMarkdown } from "./legal-md";
 
-export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: AboutCopy }) {
+export function HomePage({ lang, c, about, products = [] }: { lang: Lang; c: Content; about?: AboutCopy; products?: Service[] }) {
   return (
     <main id="top" class="home-3d">
       <canvas id="gl" aria-hidden="true"></canvas>
@@ -36,7 +36,7 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
       <Hero lang={lang} contactHref="#contact" />
       <Band lang={lang} />
       <Metrics lang={lang} />
-      <Services lang={lang} services={c.services} showOwner={c.multiAuthor} home />
+      <Services lang={lang} services={c.services} products={products} showOwner={c.multiAuthor} home />
       <Industries lang={lang} />
       <Why lang={lang} />
       <Process lang={lang} home />
@@ -52,11 +52,11 @@ export function HomePage({ lang, c, about }: { lang: Lang; c: Content; about?: A
 
 const contactOf = (lang: Lang) => `/${lang}/contact`;
 
-export function ServicesPage({ lang, c, shop }: { lang: Lang; c: Content; shop?: Shop | null }) {
+export function ServicesPage({ lang, c, shop, products = [] }: { lang: Lang; c: Content; shop?: Shop | null; products?: Service[] }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "services.h1")} sub={t(lang, "services.intro")} />
-      <Services lang={lang} services={c.services} more withTitle={false} showOwner={c.multiAuthor} shop={shop} />
+      <Services lang={lang} services={c.services} products={products} more withTitle={false} showOwner={c.multiAuthor} shop={shop} />
       <Why lang={lang} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>

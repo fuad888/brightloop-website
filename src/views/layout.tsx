@@ -3,6 +3,7 @@ import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, OG_LOCALE, t, type Lang } from "../i18n/strings";
 import { scriptJson } from "../lib/security";
+import { PALLETO_EMAIL, palletoHref } from "../lib/palleto";
 import { CustomerFooterLink, CustomerHeaderIcons, NAV_CSS_V, NAV_JS_V } from "../customer/nav";
 
 export type NavKey = "home" | "about" | "services" | "process" | "pricing" | "projects" | "blog" | "faq" | "contact" | "legal" | "none";
@@ -40,6 +41,8 @@ export interface PageMeta {
   aboutLive?: boolean;
   /** Show the customer-panel header icons (user, cart), the mobile-menu links and the footer link (CUSTOMER_LIVE). The markup is identical for every visitor. */
   customerLive?: boolean;
+  /** Show the Palleto footer link and email (PRODUCTS_LIVE). */
+  productsLive?: boolean;
   /** Per-page og:image/twitter:image (absolute URL) — falls back to the generic site image. */
   image?: string;
   /** "article" for a blog post (adds article:published_time/modified_time); default "website". */
@@ -186,11 +189,13 @@ export function Layout(props: PageMeta & { children: Child }) {
             <div class="footer-links">
               {props.aboutLive ? <a href={L("/about")}>{t(lang, "nav.about")}</a> : null}
               <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
+              {props.productsLive ? <a href={palletoHref(lang)} target="_blank" rel="noopener">{t(lang, "footer.product")}</a> : null}
               {props.customerLive ? <CustomerFooterLink lang={lang} /> : null}
               <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>
               <a href={L("/impressum")}>{t(lang, "footer.impressum")}</a>
               <a href="https://instagram.com/brightloop.live" target="_blank" rel="noopener">Instagram</a>
               <a href="mailto:office@brightloop.live">Email</a>
+              {props.productsLive ? <a href={`mailto:${PALLETO_EMAIL}`}>Palleto Email</a> : null}
             </div>
           </div>
         </footer>
