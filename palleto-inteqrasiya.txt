@@ -1,6 +1,7 @@
 PALLETO-NUN BRIGHTLOOP.LIVE SAYTINA İNTEQRASİYASI — PLAN
 Tarix: 2026-12-22
-Status: plan, qərarlar verilib (kod hələ dəyişməyib). Bu fayl yalnız plandır.
+Status: 3.1-3.7 kodlaşdırılıb və main-ə atılıb (2026-12-22), PRODUCTS_LIVE=false arxasında gizlidir.
+Qalan: palleto.guru açılsın -> wrangler.jsonc-da PRODUCTS_LIVE="true" -> push. 3.8 (Palleto saytı) Warehouse_system reposundadır, toxunulmayıb.
 Yenilənib: 2026-12-22, sahibin 5 cavabı əlavə olundu.
 
 ==================================================================
