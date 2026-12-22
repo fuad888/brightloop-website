@@ -101,6 +101,8 @@
         "PREVIEW_HOST": "",
         "ABOUT_LIVE": "true",
         "CUSTOMER_LIVE": "true",
+        // On for staging QA of the Palleto card, footer link and 3D planet. "false" in the top-level/production vars above.
+        "PRODUCTS_LIVE": "true",
         // On for staging QA (Paddle checkout testing). Still "false" in the top-level/production vars above.
         "PAYMENTS_LIVE": "true",
         "PAYMENT_PROVIDER": "paddle",
