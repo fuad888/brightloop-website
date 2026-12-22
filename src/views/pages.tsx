@@ -21,10 +21,16 @@ import { ImpressumBody, PrivacyBody } from "./legal";
 import { LEGAL_DOCS } from "./legal-docs";
 import { LegalMarkdown } from "./legal-md";
 
-export function HomePage({ lang, c, about, products = [] }: { lang: Lang; c: Content; about?: AboutCopy; products?: Service[] }) {
+export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lang; c: Content; about?: AboutCopy; products?: Service[]; palleto?: string }) {
   return (
     <main id="top" class="home-3d">
       <canvas id="gl" aria-hidden="true"></canvas>
+      {palleto ? (
+        <a id="palletoPlanet" class="palleto-planet-link" href={palleto} target="_blank" rel="noopener">
+          <span class="palleto-orb" aria-hidden="true"></span>
+          <span>{t(lang, "product.planet")} · palleto.guru ↗</span>
+        </a>
+      ) : null}
       <div id="loader" role="status" aria-label="Loading BrightLoop">
         <canvas id="loaderCanvas"></canvas>
         <div id="loaderTop">

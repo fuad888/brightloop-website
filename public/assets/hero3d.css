@@ -55,110 +55,112 @@
 .home-3d.is-mobile3d #loader { display: none !important; }
 .home-3d.is-desktop3d #gl { display: block !important; }
 .home-3d.is-desktop3d #loader { display: flex !important; }
+.home-3d.is-lite3d #gl { display: block !important; touch-action: pan-y; }
+.home-3d.is-lite3d #loader { display: none !important; }
 
-.home-3d.is-desktop3d { position: relative; }
-.home-3d.is-desktop3d > .hero,
-.home-3d.is-desktop3d > .band,
-.home-3d.is-desktop3d > .metrics,
-.home-3d.is-desktop3d > #services,
-.home-3d.is-desktop3d > #industries,
-.home-3d.is-desktop3d > #why,
-.home-3d.is-desktop3d > #process,
-.home-3d.is-desktop3d > #pricing,
-.home-3d.is-desktop3d > #different-teaser,
-.home-3d.is-desktop3d > #faq,
-.home-3d.is-desktop3d > .cta,
-.home-3d.is-desktop3d > #contact {
+.home-3d:is(.is-desktop3d, .is-lite3d) { position: relative; }
+.home-3d:is(.is-desktop3d, .is-lite3d) > .hero,
+.home-3d:is(.is-desktop3d, .is-lite3d) > .band,
+.home-3d:is(.is-desktop3d, .is-lite3d) > .metrics,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #services,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #industries,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #why,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #process,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #pricing,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #different-teaser,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #faq,
+.home-3d:is(.is-desktop3d, .is-lite3d) > .cta,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #contact {
   position: relative;
   z-index: 1;
   background: rgba(11, 17, 32, .55) !important;
 }
 /* the shared site footer only gets the see-through treatment on the home page, where the 3D
    canvas is actually running behind it (every other page keeps style.css's solid footer). */
-body:has(.home-3d.is-desktop3d) .site-footer { position: relative; z-index: 1; background: rgba(11, 17, 32, .55); }
+body:has(.home-3d:is(.is-desktop3d, .is-lite3d)) .site-footer { position: relative; z-index: 1; background: rgba(11, 17, 32, .55); }
 
 /* hero: minimal ring-centric layout (no decorative rods, no float-card grid) matching the 3D
    prototype — centered headline/sub/CTAs over the always-visible ring, nothing competing with it. */
-.home-3d.is-desktop3d > .hero .hero-bg { display: none; }
-.home-3d.is-desktop3d > .hero .hero-inner { grid-template-columns: 1fr; text-align: center; justify-items: center; }
-.home-3d.is-desktop3d > .hero .hero-sub { margin-inline: auto; }
-.home-3d.is-desktop3d > .hero .hero-actions { justify-content: center; }
+.home-3d:is(.is-desktop3d, .is-lite3d) > .hero .hero-bg { display: none; }
+.home-3d:is(.is-desktop3d, .is-lite3d) > .hero .hero-inner { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+.home-3d:is(.is-desktop3d, .is-lite3d) > .hero .hero-sub { margin-inline: auto; }
+.home-3d:is(.is-desktop3d, .is-lite3d) > .hero .hero-actions { justify-content: center; }
 /* refined, low-key button treatment matching the 3D prototype's small pills (navPanel links,
    pricePill) instead of the site's default bold marketing-CTA weight/glow — applied to every
    button on the home page (hero CTAs, contact form submit, CTA section), not just the hero's. */
-.home-3d.is-desktop3d .btn {
+.home-3d:is(.is-desktop3d, .is-lite3d) .btn {
   font-weight: 600;
   letter-spacing: .01em;
 }
-.home-3d.is-desktop3d .btn-primary {
+.home-3d:is(.is-desktop3d, .is-lite3d) .btn-primary {
   box-shadow: none;
 }
-.home-3d.is-desktop3d .btn-primary:hover {
+.home-3d:is(.is-desktop3d, .is-lite3d) .btn-primary:hover {
   box-shadow: 0 8px 24px rgba(34, 211, 238, .25);
 }
 
 /* keep the whole headline/sub/CTA block narrow enough to read as sitting inside the ring,
    instead of spilling past its edges, matching the prototype's contained headline column. */
-.home-3d.is-desktop3d > .hero .hero-copy {
+.home-3d:is(.is-desktop3d, .is-lite3d) > .hero .hero-copy {
   max-width: 560px;
   margin-inline: auto;
 }
-.home-3d.is-desktop3d > .hero .hero-title {
+.home-3d:is(.is-desktop3d, .is-lite3d) > .hero .hero-title {
   font-size: clamp(32px, 4.4vw, 52px);
 }
 
 /* flatten the heavy cyan glow (big text-shadow blur, spinning conic rays) used across the rest
    of the homepage — the 3D prototype's own look is flat and minimal, with no glow halos, so the
    always-visible ring behind each section reads as the glow instead of competing with one. */
-.home-3d.is-desktop3d > .metrics .metric-num--purple,
-.home-3d.is-desktop3d > .metrics .metric-num--cyan,
-.home-3d.is-desktop3d > .metrics .metric-num--white,
-.home-3d.is-desktop3d > #process .step-num--purple,
-.home-3d.is-desktop3d > #process .step-num--cyan {
+.home-3d:is(.is-desktop3d, .is-lite3d) > .metrics .metric-num--purple,
+.home-3d:is(.is-desktop3d, .is-lite3d) > .metrics .metric-num--cyan,
+.home-3d:is(.is-desktop3d, .is-lite3d) > .metrics .metric-num--white,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #process .step-num--purple,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #process .step-num--cyan {
   text-shadow: none;
 }
-.home-3d.is-desktop3d > .cta .cta-rays { display: none; }
-.home-3d.is-desktop3d > .cta::before { background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, .1), transparent 45%); }
+.home-3d:is(.is-desktop3d, .is-lite3d) > .cta .cta-rays { display: none; }
+.home-3d:is(.is-desktop3d, .is-lite3d) > .cta::before { background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, .1), transparent 45%); }
 
 /* flatten every card (services, pricing, FAQ, industries, about/different teasers, contact form)
    to the prototype's opaque dark-glass look — no blur, no drop-shadow glow — so they read as
    solid panels floating in front of the ring instead of translucent washed-out tiles. */
-.home-3d.is-desktop3d .glass-card {
+.home-3d:is(.is-desktop3d, .is-lite3d) .glass-card {
   background: #0E1424;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: none;
 }
-.home-3d.is-desktop3d .glass-card--accent {
+.home-3d:is(.is-desktop3d, .is-lite3d) .glass-card--accent {
   background: #111a33;
   box-shadow: none;
 }
-.home-3d.is-desktop3d .bento > .glass-card { background: #0E1424; }
-.home-3d.is-desktop3d .bento > .glass-card--accent { background: #111a33; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .bento > .glass-card { background: #0E1424; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .bento > .glass-card--accent { background: #111a33; }
 
 /* fully hide the faint divider line each FAQ row inherits from .glass-card's border — closed,
    open, or targeted — so the list reads as plain flush rows with no visible outline at all. */
-.home-3d.is-desktop3d .faq-item,
-.home-3d.is-desktop3d .faq-item[open],
-.home-3d.is-desktop3d .faq-item:target {
+.home-3d:is(.is-desktop3d, .is-lite3d) .faq-item,
+.home-3d:is(.is-desktop3d, .is-lite3d) .faq-item[open],
+.home-3d:is(.is-desktop3d, .is-lite3d) .faq-item:target {
   border-color: transparent;
 }
 /* the home FAQ teaser list (plain link rows, not the accordion) draws its own divider lines
    directly via border-top/bottom — hide those too. */
-.home-3d.is-desktop3d .faq-teaser-row,
-.home-3d.is-desktop3d .faq-teaser-row:first-child {
+.home-3d:is(.is-desktop3d, .is-lite3d) .faq-teaser-row,
+.home-3d:is(.is-desktop3d, .is-lite3d) .faq-teaser-row:first-child {
   border-color: transparent;
 }
 
 /* small "lively" details on the Why/Industries card grids, echoing the prototype's own feature
    cards (colored accent bar, a blinking status dot) instead of plain flat icon+text boxes. */
-.home-3d.is-desktop3d .why .mini-card,
-.home-3d.is-desktop3d .industries .industry-card {
+.home-3d:is(.is-desktop3d, .is-lite3d) .why .mini-card,
+.home-3d:is(.is-desktop3d, .is-lite3d) .industries .industry-card {
   position: relative;
   overflow: hidden;
 }
-.home-3d.is-desktop3d .why .mini-card::before,
-.home-3d.is-desktop3d .industries .industry-card::before {
+.home-3d:is(.is-desktop3d, .is-lite3d) .why .mini-card::before,
+.home-3d:is(.is-desktop3d, .is-lite3d) .industries .industry-card::before {
   content: "";
   position: absolute;
   top: 0; left: 0; right: 0;
@@ -167,18 +169,18 @@ body:has(.home-3d.is-desktop3d) .site-footer { position: relative; z-index: 1; b
   opacity: 0;
   transition: opacity .3s ease;
 }
-.home-3d.is-desktop3d .why .mini-card:hover::before,
-.home-3d.is-desktop3d .industries .industry-card:hover::before { opacity: 1; }
-.home-3d.is-desktop3d .why .mini-card:nth-child(2)::before,
-.home-3d.is-desktop3d .industries .industry-card:nth-child(2)::before { background: #8B7CFF; }
-.home-3d.is-desktop3d .why .mini-card:nth-child(3)::before,
-.home-3d.is-desktop3d .industries .industry-card:nth-child(3)::before { background: #FFB86B; }
-.home-3d.is-desktop3d .why .mini-card:nth-child(4)::before,
-.home-3d.is-desktop3d .industries .industry-card:nth-child(4)::before { background: #5EB1FF; }
-.home-3d.is-desktop3d .industries .industry-card:nth-child(5)::before { background: #8B7CFF; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .why .mini-card:hover::before,
+.home-3d:is(.is-desktop3d, .is-lite3d) .industries .industry-card:hover::before { opacity: 1; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .why .mini-card:nth-child(2)::before,
+.home-3d:is(.is-desktop3d, .is-lite3d) .industries .industry-card:nth-child(2)::before { background: #8B7CFF; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .why .mini-card:nth-child(3)::before,
+.home-3d:is(.is-desktop3d, .is-lite3d) .industries .industry-card:nth-child(3)::before { background: #FFB86B; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .why .mini-card:nth-child(4)::before,
+.home-3d:is(.is-desktop3d, .is-lite3d) .industries .industry-card:nth-child(4)::before { background: #5EB1FF; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .industries .industry-card:nth-child(5)::before { background: #8B7CFF; }
 
-.home-3d.is-desktop3d .why .mini-icon { position: relative; display: inline-block; }
-.home-3d.is-desktop3d .why .mini-card:first-child .mini-icon::after {
+.home-3d:is(.is-desktop3d, .is-lite3d) .why .mini-icon { position: relative; display: inline-block; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .why .mini-card:first-child .mini-icon::after {
   content: "";
   position: absolute;
   top: -2px;
@@ -233,3 +235,24 @@ body:has(.home-3d.is-desktop3d) .site-footer { position: relative; z-index: 1; b
 
   .home-3d .hero-title .magLetter { display: inline-block; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 }
+
+
+/* ---------- Palleto planet label (#palletoPlanet, only rendered while PRODUCTS_LIVE) ----------
+   3D on (full/lite): a real <a> that index.js moves under whichever planet is showing; shown on hover/focus
+   on desktop, always on phones. 3D off (is-mobile3d, or before JS): a small centred link in the page flow, so
+   Palleto is reachable with no 3D at all. */
+.palleto-planet-link {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #F5E7C4;
+  background: rgba(14, 20, 36, .92); border: 1px solid rgba(245, 163, 0, .6); border-radius: 999px;
+  padding: 8px 16px; font: 500 13px/1.2 "Inter", sans-serif; white-space: nowrap;
+}
+.palleto-planet-link:hover, .palleto-planet-link:focus-visible { border-color: #F5A300; color: #fff; outline: none; }
+.palleto-planet-link:focus-visible { box-shadow: 0 0 0 3px rgba(245, 163, 0, .45); }
+.palleto-planet-link .palleto-orb { width: 16px; height: 16px; }
+.home-3d:is(.is-desktop3d, .is-lite3d) .palleto-planet-link {
+  position: fixed; left: 0; top: 0; z-index: 3; opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .25s ease, visibility .25s;
+}
+.home-3d:is(.is-desktop3d, .is-lite3d) .palleto-planet-link.is-shown { opacity: 1; visibility: visible; pointer-events: auto; }
+.home-3d.is-mobile3d .palleto-planet-link { display: flex; width: max-content; max-width: calc(100% - 32px); margin: 84px auto -56px; position: relative; z-index: 2; white-space: normal; }
+@media (max-width: 480px) { .palleto-planet-link { font-size: 12px; padding: 7px 12px; } }

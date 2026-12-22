@@ -19,8 +19,11 @@ import { createSatellites, updateSatellites } from './satellites.js';
 import { createPricingPod, updatePricingPod } from './pricingPod.js';
 import { createLaunchShip, updateLaunchShip } from './launchShip.js';
 import { computeTimeline, blendTimeline } from './timeline.js';
+import { createPalleto, bindPalletoClick, updatePalleto } from './palleto.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 'lite' = phones (see loaderBootstrap.js): same scene, a fraction of the load.
+const LITE = window.__3dMode === 'lite';
 
 const canvas = document.getElementById('gl');
 if (!canvas) {
@@ -37,7 +40,7 @@ const heroSection = document.querySelector('.hero');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
-let pixelRatio = Math.min(devicePixelRatio, 2);
+let pixelRatio = LITE ? 1 : Math.min(devicePixelRatio, 2);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight, false);
 
@@ -62,29 +65,31 @@ rim.position.set(-5, -2, -4);
 scene.add(rim);
 
 // ---------------------------------------------------------------- scene objects
-const torusH = createTorus();
+const torusH = createTorus(LITE);
 torusH.loopGroup.rotation.x = BASE_TILT_X;
 torusH.loopGroup.rotation.z = BASE_TILT_Z;
 scene.add(torusH.loopGroup);
 
-const PARTICLE_COUNT = 4500;
+const PARTICLE_COUNT = LITE ? 1500 : 4500;
 const particlesH = createParticles(PARTICLE_COUNT, BASE_TILT_X, BASE_TILT_Z);
 scene.add(particlesH.particleGroup);
 
-scene.add(createStarfield(900, 30));
+scene.add(createStarfield(LITE ? 400 : 900, 30));
 
-const galaxyH = createGalaxy(3200);
+const galaxyH = createGalaxy(LITE ? 1200 : 3200);
 scene.add(galaxyH.group);
 
 const satellitesH = createSatellites(particlesH.particleGroup);
 const podH = createPricingPod(particlesH.particleGroup);
 const shipH = createLaunchShip(scene);
+const palletoH = createPalleto(scene, LITE); // null unless PRODUCTS_LIVE rendered #palletoPlanet
 
 // ---------------------------------------------------------------- post-processing
 const size = renderer.getDrawingBufferSize(new THREE.Vector2());
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.95, 0.45, 0.78);
+const BLOOM_SCALE = LITE ? 0.5 : 1;
+const bloom = new UnrealBloomPass(new THREE.Vector2(size.x * BLOOM_SCALE, size.y * BLOOM_SCALE), 0.95, 0.45, 0.78);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -92,7 +97,7 @@ function resize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setPixelRatio(pixelRatio); renderer.setSize(innerWidth, innerHeight, false);
   composer.setPixelRatio(pixelRatio); composer.setSize(innerWidth, innerHeight);
-  bloom.setSize(innerWidth, innerHeight);
+  bloom.setSize(innerWidth * BLOOM_SCALE, innerHeight * BLOOM_SCALE);
 }
 addEventListener('resize', resize);
 
@@ -117,6 +122,8 @@ addEventListener('pointermove', (e) => {
   ndc.y = -(e.clientY / innerHeight) * 2 + 1;
 });
 
+bindPalletoClick(palletoH, canvas, raycaster, camera);
+
 let dragging = false, lastPX = 0, lastPY = 0, spinVelY = 0, spinVelX = 0;
 let manualYaw = 0, manualPitch = 0;
 canvas.addEventListener('pointerdown', (e) => {
@@ -133,6 +140,8 @@ canvas.addEventListener('pointermove', (e) => {
 });
 addEventListener('pointerup', () => { dragging = false; canvas.style.cursor = 'grab'; });
 canvas.style.cursor = 'grab';
+canvas.style.touchAction = 'pan-y'; // vertical swipes scroll the page; only horizontal drags spin the ring
+addEventListener('pointercancel', () => { dragging = false; });
 
 // ---------------------------------------------------------------- scroll progress, hero + whole page
 const sections = {
@@ -152,14 +161,34 @@ const sections = {
 // ---------------------------------------------------------------- quality watchdog
 let quality = 'high';
 const perf = { sum: 0, n: 0, since: 0 };
+let stopped = false, queued = false;
+const schedule = () => { queued = true; requestAnimationFrame(frame); };
 function watchFrameTime(dt, now) {
   if (dt > 0.25) return;
   perf.sum += dt; perf.n++;
+  // lite on a phone: if the first ~3s average slower than 30fps, give up on 3D entirely (static page)
+  if (LITE && !perf.liteChecked && perf.n >= 60) {
+    perf.liteChecked = true;
+    if (perf.sum / perf.n > 1 / 30) { shutDown3d(); return; }
+  }
   if (now - perf.since > 3 && perf.n > 60) {
     if (perf.sum / perf.n > 1 / 40 && quality === 'high') { quality = 'fast'; pixelRatio = 1; resize(); }
     perf.sum = 0; perf.n = 0; perf.since = now;
   }
 }
+// Static fallback: drop back to the no-3D layout (is-mobile3d hides #gl and restores the solid sections;
+// the #palletoPlanet link falls back to its in-flow position) and free the GPU.
+function shutDown3d() {
+  stopped = true;
+  const home = document.querySelector('.home-3d');
+  if (home) { home.classList.remove('is-lite3d'); home.classList.add('is-mobile3d'); }
+  composer.dispose(); renderer.dispose();
+  if (palletoH) palletoH.linkEl.style.transform = '';
+}
+// no rendering while the tab is hidden (battery); resume cleanly without a dt spike
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !stopped && !queued) { last = performance.now() / 1000; schedule(); }
+});
 
 // ---------------------------------------------------------------- frame loop
 // A single mutable bag passed into every object's update() — dt/now/scroll progress, the resolved
@@ -168,9 +197,12 @@ function watchFrameTime(dt, now) {
 const state = { camera, pointer, hoverTarget: null, travelAngle: 0, solidOpacity: 1, particleOpacity: 0, blended: null };
 let last = performance.now() / 1000, frames = 0;
 function frame() {
+  queued = false;
+  if (stopped || document.hidden) return;
   const now = performance.now() / 1000;
   const dt = Math.min(now - last, 0.05); last = now;
   state.now = now; state.dt = dt;
+  if (frames === 0 && perf.since === 0) perf.since = now;
 
   const totalPx = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
   const pf = clamp(scrollY / totalPx, 0, 1);
@@ -200,6 +232,7 @@ function frame() {
   state.particleOpacity = REDUCED ? 0 : Math.pow(easeInOut(solidT), 0.5);
 
   updateTorusVisuals(torusH, state, raycaster, ndc);
+  updatePalleto(palletoH, state, raycaster, ndc);
   updateParticlesVisuals(particlesH, state, pointer);
 
   if (!REDUCED) {
@@ -250,9 +283,10 @@ function frame() {
 
   composer.render();
   watchFrameTime(dt, now);
+  if (stopped) return;
 
   if (++frames === 3) { window.__ready = true; }
-  requestAnimationFrame(frame);
+  schedule();
 }
-requestAnimationFrame(frame);
+schedule();
 }

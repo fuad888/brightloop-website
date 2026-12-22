@@ -1,22 +1,22 @@
-// Entry point for the home page's 3D layer. Below 821px (most phones) or with reduced-motion on,
-// skip the 3D entirely — remove the loader instantly and never fetch three.js or the loader canvas
-// script, so mobile visitors pay nothing for a desktop-only flourish. This decision is made once,
-// here, and frozen onto the .home-3d element as the is-desktop3d/is-mobile3d class (hero3d.css pins
-// #gl/#loader and the section-transparency rules to whichever one is set, via !important, so a later
-// resize or phone rotation across the 821px line can't re-trigger the plain @media query and put CSS
-// and JS out of sync) — e.g. a phone that loads in portrait (3D skipped) then rotates to a >820px
-// landscape would otherwise have CSS switch to the transparent-sections desktop look while no 3D
-// scene was ever loaded behind it, leaving a blank canvas. Freezing the decision avoids that.
+// Entry point for the home page's 3D layer. One decision per page load, frozen onto .home-3d as a class
+// (hero3d.css pins #gl/#loader and the section-transparency rules to it via !important, so a later resize or
+// phone rotation across the 821px line can't put CSS and JS out of sync):
+//   is-desktop3d  full 3D with the Earth->Saturn loader screen        (wide screens)
+//   is-lite3d     "3D-lite": same scene, far lighter, no loader screen (phones/tablets under 821px)
+//   is-mobile3d   no 3D at all, three.js is never fetched               (reduced-motion, or a weak phone)
+// "Weak" = little memory or few cores; the frame-time watchdog in index.js also drops lite to off if the
+// device still can't keep up.
 const loaderEl = document.getElementById('loader');
 const homeEl = document.querySelector('.home-3d');
-const skip = innerWidth < 821 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = innerWidth < 821;
+const weak = (navigator.deviceMemory && navigator.deviceMemory < 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4);
+const mode = reduced ? 'off' : narrow ? (weak ? 'off' : 'lite') : 'full';
+window.__3dMode = mode;
 
-if (homeEl) homeEl.classList.add(skip ? 'is-mobile3d' : 'is-desktop3d');
+if (homeEl) homeEl.classList.add(mode === 'full' ? 'is-desktop3d' : mode === 'lite' ? 'is-lite3d' : 'is-mobile3d');
 
-if (skip) {
-  window.__ready = true;
-  if (loaderEl) loaderEl.remove();
-} else {
+if (mode === 'full') {
   import('./loaderScene.js').then(({ startLoaderScene }) => {
     startLoaderScene({
       canvas: document.getElementById('loaderCanvas'),
@@ -25,4 +25,8 @@ if (skip) {
     });
   });
   import('./index.js');
+} else {
+  // lite and off: no loader screen, the first screen must not wait for anything
+  if (loaderEl) loaderEl.remove();
+  if (mode === 'lite') import('./index.js'); else window.__ready = true;
 }

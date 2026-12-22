@@ -3,10 +3,10 @@
 import * as THREE from './vendor/three.module.min.js';
 import { MAJOR_R, trailTex, proximityDim, clamp } from './shared.js';
 
-export function createTorus() {
+export function createTorus(lite = false) {
   const loopGroup = new THREE.Group();
 
-  const torusGeo = new THREE.TorusGeometry(MAJOR_R, 0.36, 48, 220);
+  const torusGeo = new THREE.TorusGeometry(MAJOR_R, 0.36, lite ? 24 : 48, lite ? 110 : 220);
   const torusMat = new THREE.MeshPhysicalMaterial({
     color: 0x18223d, metalness: 1, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.18,
     iridescence: 0.9, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 420], envMapIntensity: 1.3,
