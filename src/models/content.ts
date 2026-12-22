@@ -229,6 +229,22 @@ export function teamServicesLine(c: Content): string {
   return `\n- Team members' own services (each one is that person's own, not a BrightLoop plan — never merge these rates into BrightLoop's own pricing):\n${lines.join("\n")}`;
 }
 
+// The 3 categories PROMPT_INTRO already describes by hand (see services-extra.ts) — excluded here
+// so a core service is never double-described once as hand-written copy and again as a generic bullet.
+const CORE_SERVICE_SLUGS = new Set(["web-development", "ai-chatbots", "automation"]);
+
+/** Any active service beyond the 3 core categories PROMPT_INTRO already covers, as a generic bullet
+ * from the service's own summary copy — so a newly added service line shows up in the chatbot
+ * without a prompt rewrite. Team members' own services are excluded (teamServicesLine already covers
+ * them, in its own voice); so are the 3 core slugs (already hand-described in PROMPT_INTRO). Empty
+ * string (no block) until a qualifying service exists. */
+export function extraServicesLine(c: Content): string {
+  const extra = c.services.filter((s) => s.owner_user_id == null && !CORE_SERVICE_SLUGS.has(s.slug));
+  if (!extra.length) return "";
+  const lines = extra.map((s) => `  - ${tr(s, "title", "en")}: ${tr(s, "summary", "en")}`);
+  return `\n- Other services BrightLoop offers (beyond the 3 above):\n${lines.join("\n")}`;
+}
+
 /** Only while the customer panel is live: how deposits work and where personal order questions go. No customer data is involved. */
 const PROMPT_CUSTOMER = `
 - Ordering online: a customer account lets visitors order packages with a deposit of at least 50% (they may pay more, up to the full price); the rest is paid when the work is ready for delivery.
@@ -243,5 +259,9 @@ export function buildSystemPrompt(c: Content, o: { panelLive?: boolean } = {}): 
         .map((x) => `  - "${tr(x, "question", "en")}": ${expandTokens(tr(x, "answer", "en"), ownPrices, "en")}`)
         .join("\n")
     : "";
-  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}${teamServicesLine(c)}\n${PROMPT_FACTS}${o.panelLive ? PROMPT_CUSTOMER : ""}${ready}\n\n${PROMPT_RULES}`;
+  const faqLines = c.faqs.length
+    ? "\n- FAQ published on this website (stay consistent with these answers):\n" +
+      c.faqs.map((x) => `  - "${tr(x, "question", "en")}": ${expandTokens(tr(x, "answer", "en"), ownPrices, "en")}`).join("\n")
+    : "";
+  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}${teamServicesLine(c)}${extraServicesLine(c)}\n${PROMPT_FACTS}${o.panelLive ? PROMPT_CUSTOMER : ""}${ready}${faqLines}\n\n${PROMPT_RULES}`;
 }
