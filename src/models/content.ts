@@ -1,7 +1,9 @@
 // Site content edited in the admin: services, prices, FAQ and chat quick answers.
 // One batched D1 read loads all of it; the result is memoised per isolate for a short time.
-import { readAboutRow, type AboutRow } from "./about";
+import { readAboutRow, resolveAbout, type AboutRow } from "./about";
 import { listPublishedTeam, multipleAuthorsExist, type TeamMember } from "./team";
+import { listProjects, type Project } from "./projects";
+import { listPublishedPosts, type Post } from "../blog/model";
 import { t, type Lang } from "../i18n/strings";
 import { tr, type I18nRow } from "./db";
 
@@ -57,6 +59,11 @@ export interface Content {
   team: TeamMember[];
   /** True once services/projects are owned by 2+ distinct people — gates the "by {name}" badge. */
   multiAuthor: boolean;
+  /** Published client-kind portfolio projects (personal projects excluded — same separation as team
+   * members' own services/prices, kept out of BrightLoop's own voice). */
+  projects: Project[];
+  /** Published blog posts. */
+  posts: Post[];
 }
 
 const TTL_MS = 30_000;
@@ -92,6 +99,8 @@ export async function loadContent(db: D1Database): Promise<Content> {
     about: await readAboutRow(db),
     team: await listPublishedTeam(db),
     multiAuthor: await multipleAuthorsExist(db),
+    projects: await listProjects(db, true, "client"),
+    posts: await listPublishedPosts(db),
   };
   memo = { at: Date.now(), data };
   return data;
@@ -245,6 +254,51 @@ export function extraServicesLine(c: Content): string {
   return `\n- Other services BrightLoop offers (beyond the 3 above):\n${lines.join("\n")}`;
 }
 
+// Capped, unlike extraServicesLine/faqLines: services and FAQs stay naturally small and finite, but
+// projects and blog posts are open-ended lists that grow for as long as the agency operates, so an
+// uncapped dump here would quietly inflate every chat request's token cost over time.
+const PROJECTS_SHOWN = 8;
+const POSTS_SHOWN = 6;
+
+/** Recent published client-work examples, for when a visitor asks "have you built something like
+ * this before" — title + summary only, most recently sorted first (listProjects' own order), capped
+ * to PROJECTS_SHOWN. Personal (non-client) projects are excluded at the query level. Empty string
+ * (no block) until a qualifying project exists. */
+export function projectsLine(c: Content): string {
+  const shown = c.projects.slice(0, PROJECTS_SHOWN);
+  if (!shown.length) return "";
+  const lines = shown.map((p) => `  - ${tr(p, "title", "en")}: ${tr(p, "summary", "en")}`);
+  return `\n- Recent client work (reference these if a visitor asks for examples; do not invent others):\n${lines.join("\n")}`;
+}
+
+/** One short paragraph of company background, from the same About copy the /about page shows
+ * (resolveAbout already falls back to built-in text, so this is never empty). */
+export function aboutLine(c: Content): string {
+  const about = resolveAbout(c.about, "en");
+  return `\n- About BrightLoop: ${about.teaser.bio}`;
+}
+
+/** Team member names/roles/bios, from the same copy the public Team page shows. Deliberately leaves
+ * out contact_email — that field is shown only inside a member's own profile detail, never anywhere
+ * else (see team.ts), so it must not reach the chatbot prompt either. Empty string until someone is
+ * published on the Team page. */
+export function teamLine(c: Content): string {
+  if (!c.team.length) return "";
+  const lines = c.team.map((m) => `  - ${m.display_name} (${tr(m, "role", "en")}): ${tr(m, "bio", "en")}`);
+  return `\n- Team:\n${lines.join("\n")}`;
+}
+
+/** Recent published blog posts, title + excerpt only — never the full body (wrong voice for a sales
+ * chatbot, and would bloat every request's token cost). For "we have a guide on that" style
+ * references, not for quoting article content. Capped to POSTS_SHOWN, most recent first (
+ * listPublishedPosts' own order). */
+export function postsLine(c: Content): string {
+  const shown = c.posts.slice(0, POSTS_SHOWN);
+  if (!shown.length) return "";
+  const lines = shown.map((p) => `  - "${tr(p, "title", "en")}": ${tr(p, "excerpt", "en")}`);
+  return `\n- Blog posts you can mention exist (never quote more than this excerpt):\n${lines.join("\n")}`;
+}
+
 /** Only while the customer panel is live: how deposits work and where personal order questions go. No customer data is involved. */
 const PROMPT_CUSTOMER = `
 - Ordering online: a customer account lets visitors order packages with a deposit of at least 50% (they may pay more, up to the full price); the rest is paid when the work is ready for delivery.
@@ -263,5 +317,5 @@ export function buildSystemPrompt(c: Content, o: { panelLive?: boolean } = {}): 
     ? "\n- FAQ published on this website (stay consistent with these answers):\n" +
       c.faqs.map((x) => `  - "${tr(x, "question", "en")}": ${expandTokens(tr(x, "answer", "en"), ownPrices, "en")}`).join("\n")
     : "";
-  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}${teamServicesLine(c)}${extraServicesLine(c)}\n${PROMPT_FACTS}${o.panelLive ? PROMPT_CUSTOMER : ""}${ready}${faqLines}\n\n${PROMPT_RULES}`;
+  return `${PROMPT_INTRO}\n${pricingLine(ownPrices)}${teamServicesLine(c)}${extraServicesLine(c)}\n${PROMPT_FACTS}${aboutLine(c)}${teamLine(c)}${projectsLine(c)}${o.panelLive ? PROMPT_CUSTOMER : ""}${ready}${faqLines}${postsLine(c)}\n\n${PROMPT_RULES}`;
 }
