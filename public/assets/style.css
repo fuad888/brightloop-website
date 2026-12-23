@@ -1318,3 +1318,6 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 
 .cta-wa { margin-left: 12px; }
 @media (max-width: 480px) { .cta-wa { margin: 12px 0 0; } }
+
+.contact-form .contact-check { flex-direction: row; align-items: center; gap: 10px; }
+.contact-form .contact-check input { width: 18px; height: 18px; padding: 0; accent-color: var(--cyan); }

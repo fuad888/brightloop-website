@@ -171,6 +171,8 @@ api.post("/contact", async (c) => {
   const name = oneLine(data.name, 100);
   const email = oneLine(data.email, 150);
   const message = str(data.message, 3000);
+  const phone = oneLine(data.phone, 30);
+  const callback = data.callback === "1";
   const serviceKey = oneLine(data.service, 80);
   const planSlug = oneLine(data.plan, 60);
   if (!name || !isEmail(email) || !message) return fail(400, "invalid", "form.invalid");
@@ -193,6 +195,7 @@ api.post("/contact", async (c) => {
   const count = await hit(c.env.DB, "lead", clientIp(c.req.raw), LEAD_WINDOW_MS);
   if (count > LEAD_LIMIT) return fail(429, "rate_limited", "form.failed");
 
-  await createLead(c.env.DB, { name, email, service, message, language: lang });
+  const contact = [phone && `Phone: ${phone}`, callback && "Call back requested"].filter(Boolean).join("\n");
+  await createLead(c.env.DB, { name, email, service, message: contact ? `${message}\n\n${contact}` : message, language: lang });
   return ok();
 });

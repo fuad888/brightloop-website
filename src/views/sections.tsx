@@ -576,6 +576,14 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
             <input type="email" name="email" autocomplete="email" maxlength={150} required />
           </label>
           <label>
+            <span>{t(lang, "form.phone")}</span>
+            <input type="tel" name="phone" autocomplete="tel" maxlength={30} />
+          </label>
+          <label class="contact-check">
+            <input type="checkbox" name="callback" value="1" />
+            <span>{t(lang, "form.callback")}</span>
+          </label>
+          <label>
             <span>{t(lang, "form.service")}</span>
             <select name="service" id="serviceSelect">
               {options.map((o) => <option value={o.value} selected={o.value === planService}>{o.label}</option>)}

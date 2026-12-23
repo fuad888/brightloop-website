@@ -81,6 +81,8 @@
       var payload = {
         name: data.get("name").trim(),
         email: data.get("email").trim(),
+        phone: (data.get("phone") || "").trim(),
+        callback: data.get("callback") || "",
         service: data.get("service"),
         message: data.get("message").trim(),
         language: BL.lang()

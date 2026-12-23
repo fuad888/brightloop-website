@@ -210,7 +210,7 @@ export function Layout(props: PageMeta & { children: Child }) {
             run after every plain <script> in the document — these three (plus customer-nav.js) read
             window.BL, so they must stay deferred as well to keep running after it, in this same
             relative order. */}
-        <script src="/assets/script.js?v=20261209" defer></script>
+        <script src="/assets/script.js?v=20261223" defer></script>
         <script src="/assets/nav3d.js?v=2" defer></script>
         <script src="/assets/chat.js?v=20261113" defer></script>
         <script src="/assets/consent.js?v=20261115" defer></script>

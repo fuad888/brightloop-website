@@ -58,7 +58,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
 
         <h2>Hansı məlumatları və nə üçün toplayırıq</h2>
         <ul>
-          <li><strong>Əlaqə formu:</strong> adınız, email ünvanınız, maraqlandığınız xidmət və mesajınız. Bunlardan yalnız sizə cavab vermək və layihənizi müzakirə etmək üçün istifadə edirik. Mesajınız Cloudflare-dəki verilənlər bazamızda (Cloudflare D1) saxlanılır və onu yalnız komandamız oxuya bilər.</li>
+          <li><strong>Əlaqə formu:</strong> adınız, email ünvanınız, istəsəniz telefon nömrəniz, maraqlandığınız xidmət və mesajınız. Bunlardan yalnız sizə cavab vermək və layihənizi müzakirə etmək üçün istifadə edirik. Mesajınız Cloudflare-dəki verilənlər bazamızda (Cloudflare D1) saxlanılır və onu yalnız komandamız oxuya bilər.</li>
           <li><strong>AI chat köməkçisi:</strong> yazdığınız mesajlar cavab yaratmaq üçün Anthropic şirkətinin Claude API xidmətinə göndərilir. Zəhmət olmasa chatda həssas şəxsi məlumat paylaşmayın.</li>
           <li><strong>Hostinq:</strong> sayt Cloudflare Workers üzərində işləyir. Əlaqə formu mesajları Cloudflare D1-də, saytdakı şəkillər Cloudflare R2-də saxlanılır.</li>
           <li><strong>Analitika və reklam kukiləri:</strong> saytı birinci dəfə açanda kuki razılığı istəyirik. "Qəbul et" seçsəniz, Meta Pixel (Meta/Facebook) və Google Analytics (Google Tag Manager vasitəsilə) ziyarətinizi və əlaqə formu/WhatsApp/iMessage/email düymələrinə kliklərinizi ölçmək üçün aktivləşir; "Rədd et" seçsəniz, heç biri yüklənmir. Seçiminiz brauzerinizdə kuki olaraq saxlanılır və istədiyiniz vaxt brauzer parametrlərindən kukiləri silərək dəyişə bilərsiniz.</li>
@@ -89,7 +89,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
 
         <h2>Was wir erheben und warum</h2>
         <ul>
-          <li><strong>Kontaktformular:</strong> Ihr Name, Ihre E-Mail-Adresse, die Leistung, für die Sie sich interessieren, und Ihre Nachricht. Wir verwenden diese Angaben nur, um Ihnen zu antworten und Ihr Projekt zu besprechen. Ihre Nachricht wird in unserer Datenbank bei Cloudflare (Cloudflare D1) gespeichert, auf die nur unser Team zugreifen kann.</li>
+          <li><strong>Kontaktformular:</strong> Ihr Name, Ihre E-Mail-Adresse, auf Wunsch Ihre Telefonnummer, die Leistung, für die Sie sich interessieren, und Ihre Nachricht. Wir verwenden diese Angaben nur, um Ihnen zu antworten und Ihr Projekt zu besprechen. Ihre Nachricht wird in unserer Datenbank bei Cloudflare (Cloudflare D1) gespeichert, auf die nur unser Team zugreifen kann.</li>
           <li><strong>KI-Chat-Assistent:</strong> Die Nachrichten, die Sie eingeben, werden an die Claude API von Anthropic gesendet, um Antworten zu erzeugen. Bitte teilen Sie im Chat keine sensiblen personenbezogenen Daten.</li>
           <li><strong>Hosting:</strong> Diese Website läuft auf Cloudflare Workers. Nachrichten aus dem Kontaktformular werden in Cloudflare D1 gespeichert, Bilder der Website in Cloudflare R2.</li>
           <li><strong>Analyse- und Werbe-Cookies:</strong> Beim ersten Besuch bitten wir um Ihre Cookie-Einwilligung. Wählen Sie "Akzeptieren", aktivieren sich Meta Pixel (Meta/Facebook) und Google Analytics (über Google Tag Manager), um Ihren Besuch sowie Klicks auf das Kontaktformular/WhatsApp/iMessage/E-Mail-Buttons zu messen; wählen Sie "Ablehnen", wird keines von beiden geladen. Ihre Wahl wird als Cookie in Ihrem Browser gespeichert und kann jederzeit durch Löschen der Cookies geändert werden.</li>
@@ -119,7 +119,7 @@ export function PrivacyBody({ lang, base }: { lang: Lang; base: string }) {
 
       <h2>What we collect and why</h2>
       <ul>
-        <li><strong>Contact form:</strong> your name, email, the service you're interested in, and your message. We use them only to reply to you and discuss your project. Your message is stored in our database on Cloudflare (Cloudflare D1), where only our team can read it.</li>
+        <li><strong>Contact form:</strong> your name, email, your phone number if you give it, the service you're interested in, and your message. We use them only to reply to you and discuss your project. Your message is stored in our database on Cloudflare (Cloudflare D1), where only our team can read it.</li>
         <li><strong>AI chat assistant:</strong> the messages you type are sent to Anthropic's Claude API to generate replies. Please don't share sensitive personal information in the chat.</li>
         <li><strong>Hosting:</strong> this website runs on Cloudflare Workers. Contact form messages are stored in Cloudflare D1 and images on the site in Cloudflare R2.</li>
         <li><strong>Analytics and advertising cookies:</strong> on your first visit we ask for cookie consent. If you choose "Accept", Meta Pixel (Meta/Facebook) and Google Analytics (via Google Tag Manager) turn on to measure your visit and clicks on the contact form/WhatsApp/iMessage/email buttons; if you choose "Decline", neither one loads. Your choice is stored as a cookie in your browser and you can change it at any time by clearing your cookies.</li>
