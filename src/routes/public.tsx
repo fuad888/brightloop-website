@@ -10,6 +10,8 @@ import { registerBlog, blogSitePaths } from "../blog/routes";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { COMPARE, COMPARE_SLUGS, type CompareCopy, type CompareSlug } from "../content/compare";
 import { INTEGRATIONS } from "../content/integrations";
+import { UK_PAGE } from "../content/uk-page";
+import { UkPage } from "../views/uk-page";
 import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
@@ -178,7 +180,12 @@ const pingIndexNowOnce: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (!indexNowPinged) {
     indexNowPinged = true;
     c.executionCtx.waitUntil(
-      sitePaths(c).then((paths) => submitIndexNow(c.env.SITE_URL, paths.flatMap((p) => LANGS.map((l) => `${c.env.SITE_URL}/${l}${p}`)))),
+      sitePaths(c).then((paths) =>
+        submitIndexNow(c.env.SITE_URL, [
+          ...paths.flatMap((p) => LANGS.map((l) => `${c.env.SITE_URL}/${l}${p}`)),
+          ...ENGLISH_ONLY_PATHS.map((p) => `${c.env.SITE_URL}/en${p}`),
+        ]),
+      ),
     );
   }
   await next();
@@ -270,6 +277,23 @@ page("/integrations", async (c, lang) => {
   return render(c, lang, content, { path: "/integrations", title: copy.h1, description: copy.meta, nav: "services", jsonLd: [faq] }, <IntegrationsPage lang={lang} />);
 });
 
+// A market-targeting page, not a language variant: English only, no /de or /az alternates (hence
+// registered directly instead of through page(), and alternates: false below) — see
+// src/content/uk-page.ts.
+site.get("/en/uk", async (c) => {
+  const content = await loadContent(c.env.DB);
+  const faq = {
+    "@type": "FAQPage",
+    inLanguage: "en",
+    mainEntity: UK_PAGE.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+  return render(
+    c, "en", content,
+    { path: "/uk", title: siteTitle("en", UK_PAGE.metaTitle), description: UK_PAGE.metaDescription, nav: "none", alternates: false, jsonLd: [faq] },
+    <UkPage />,
+  );
+});
+
 // Each /compare/* table column names one option being compared (2 columns for a head-to-head,
 // 3 for web-agency-vs-freelancer's freelancer/agency/BrightLoop spread). "BrightLoop" is the one
 // literal, unlocalized column name across every slug/language, so it's the only one that gets a
@@ -348,7 +372,7 @@ page("/pricing", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   // PricingPage also renders the general FAQ block (collapsed after 5, still in the HTML — see
   // FaqSection), so it gets the same FAQPage schema as /faq and home (SEO review, 2026-11-30).
-  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "nav.pricing")), description: t(lang, "pricing.sub"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} shop={await loadShop(c.env)} />);
+  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "pricing.metaTitle")), description: t(lang, "pricing.metaDescription"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} shop={await loadShop(c.env)} />);
 });
 
 page("/faq", async (c, lang) => {
@@ -458,6 +482,11 @@ misc.get("/.well-known/security.txt", (c) => {
   return c.text(body);
 });
 
+/** Market-targeting pages that exist only under /en, with no /de or /az alternate — kept out of
+ * sitePaths() so IndexNow and the sitemap's hreflang cluster never claim a /de or /az URL that
+ * would 404. Added separately, as single, alternate-free entries, in both places below. */
+const ENGLISH_ONLY_PATHS = ["/uk"];
+
 /** Every indexable path (without a language prefix) — the one source of truth for /sitemap.xml and
  * the IndexNow ping below, so the two can't quietly drift apart. */
 async function sitePaths(c: Context<AppEnv>): Promise<string[]> {
@@ -489,7 +518,10 @@ misc.get("/sitemap.xml", async (c) => {
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(p === "" ? `${base}/` : `${base}/en${p}`)}"/>\n  </url>`,
     ),
   );
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
+  // English-only pages (see ENGLISH_ONLY_PATHS): no hreflang block, matching their alternates: false
+  // on the page itself -- there's no /de or /az sibling to declare.
+  const enOnlyUrls = ENGLISH_ONLY_PATHS.map((p) => `  <url>\n    <loc>${esc(`${base}/en${p}`)}</loc>\n  </url>`);
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...urls, ...enOnlyUrls].join("\n")}\n</urlset>\n`;
   c.header("Content-Type", "application/xml; charset=utf-8");
   c.header("Cache-Control", "public, max-age=3600");
   return c.body(xml);

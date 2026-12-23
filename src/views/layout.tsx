@@ -176,7 +176,9 @@ export function Layout(props: PageMeta & { children: Child }) {
             {props.aboutLive ? navLink("about", L("/about"), t(lang, "nav.about")) : null}
           </nav>
           <div class="nav-corner-right">
-            <LangMenu lang={lang} path={path} />
+            {/* No /de or /az sibling exists for a page with alternates: false, so there is nothing
+             * to switch to (SEO review, 2026-12-23 — /en/uk exposed this gap in LangMenu). */}
+            {props.alternates !== false ? <LangMenu lang={lang} path={path} /> : null}
             {props.customerLive ? <CustomerHeaderIcons lang={lang} /> : null}
           </div>
         </header>

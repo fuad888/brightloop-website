@@ -116,6 +116,8 @@ const en: Dict = {
 
   "pricing.title": "Simple, transparent pricing",
   "pricing.sub": "Fixed-price projects. No hidden fees.",
+  "pricing.metaTitle": "Website, AI Chatbot & Automation Pricing",
+  "pricing.metaDescription": "Fixed-price websites from $450, AI chatbot setup $230, and business automation. One-time prices quoted in writing, 50% deposit, no hidden fees.",
   "pricing.once": "one-time project",
   "pricing.popular": "Most popular",
   "pricing.seeFull": "See full pricing →",
@@ -132,7 +134,7 @@ const en: Dict = {
   "cta.btn": "Let's talk",
 
   "contact.title": "Let's build something together",
-  "contact.sub": "Share a few details about your project and we'll get back to you shortly.",
+  "contact.sub": "Share a few details about your project and we'll reply within 24 hours.",
   "form.name": "Name",
   "form.email": "Email",
   "form.service": "What do you need?",
@@ -296,6 +298,8 @@ const az: Dict = {
 
   "pricing.title": "Sadə və şəffaf qiymətlər",
   "pricing.sub": "Sabit qiymətli layihələr. Gizli ödəniş yoxdur.",
+  "pricing.metaTitle": "Sayt, AI çatbot və avtomatlaşdırma qiymətləri",
+  "pricing.metaDescription": "Sabit qiymətli saytlar $450-dan, AI çatbot qurulması $230 və biznes avtomatlaşdırması. Birdəfəlik qiymətlər yazılı təklifdə, 50% avans, gizli xərc yoxdur.",
   "pricing.once": "birdəfəlik layihə",
   "pricing.popular": "Ən populyar",
   "pricing.seeFull": "Tam qiymətlərə baxın →",
@@ -312,7 +316,7 @@ const az: Dict = {
   "cta.btn": "Danışaq",
 
   "contact.title": "Gəlin birlikdə yaradaq",
-  "contact.sub": "Layihəniz haqqında bir neçə detal yazın, tezliklə sizinlə əlaqə saxlayaq.",
+  "contact.sub": "Layihəniz haqqında bir neçə detal yazın, 24 saat ərzində cavab verək.",
   "form.name": "Adınız",
   "form.email": "Email",
   "form.service": "Nəyə ehtiyacınız var?",
@@ -475,6 +479,8 @@ const de: Dict = {
 
   "pricing.title": "Einfache, transparente Preise",
   "pricing.sub": "Projekte zum Festpreis. Keine versteckten Kosten.",
+  "pricing.metaTitle": "Preise: Website, KI-Chatbot & Automatisierung",
+  "pricing.metaDescription": "Websites zum Festpreis ab 450 $, KI-Chatbot-Einrichtung 230 $ und Prozessautomatisierung. Einmalpreise schriftlich vorab, 50 % Anzahlung, keine versteckten Kosten.",
   "pricing.once": "einmaliges Projekt",
   "pricing.popular": "Am beliebtesten",
   "pricing.seeFull": "Alle Preise ansehen →",
@@ -491,7 +497,7 @@ const de: Dict = {
   "cta.btn": "Lassen Sie uns sprechen",
 
   "contact.title": "Lassen Sie uns gemeinsam etwas aufbauen",
-  "contact.sub": "Erzählen Sie uns kurz von Ihrem Projekt, wir melden uns zeitnah bei Ihnen.",
+  "contact.sub": "Erzählen Sie uns kurz von Ihrem Projekt, wir antworten innerhalb von 24 Stunden.",
   "form.name": "Name",
   "form.email": "E-Mail",
   "form.service": "Was brauchen Sie?",

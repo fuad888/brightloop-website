@@ -725,11 +725,11 @@ const S = {
   "cart.full": ["Your cart is full (20 packages).", "Ihr Warenkorb ist voll (20 Pakete).", "Səbətiniz doludur (20 paket)."], // not in prototype
   "cart.unavailable": ["This package cannot be added to the cart.", "Dieses Paket kann nicht in den Warenkorb gelegt werden.", "Bu paketi səbətə əlavə etmək olmur."], // not in prototype
   "cart.busy": ["Too many requests. Please try again in a minute.", "Zu viele Anfragen. Bitte versuchen Sie es in einer Minute erneut.", "Çox sorğu. Bir dəqiqə sonra yenidən cəhd edin."], // not in prototype
-  "cart.add": ["Add to cart", "In den Warenkorb", "Səbətə əlavə et"],
+  "cart.add": ["Order this plan", "Dieses Paket bestellen", "Bu paketi sifariş et"],
   "cart.addedBtn": ["✓ Added · View cart", "✓ Hinzugefügt · Warenkorb ansehen", "✓ Əlavə edildi · Səbətə bax"],
   "cart.ask": ["Ask a question", "Frage stellen", "Sual ver"],
   "cart.split5050": ["50% on order, 50% on delivery", "50 % bei Bestellung, 50 % bei Lieferung", "Sifarişdə 50%, təhvildə 50%"],
-  "cart.addAria": ["Add {name} to cart", "{name} in den Warenkorb legen", "{name} paketini səbətə əlavə et"],
+  "cart.addAria": ["Order {name}", "{name} bestellen", "{name} sifariş et"],
   "cart.inCart": ["✓ In cart", "✓ Im Warenkorb", "✓ Səbətdə"],
   "cart.inCartAria": ["In cart. View cart", "Im Warenkorb. Warenkorb ansehen", "Səbətdə. Səbətə bax"],
   "cart.packages": ["Packages", "Pakete", "Paketlər"],
