@@ -411,7 +411,7 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
       </section>
       <FaqSection lang={lang} faqs={faqs} />
       <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} />
-      <Cta lang={lang} contactHref={`/${lang}/contact`} />
+      <Cta lang={lang} contactHref={`/${lang}/contact`} whatsapp />
     </main>
   );
 }
@@ -470,7 +470,7 @@ export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: Compa
         </div>
       </section>
       {faqs ? <FaqSection lang={lang} faqs={faqs} /> : null}
-      <Cta lang={lang} contactHref={`/${lang}/contact`} />
+      <Cta lang={lang} contactHref={`/${lang}/contact`} whatsapp />
     </main>
   );
 }
@@ -493,7 +493,7 @@ export function IntegrationsPage({ lang }: { lang: Lang }) {
         </div>
       </section>
       <FaqSection lang={lang} faqs={faqs} />
-      <Cta lang={lang} contactHref={`/${lang}/contact`} />
+      <Cta lang={lang} contactHref={`/${lang}/contact`} whatsapp />
     </main>
   );
 }

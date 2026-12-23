@@ -47,7 +47,7 @@ export function Shell(props: ShellProps) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         {/* app.css merged into style.css 2026-12-04 (main): one render-blocking request instead of two. */}
-        <link rel="stylesheet" href="/assets/style.css?v=20261204" />
+        <link rel="stylesheet" href="/assets/style.css?v=20261223" />
         <link rel="stylesheet" href="/assets/nav3d.css?v=3" />
         <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} />
         <link rel="stylesheet" href={`/assets/account.css?v=${CSS_V}`} />

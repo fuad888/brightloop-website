@@ -517,7 +517,7 @@ export function PricingFaq({ lang }: { lang: Lang }) {
   );
 }
 
-export function Cta({ lang, contactHref }: { lang: Lang; contactHref: string }) {
+export function Cta({ lang, contactHref, whatsapp = false }: { lang: Lang; contactHref: string; whatsapp?: boolean }) {
   return (
     <section class="cta">
       <div class="cta-rays" aria-hidden="true"></div>
@@ -525,6 +525,7 @@ export function Cta({ lang, contactHref }: { lang: Lang; contactHref: string }) 
         <h2>{t(lang, "cta.title")}</h2>
         <p>{t(lang, "cta.sub")}</p>
         <a href={contactHref} class="btn btn-primary btn-lg">{t(lang, "cta.btn")}</a>
+        {whatsapp ? <a href={`https://wa.me/994504422224?text=${WA_TEXT}`} target="_blank" rel="noopener" class="btn btn-glass btn-lg cta-wa">WhatsApp</a> : null}
       </div>
     </section>
   );

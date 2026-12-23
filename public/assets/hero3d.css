@@ -233,6 +233,7 @@ body:has(.home-3d:is(.is-desktop3d, .is-lite3d)) .site-footer { position: relati
   .home-3d .glass-card:hover::after, .home-3d .pricing-pill:hover::after { opacity: 1; }
   .home-3d .glass-card > *, .home-3d .pricing-pill > * { position: relative; z-index: 1; }
 
+  .home-3d .hero-title .magWord { white-space: nowrap; }
   .home-3d .hero-title .magLetter { display: inline-block; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 }
 

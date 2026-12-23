@@ -61,9 +61,9 @@
   // ---------- magnetic letters: the hero headline leans away from the cursor as it passes ----------
   document.querySelectorAll(".home-3d .hero-title .line").forEach(function (line) {
     var text = line.textContent;
-    line.innerHTML = text.replace(/(.)/g, function (ch) {
-      return ch === " " ? " " : '<span class="magLetter">' + ch + "</span>";
-    });
+    line.innerHTML = text.split(" ").map(function (word) {
+      return word && '<span class="magWord">' + word.replace(/(.)/g, '<span class="magLetter">$1</span>') + "</span>";
+    }).join(" ");
   });
   var letters = [].slice.call(document.querySelectorAll(".home-3d .hero-title .magLetter"));
   if (letters.length) {
