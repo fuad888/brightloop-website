@@ -33,7 +33,7 @@
   text-align: center;
 }
 /* The markup carries both the logged-out and the logged-in variants; customer-nav.js reveals the right ones. */
-.nav-links [hidden], .nav-actions [hidden] { display: none !important; }
+.nav-links [hidden], .nav-actions [hidden], .nav-corner-right [hidden] { display: none !important; }
 @media (max-width: 760px) {
   .nav-actions { gap: 8px; }
   .icon-btn__label { display: none; }

@@ -21,6 +21,13 @@ import type { Faq } from "../models/content";
 import { ImpressumBody, PrivacyBody } from "./legal";
 import { LEGAL_DOCS } from "./legal-docs";
 import { LegalMarkdown } from "./legal-md";
+import { azDate } from "../lib/az-date";
+
+const LOADER: Record<Lang, { slogan: string; sub: string }> = {
+  en: { slogan: "Closing the distance.", sub: "between idea and launch" },
+  de: { slogan: "Wir verkürzen den Weg.", sub: "von der Idee zum Start" },
+  az: { slogan: "Məsafəni qısaldırıq.", sub: "ideyadan işə salınmaya" },
+};
 
 export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lang; c: Content; about?: AboutCopy; products?: Service[]; palleto?: string }) {
   return (
@@ -35,8 +42,8 @@ export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lan
       <div id="loader" role="status" aria-label="Loading BrightLoop">
         <canvas id="loaderCanvas"></canvas>
         <div id="loaderTop">
-          <p id="loaderSlogan">Closing the distance.</p>
-          <p id="loaderSub">between idea and launch</p>
+          <p id="loaderSlogan">{LOADER[lang].slogan}</p>
+          <p id="loaderSub">{LOADER[lang].sub}</p>
         </div>
         <div id="loaderDistance">1,400,000,000 km</div>
       </div>
@@ -278,8 +285,9 @@ export function ProjectsPage({ lang, projects, showOwner = false }: { lang: Lang
 
 function formatDate(iso: string, lang: Lang): string {
   const d = new Date(iso + "T00:00:00Z");
-  const locale = lang === "de" ? "de-DE" : lang === "az" ? "az-Latn-AZ" : "en-GB";
+  const locale = lang === "de" ? "de-DE" : "en-GB";
   try {
+    if (lang === "az") return azDate(d);
     return d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   } catch {
     return iso;
@@ -669,7 +677,7 @@ export function TeamPage(
               <p class="pmodal-subhead">{t(lang, "about.products.title")}</p>
               <p class="about-built-intro">
                 {t(lang, "about.products.text")}{" "}
-                <a href={palleto} class="text-link" {...palletoTarget}>palleto.guru ↗</a>
+                <a href={palleto} class="text-link" {...palletoTarget}>{t(lang, "product.visit")}</a>
               </p>
             </div>
           ) : null}

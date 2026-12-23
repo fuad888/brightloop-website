@@ -3,6 +3,7 @@
 // blog looks like the rest of the site.
 import type { Child } from "hono/jsx";
 import { t, type Lang } from "../i18n/strings";
+import { azDate } from "../lib/az-date";
 import { paragraphs } from "../lib/validate";
 import { tr } from "../models/db";
 import { Cta, PageHero } from "../views/sections";
@@ -13,8 +14,9 @@ const contactOf = (lang: Lang) => `/${lang}/contact`;
 export function formatPostDate(iso: string, lang: Lang): string {
   if (!iso) return "";
   const d = new Date(iso + "T00:00:00Z");
-  const locale = lang === "de" ? "de-DE" : lang === "az" ? "az-Latn-AZ" : "en-GB";
+  const locale = lang === "de" ? "de-DE" : "en-GB";
   try {
+    if (lang === "az") return azDate(d);
     return d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   } catch {
     return iso;

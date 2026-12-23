@@ -1,6 +1,7 @@
 // Orders: loading (always scoped by account_id), the customer status, checkout (cart -> one order per seller), the
 // 14-day unpaid sweep and the final-payment request. Payment writes live in src/payments/api.ts; this file never marks
 // anything as paid.
+import { azDate } from "../../lib/az-date";
 import type { Env } from "../../env";
 import type { Lang } from "../../i18n/strings";
 import { now } from "../../models/db";
@@ -182,7 +183,9 @@ export const orderNames = (o: Pick<OrderView, "items">, lang: Lang): string => o
 export const unpaidDeadline = (o: Pick<OrderView, "createdAt">): number => o.createdAt + UNPAID_CANCEL_DAYS * DAY_MS;
 
 export const fmtDate = (lang: Lang, ms: number): string =>
-  new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang === "de" ? "de-DE" : "az-AZ", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(ms));
+  lang === "az"
+    ? azDate(new Date(ms), true)
+    : new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(ms));
 
 // ---------- people (emails) ----------
 

@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 // Small shared view pieces for the customer panel.
+import { azDate } from "../../lib/az-date";
 import type { Child } from "hono/jsx";
 import type { Lang } from "../../i18n/strings";
 import { ct } from "../i18n";
@@ -24,7 +25,7 @@ export function fill(template: string, nodes: Record<string, Child>): Child[] {
   });
 }
 
-const LOCALE: Record<Lang, string> = { en: "en-GB", de: "de-DE", az: "az-AZ" };
+const LOCALE: Record<Lang, string> = { en: "en-GB", de: "de-DE", az: "az-AZ" }; // az dates come from azDate()
 
 /** Money from integer minor units (cents) for display, e.g. 40000 + "USD" -> "$400.00". */
 export function money(lang: Lang, cents: number, currency: string): string {
@@ -49,7 +50,10 @@ export function LocalTime({ ms, lang, kind, suffix }: { ms: number; lang: Lang; 
       : kind === "date"
         ? { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
         : { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" };
-  const text = new Intl.DateTimeFormat(LOCALE[lang], opts).format(new Date(ms)) + (kind === "date" ? "" : " UTC");
+  const d = new Date(ms);
+  const hm = d.toISOString().slice(11, 16);
+  const local = lang === "az" && kind !== "time" ? azDate(d, true) + (kind === "datetime" ? `, ${hm}` : "") : new Intl.DateTimeFormat(LOCALE[lang], opts).format(d);
+  const text = local + (kind === "date" ? "" : " UTC");
   return (
     <time datetime={new Date(ms).toISOString()} data-local={kind} data-suffix={suffix}>
       {text}

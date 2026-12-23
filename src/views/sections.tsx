@@ -535,6 +535,8 @@ const WA_TEXT = "Hi%20BrightLoop%2C%20I'd%20like%20to%20talk%20about%20a%20proje
 export function Contact({ lang, content, withTitle = true, sent = false, plan }: { lang: Lang; content: Content; withTitle?: boolean; sent?: boolean; plan?: string }) {
   const options = serviceOptions(lang);
   const planPrice = plan ? content.prices.find((p) => p.slug === plan) : undefined;
+  // Team members' own rates have no option of their own, so they fall under "other".
+  const planService = !planPrice ? undefined : planPrice.owner_user_id != null ? "other" : planPrice.slug === "chatbot-setup" ? "service:ai-chatbots" : "service:web-development";
   return (
     <section class={withTitle ? "contact" : "contact contact--page"} id="contact">
       <div class="container contact-inner">
@@ -575,7 +577,7 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
           <label>
             <span>{t(lang, "form.service")}</span>
             <select name="service" id="serviceSelect">
-              {options.map((o) => <option value={o.value}>{o.label}</option>)}
+              {options.map((o) => <option value={o.value} selected={o.value === planService}>{o.label}</option>)}
             </select>
           </label>
           {planPrice ? <p class="contact-plan-note">{t(lang, "form.selectedPlan")} {tr(planPrice, "form_label", lang) || tr(planPrice, "name", lang)}</p> : null}
