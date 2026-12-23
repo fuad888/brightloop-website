@@ -48,18 +48,15 @@ export function Shell(props: ShellProps) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         {/* app.css merged into style.css 2026-12-04 (main): one render-blocking request instead of two. */}
         <link rel="stylesheet" href="/assets/style.css?v=20261204" />
-        <link rel="stylesheet" href="/assets/nav3d.css?v=2" />
+        <link rel="stylesheet" href="/assets/nav3d.css?v=3" />
         <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} />
         <link rel="stylesheet" href={`/assets/account.css?v=${CSS_V}`} />
         <script type="application/json" id="bl-data">{raw(scriptJson({ lang, turnstile: props.turnstile ?? null, pollMessages: !!props.account, fileTooBig: ct(lang, "file.err.toolarge"), unreadLabel: ct(lang, "nav.unread", { n: "{n}" }), autosave: { saving: ct(lang, "form.saving"), saved: ct(lang, "form.saved"), failed: ct(lang, "form.saveFailed") } }))}</script>
       </head>
       <body>
         <header id="siteHeader">
-          <button class="corner" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navPanel">
-            <span class="pulseRing"></span>
-            <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="36" fill="none" stroke="#5EB1FF" stroke-width="9" stroke-linecap="round" stroke-dasharray="150 90" class="spin-slow" />
-            </svg>
+          <button class="corner" id="navToggle" type="button" aria-label={t(lang, "nav.menuOpen")} data-label-open={t(lang, "nav.menuOpen")} data-label-close={t(lang, "nav.menuClose")} aria-expanded="false" aria-controls="navPanel">
+            <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
           </button>
           <a href={L("")} class="brand brand--corner" aria-label={t(lang, "nav.home")}>
             <span class="brand-word">Bright<span>Loop</span></span>
@@ -109,7 +106,7 @@ export function Shell(props: ShellProps) {
             </div>
           </div>
         </footer>
-        <script src="/assets/nav3d.js?v=1"></script>
+        <script src="/assets/nav3d.js?v=2"></script>
         <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`}></script>
         <script src={`/assets/account.js?v=${JS_V}`}></script>
       </body>

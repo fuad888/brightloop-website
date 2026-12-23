@@ -3,9 +3,21 @@
   var navPanel = document.getElementById("navPanel");
   if (!navToggle || !navPanel) return;
 
+  // The header gets its background once an 8px marker at the top of the page scrolls out of view.
+  var header = document.getElementById("siteHeader");
+  if (header && "IntersectionObserver" in window) {
+    var mark = document.createElement("div");
+    mark.setAttribute("aria-hidden", "true");
+    mark.style.cssText = "position:absolute;top:0;left:0;width:1px;height:8px;pointer-events:none";
+    document.body.appendChild(mark);
+    new IntersectionObserver(function (e) { header.classList.toggle("is-scrolled", !e[0].isIntersecting); }).observe(mark);
+  }
+
   function setOpen(open) {
     navPanel.classList.toggle("open", open);
     navToggle.setAttribute("aria-expanded", String(open));
+    var label = navToggle.getAttribute(open ? "data-label-close" : "data-label-open");
+    if (label) navToggle.setAttribute("aria-label", label);
   }
   navToggle.addEventListener("click", function (e) {
     e.stopPropagation();

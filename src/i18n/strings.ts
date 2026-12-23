@@ -30,6 +30,8 @@ const en: Dict = {
   "nav.blog": "Blog",
   "nav.cta": "Get in touch",
   "nav.home": "BrightLoop home",
+  "nav.menuOpen": "Open menu",
+  "nav.menuClose": "Close menu",
   "lang.switch": "Switch language",
   "compare.objections": "Common objections",
 
@@ -213,6 +215,8 @@ const az: Dict = {
   "nav.blog": "Bloq",
   "nav.cta": "Əlaqə",
   "nav.home": "BrightLoop ana səhifə",
+  "nav.menuOpen": "Menyunu aç",
+  "nav.menuClose": "Menyunu bağla",
   "compare.objections": "Tez-tez verilən etirazlar",
   "lang.switch": "Dili dəyiş",
 
@@ -394,6 +398,8 @@ const de: Dict = {
   "nav.blog": "Blog",
   "nav.cta": "Kontakt aufnehmen",
   "nav.home": "BrightLoop Startseite",
+  "nav.menuOpen": "Menü öffnen",
+  "nav.menuClose": "Menü schließen",
   "compare.objections": "Häufige Einwände",
   "lang.switch": "Sprache wechseln",
 
