@@ -5,7 +5,7 @@ ENTWURF zur rechtlichen Prüfung — noch nicht veröffentlicht. Deutsche Übers
 
 # Nutzungsbedingungen
 
-_Zuletzt aktualisiert: 8. Dezember 2026 · Version 1.1_
+_Zuletzt aktualisiert: 23. Dezember 2026 · Version 1.2_
 
 ## 1. Wer wir sind
 
@@ -17,7 +17,7 @@ Steuernummer (VÖEN): 1605499562
 E-Mail: office@brightloop.live · Telefon / WhatsApp: +994 50 442 22 24
 
 **Leistungen von Teammitgliedern.** Einige Leistungen auf der Website werden von einzelnen Mitgliedern des
-BrightLoop-Teams unter ihrem eigenen Namen angeboten (auf der Leistung und im Warenkorb als „by [Name des Teammitglieds]" angezeigt). Für diese Leistungen
+BrightLoop-Teams unter ihrem eigenen Namen angeboten (auf der Leistungsseite und im Warenkorb wird der Name des Teammitglieds angezeigt). Für diese Leistungen
 ist BrightLoop der Verkäufer; die Arbeit wird vom Teammitglied ausgeführt.
 Der Verkäufer jeder Bestellung wird auf der Bestellseite und auf dem Beleg angezeigt.
 
@@ -26,8 +26,8 @@ Der Verkäufer jeder Bestellung wird auf der Bestellseite und auf dem Beleg ange
 - **Kunde / Sie:** die natürliche oder juristische Person, die ein Konto besitzt.
 - **Verbraucher:** ein Kunde, der zu Zwecken handelt, die nicht seiner gewerblichen, geschäftlichen oder beruflichen Tätigkeit zuzurechnen sind.
 - **Bestellung:** der Kauf einer oder mehrerer Leistungen von einem Verkäufer.
-- **Anzahlung:** 50 % des Bestellpreises, zu zahlen bei Aufgabe der Bestellung.
-- **Schlusszahlung:** die restlichen 50 %, zu zahlen, wenn die Arbeit zur Übergabe bereit ist.
+- **Anzahlung:** mindestens 50 % des Bestellpreises, zu zahlen bei Aufgabe der Bestellung.
+- **Schlusszahlung:** der restliche Bestellpreis, zu zahlen, wenn die Arbeit zur Übergabe bereit ist.
 
 ## 3. Ihr Konto
 
@@ -44,8 +44,6 @@ Der Verkäufer jeder Bestellung wird auf der Bestellseite und auf dem Beleg ange
 ## 4. Leistungen und Preise
 
 1. Leistungsbeschreibungen und Preise stehen auf der Seite „Preise". Die Preise sind in US-Dollar (USD) angegeben.
-   [Falls Kartenzahlungen in AZN abgerechnet werden: Der Betrag in aserbaidschanischen Manat zum offiziellen Kurs der
-   Zentralbank von Aserbaidschan des Tages wird vor der Zahlung angezeigt; Ihre Bank kann eigene Umrechnungsgebühren berechnen.]
    Die Preise enthalten die Mehrwertsteuer, soweit anwendbar. Sie zahlen genau den angezeigten Preis; wir erheben keine Zahlungsgebühren.
 2. **Festpreispakete** können direkt über den Warenkorb bestellt werden. **Individuelle Arbeiten** werden einzeln
    kalkuliert: Wir senden Ihnen ein schriftliches Angebot in Ihr Konto, und die Bestellung entsteht, wenn Sie es annehmen.
@@ -59,24 +57,22 @@ Der Verkäufer jeder Bestellung wird auf der Bestellseite und auf dem Beleg ange
 2. Enthält Ihr Warenkorb Leistungen verschiedener Verkäufer, wird für jeden Verkäufer eine eigene Bestellung angelegt.
 3. Der Vertrag kommt zustande, wenn Ihre Anzahlung erfolgreich bezahlt wurde und wir die Bestellung per E-Mail
    bestätigen. Bis dahin dürfen wir eine Bestellung ablehnen (zum Beispiel, wenn eine Leistung nicht mehr verfügbar ist);
-   ein bereits belasteter Betrag wird vollständig erstattet.
+   ein bereits gezahlter Betrag wird vollständig erstattet.
 
-## 6. Zahlung — 50 % Anzahlung, 50 % bei Fertigstellung
+## 6. Zahlung — mindestens 50 % Anzahlung, der Rest bei Fertigstellung
 
-1. **Anzahlung:** 50 % des Bestellpreises werden beim Abschluss der Bestellung (oder bei Annahme eines Angebots) gezahlt.
-2. **Schlusszahlung:** Ist die Arbeit fertig, markiert der Verkäufer sie als „bereit zur Schlusszahlung". Die restlichen
-   50 % erscheinen dann im Bereich „Zahlungen" Ihres Kontos, und wir senden Ihnen eine E-Mail. Bitte zahlen Sie innerhalb von
-   14 Tagen.
+1. **Anzahlung:** Mindestens 50 % des Bestellpreises werden beim Abschluss der Bestellung (oder bei Annahme eines
+   Angebots) gezahlt. Sie können mehr zahlen, bis zum vollen Preis.
+2. **Schlusszahlung:** Ist die Arbeit fertig, markiert der Verkäufer sie als „bereit zur Schlusszahlung". Der restliche
+   Bestellpreis erscheint dann im Bereich „Zahlungen" Ihres Kontos, und wir senden Ihnen eine E-Mail. Bitte zahlen Sie
+   innerhalb von 14 Tagen.
 3. **Übergabe und Eigentum:** Nach der Schlusszahlung übergeben wir die fertige Arbeit (zum Beispiel Quellcode,
    Dateien, Zugänge zu Konten und Domains). Das Eigentum an den Arbeitsergebnissen und die in Abschnitt 9 beschriebenen
    Rechte gehen nach vollständiger Zahlung auf Sie über.
-4. **Zahlungsabwicklung:** Anzahlung und Schlusszahlung können entweder per Karte über unseren Zahlungsdienstleister
-   Paddle.com (Paddle Payments Limited) oder per Banküberweisung bezahlt werden. Kartenzahlungen werden vollständig
-   von Paddle abgewickelt; wir sehen oder speichern Ihre Kartendaten nie. Paddle handelt als Merchant of Record für
-   Kartenzahlungen, und dessen eigene Bedingungen gelten zusätzlich zu unseren für diese Transaktion. Bei
-   Banküberweisungen senden wir Ihnen die Zahlungsdetails in Ihrem Konto; sobald ein BrightLoop-Administrator den
-   Zahlungseingang bestätigt hat, wird die Zahlung Ihrer Bestellung zugeordnet, und Sie sehen die Bestätigung und
-   den Beleg in Ihrem Konto.
+4. **Zahlungsweg:** Anzahlung und Schlusszahlung werden per Banküberweisung bezahlt. Wir senden Ihnen die
+   Zahlungsdetails in Ihrem Konto; sobald ein BrightLoop-Administrator den Zahlungseingang bestätigt hat, wird die
+   Zahlung Ihrer Bestellung zugeordnet, und Sie sehen die Bestätigung und den Beleg in Ihrem Konto. Kartenzahlungen
+   nehmen wir derzeit nicht an.
 5. **Eine Zahlung, mehrere Bestellungen:** Deckt eine einzelne von Ihnen gesendete Zahlung mehr als eine Ihrer offenen
    Bestellungen ab, wenden wir sie zuerst auf Ihre älteste offene Bestellung an und begleichen dort den fälligen Betrag
    vollständig, bevor wir zur nächsten Bestellung übergehen, bis die Zahlung aufgebraucht ist.
@@ -123,7 +119,7 @@ erstattet wird, hängt vom Fortschritt der Arbeit ab — siehe [Rückerstattungs
 ## 12. Monatliche Abonnements
 
 Monatliche Abonnements (zum Beispiel Hosting, Wartung oder Chatbot-Support) werden individuell angeboten und unterliegen zusätzlich
-den Abonnementbedingungen.
+den [Abonnementbedingungen](/[lang]/subscription-terms).
 
 ## 13. Haftung
 

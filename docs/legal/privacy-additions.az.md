@@ -44,8 +44,8 @@ təminatlarla emal edir. Hesab və ödəniş səhifələri **heç bir** analitik
 
 Hesab məlumatlarınızı hesabınızı silənə qədər saxlayırıq. Bunu hesab parametrlərində istənilən vaxt edə bilərsiniz.
 Sildikdə profilinizi, mesajlarınızı, formalarınızı və fayllarınızı silir və ya anonimləşdiririk. Vergi və mühasibat qanunvericiliyinin tələb etdiyi
-minimum qeydləri (məbləğlər, tarixlər, qaimə nömrələri, ödəniş provayderinin istinadları) [qanuni müddət] ərzində saxlayır, sonra silirik.
-Silinmiş məlumatlar bazanın ehtiyat/bərpa pəncərəsində qalıcı silinməzdən əvvəl [7] günə qədər qala bilər.
+minimum qeydləri (məbləğlər, tarixlər, qaimə nömrələri, ödəniş provayderinin istinadları) beş il (qanun tələb edərsə, daha uzun) saxlayır, sonra silirik.
+Silinmiş məlumatlar bazanın ehtiyat/bərpa pəncərəsində qalıcı silinməzdən əvvəl 30 günə qədər qala bilər.
 
 ## Göndərdiyimiz e-poçtlar
 

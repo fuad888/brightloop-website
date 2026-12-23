@@ -45,7 +45,7 @@ async function mergeCartSafely(c: CCtx, accountId: number): Promise<void> {
   }
 }
 
-const TERMS_VERSION = "2026-12";
+const TERMS_VERSION = "2026-12-23";
 const NO_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const COUNTRIES = new Set(["AZ", "DE", "OTHER"]);
 const LOGIN_IP_WINDOW_MS = 10 * 60_000;

@@ -1,6 +1,6 @@
 # Abonnementbedingungen
 
-_Zuletzt aktualisiert: 8. Dezember 2026 · Version 1.0_
+_Zuletzt aktualisiert: 23. Dezember 2026 · Version 1.1_
 
 Diese Bedingungen gelten für monatliche Abonnements (zum Beispiel Hosting, Wartung, Chatbot-Betrieb oder Support-Pläne) zusätzlich zu unseren [Nutzungsbedingungen](/[lang]/terms) und unserer [Rückerstattungsrichtlinie](/[lang]/refund-policy).
 
@@ -13,7 +13,7 @@ Diese Bedingungen gelten für monatliche Abonnements (zum Beispiel Hosting, Wart
 ## 2. Abrechnung und Zahlung
 
 1. Jeden Monat wird am gleichen Tag (Ihrem „Abrechnungstag") eine neue Rechnung über den Monatspreis gestellt. Gibt es diesen Tag in einem Monat nicht, wird die Rechnung am letzten Tag dieses Monats gestellt.
-2. **Wir speichern Ihre Karte nicht und belasten sie nicht automatisch.** Jede Monatsrechnung wird wie jede andere Rechnung in Ihrem Konto bezahlt: per Karte über unseren Zahlungsdienstleister Paddle.com (Paddle Payments Limited — Paddle gibt Ihre Kartendaten niemals an uns weiter) oder per Banküberweisung, bestätigt durch einen BrightLoop-Administrator.
+2. **Wir speichern Ihre Karte nicht und belasten sie nicht automatisch.** Jede Monatsrechnung wird wie jede andere Rechnung in Ihrem Konto bezahlt: per Banküberweisung, bestätigt durch einen BrightLoop-Administrator.
 3. Sie bezahlen jede Rechnung im Bereich „Zahlungen" Ihres Kontos. Das nächste Abrechnungsdatum wird dort stets angezeigt.
 
 ## 3. Preisänderungen

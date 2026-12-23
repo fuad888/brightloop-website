@@ -26,7 +26,7 @@ export const UK_PAGE = {
   // draft) — do not ship this page live until that's confirmed one way or the other.
   remote: {
     title: "How we work remotely",
-    text: "We are a small remote team based in Azerbaijan, three to four hours ahead of the UK, so our working day overlaps with yours. We work by email, WhatsApp and video call, and every project is split into two payments: 50% to start and 50% on delivery.",
+    text: "We are a small remote team based in Azerbaijan, three to four hours ahead of the UK, so our working day overlaps with yours. We work by email, WhatsApp and video call, and every project is split into two payments: at least 50% to start and the rest on delivery.",
   },
   who: {
     title: "Who it suits",
@@ -36,7 +36,7 @@ export const UK_PAGE = {
     { q: "What currency do you charge in?", a: "US dollars. The price on your quote is the price you pay." },
     { q: "Do you work with UK businesses in your time zone?", a: "We are three to four hours ahead of the UK, and we plan calls and messages around UK working hours." },
     { q: "Who owns the website?", a: "You do, after the final payment." },
-    { q: "How do payments work?", a: "Projects are split into milestones, typically 50% upfront and 50% on delivery." },
+    { q: "How do payments work?", a: "You pay at least 50% to start and the rest on delivery." },
   ],
   cta: {
     heading: "Tell us what you need",

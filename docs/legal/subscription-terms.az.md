@@ -1,6 +1,6 @@
 # Abunəlik şərtləri
 
-_Son yenilənmə: 8 dekabr 2026 · Versiya 1.0_
+_Son yenilənmə: 23 dekabr 2026 · Versiya 1.1_
 
 Bu şərtlər aylıq abunəliklərə (məsələn, hostinq, texniki xidmət, chatbotun işlədilməsi və ya dəstək planları) [İstifadə şərtlərimizə](/[lang]/terms) və [Geri qaytarma siyasətimizə](/[lang]/refund-policy) əlavə olaraq tətbiq olunur.
 
@@ -13,7 +13,7 @@ Bu şərtlər aylıq abunəliklərə (məsələn, hostinq, texniki xidmət, chat
 ## 2. Ödəniş necə işləyir
 
 1. Hər ay eyni gündə (“ödəniş günü”) aylıq qiymətə yeni invoys yaradılır. Həmin gün ayda yoxdursa, invoys ayın son günü yaradılır.
-2. **Kartınızı saxlamırıq və ondan avtomatik tutma etmirik.** Hər aylıq invoys hesabınızdakı digər istənilən invoys kimi ödənilir: kartla, ödəniş provayderimiz Paddle.com (Paddle Payments Limited — Paddle kart məlumatlarınızı bizimlə heç vaxt paylaşmır) vasitəsilə, və ya bank köçürməsi ilə, BrightLoop administratoru tərəfindən təsdiqlənərək.
+2. **Kartınızı saxlamırıq və ondan avtomatik tutma etmirik.** Hər aylıq invoys hesabınızdakı digər istənilən invoys kimi ödənilir: bank köçürməsi ilə, BrightLoop administratoru tərəfindən təsdiqlənərək.
 3. Hər invoysu hesabınızın Ödənişlər bölməsindən ödəyirsiniz. Növbəti ödəniş tarixi həmişə orda göstərilir.
 
 ## 3. Qiymət dəyişiklikləri

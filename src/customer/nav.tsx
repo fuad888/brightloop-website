@@ -63,6 +63,7 @@ export function CustomerFooterLink({ lang }: { lang: Lang }) {
       <a href="/account">{ct(lang, "nav.account")}</a>
       <a href={`/${lang}/terms`}>{ct(lang, "footer.terms")}</a>
       <a href={`/${lang}/refund-policy`}>{ct(lang, "footer.refund")}</a>
+      <a href={`/${lang}/subscription-terms`}>{ct(lang, "footer.subscription")}</a>
     </>
   );
 }

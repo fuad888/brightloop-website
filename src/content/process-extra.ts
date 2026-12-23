@@ -34,7 +34,7 @@ export const PROCESS_DETAILS: Record<Lang, [ProcessStepDetail, ProcessStepDetail
     {
       happens: "we test, deploy and go live on your own domain, usually within days of your sign-off. Automations are tested on real data before they run without anyone watching.",
       receive: "the finished site, bot or workflow, running live. After the final payment, the site, its code, the domain and all content belong to you.",
-      need: "your final approval. Payment is split into milestones, typically 50% upfront and 50% on delivery.",
+      need: "your final approval. You pay at least 50% to start and the rest on delivery.",
     },
     {
       happens: "we don't disappear after launch. Every plan includes a support window (30 days on Growth), and afterwards we offer ongoing maintenance and improvement plans.",
@@ -58,7 +58,7 @@ export const PROCESS_DETAILS: Record<Lang, [ProcessStepDetail, ProcessStepDetail
     {
       happens: "Wir testen, deployen und gehen auf Ihrer eigenen Domain live, meist innerhalb weniger Tage nach Ihrer Freigabe. Automatisierungen werden an echten Daten getestet, bevor sie unbeaufsichtigt laufen.",
       receive: "die fertige Website, den Bot oder Workflow, live. Nach der Schlusszahlung gehören Ihnen Website, Code, Domain und alle Inhalte.",
-      need: "Ihre finale Freigabe. Die Zahlung wird in Meilensteine aufgeteilt, typischerweise 50 % im Voraus und 50 % bei Übergabe.",
+      need: "Ihre finale Freigabe. Sie zahlen mindestens 50 % zum Start und den Rest bei Übergabe.",
     },
     {
       happens: "Wir verschwinden nach dem Launch nicht. Jedes Paket enthält einen Supportzeitraum (30 Tage bei Growth), danach bieten wir laufende Wartungs- und Optimierungspakete.",
@@ -82,7 +82,7 @@ export const PROCESS_DETAILS: Record<Lang, [ProcessStepDetail, ProcessStepDetail
     {
       happens: "test edir, yerləşdirir və öz domeninizdə canlıya çıxarırıq, adətən təsdiqinizdən bir neçə gün sonra. Avtomatlaşdırmalar kimsə izləmədən işə düşməzdən əvvəl real data üzərində test olunur.",
       receive: "hazır sayt, bot və ya proses, canlı işləyir. Son ödənişdən sonra sayt, kod, domen və bütün məzmun sizin olur.",
-      need: "son təsdiqiniz. Ödəniş mərhələlərə bölünür: adətən 50% əvvəlcədən, 50% təhvildə.",
+      need: "son təsdiqiniz. Başlamaq üçün ən azı 50%, qalanını təhvildə ödəyirsiniz.",
     },
     {
       happens: "buraxılışdan sonra itmirik. Hər paketə dəstək müddəti daxildir (Growth-da 30 gün), sonra davamlı texniki dəstək və təkmilləşdirmə planları təklif edirik.",

@@ -7,7 +7,7 @@ Placeholders: [ ... ].
 
 # Refund Policy
 
-_Last updated: 8 December 2026 · Version 1.1_
+_Last updated: 23 December 2026 · Version 1.2_
 
 This policy explains when and how you get money back for orders placed in your BrightLoop account. It is part of
 our [Terms of Service](/[lang]/terms).

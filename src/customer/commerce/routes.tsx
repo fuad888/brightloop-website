@@ -28,7 +28,7 @@ import { cartHash, checkoutBounds, getOrder, listOrders, loadPerson, afterChecko
 import { dueNow, isPublicNo, parseMoney } from "./money";
 import { createReport, getReceipt, getReport, getRequest, listOpenRequests, listReports, loadHistory, lastRejected, markRequestViewed, openReportOf } from "./payments";
 
-const TERMS_VERSION = "2026-12";
+const TERMS_VERSION = "2026-12-23";
 const pathOf = (c: CCtx) => new URL(c.req.url).pathname;
 const unavailable = (c: CCtx) => errorPage(c, 503, "unavailable");
 

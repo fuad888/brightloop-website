@@ -2,11 +2,9 @@
 // Run: node scripts/gen-legal.mjs   (the generated file is committed; edit the .md files, not the .ts)
 import fs from "node:fs";
 
-const read = (f) => fs.readFileSync(`docs/legal/${f}`, "utf8");
+// CRLF is normalised: on a Windows checkout the draft title would otherwise survive the strip below.
+const read = (f) => fs.readFileSync(`docs/legal/${f}`, "utf8").replace(/\r\n?/g, "\n");
 const body = (s) => s.replace(/<!--[\s\S]*?-->\s*/, "");
-// The drafts say a team member's services are shown "by Payriff": a leftover of a find-and-replace (Payriff is the payment
-// provider). It is turned into a visible placeholder for the owner to fill in.
-const fixMember = (s) => s.replace(/"by Payriff"/g, '"by [team member name]"').replace(/“Payriff tərəfindən”/g, "“[komanda üzvünün adı] tərəfindən”");
 const privacy = (s) => {
   let t = body(s);
   t = t.replace(/^# .*\n+/, "");
@@ -14,7 +12,7 @@ const privacy = (s) => {
   return (cut >= 0 ? t.slice(0, cut) : t).trim() + "\n";
 };
 const docs = {
-  terms: { en: fixMember(body(read("terms-of-service.en.md"))), de: body(read("terms-of-service.de.md")), az: fixMember(body(read("terms-of-service.az.md"))) },
+  terms: { en: body(read("terms-of-service.en.md")), de: body(read("terms-of-service.de.md")), az: body(read("terms-of-service.az.md")) },
   refund: { en: body(read("refund-policy.en.md")), de: body(read("refund-policy.de.md")), az: body(read("refund-policy.az.md")) },
   subscription: { en: body(read("subscription-terms.en.md")), de: body(read("subscription-terms.de.md")), az: body(read("subscription-terms.az.md")) },
   privacy: { en: privacy(read("privacy-additions.en.md")), de: privacy(read("privacy-additions.de.md")), az: privacy(read("privacy-additions.az.md")) },

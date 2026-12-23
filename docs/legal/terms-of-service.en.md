@@ -7,7 +7,7 @@ publication. Placeholders: [ ... ].
 
 # Terms of Service
 
-_Last updated: 8 December 2026 · Version 1.1_
+_Last updated: 23 December 2026 · Version 1.2_
 
 ## 1. Who we are
 
@@ -19,7 +19,7 @@ Tax ID (VÖEN): 1605499562
 Email: office@brightloop.live · Phone / WhatsApp: +994 50 442 22 24
 
 **Team members' services.** Some services on the site are offered by individual members of the BrightLoop team
-under their own name (shown on the service and in your cart as "by Payriff"). For those services
+under their own name (the service page and your cart show that member's name). For those services
 BrightLoop is the seller and the team member performs the work.
 The seller of each order is shown on the order page and the receipt.
 
@@ -28,8 +28,8 @@ The seller of each order is shown on the order page and the receipt.
 - **Customer / you:** the individual or company that holds an account.
 - **Consumer:** a customer acting for purposes outside their trade, business or profession.
 - **Order:** a purchase of one or more services from one seller.
-- **Deposit:** 50% of the order price, paid when the order is placed.
-- **Final payment:** the remaining 50%, paid when the work is ready for delivery.
+- **Deposit:** at least 50% of the order price, paid when the order is placed.
+- **Final payment:** the rest of the order price, paid when the work is ready for delivery.
 
 ## 3. Your account
 
@@ -46,8 +46,6 @@ The seller of each order is shown on the order page and the receipt.
 ## 4. Services and prices
 
 1. Service descriptions and prices are shown on the Pricing page. Prices are in US dollars (USD).
-   [If card payments are charged in AZN: the amount charged in Azerbaijani manat at the official Central Bank of
-   Azerbaijan rate of the day is shown before you pay; your bank may charge its own conversion fee.]
    Prices include VAT where applicable. You pay exactly the price shown; we do not add payment fees.
 2. **Fixed-price packages** can be ordered directly from the cart. **Custom work** is priced individually: we
    send you a written quote in your account, and the order is formed when you accept it.
@@ -61,23 +59,22 @@ The seller of each order is shown on the order page and the receipt.
 2. If your cart contains services from different sellers, a separate order is created for each seller.
 3. The contract is concluded when your deposit has been successfully paid and we confirm the order by email.
    Until then we may decline an order (for example if a service is no longer available), and any amount
-   charged will be refunded in full.
+   paid will be refunded in full.
 
-## 6. Payment — 50% deposit, 50% on completion
+## 6. Payment — deposit of at least 50%, the rest on completion
 
-1. **Deposit:** 50% of the order price is paid at checkout (or when you accept a quote).
-2. **Final payment:** when the work is ready, the seller marks it "ready for final payment". The remaining 50% then
-   appears in the Payments section of your account and we send you an email. Please pay it within
-   14 days.
+1. **Deposit:** at least 50% of the order price is paid at checkout (or when you accept a quote). You may pay
+   more, up to the full price.
+2. **Final payment:** when the work is ready, the seller marks it "ready for final payment". The rest of the
+   order price then appears in the Payments section of your account and we send you an email. Please pay it
+   within 14 days.
 3. **Delivery and ownership:** after the final payment, we hand over the finished work (for example source code,
    files, access to accounts and domains). Ownership of the deliverables and the rights described in section 9
    pass to you after full payment.
-4. **Payment processing:** deposits and final payments can be paid either by card, through our payment provider
-   Paddle.com (Paddle Payments Limited), or by bank transfer. Card payments are processed entirely by Paddle; we
-   never see or store your card details. Paddle acts as the Merchant of Record for card payments and its own
-   terms apply to that transaction alongside ours. For bank transfers, we send you the payment details in your
-   account; once a BrightLoop administrator confirms it has arrived, it is recorded on your order and you can
-   see the confirmation and receipt in your account.
+4. **Payment method:** deposits and final payments are paid by bank transfer. We send you the payment details in
+   your account; once a BrightLoop administrator confirms that the money has arrived, it is recorded on your
+   order and you can see the confirmation and receipt in your account. We do not accept card payments at this
+   time.
 5. **One payment, several orders:** if a single payment you send covers more than one of your open orders, we
    apply it to your oldest open order first, filling what is due on it before moving to the next order, until
    the payment is used up.

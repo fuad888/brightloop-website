@@ -1,6 +1,6 @@
 # Subscription Terms
 
-_Last updated: 8 December 2026 · Version 1.0_
+_Last updated: 23 December 2026 · Version 1.1_
 
 These terms apply to monthly subscriptions (for example hosting, maintenance, chatbot operation or support plans)
 in addition to our [Terms of Service](/[lang]/terms) and [Refund Policy](/[lang]/refund-policy).
@@ -17,8 +17,7 @@ in addition to our [Terms of Service](/[lang]/terms) and [Refund Policy](/[lang]
 1. A new invoice for the monthly price is issued on the same day each month (your "billing day"). If that day
    does not exist in a month, the invoice is issued on the last day of that month.
 2. **We do not store your card and do not charge it automatically.** Each monthly invoice is paid the same way as
-   any other invoice in your account: by card through our payment provider Paddle.com (Paddle Payments Limited —
-   Paddle never shares your card details with us), or by bank transfer confirmed by a BrightLoop administrator.
+   any other invoice in your account: by bank transfer, confirmed by a BrightLoop administrator.
 3. You pay each invoice from the Payments section of your account. The next billing date is always shown there.
 
 ## 3. Price changes

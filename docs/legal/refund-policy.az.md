@@ -4,7 +4,7 @@ QARALAMA — hüquqi baxış üçün, hələ dərc olunmayıb. 2026-12-02. İngi
 
 # Geri qaytarma siyasəti
 
-_Son yenilənmə: 8 dekabr 2026 · Versiya 1.1_
+_Son yenilənmə: 23 dekabr 2026 · Versiya 1.2_
 
 Bu siyasət BrightLoop hesabınızda verdiyiniz sifarişlər üzrə pulun nə vaxt və necə qaytarıldığını izah edir. O, [İstifadə şərtlərimizin](/[lang]/terms) bir hissəsidir.
 

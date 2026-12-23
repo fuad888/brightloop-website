@@ -4,7 +4,7 @@ QARALAMA — hüquqi baxış üçün, hələ dərc olunmayıb. 2026-12-02. İngi
 
 # İstifadə şərtləri
 
-_Son yenilənmə: 8 dekabr 2026 · Versiya 1.1_
+_Son yenilənmə: 23 dekabr 2026 · Versiya 1.2_
 
 ## 1. Biz kimik
 
@@ -15,15 +15,15 @@ Bu Şərtlər brightloop.live saytındakı müştəri hesabının istifadəsini 
 VÖEN: 1605499562
 E-poçt: office@brightloop.live · Telefon / WhatsApp: +994 50 442 22 24
 
-**Komanda üzvlərinin xidmətləri.** Saytdakı bəzi xidmətləri BrightLoop komandasının üzvləri öz adları ilə təklif edir (xidmətdə və səbətdə “Payriff tərəfindən” kimi göstərilir). Bu xidmətlər üçün satıcı BrightLoop-dur, işi komanda üzvü icra edir. Hər sifarişin satıcısı sifariş səhifəsində və qəbzdə göstərilir.
+**Komanda üzvlərinin xidmətləri.** Saytdakı bəzi xidmətləri BrightLoop komandasının üzvləri öz adları ilə təklif edir (xidmət səhifəsində və səbətdə həmin üzvün adı göstərilir). Bu xidmətlər üçün satıcı BrightLoop-dur, işi komanda üzvü icra edir. Hər sifarişin satıcısı sifariş səhifəsində və qəbzdə göstərilir.
 
 ## 2. Anlayışlar
 
 - **Müştəri / siz:** hesab sahibi olan fiziki şəxs və ya şirkət.
 - **İstehlakçı:** ticarət, biznes və ya peşə fəaliyyətindən kənar məqsədlə hərəkət edən müştəri.
 - **Sifariş:** bir satıcıdan bir və ya bir neçə xidmətin alınması.
-- **Depozit:** sifariş zamanı ödənilən sifariş qiymətinin 50%-i.
-- **Yekun ödəniş:** iş təhvilə hazır olduqda ödənilən qalan 50%.
+- **Depozit:** sifariş zamanı ödənilən, sifariş qiymətinin ən azı 50%-i.
+- **Yekun ödəniş:** iş təhvilə hazır olduqda ödənilən qalan məbləğ.
 
 ## 3. Hesabınız
 
@@ -35,7 +35,7 @@ E-poçt: office@brightloop.live · Telefon / WhatsApp: +994 50 442 22 24
 
 ## 4. Xidmətlər və qiymətlər
 
-1. Xidmətlərin təsviri və qiymətləri Pricing səhifəsində göstərilir. Qiymətlər ABŞ dolları (USD) ilədir. [Kart ödənişi AZN ilə tutulursa: Azərbaycan Mərkəzi Bankının həmin günkü rəsmi məzənnəsi ilə manatla tutulacaq məbləğ ödənişdən əvvəl göstərilir; bankınız öz konvertasiya haqqını tuta bilər.] Qiymətlərə ƏDV (tətbiq olunduqda) daxildir. Göstərilən qiyməti ödəyirsiniz, ödəniş haqqı əlavə etmirik.
+1. Xidmətlərin təsviri və qiymətləri Pricing səhifəsində göstərilir. Qiymətlər ABŞ dolları (USD) ilədir. Qiymətlərə ƏDV (tətbiq olunduqda) daxildir. Göstərilən qiyməti ödəyirsiniz, ödəniş haqqı əlavə etmirik.
 2. **Sabit qiymətli paketlər** birbaşa səbətdən sifariş edilə bilər. **Fərdi işlərin** qiyməti ayrıca müəyyən olunur: hesabınıza yazılı qiymət təklifi göndəririk, onu qəbul etdikdə sifariş yaranır.
 3. Hər paketin həcmi sifariş anında göstərilən kimidir. Onun surəti sifarişinizlə birlikdə saxlanılır; Pricing səhifəsindəki sonrakı dəyişikliklər sifarişinizə təsir etmir.
 
@@ -43,14 +43,15 @@ E-poçt: office@brightloop.live · Telefon / WhatsApp: +994 50 442 22 24
 
 1. Səbəti rəsmiləşdirərək (və ya qiymət təklifini qəbul edərək) və bu Şərtlərlə və Geri qaytarma siyasəti ilə razılıq qutusunu işarələyərək sifariş verirsiniz.
 2. Səbətdə müxtəlif satıcıların xidmətləri varsa, hər satıcı üçün ayrıca sifariş yaranır.
-3. Müqavilə depozitiniz uğurla ödənildikdə və sifarişi e-poçtla təsdiqlədikdə bağlanmış sayılır. O vaxta qədər sifarişi rədd edə bilərik (məsələn, xidmət artıq mövcud deyilsə), bu halda tutulan məbləğ tam qaytarılır.
+3. Müqavilə depozitiniz uğurla ödənildikdə və sifarişi e-poçtla təsdiqlədikdə bağlanmış sayılır. O vaxta qədər sifarişi rədd edə bilərik (məsələn, xidmət artıq mövcud deyilsə), bu halda ödənilmiş məbləğ tam qaytarılır.
 
-## 6. Ödəniş — 50% depozit, 50% iş tamamlananda
+## 6. Ödəniş — ən azı 50% depozit, qalanı iş tamamlananda
 
-1. **Depozit:** sifariş qiymətinin 50%-i checkout zamanı (və ya qiymət təklifi qəbul edildikdə) ödənilir.
-2. **Yekun ödəniş:** iş hazır olduqda satıcı onu “yekun ödənişə hazırdır” kimi qeyd edir. Qalan 50% hesabınızın Ödənişlər bölməsində görünür və sizə e-poçt göndəririk. Zəhmət olmasa, onu 14 gün ərzində ödəyin.
+1. **Depozit:** sifariş qiymətinin ən azı 50%-i checkout zamanı (və ya qiymət təklifi qəbul edildikdə) ödənilir.
+   İstəsəniz daha çox, tam qiymətə qədər ödəyə bilərsiniz.
+2. **Yekun ödəniş:** iş hazır olduqda satıcı onu “yekun ödənişə hazırdır” kimi qeyd edir. Qalan məbləğ hesabınızın Ödənişlər bölməsində görünür və sizə e-poçt göndəririk. Zəhmət olmasa, onu 14 gün ərzində ödəyin.
 3. **Təhvil və mülkiyyət:** yekun ödənişdən sonra hazır işi təhvil veririk (məsələn, mənbə kodu, fayllar, hesablara və domenlərə giriş). Nəticələr üzərində mülkiyyət və 9-cu bənddə göstərilən hüquqlar tam ödənişdən sonra sizə keçir.
-4. **Ödənişin emalı:** depozit və yekun ödəniş kartla, Paddle.com (Paddle Payments Limited) ödəniş provayderi vasitəsilə, və ya bank köçürməsi ilə ödənilə bilər. Kartla ödənişlər tamamilə Paddle tərəfindən emal olunur; kart məlumatlarınızı biz heç vaxt görmürük və saxlamırıq. Paddle kart ödənişləri üzrə Merchant of Record (satıcı qeydiyyatçısı) qismində çıxış edir və onun öz şərtləri bizim şərtlərimizlə yanaşı tətbiq olunur. Bank köçürməsi halında ödəniş detallarını hesabınızda göndəririk; BrightLoop administratoru ödənişin daxil olduğunu təsdiqlədikdən sonra o, sifarişinizə yazılır və təsdiqi, qəbzi hesabınızda görürsünüz.
+4. **Ödəniş üsulu:** depozit və yekun ödəniş bank köçürməsi ilə ödənilir. Ödəniş detallarını hesabınızda göndəririk; BrightLoop administratoru ödənişin daxil olduğunu təsdiqlədikdən sonra o, sifarişinizə yazılır və təsdiqi, qəbzi hesabınızda görürsünüz. Hazırda kartla ödəniş qəbul etmirik.
 5. **Bir ödəniş, bir neçə sifariş:** göndərdiyiniz bir ödəniş açıq sifarişlərinizdən birindən çoxunu əhatə edirsə, onu əvvəlcə ən köhnə açıq sifarişinizə tətbiq edirik və həmin sifarişdə borcu tam ödəyirik, sonra növbəti sifarişə keçirik — ödəniş bitənə qədər.
 6. **Gecikmiş yekun ödəniş:** yekun ödəniş tələbdən sonra 14 gün ərzində edilmədikdə, sifariş üzrə təhvili və dəstəyi ödənişə qədər dayandıra bilərik.
 7. Ödəniş yalnız təsdiqləndikdə və sifarişinizə yazıldıqda tamamlanmış sayılır.

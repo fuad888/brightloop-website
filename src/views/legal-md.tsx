@@ -14,9 +14,8 @@ function inline(text: string, lang: Lang, key: string): Child[] {
     const [all, label, href] = link;
     const before = text.slice(0, link.index);
     const after = text.slice(link.index + all.length);
-    // Subscription terms are not published in Release 1: the name stays, the link is dropped.
     const target = href.replace("/[lang]", `/${lang}`);
-    const node = href.includes("subscription-terms") ? <span>{label}</span> : <a href={target}>{label}</a>;
+    const node = <a href={target}>{label}</a>;
     return [...inline(before, lang, `${key}b`), node, ...inline(after, lang, `${key}a`)];
   }
   const bold = /\*\*([^*]+)\*\*/.exec(text);

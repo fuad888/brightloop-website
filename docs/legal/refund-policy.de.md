@@ -5,7 +5,7 @@ ENTWURF zur rechtlichen Prüfung — noch nicht veröffentlicht. Deutsche Übers
 
 # Rückerstattungsrichtlinie
 
-_Zuletzt aktualisiert: 8. Dezember 2026 · Version 1.1_
+_Zuletzt aktualisiert: 23. Dezember 2026 · Version 1.2_
 
 Diese Richtlinie erklärt, wann und wie Sie für Bestellungen in Ihrem BrightLoop-Konto Geld zurückerhalten. Sie ist Teil
 unserer [Nutzungsbedingungen](/[lang]/terms).

@@ -46,8 +46,8 @@ Werbeskripte.
 
 Wir speichern Ihre Kontodaten, bis Sie Ihr Konto löschen. Das können Sie jederzeit in Ihren Kontoeinstellungen tun.
 Wenn Sie es löschen, löschen oder anonymisieren wir Ihr Profil, Nachrichten, Formulare und Dateien. Die nach Steuer- und
-Buchführungsrecht erforderlichen Mindestunterlagen (Beträge, Daten, Belegnummern, Referenzen des Zahlungsdienstleisters) bewahren wir für
-[die gesetzliche Frist] auf und löschen sie dann. Gelöschte Daten können bis zu [7] Tage im Backup-/Wiederherstellungszeitraum unserer Datenbank
+Buchführungsrecht erforderlichen Mindestunterlagen (Beträge, Daten, Belegnummern, Referenzen des Zahlungsdienstleisters) bewahren wir
+fünf Jahre auf, oder länger, soweit das Gesetz es verlangt, und löschen sie dann. Gelöschte Daten können bis zu 30 Tage im Backup-/Wiederherstellungszeitraum unserer Datenbank
 verbleiben, bevor sie endgültig entfernt werden.
 
 ## E-Mails, die wir senden

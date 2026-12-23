@@ -50,8 +50,8 @@ advertising scripts.
 We keep your account data until you delete your account. You can do that in your account settings at any time.
 When you delete it, we delete or anonymise your profile, messages, forms and files. We keep the minimum records
 required by tax and accounting law (amounts, dates, invoice numbers, payment provider references) for
-[the statutory period] and then delete them. Deleted data can remain in our database's backup/recovery window for
-up to [7] days before it is permanently removed.
+five years, or longer where the law requires it, and then delete them. Deleted data can remain in our database's backup/recovery window for
+up to 30 days before it is permanently removed.
 
 ## Emails we send
 

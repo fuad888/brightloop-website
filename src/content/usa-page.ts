@@ -27,7 +27,7 @@ export const USA_PAGE = {
   },
   remote: {
     title: "How we work across the time difference",
-    text: "We are a small remote team based in Azerbaijan, several hours ahead of US time zones. We work asynchronously by email and WhatsApp, keep every decision and update in writing, and schedule video calls at times that work for you. Every project is split into two payments: 50% to start and 50% on delivery.",
+    text: "We are a small remote team based in Azerbaijan, several hours ahead of US time zones. We work asynchronously by email and WhatsApp, keep every decision and update in writing, and schedule video calls at times that work for you. Every project is split into two payments: at least 50% to start and the rest on delivery.",
   },
   who: {
     title: "Who it suits",
@@ -37,7 +37,7 @@ export const USA_PAGE = {
     { q: "What currency do you charge in?", a: "US dollars. The price on your quote is the price you pay." },
     { q: "What about the time difference?", a: "We're several hours ahead of US time zones. We work asynchronously by email and WhatsApp, keep updates in writing, and schedule video calls at times that work for you." },
     { q: "Who owns the website?", a: "You do, after the final payment." },
-    { q: "How do payments work?", a: "Projects are split into milestones, typically 50% upfront and 50% on delivery." },
+    { q: "How do payments work?", a: "You pay at least 50% to start and the rest on delivery." },
   ],
   cta: {
     heading: "Tell us what you need",
