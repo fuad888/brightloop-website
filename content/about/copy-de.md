@@ -12,7 +12,7 @@ Platzhalter in [Klammern] = Angaben, die Inhaber bzw. website-builder liefern m�
 
 **Bio:** Ich bin Fuad Tanirverdiyev, die Person hinter BrightLoop. Sie sprechen mit mir, nicht mit einem Account-Manager, und wer Ihr Angebot schreibt, baut auch Ihr Projekt. Große Kundenlogos gibt es noch nicht — dafür das, was ich tatsächlich gebaut habe.
 
-**Projekt-Chips:** Palleto · saas-reservations · as-artgroup
+**Projekt-Chips:** Palleto · Restaurant-Reservierungs-SaaS · AS-ART Group
 
 **CTA:** Meine Projekte ansehen
 
@@ -34,6 +34,6 @@ Platzhalter in [Klammern] = Angaben, die Inhaber bzw. website-builder liefern m�
 BrightLoop ist neu, deshalb gibt es hier keine vagen Versprechen. Das sind echte Projekte, die ich selbst gebaut habe:
 
 - **Palleto** — BrightLoops eigene Cloud-Lagerverwaltung für mehrere Unternehmen gleichzeitig: Wareneingang, Echtzeit-Bestand, Barcode-Scan, Filialtransfers, Inventur und Berichte. Läuft im Browser und auf dem Handy. Gebaut mit Next.js, PostgreSQL und Docker. Status: abgeschlossen. *(Noch kein öffentlicher Link.)*
-- **saas-reservations** — Das Backend einer mandantenfähigen Reservierungsplattform für Restaurants, mit Schutz vor Doppelbuchungen, Erinnerungen und WhatsApp-/Instagram-Kanälen. Ziel: eine KI-Rezeption, die Buchungen per Chat annimmt und ändert. Gebaut mit Python, FastAPI und PostgreSQL. Status: in Entwicklung, etwa 60 % fertig. *(Kein öffentlicher Link — privates Repo.)*
-- **as-artgroup** — Eine Website auf Aserbaidschanisch und Russisch, die ich für einen Kunden, AS-ART Group, einen Veranstalter von Events und Konzerten, gebaut habe, mit Admin-Bereich zum Verwalten und Übersetzen der Inhalte, SEO-freundlichen URLs und REST-API. Gebaut mit Django, PostgreSQL, Redis und Docker. Status: abgeschlossen. [Link: github.com/fuad888/as-artgroup — öffentliches Repo.]
+- **Restaurant-Reservierungs-SaaS** — Das Backend einer mandantenfähigen Reservierungsplattform für Restaurants, mit Schutz vor Doppelbuchungen, Erinnerungen und WhatsApp-/Instagram-Kanälen. Ziel: eine KI-Rezeption, die Buchungen per Chat annimmt und ändert. Gebaut mit Python, FastAPI und PostgreSQL. Status: in Entwicklung, etwa 60 % fertig. *(Kein öffentlicher Link — privates Repo.)*
+- **AS-ART Group** — Eine Website auf Aserbaidschanisch und Russisch, die ich für einen Kunden, AS-ART Group, einen Veranstalter von Events und Konzerten, gebaut habe, mit Admin-Bereich zum Verwalten und Übersetzen der Inhalte, SEO-freundlichen URLs und REST-API. Gebaut mit Django, PostgreSQL, Redis und Docker. Status: abgeschlossen. [Link: github.com/fuad888/as-artgroup — öffentliches Repo.]
 **CTA:** Schreiben Sie mir über das Kontaktformular oder den WhatsApp-Button, ich melde mich mit einem Festpreis-Angebot.

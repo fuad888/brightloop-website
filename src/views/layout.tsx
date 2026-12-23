@@ -65,6 +65,10 @@ function organization(siteUrl: string) {
     logo: `${siteUrl}${LOGO}`,
     email: "office@brightloop.live",
     telephone: "+994504422224",
+    // Plain Person literal, not an @id reference to a Team-page personSchema() node (public.tsx) --
+    // this Organization is emitted on every page, not just /about or /team, so a cross-reference
+    // would point at a node that isn't in that page's own JSON-LD graph (SEO review, 2026-12-23).
+    founder: { "@type": "Person", name: "Fuad Tanirverdiyev" },
     sameAs: ["https://instagram.com/brightloop.live"],
   };
 }

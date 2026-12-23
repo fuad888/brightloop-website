@@ -132,6 +132,12 @@ export function ServiceDetailPage({ lang, c, s, shop }: { lang: Lang; c: Content
               {s.slug === "ai-chatbots" || s.slug === "automation" ? (
                 <li><a href={`/${lang}/integrations`} class="text-link">{t(lang, "services.seeIntegrations")}</a></li>
               ) : null}
+              {/* The cost-guide post covers website/chatbot/automation pricing specifically --
+                  BrightLoop's own core services, not a team member's personal service (SEO review,
+                  2026-12-23). */}
+              {s.owner_user_id == null ? (
+                <li><a href={`/${lang}/blog/small-business-website-cost-2026`} class="text-link">{t(lang, "services.seeCostGuide")}</a></li>
+              ) : null}
             </ul>
           </div>
           <p class="back-link"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.back")}</a></p>

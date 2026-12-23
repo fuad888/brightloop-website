@@ -23,8 +23,8 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "bio": "I'm Fuad Tanirverdiyev, the person behind BrightLoop. You talk to me, not an account manager, and the same person who quotes your project builds it. No wall of famous logos yet, so here's what I've actually built.",
       "chips": [
         "Palleto",
-        "saas-reservations",
-        "as-artgroup"
+        "Restaurant Reservation SaaS",
+        "AS-ART Group"
       ],
       "cta": "See what I've built"
     },
@@ -41,7 +41,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "builtTitle": "What I've built",
       "builtIntro": "BrightLoop is new, so I won't dress it up with vague claims. These are real projects I built myself:",
       "client": {
-        "name": "as-artgroup",
+        "name": "AS-ART Group",
         "text": "A website in Azerbaijani and Russian that I built for a client, AS-ART Group, an events and concert organiser, with an admin panel for managing and translating content, SEO-friendly URLs and a REST API. Built with Django, PostgreSQL, Redis and Docker. Status: finished.",
         "link": "https://github.com/fuad888/as-artgroup"
       },
@@ -55,8 +55,8 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "bio": "Ich bin Fuad Tanirverdiyev, die Person hinter BrightLoop. Sie sprechen mit mir, nicht mit einem Account-Manager, und wer Ihr Angebot schreibt, baut auch Ihr Projekt. Große Kundenlogos gibt es noch nicht — dafür das, was ich tatsächlich gebaut habe.",
       "chips": [
         "Palleto",
-        "saas-reservations",
-        "as-artgroup"
+        "Restaurant-Reservierungs-SaaS",
+        "AS-ART Group"
       ],
       "cta": "Meine Projekte ansehen"
     },
@@ -73,7 +73,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "builtTitle": "Was ich gebaut habe",
       "builtIntro": "BrightLoop ist neu, deshalb gibt es hier keine vagen Versprechen. Das sind echte Projekte, die ich selbst gebaut habe:",
       "client": {
-        "name": "as-artgroup",
+        "name": "AS-ART Group",
         "text": "Eine Website auf Aserbaidschanisch und Russisch, die ich für einen Kunden, AS-ART Group, einen Veranstalter von Events und Konzerten, gebaut habe, mit Admin-Bereich zum Verwalten und Übersetzen der Inhalte, SEO-freundlichen URLs und REST-API. Gebaut mit Django, PostgreSQL, Redis und Docker. Status: abgeschlossen.",
         "link": "https://github.com/fuad888/as-artgroup"
       },
@@ -87,8 +87,8 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "bio": "Mən Fuad Tanirverdiyev, BrightLoop-un arxasındakı insanam. Siz akkaunt menecerlə yox, mənimlə danışırsınız, qiyməti verən də, layihəni quran da eyni adamdır. Hələ məşhur loqolardan ibarət portfel yoxdur, amma həqiqətən qurduğum real işlər var.",
       "chips": [
         "Palleto",
-        "saas-reservations",
-        "as-artgroup"
+        "Restoran Rezervasiya SaaS",
+        "AS-ART Group"
       ],
       "cta": "Nə qurduğuma baxın"
     },
@@ -105,7 +105,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       "builtTitle": "Nə qurmuşam",
       "builtIntro": "BrightLoop yenidir, ona görə qeyri-müəyyən iddialar yoxdur. Bunlar özümün qurduğum real layihələrdir:",
       "client": {
-        "name": "as-artgroup",
+        "name": "AS-ART Group",
         "text": "Müştəri olan AS-ART Group (tədbir və konsert təşkilatçısı) üçün qurduğum, Azərbaycan və rus dillərində sayt: məzmunu idarə və tərcümə etmək üçün admin panel, SEO dostu URL-lər və REST API. Django, PostgreSQL, Redis və Docker ilə qurulub. Status: tamamlanıb.",
         "link": "https://github.com/fuad888/as-artgroup"
       },
