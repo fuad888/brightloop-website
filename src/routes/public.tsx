@@ -12,6 +12,8 @@ import { COMPARE, COMPARE_SLUGS, type CompareCopy, type CompareSlug } from "../c
 import { INTEGRATIONS } from "../content/integrations";
 import { UK_PAGE } from "../content/uk-page";
 import { UkPage } from "../views/uk-page";
+import { USA_PAGE } from "../content/usa-page";
+import { UsaPage } from "../views/usa-page";
 import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
@@ -294,6 +296,22 @@ site.get("/en/uk", async (c) => {
   );
 });
 
+// Same pattern as /en/uk above, for the US market (SEO Manager's GSC-data call, 2026-12-23: USA is
+// the only non-AZ country with a real impression signal) -- see src/content/usa-page.ts.
+site.get("/en/usa", async (c) => {
+  const content = await loadContent(c.env.DB);
+  const faq = {
+    "@type": "FAQPage",
+    inLanguage: "en",
+    mainEntity: USA_PAGE.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+  return render(
+    c, "en", content,
+    { path: "/usa", title: siteTitle("en", USA_PAGE.metaTitle), description: USA_PAGE.metaDescription, nav: "none", alternates: false, jsonLd: [faq] },
+    <UsaPage />,
+  );
+});
+
 // Each /compare/* table column names one option being compared (2 columns for a head-to-head,
 // 3 for web-agency-vs-freelancer's freelancer/agency/BrightLoop spread). "BrightLoop" is the one
 // literal, unlocalized column name across every slug/language, so it's the only one that gets a
@@ -485,7 +503,7 @@ misc.get("/.well-known/security.txt", (c) => {
 /** Market-targeting pages that exist only under /en, with no /de or /az alternate — kept out of
  * sitePaths() so IndexNow and the sitemap's hreflang cluster never claim a /de or /az URL that
  * would 404. Added separately, as single, alternate-free entries, in both places below. */
-const ENGLISH_ONLY_PATHS = ["/uk"];
+const ENGLISH_ONLY_PATHS = ["/uk", "/usa"];
 
 /** Every indexable path (without a language prefix) — the one source of truth for /sitemap.xml and
  * the IndexNow ping below, so the two can't quietly drift apart. */
