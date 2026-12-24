@@ -26,7 +26,7 @@ export const PRICING_LABELS: Record<Lang, { included: string; notIncluded: strin
 export const PRICING_STARTING_PRICES: Record<Lang, string> = {
   en: "Online store with cart and checkout: from $1,350. Automation only, without a website: from $230.",
   de: "Onlineshop mit Warenkorb und Bezahlvorgang: ab 1.350 $. Nur Automatisierung, ohne Website: ab 230 $.",
-  az: "Səbət və ödənişli onlayn mağaza: $1,350-dən. Sayt olmadan yalnız avtomatlaşdırma: $230-dan.",
+  az: "Səbət və onlayn ödənişi olan internet-mağaza: $1,350-dan. Sayt olmadan yalnız avtomatlaşdırma: $230-dan.",
 };
 
 export type PriceSlug = "starter" | "growth" | "enterprise";

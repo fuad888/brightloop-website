@@ -442,7 +442,7 @@ const de: Dict = {
   "services.title": "So bringen wir Ihr Geschäft voran",
   "services.h1": "Websites, KI-Chatbots und Automatisierung für kleine Unternehmen",
   "services.intro": "Websites zum Festpreis, KI-Chatbots (KI-Agenten, die antworten, Leads erfassen und an Sie übergeben) und Workflow-Automatisierung, gebaut, um zusammenzuarbeiten.",
-  "services.team": "BrightLoop ist ein Team: Jede Leistung verantwortet ein Teammitglied, und alle gehören gleichwertig zu BrightLoop.",
+  "services.team": "BrightLoop ist ein Team: Für jede Leistung ist ein Teammitglied verantwortlich, und alle gehören gleichwertig zu BrightLoop.",
   "team.languages": "Wir arbeiten auf Englisch, Deutsch und Aserbaidschanisch.",
   "services.bot.try": "Unseren Demo-Bot testen →",
   "services.more": "Mehr erfahren →",
