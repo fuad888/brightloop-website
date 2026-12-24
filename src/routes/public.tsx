@@ -221,7 +221,7 @@ registerBlog(site, { render, notFound });
 
 page("/services", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "services.h1")), description: t(lang, "services.intro"), nav: "services", jsonLd: [...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} products={liveProducts(c.env, content)} />);
+  return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "services.metaTitle")), description: t(lang, "services.intro"), nav: "services", jsonLd: [...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} products={liveProducts(c.env, content)} />);
 });
 
 page("/services/:slug", async (c, lang) => {
@@ -383,7 +383,7 @@ page("/about", async (c, lang) => {
 
 page("/process", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/process", title: siteTitle(lang, t(lang, "nav.process")), description: t(lang, "process.title"), nav: "process" }, <ProcessPage lang={lang} />);
+  return render(c, lang, content, { path: "/process", title: siteTitle(lang, t(lang, "nav.process")), description: t(lang, "process.metaDescription"), nav: "process" }, <ProcessPage lang={lang} />);
 });
 
 page("/pricing", async (c, lang) => {
@@ -395,7 +395,7 @@ page("/pricing", async (c, lang) => {
 
 page("/faq", async (c, lang) => {
   const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "/faq", title: siteTitle(lang, t(lang, "faq.title")), description: t(lang, "meta.desc"), nav: "faq", jsonLd: [faqSchema(content, lang)] }, <FaqPage lang={lang} c={content} />);
+  return render(c, lang, content, { path: "/faq", title: siteTitle(lang, t(lang, "faq.title")), description: t(lang, "faq.metaDescription"), nav: "faq", jsonLd: [faqSchema(content, lang)] }, <FaqPage lang={lang} c={content} />);
 });
 
 page("/contact", async (c, lang) => {

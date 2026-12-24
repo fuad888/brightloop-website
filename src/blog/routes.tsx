@@ -22,7 +22,8 @@ export interface BlogDeps {
   notFound: NotFoundFn;
 }
 
-const siteTitle = (lang: Lang, title: string) => `${title} — BrightLoop`;
+// The brand suffix only where it fits: search results cut titles at about 60 characters.
+const siteTitle = (lang: Lang, title: string) => (title.length + " — BrightLoop".length <= 60 ? `${title} — BrightLoop` : title);
 
 function postSchema(c: Context<AppEnv>, post: Post, lang: Lang) {
   const url = `${c.env.SITE_URL}/${lang}/blog/${post.slug}`;

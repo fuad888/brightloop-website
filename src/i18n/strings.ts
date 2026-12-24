@@ -15,7 +15,7 @@ export const OG_LOCALE: Record<Lang, string> = { en: "en_US", de: "de_DE", az: "
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  "meta.title": "BrightLoop — Websites, AI Chatbots & Automation for Small Businesses",
+  "meta.title": "BrightLoop — Small Business Websites, AI Chatbots & Automation",
   "meta.desc": "Custom websites, AI chatbots for WhatsApp/Telegram/Instagram, and business automation — built fast, fixed price, for small businesses worldwide.",
   "og.title": "BrightLoop — Websites, AI Chatbots & Automation for Small Businesses",
   "og.desc": "Custom websites, AI chatbots for WhatsApp/Telegram/Instagram, and business automation — built fast, fixed price, for small businesses worldwide.",
@@ -63,6 +63,7 @@ const en: Dict = {
 
   "services.title": "How we help your business grow",
   "services.h1": "Websites, AI Chatbots and Automation for Small Businesses",
+  "services.metaTitle": "Services: Websites, AI Chatbots & Automation",
   "services.intro": "Fixed-price websites, AI chatbots (AI agents that answer, collect leads and hand over to you) and workflow automation, built to work together.",
   "services.team": "BrightLoop is a team: each service is led by a team member, and all of them are equal parts of BrightLoop.",
   "team.languages": "We work in English, German and Azerbaijani.",
@@ -110,6 +111,7 @@ const en: Dict = {
   "why.4.d": "We don't disappear after launch.",
 
   "process.title": "A simple, four-step process",
+  "process.metaDescription": "How a BrightLoop project runs, from the first call and written quote to launch: the steps, what we need from you, and what you get at each stage.",
   "process.1.t": "Discover",
   "process.1.d": "We learn your goals, audience, and must-have features.",
   "process.2.t": "Design & Build",
@@ -130,6 +132,7 @@ const en: Dict = {
   "pricing.blogLink": "Want the full breakdown behind these numbers? Read our pricing guide →",
 
   "faq.title": "Questions, answered",
+  "faq.metaDescription": "Answers on timelines, ownership, payments, running costs, AI chatbot pricing and data storage, before you order a website or bot from BrightLoop.",
   "pricing.faqTitle": "Pricing questions",
   "faq.seeAll": "See all FAQs →",
   "faq.showAll": "Show all questions",
@@ -205,7 +208,7 @@ const en: Dict = {
 };
 
 const az: Dict = {
-  "meta.title": "BrightLoop — Kiçik bizneslər üçün saytlar, AI chatbotlar və avtomatlaşdırma",
+  "meta.title": "BrightLoop — Kiçik biznes üçün sayt, AI çatbot, avtomatlaşdırma",
   "meta.desc": "WhatsApp/Telegram/Instagram üçün fərdi saytlar, AI chatbotlar və biznes avtomatlaşdırması — sürətli, sabit qiymətlə, dünya üzrə kiçik bizneslər üçün.",
   "og.title": "BrightLoop — Kiçik bizneslər üçün saytlar, AI chatbotlar və avtomatlaşdırma",
   "og.desc": "WhatsApp/Telegram/Instagram üçün fərdi saytlar, AI chatbotlar və biznes avtomatlaşdırması — sürətli, sabit qiymətlə, dünya üzrə kiçik bizneslər üçün.",
@@ -253,6 +256,7 @@ const az: Dict = {
 
   "services.title": "Biznesinizə necə kömək edirik",
   "services.h1": "Kiçik bizneslər üçün saytlar, AI çatbotlar və avtomatlaşdırma",
+  "services.metaTitle": "Xidmətlər: sayt, AI çatbot və avtomatlaşdırma",
   "services.intro": "Sabit qiymətli saytlar, AI çatbotlar (cavab verən, müraciət toplayan və sizə ötürən AI agentlər) və iş axını avtomatlaşdırması, birlikdə işləmək üçün qurulub.",
   "services.team": "BrightLoop komandadır: hər xidmətə bir komanda üzvü cavabdehdir və xidmətlərin hamısı BrightLoop-un bərabər hissəsidir.",
   "team.languages": "İngilis, alman və Azərbaycan dillərində işləyirik.",
@@ -299,6 +303,7 @@ const az: Dict = {
   "why.4.d": "İşə düşdükdən sonra yox olmuruq.",
 
   "process.title": "Sadə, dörd addımlı proses",
+  "process.metaDescription": "BrightLoop-da layihə necə gedir: ilk zəngdən və yazılı qiymət təklifindən işə salınmaya qədər mərhələlər və sizdən nə lazım olduğu.",
   "process.1.t": "Tanışlıq",
   "process.1.d": "Məqsədlərinizi, auditoriyanızı və vacib funksiyaları öyrənirik.",
   "process.2.t": "Dizayn və hazırlıq",
@@ -319,6 +324,7 @@ const az: Dict = {
   "pricing.blogLink": "Bu rəqəmlərin arxasında nə olduğunu bilmək istəyirsiniz? Qiymət bələdçimizi oxuyun →",
 
   "faq.title": "Suallar və cavablar",
+  "faq.metaDescription": "Müddət, mülkiyyət, ödəniş, əlavə xərclər, AI çatbot qiyməti və məlumatların saxlanması barədə cavablar: sayt və ya bot sifariş etməzdən əvvəl.",
   "pricing.faqTitle": "Qiymətlə bağlı suallar",
   "faq.showAll": "Bütün suallara bax",
   "faq.seeAll": "Bütün sualları görün →",
@@ -393,7 +399,7 @@ const az: Dict = {
 };
 
 const de: Dict = {
-  "meta.title": "BrightLoop — Websites, KI-Chatbots & Automatisierung für kleine Unternehmen",
+  "meta.title": "BrightLoop — Websites, KI-Chatbots & Automatisierung für KMU",
   "meta.desc": "Individuelle Websites, KI-Chatbots für WhatsApp/Telegram/Instagram und Geschäftsautomatisierung — schnell gebaut, zum Festpreis, für kleine Unternehmen weltweit.",
   "og.title": "BrightLoop — Websites, KI-Chatbots & Automatisierung für kleine Unternehmen",
   "og.desc": "Individuelle Websites, KI-Chatbots für WhatsApp/Telegram/Instagram und Geschäftsautomatisierung — schnell gebaut, zum Festpreis, für kleine Unternehmen weltweit.",
@@ -441,6 +447,7 @@ const de: Dict = {
 
   "services.title": "So bringen wir Ihr Geschäft voran",
   "services.h1": "Websites, KI-Chatbots und Automatisierung für kleine Unternehmen",
+  "services.metaTitle": "Leistungen: Websites, KI-Chatbots, Automatisierung",
   "services.intro": "Websites zum Festpreis, KI-Chatbots (KI-Agenten, die antworten, Leads erfassen und an Sie übergeben) und Workflow-Automatisierung, gebaut, um zusammenzuarbeiten.",
   "services.team": "BrightLoop ist ein Team: Für jede Leistung ist ein Teammitglied verantwortlich, und alle gehören gleichwertig zu BrightLoop.",
   "team.languages": "Wir arbeiten auf Englisch, Deutsch und Aserbaidschanisch.",
@@ -487,6 +494,7 @@ const de: Dict = {
   "why.4.d": "Nach dem Launch sind wir weiter für Sie da.",
 
   "process.title": "Ein einfacher Ablauf in vier Schritten",
+  "process.metaDescription": "So läuft ein Projekt bei BrightLoop: vom ersten Gespräch und schriftlichen Angebot bis zum Launch, mit allen Schritten und was wir von Ihnen brauchen.",
   "process.1.t": "Kennenlernen",
   "process.1.d": "Wir lernen Ihre Ziele, Ihre Zielgruppe und die wichtigsten Funktionen kennen.",
   "process.2.t": "Design & Entwicklung",
@@ -507,6 +515,7 @@ const de: Dict = {
   "pricing.blogLink": "Was hinter diesen Zahlen steckt? Lesen Sie unseren Preis-Ratgeber →",
 
   "faq.title": "Fragen und Antworten",
+  "faq.metaDescription": "Antworten zu Dauer, Eigentum, Zahlung, laufenden Kosten, KI-Chatbot-Preisen und Datenspeicherung, bevor Sie Website oder Bot bestellen.",
   "pricing.faqTitle": "Fragen zu den Preisen",
   "faq.showAll": "Alle Fragen anzeigen",
   "faq.seeAll": "Alle FAQs ansehen →",
