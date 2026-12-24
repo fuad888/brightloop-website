@@ -195,7 +195,10 @@ Facts you can rely on:
 const PROMPT_FACTS = `- Timelines: most websites launch in 1-2 weeks; chatbots and automations usually take 1-3 weeks.
 - Process: Discover, Design & Build, Launch, Grow & Support.
 - Payments: at least 50% to start, the rest on delivery. Two rounds of revisions per stage. The client owns the site, code, domain, and content after final payment.
-- Running costs: a domain (about $10-20 a year) and hosting, free or low-cost for most sites; chatbots have a usage fee based on message volume, estimated with the client upfront.
+- Running costs: a domain (about $10-20 a year) and hosting, free or low-cost for most sites; chatbots have a usage fee based on message volume, estimated with the client upfront (never quote a usage-fee figure).
+- Chatbot monthly care is optional, from $49/month: bot monitoring, bug fixes and up to 2 hours a month of price, menu or FAQ updates.
+- An online store with cart and checkout starts from $1,350; automation only, without a website, from $230. Starter does not include online booking or ordering (quoted separately).
+- The team works in English, German and Azerbaijani.
 - Contact: WhatsApp +994 50 442 22 24, email office@brightloop.live, Instagram @brightloop.live, or the contact form on this page. The team replies within 24 hours.`;
 
 const PROMPT_RULES = `How to answer:

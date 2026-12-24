@@ -22,6 +22,13 @@ export const PRICING_LABELS: Record<Lang, { included: string; notIncluded: strin
   az: { included: "Daxildir:", notIncluded: "Daxil deyil:" },
 };
 
+/** Line under the package cards: the two jobs that have a starting price but no card of their own. */
+export const PRICING_STARTING_PRICES: Record<Lang, string> = {
+  en: "Online store with cart and checkout: from $1,350. Automation only, without a website: from $230.",
+  de: "Onlineshop mit Warenkorb und Bezahlvorgang: ab 1.350 $. Nur Automatisierung, ohne Website: ab 230 $.",
+  az: "Səbət və ödənişli onlayn mağaza: $1,350-dən. Sayt olmadan yalnız avtomatlaşdırma: $230-dan.",
+};
+
 export type PriceSlug = "starter" | "growth" | "enterprise";
 
 /** 3-4 word label for the pill-chip on the main price card (under the tier name) — not a tooltip,
@@ -44,36 +51,39 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
     en: {
       included: [
         "1 landing page or site, up to 5 sections, built from scratch for your business, not a template.",
+        "A contact form, Google Maps and a WhatsApp button.",
         "Basic SEO setup, so search engines can find and read the pages.",
         "Email support.",
         "Two rounds of revisions at each stage.",
         "Launch on your own domain. After the final payment, the site, code, domain and content are yours.",
       ],
-      notIncluded: "a chatbot, automation workflows or a full multi-page site. Those are in Growth.",
+      notIncluded: "online booking or ordering (quoted separately), a chatbot, automation workflows or a full multi-page site. The last three are in Growth.",
       footLabel: "Separate costs:",
       footText: "a domain (about $10–20 a year) and hosting, which is free or low-cost for most sites.",
     },
     de: {
       included: [
         "1 Landingpage oder Website, bis zu 5 Abschnitte, von Grund auf für Ihr Geschäft gebaut, keine Vorlage.",
+        "Kontaktformular, Google Maps und WhatsApp-Button.",
         "Grundlegende SEO-Einrichtung, damit Suchmaschinen die Seiten finden und lesen können.",
         "E-Mail-Support.",
         "Zwei Korrekturrunden pro Phase.",
         "Launch auf Ihrer eigenen Domain. Nach der Schlusszahlung gehören Ihnen Website, Code, Domain und Inhalte.",
       ],
-      notIncluded: "Chatbot, Automatisierungs-Workflows oder eine vollständige mehrseitige Website. Das ist in Growth.",
+      notIncluded: "Online-Buchung oder -Bestellung (separates Angebot), Chatbot, Automatisierungs-Workflows oder eine vollständige mehrseitige Website. Die letzten drei sind in Growth.",
       footLabel: "Separate Kosten:",
       footText: "eine Domain (etwa 10–20 $ pro Jahr) und Hosting, das für die meisten Websites kostenlos oder günstig ist.",
     },
     az: {
       included: [
         "1 landing səhifə və ya sayt, 5 bölməyədək, şablon deyil, biznesiniz üçün sıfırdan qurulur.",
+        "Əlaqə forması, Google Maps və WhatsApp düyməsi.",
         "Əsas SEO quraşdırması, axtarış sistemləri səhifələri tapıb oxuya bilsin.",
         "Email dəstəyi.",
         "Hər mərhələdə iki düzəliş raundu.",
         "Öz domeninizdə buraxılış. Son ödənişdən sonra sayt, kod, domen və məzmun sizin olur.",
       ],
-      notIncluded: "chatbot, avtomatlaşdırma prosesləri və ya tam çoxsəhifəli sayt. Bunlar Growth paketindədir.",
+      notIncluded: "onlayn rezervasiya və ya sifariş (ayrıca qiymətləndirilir), chatbot, avtomatlaşdırma prosesləri və ya tam çoxsəhifəli sayt. Son üçü Growth paketindədir.",
       footLabel: "Ayrıca xərclər:",
       footText: "domen (ildə təxminən $10–20) və hosting; əksər saytlar üçün hosting pulsuz və ya ucuzdur.",
     },
@@ -153,7 +163,7 @@ export const PRICING_FAQ: Record<Lang, PricingFaqItem[]> = {
   en: [
     {
       q: "Is the price on the page what I'll actually pay?",
-      a: "The price is for a one-time project and you get a fixed quote in writing before any work starts. The only separate costs are the ones above: a domain, hosting for sites that need it, and a usage fee for AI chatbots, which we estimate with you up front. Bigger changes to the agreed scope are quoted separately.",
+      a: "The price is for a one-time project and you get a fixed quote in writing before any work starts. The only separate costs are the ones above: a domain, hosting for sites that need it, and a usage fee for AI chatbots, which we estimate with you up front. Monthly care for a chatbot is optional, from $49/month. Bigger changes to the agreed scope are quoted separately.",
     },
     {
       q: "How do I know which plan fits me?",
@@ -167,7 +177,7 @@ export const PRICING_FAQ: Record<Lang, PricingFaqItem[]> = {
   de: [
     {
       q: "Ist der Preis auf der Seite das, was ich tatsächlich zahle?",
-      a: "Der Preis gilt für ein einmaliges Projekt, und Sie erhalten vor Arbeitsbeginn ein schriftliches Festpreis-Angebot. Separate Kosten sind nur die oben genannten: eine Domain, Hosting bei Websites, die es brauchen, und eine Nutzungsgebühr für KI-Chatbots, die wir vorab mit Ihnen abschätzen. Größere Änderungen am vereinbarten Umfang werden separat angeboten.",
+      a: "Der Preis gilt für ein einmaliges Projekt, und Sie erhalten vor Arbeitsbeginn ein schriftliches Festpreis-Angebot. Separate Kosten sind nur die oben genannten: eine Domain, Hosting bei Websites, die es brauchen, und eine Nutzungsgebühr für KI-Chatbots, die wir vorab mit Ihnen abschätzen. Die monatliche Betreuung eines Chatbots ist optional und kostet ab 49 $ im Monat. Größere Änderungen am vereinbarten Umfang werden separat angeboten.",
     },
     {
       q: "Woher weiß ich, welches Paket zu mir passt?",
@@ -181,7 +191,7 @@ export const PRICING_FAQ: Record<Lang, PricingFaqItem[]> = {
   az: [
     {
       q: "Səhifədəki qiymət həqiqətən ödəyəcəyim məbləğdir?",
-      a: "Qiymət birdəfəlik layihə üçündür və iş başlamazdan əvvəl yazılı sabit təklif alırsınız. Ayrıca xərclər yalnız yuxarıda yazılanlardır: domen, ehtiyac olan saytlar üçün hosting və AI chatbotlar üçün istifadə haqqı; bunu əvvəlcədən sizinlə hesablayırıq. Razılaşdırılmış həcmi dəyişən böyük dəyişikliklər ayrıca qiymətləndirilir.",
+      a: "Qiymət birdəfəlik layihə üçündür və iş başlamazdan əvvəl yazılı sabit təklif alırsınız. Ayrıca xərclər yalnız yuxarıda yazılanlardır: domen, ehtiyac olan saytlar üçün hosting və AI chatbotlar üçün istifadə haqqı; bunu əvvəlcədən sizinlə hesablayırıq. Chatbotun aylıq baxışı könüllüdür və $49/aydan başlayır. Razılaşdırılmış həcmi dəyişən böyük dəyişikliklər ayrıca qiymətləndirilir.",
     },
     {
       q: "Hansı paket mənə uyğundur?",

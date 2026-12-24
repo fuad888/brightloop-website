@@ -8,7 +8,7 @@ import { linesOf, paragraphs } from "../lib/validate";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { COMPARE, COMPARE_SLUGS, type CompareSlug } from "../content/compare";
 import type { AboutCopy } from "../content/about";
-import { PRICING_DETAILS, PRICING_FAQ, PRICING_LABELS, WHO_FOR_SHORT, type PriceSlug } from "../content/pricing-extra";
+import { PRICING_DETAILS, PRICING_FAQ, PRICING_LABELS, PRICING_STARTING_PRICES, WHO_FOR_SHORT, type PriceSlug } from "../content/pricing-extra";
 import { PROCESS_DETAILS, PROCESS_INTRO, PROCESS_LABELS } from "../content/process-extra";
 import type { TeamMember } from "../models/team";
 import type { Shop } from "../customer/shop";
@@ -165,17 +165,13 @@ export function Metrics({ lang }: { lang: Lang }) {
 
 const CHATBOT_SLUG = "ai-chatbots";
 
-function ServiceCard({ s, i, lang, more, showOwner, shop }: { s: Service; i: number; lang: Lang; more: boolean; showOwner: boolean; shop?: Shop | null }) {
-  const main = i === 0;
-  const accent = i === 1;
-  const cls = main ? "glass-card bento-main tilt reveal" : `glass-card${accent ? " glass-card--accent" : ""} bento-side tilt reveal`;
-  const tile = main ? "icon-tile icon-tile--purple" : accent ? "icon-tile icon-tile--strong" : "icon-tile icon-tile--cyan";
+function ServiceCard({ s, lang, more, owner, shop }: { s: Service; lang: Lang; more: boolean; owner?: string | null; shop?: Shop | null }) {
   return (
-    <article class={cls}>
-      <div class={tile}>{s.icon}</div>
+    <article class="glass-card tilt reveal">
+      <div class="icon-tile icon-tile--cyan">{s.icon}</div>
       <h3>{tr(s, "title", lang)}</h3>
       <p>{tr(s, "summary", lang)}</p>
-      <ul class={main ? "check-list" : "check-list check-list--compact"}>
+      <ul class="check-list check-list--compact">
         {linesOf(tr(s, "features", lang)).map((f) => <li>{f}</li>)}
       </ul>
       {s.slug === CHATBOT_SLUG ? (
@@ -185,7 +181,7 @@ function ServiceCard({ s, i, lang, more, showOwner, shop }: { s: Service; i: num
         {more ? (
           <a href={`/${lang}/services/${s.slug}`} class="text-link service-more">{t(lang, "services.more")}</a>
         ) : null}
-        {showOwner ? <OwnerBadge name={s.owner_name} lang={lang} /> : null}
+        <OwnerBadge name={owner} lang={lang} />
       </div>
       {shop ? <ServiceFrom lang={lang} ids={shop.byService.get(s.id) ?? []} shop={shop} /> : null}
     </article>
@@ -216,8 +212,8 @@ function ProductCard({ s, lang }: { s: Service; lang: Lang }) {
 /** Homepage teaser: a borderless icon-strip (ring + icon, title, one line), not the boxed cards the
  * full /services page uses — the visual cue that this is a teaser, not a duplicate of the inner page.
  * Same tile for every service, BrightLoop's own and every team member's (owner: equal weight) —
- * `showOwner` adds the small "by {name}" attribution, same as the /services bento grid. */
-function ServicesStrip({ lang, services, products, showOwner }: { lang: Lang; services: Service[]; products: Service[]; showOwner: boolean }) {
+ * `ownerOf` gives the small "by {name}" attribution, same as the /services grid. */
+function ServicesStrip({ lang, services, products, ownerOf }: { lang: Lang; services: Service[]; products: Service[]; ownerOf: (s: Service) => string | null | undefined }) {
   return (
     <div class="services-strip reveal">
       {products.map((s) => (
@@ -233,7 +229,7 @@ function ServicesStrip({ lang, services, products, showOwner }: { lang: Lang; se
           <div class="services-strip-ring" aria-hidden="true">{s.icon}</div>
           <h3>{tr(s, "title", lang)}</h3>
           <p>{tr(s, "summary", lang)}</p>
-          {showOwner ? <OwnerBadge name={s.owner_name} lang={lang} /> : null}
+          <OwnerBadge name={ownerOf(s)} lang={lang} />
         </div>
       ))}
     </div>
@@ -241,21 +237,26 @@ function ServicesStrip({ lang, services, products, showOwner }: { lang: Lang; se
 }
 
 export function Services(
-  { lang, services, products = [], more = false, withTitle = true, showOwner = false, home = false, shop }:
-  { lang: Lang; services: Service[]; products?: Service[]; more?: boolean; withTitle?: boolean; showOwner?: boolean; home?: boolean; shop?: Shop | null },
+  { lang, services, products = [], more = false, withTitle = true, founder, home = false, shop }:
+  { lang: Lang; services: Service[]; products?: Service[]; more?: boolean; withTitle?: boolean; founder?: string; home?: boolean; shop?: Shop | null },
 ) {
+  // Once a team member has a service of their own, every service carries a person's name: its owner's,
+  // or the founder's for the ones without one.
+  const showOwner = services.some((s) => s.owner_user_id != null);
+  const ownerOf = (s: Service) => (showOwner ? s.owner_name ?? (s.owner_user_id == null ? founder : null) : null);
   return (
     <section class="services" id="services">
       <div class="container">
         {withTitle ? <h2 class="section-title reveal">{t(lang, "services.title")}</h2> : null}
+        {showOwner ? <p class="services-team-line reveal">{t(lang, "services.team")}</p> : null}
         {home ? (
           <>
-            <ServicesStrip lang={lang} services={services} products={products} showOwner={showOwner} />
+            <ServicesStrip lang={lang} services={services} products={products} ownerOf={ownerOf} />
             <p class="section-teaser-link reveal"><a href={`/${lang}/services`} class="text-link">{t(lang, "services.seeAll")}</a></p>
           </>
         ) : (
           <div class="bento">
-            {services.map((s, i) => <ServiceCard s={s} i={i} lang={lang} more={more} showOwner={showOwner} shop={shop} />)}
+            {services.map((s) => <ServiceCard s={s} lang={lang} more={more} owner={ownerOf(s)} shop={shop} />)}
             {products.map((s) => <ProductCard s={s} lang={lang} />)}
           </div>
         )}
@@ -440,6 +441,7 @@ export function Pricing(
             ))}
           </div>
         )}
+        {!onHome && prices.some((p) => p.owner_user_id == null) ? <p class="price-starting reveal">{PRICING_STARTING_PRICES[lang]}</p> : null}
       </div>
     </section>
   );
@@ -562,6 +564,7 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
             <a href="mailto:office@brightloop.live" class="contact-link">✉️ office@brightloop.live</a>
             <a href="https://instagram.com/brightloop.live" target="_blank" rel="noopener" class="contact-link">📷 @brightloop.live</a>
           </div>
+          <p class="contact-languages">{t(lang, "team.languages")}</p>
         </div>
 
         <form class="glass-card contact-form reveal" id="contactForm" method="post" action="/api/contact" novalidate>

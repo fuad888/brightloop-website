@@ -50,7 +50,7 @@ export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lan
       <Hero lang={lang} contactHref="#contact" />
       <Band lang={lang} />
       <Metrics lang={lang} />
-      <Services lang={lang} services={c.services} products={products} showOwner={c.multiAuthor} home />
+      <Services lang={lang} services={c.services} products={products} founder={founderName(c)} home />
       <Industries lang={lang} />
       <Why lang={lang} />
       <Process lang={lang} home />
@@ -66,11 +66,14 @@ export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lan
 
 const contactOf = (lang: Lang) => `/${lang}/contact`;
 
+/** The founder is the first account (user id 1); shown on the services nobody else owns. */
+const founderName = (c: Content) => c.team.find((m) => m.user_id === 1)?.display_name;
+
 export function ServicesPage({ lang, c, shop, products = [] }: { lang: Lang; c: Content; shop?: Shop | null; products?: Service[] }) {
   return (
     <main id="top">
       <PageHero title={t(lang, "services.h1")} sub={t(lang, "services.intro")} />
-      <Services lang={lang} services={c.services} products={products} more withTitle={false} showOwner={c.multiAuthor} shop={shop} />
+      <Services lang={lang} services={c.services} products={products} more withTitle={false} founder={founderName(c)} shop={shop} />
       <Why lang={lang} />
       <Cta lang={lang} contactHref={contactOf(lang)} />
     </main>

@@ -331,9 +331,9 @@ section { position: relative; padding: 112px 0; }
 }
 .bento > .glass-card { padding: 40px 44px; background: var(--glass-strong); }
 .bento > .glass-card--accent { background: rgba(34, 211, 238, .12); }
-.bento-main { grid-row: span 2; --r: -1.5deg; }
-.bento-side:nth-of-type(2) { --r: 1.5deg; }
-.bento-side:nth-of-type(3) { --r: -1deg; }
+.services-team-line { max-width: 640px; margin: -24px auto 40px; text-align: center; color: var(--text-muted); font-size: 16px; }
+.price-starting { text-align: center; margin: 28px auto 0; max-width: 640px; font-size: 15px; color: var(--text-muted); }
+.contact-languages { margin: 18px 0 0; font-size: 14px; color: var(--text-faint); }
 .bento h3 { font-size: 26px; font-weight: 600; margin: 28px 0 12px; }
 .bento p { font-size: 16px; }
 .icon-tile {
@@ -749,7 +749,6 @@ section { position: relative; padding: 112px 0; }
 
   .metrics-grid { grid-template-columns: 1fr; gap: 28px; }
   .bento { grid-template-columns: 1fr; gap: 28px; }
-  .bento-main { grid-row: auto; }
   .bento > .glass-card { padding: 32px 28px; }
   .tilted-grid { grid-template-columns: 1fr; gap: 20px; }
   .mini-card { min-height: 0; }

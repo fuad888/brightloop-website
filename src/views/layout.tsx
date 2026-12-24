@@ -166,7 +166,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         {/* app.css merged into style.css 2026-12-04: one render-blocking request instead of two. */}
-        <link rel="stylesheet" href="/assets/style.css?v=20261223" />
+        <link rel="stylesheet" href="/assets/style.css?v=20261224" />
         <link rel="stylesheet" href="/assets/nav3d.css?v=4" />
         {props.customerLive ? <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} /> : null}
         {(props.styles ?? []).map((href) => <link rel="stylesheet" href={href} />)}
@@ -209,6 +209,8 @@ export function Layout(props: PageMeta & { children: Child }) {
             <div class="footer-links">
               {props.aboutLive ? <a href={L("/about")}>{t(lang, "nav.about")}</a> : null}
               <a href={L("/blog")}>{t(lang, "nav.blog")}</a>
+              {lang === "en" ? <a href="/en/uk">For UK businesses</a> : null}
+              {lang === "en" ? <a href="/en/usa">For US businesses</a> : null}
               {props.productsLive ? <a href={palletoHref(lang)} {...palletoTarget}>{t(lang, "footer.product")}</a> : null}
               {props.customerLive ? <CustomerFooterLink lang={lang} /> : null}
               <a href={L("/privacy")}>{t(lang, "footer.privacy")}</a>

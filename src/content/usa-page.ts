@@ -18,7 +18,7 @@ export const USA_PAGE = {
   why: {
     title: "Why BrightLoop for US small businesses",
     items: [
-      { lead: "A fixed price, in writing.", text: "Starter websites are $450 and full multi-page sites with a chatbot and core automations are $1,350. Both are one-time prices. No hourly billing, no surprise invoices." },
+      { lead: "A fixed price, in writing.", text: "Websites start from $450, a standalone AI chatbot is a $230 one-time setup, and a full multi-page site with a chatbot and core automations is $1,350. No hourly billing, no surprise invoices." },
       { lead: "Live in weeks, not months.", text: "Most websites launch in 1-2 weeks. Chatbots and automations usually take 1-3 weeks." },
       { lead: "You own it.", text: "After the final payment, the site, its code, the domain and all content belong to you." },
       { lead: "One person to talk to.", text: "You deal with the person building your project, not an account manager." },
@@ -36,6 +36,7 @@ export const USA_PAGE = {
   faq: [
     { q: "What currency do you charge in?", a: "US dollars. The price on your quote is the price you pay." },
     { q: "What about the time difference?", a: "We're several hours ahead of US time zones. We work asynchronously by email and WhatsApp, keep updates in writing, and schedule video calls at times that work for you." },
+    { q: "Are there any extra costs?", a: "Usually small ones: a domain (about $10-20 a year) and hosting, which is free or low-cost for most sites. A chatbot also has a usage fee based on message volume, which we estimate with you before we start. Monthly care for it is optional, from $49/month." },
     { q: "Who owns the website?", a: "You do, after the final payment." },
     { q: "How do payments work?", a: "You pay at least 50% to start and the rest on delivery." },
   ],
