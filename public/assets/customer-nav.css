@@ -48,6 +48,8 @@
 /* ---------- stage D1: add to cart on the public pages ---------- */
 /* ---------- Pricing card (public) ---------- */
 .price-card .price-split { font-size: 13px; color: var(--text-muted); margin: -22px 0 22px; text-align: center; }
+/* The pull-up above is for the space under the list; after "Full details" it would cover the summary. */
+.price-card .plan-details + .price-split { margin-top: -8px; }
 .price-card .btn-stack { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 .price-card .btn-stack .btn { align-self: stretch; }
 .toast { position: fixed; top: calc(var(--header-h) + 14px); right: 24px; z-index: 80; display: flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 14px; background: rgba(14, 21, 41, .96); border: 1px solid var(--cyan); box-shadow: 0 20px 50px rgba(34, 211, 238, .25); font-size: 14.5px; color: var(--text); }
