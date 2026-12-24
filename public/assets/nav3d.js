@@ -32,4 +32,34 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") setOpen(false);
   });
+
+  // "More" menu of the open link row (1024-1199px).
+  var more = document.getElementById("navMore");
+  var moreBtn = document.getElementById("navMoreBtn");
+  var moreList = document.getElementById("navMoreList");
+  function setMore(open) {
+    if (!moreBtn || !moreList) return;
+    moreList.hidden = !open;
+    moreBtn.setAttribute("aria-expanded", String(open));
+  }
+  if (more && moreBtn && moreList) {
+    moreBtn.addEventListener("click", function () { setMore(moreList.hidden); });
+    moreList.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setMore(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (!more.contains(e.target)) setMore(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || moreList.hidden) return;
+      setMore(false);
+      moreBtn.focus();
+    });
+  }
+
+  // Crossing a layout breakpoint must not leave a menu open (or aria-expanded stale) on a hidden control.
+  ["(min-width: 1024px)", "(min-width: 1200px)"].forEach(function (q) {
+    var mq = window.matchMedia(q);
+    if (mq.addEventListener) mq.addEventListener("change", function () { setOpen(false); setMore(false); });
+  });
 })();

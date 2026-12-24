@@ -90,14 +90,39 @@ function LangMenu({ lang, path }: { lang: Lang; path: string }) {
   );
 }
 
+/** Header links, shared with the customer panel shell. One <nav> with three looks (nav3d.css): the drawer
+ * below 1024px, an open row with a "More" menu at 1024-1199px, the full open row from 1200px. Each link is in the
+ * DOM once; outside the "More" range the wrapper around Process and FAQ has no box of its own. */
+export function HeaderNav({ lang, current, aboutLive }: { lang: Lang; current?: NavKey; aboutLive?: boolean }) {
+  const link = (key: NavKey) => (
+    <a href={`/${lang}/${key}`} aria-current={current === key ? "page" : undefined}>{t(lang, `nav.${key}`)}</a>
+  );
+  const folded = current === "process" || current === "faq";
+  return (
+    <nav id="navPanel" aria-label="Main">
+      {link("services")}
+      {link("pricing")}
+      {link("projects")}
+      {link("blog")}
+      <div class="nav-more" id="navMore">
+        <button type="button" class={folded ? "nav-more-btn is-current" : "nav-more-btn"} id="navMoreBtn" aria-expanded="false" aria-controls="navMoreList">
+          {t(lang, "nav.more")} <span class="nav-more-caret" aria-hidden="true">▾</span>
+        </button>
+        <ul class="nav-more-list" id="navMoreList" hidden>
+          <li>{link("process")}</li>
+          <li>{link("faq")}</li>
+        </ul>
+      </div>
+      {aboutLive ? link("about") : null}
+    </nav>
+  );
+}
+
 export function Layout(props: PageMeta & { children: Child }) {
   const { lang, path, siteUrl, nav } = props;
   const L = (p: string) => `/${lang}${p}`;
   const canonical = props.canonicalPath !== undefined ? `${siteUrl}${props.canonicalPath}` : `${siteUrl}/${lang}${path}`;
   const isHome = nav === "home";
-  const navLink = (key: NavKey, href: string, label: string) => (
-    <a href={href} aria-current={nav === key ? "page" : undefined}>{label}</a>
-  );
   return (
     <html lang={lang}>
       <head>
@@ -142,7 +167,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         {/* app.css merged into style.css 2026-12-04: one render-blocking request instead of two. */}
         <link rel="stylesheet" href="/assets/style.css?v=20261223" />
-        <link rel="stylesheet" href="/assets/nav3d.css?v=3" />
+        <link rel="stylesheet" href="/assets/nav3d.css?v=4" />
         {props.customerLive ? <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} /> : null}
         {(props.styles ?? []).map((href) => <link rel="stylesheet" href={href} />)}
         {/* Without JS, .reveal (hidden by default in style.css) is never revealed by script.js — restore it. */}
@@ -163,15 +188,7 @@ export function Layout(props: PageMeta & { children: Child }) {
           <a href={isHome ? "#top" : L("")} class="brand brand--corner" aria-label={t(lang, "nav.home")}>
             <span class="brand-word">Bright<span>Loop</span></span>
           </a>
-          <nav id="navPanel" aria-label="Main">
-            {navLink("services", L("/services"), t(lang, "nav.services"))}
-            {navLink("process", L("/process"), t(lang, "nav.process"))}
-            {navLink("pricing", L("/pricing"), t(lang, "nav.pricing"))}
-            {navLink("projects", L("/projects"), t(lang, "nav.projects"))}
-            {navLink("blog", L("/blog"), t(lang, "nav.blog"))}
-            {navLink("faq", L("/faq"), t(lang, "nav.faq"))}
-            {props.aboutLive ? navLink("about", L("/about"), t(lang, "nav.about")) : null}
-          </nav>
+          <HeaderNav lang={lang} current={nav} aboutLive={props.aboutLive} />
           <div class="nav-corner-right">
             {/* No /de or /az sibling exists for a page with alternates: false, so there is nothing
              * to switch to (SEO review, 2026-12-23 — /en/uk exposed this gap in LangMenu). */}
@@ -211,7 +228,7 @@ export function Layout(props: PageMeta & { children: Child }) {
             window.BL, so they must stay deferred as well to keep running after it, in this same
             relative order. */}
         <script src="/assets/script.js?v=20261223" defer></script>
-        <script src="/assets/nav3d.js?v=2" defer></script>
+        <script src="/assets/nav3d.js?v=3" defer></script>
         <script src="/assets/chat.js?v=20261113" defer></script>
         <script src="/assets/consent.js?v=20261115" defer></script>
         {props.customerLive ? <script src={`/assets/customer-nav.js?v=${NAV_JS_V}`} defer></script> : null}
