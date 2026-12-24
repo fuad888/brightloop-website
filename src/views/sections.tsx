@@ -527,13 +527,19 @@ export function Cta({ lang, contactHref, whatsapp = false }: { lang: Lang; conta
         <h2>{t(lang, "cta.title")}</h2>
         <p>{t(lang, "cta.sub")}</p>
         <a href={contactHref} class="btn btn-primary btn-lg">{t(lang, "cta.btn")}</a>
-        {whatsapp ? <a href={`https://wa.me/994504422224?text=${WA_TEXT}`} target="_blank" rel="noopener" class="btn btn-glass btn-lg cta-wa">WhatsApp</a> : null}
+        {whatsapp ? <a href={waHref(lang)} target="_blank" rel="noopener" class="btn btn-glass btn-lg cta-wa">WhatsApp</a> : null}
       </div>
     </section>
   );
 }
 
-const WA_TEXT = "Hi%20BrightLoop%2C%20I'd%20like%20to%20talk%20about%20a%20project.";
+/** The message prefilled in WhatsApp, in the page's language. */
+const WA_TEXT: Record<Lang, string> = {
+  en: "Hi BrightLoop, I'd like to talk about a project.",
+  de: "Hallo BrightLoop, ich möchte über ein Projekt sprechen.",
+  az: "Salam BrightLoop, bir layihə barədə danışmaq istəyirəm.",
+};
+const waHref = (lang: Lang) => `https://wa.me/994504422224?text=${encodeURIComponent(WA_TEXT[lang])}`;
 
 export function Contact({ lang, content, withTitle = true, sent = false, plan }: { lang: Lang; content: Content; withTitle?: boolean; sent?: boolean; plan?: string }) {
   const options = serviceOptions(lang);
@@ -551,7 +557,7 @@ export function Contact({ lang, content, withTitle = true, sent = false, plan }:
             </>
           ) : null}
           <div class="chat-buttons">
-            <a href={`https://wa.me/994504422224?text=${WA_TEXT}`} target="_blank" rel="noopener" class="chat-btn chat-btn--wa">
+            <a href={waHref(lang)} target="_blank" rel="noopener" class="chat-btn chat-btn--wa">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><path d="M9 8.5c.2 2.9 2.6 5.3 5.5 5.5l1-1.3-1.8-.9-.8.8a4 4 0 0 1-2.5-2.5l.8-.8-.9-1.8z" fill="currentColor" /></svg>
               <span><strong>WhatsApp</strong><small>+994 50 442 22 24</small></span>
             </a>
