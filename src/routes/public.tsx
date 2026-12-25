@@ -7,6 +7,7 @@ import { loadContent, quickItems, type Content, type Price, type Service } from 
 import { turnstileSiteKey } from "../lib/turnstile";
 import { submitIndexNow } from "../lib/indexnow";
 import { registerBlog, blogSitePaths } from "../blog/routes";
+import { listPublishedPosts } from "../blog/model";
 import { INDUSTRIES, INDUSTRY_SLUGS, type IndustrySlug } from "../content/industries";
 import { COMPARE, COMPARE_SLUGS, type CompareCopy, type CompareSlug } from "../content/compare";
 import { INTEGRATIONS } from "../content/integrations";
@@ -199,12 +200,9 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
   for (const l of LANGS) site.get(`/${l}${path}`, (c) => h(c, l));
 }
 
-// canonicalPath: pass "/" when rendering the bare root (GeoIP/Accept-Language pick, no redirect) so
-// the canonical/og:url stays the fixed, self-referential "/" instead of flipping with the visitor's
-// detected language; omitted for the real /en, /de, /az routes, which canonicalize to themselves as before.
-async function renderHome(c: Context<AppEnv>, lang: Lang, canonicalPath?: string) {
-  const content = await loadContent(c.env.DB);
-  return render(c, lang, content, { path: "", canonicalPath, title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", styles: ["/assets/hero3d.css?v=15"], scripts: ["/assets/home-interactive.js?v=2"], moduleScripts: ["/assets/three/loaderBootstrap.js?v=6"], jsonLd: [faqSchema(content, lang), ...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <HomePage lang={lang} c={content} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} products={liveProducts(c.env, content)} palleto={productsLive(c.env) ? productHref(content.products[0] ?? ({} as Service), lang) : undefined} />);
+async function renderHome(c: Context<AppEnv>, lang: Lang) {
+  const [content, posts] = await Promise.all([loadContent(c.env.DB), listPublishedPosts(c.env.DB, 3)]);
+  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", styles: ["/assets/hero3d.css?v=16"], scripts: ["/assets/home-interactive.js?v=2"], moduleScripts: ["/assets/three/loaderBootstrap.js?v=6"], jsonLd: [faqSchema(content, lang), ...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <HomePage lang={lang} c={content} posts={posts} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} products={liveProducts(c.env, content)} palleto={productsLive(c.env) ? productHref(content.products[0] ?? ({} as Service), lang) : undefined} />);
 }
 
 page("", async (c, lang) => renderHome(c, lang));
@@ -415,7 +413,14 @@ page("/projects", async (c, lang) => {
 });
 
 page("/projects/:slug", async (c, lang) => {
-  const [content, d] = await Promise.all([loadContent(c.env.DB), getPublishedProject(c.env.DB, (c.req.param("slug") ?? ""))]);
+  const slug = c.req.param("slug") ?? "";
+  const [content, d] = await Promise.all([loadContent(c.env.DB), getPublishedProject(c.env.DB, slug)]);
+  // Search engines still have this unpublished project (SEO, 2026-12-25). Not cached, so the real
+  // page takes over again if it is republished.
+  if (!d && slug === "restauran") {
+    c.header("Cache-Control", "private, no-store");
+    return c.redirect(`/${lang}/projects`, 301);
+  }
   if (!d) return notFound(c, lang, content);
   const p = d.project;
   return render(
@@ -458,14 +463,14 @@ page("/impressum", async (c, lang) => {
 export const misc = new Hono<AppEnv>();
 misc.use("*", pingIndexNowOnce);
 
-// Serves the home page directly at "/" (no redirect hop) in the negotiated (cookie/GeoIP/Accept-
-// Language) language. hreflang alternates still list /en, /de, /az for search engines, but the
-// canonical/og:url for this URL is pinned to "/" itself (see canonicalPath on renderHome) so it
-// doesn't vary per visitor's detected language.
-misc.get("/", async (c) => {
+// "/" sends the visitor to the home page in the negotiated (cookie/GeoIP/Accept-Language) language.
+// It used to render that page itself, and Google treated "/" and /en as duplicates and picked "/"
+// (SEO, 2026-12-25). 302, never cached: the target depends on the visitor. The query string is kept
+// so campaign parameters (utm_*, gclid, fbclid) survive. "/" stays the home pages' x-default.
+misc.get("/", (c) => {
   c.header("Vary", "Accept-Language, Cookie");
   c.header("Cache-Control", "private, no-store");
-  return renderHome(c, pickLang(c), "/");
+  return c.redirect(`/${pickLang(c)}${new URL(c.req.url).search}`, 302);
 });
 
 // Old static URLs keep working.

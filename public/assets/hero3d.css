@@ -68,6 +68,7 @@
 .home-3d:is(.is-desktop3d, .is-lite3d) > #process,
 .home-3d:is(.is-desktop3d, .is-lite3d) > #pricing,
 .home-3d:is(.is-desktop3d, .is-lite3d) > #different-teaser,
+.home-3d:is(.is-desktop3d, .is-lite3d) > #latest-posts,
 .home-3d:is(.is-desktop3d, .is-lite3d) > #faq,
 .home-3d:is(.is-desktop3d, .is-lite3d) > .cta,
 .home-3d:is(.is-desktop3d, .is-lite3d) > #contact {

@@ -4,6 +4,8 @@ import type { Child } from "hono/jsx";
 import { LANGS, LANG_NAMES, OG_LOCALE, t, type Lang } from "../i18n/strings";
 import { scriptJson } from "../lib/security";
 import { PALLETO_EMAIL, palletoHref, palletoTarget } from "../lib/palleto";
+import { INDUSTRY_SLUGS } from "../content/industries";
+import { industryLabel } from "./sections";
 import { CustomerFooterLink, CustomerHeaderIcons, NAV_CSS_V, NAV_JS_V } from "../customer/nav";
 
 export type NavKey = "home" | "about" | "services" | "process" | "pricing" | "projects" | "blog" | "faq" | "contact" | "legal" | "none";
@@ -32,11 +34,6 @@ export interface PageMeta {
   data: Record<string, unknown>;
   /** Set to false for pages that only exist in one language (404). */
   alternates?: boolean;
-  /** Overrides the canonical/og:url path (after siteUrl) instead of the usual `/${lang}${path}`.
-   * Used only for "/", which renders a GeoIP/Accept-Language pick without a redirect: the canonical
-   * stays the fixed, self-referential "/" regardless of which language was actually served, so it
-   * doesn't flip between /en, /de and /az depending on the visitor. hreflang alternates are unaffected. */
-  canonicalPath?: string;
   /** Show the About link in the header and footer (ABOUT_LIVE). */
   aboutLive?: boolean;
   /** Show the customer-panel header icons (user, cart), the mobile-menu links and the footer link (CUSTOMER_LIVE). The markup is identical for every visitor. */
@@ -121,7 +118,7 @@ export function HeaderNav({ lang, current, aboutLive }: { lang: Lang; current?: 
 export function Layout(props: PageMeta & { children: Child }) {
   const { lang, path, siteUrl, nav } = props;
   const L = (p: string) => `/${lang}${p}`;
-  const canonical = props.canonicalPath !== undefined ? `${siteUrl}${props.canonicalPath}` : `${siteUrl}/${lang}${path}`;
+  const canonical = `${siteUrl}/${lang}${path}`;
   const isHome = nav === "home";
   return (
     <html lang={lang}>
@@ -166,7 +163,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
         {/* app.css merged into style.css 2026-12-04: one render-blocking request instead of two. */}
-        <link rel="stylesheet" href="/assets/style.css?v=20261224" />
+        <link rel="stylesheet" href="/assets/style.css?v=20261225" />
         <link rel="stylesheet" href="/assets/nav3d.css?v=4" />
         {props.customerLive ? <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} /> : null}
         {(props.styles ?? []).map((href) => <link rel="stylesheet" href={href} />)}
@@ -219,6 +216,10 @@ export function Layout(props: PageMeta & { children: Child }) {
               <a href="mailto:office@brightloop.live">Email</a>
               {props.productsLive ? <a href={`mailto:${PALLETO_EMAIL}`}>Palleto Email</a> : null}
             </div>
+            <nav class="footer-explore" aria-label={t(lang, "industries.title")}>
+              <a href={L("/integrations")}>{t(lang, "footer.integrations")}</a>
+              {INDUSTRY_SLUGS.map((slug) => <a href={L(`/industries/${slug}`)}>{industryLabel(slug, lang)}</a>)}
+            </nav>
           </div>
         </footer>
 

@@ -533,6 +533,9 @@ section { position: relative; padding: 112px 0; }
 .footer-copy { font-size: 14px; color: var(--text-dim); }
 .footer-links { display: flex; gap: 24px; font-size: 14px; color: var(--text-faint); }
 .footer-links a:hover { color: var(--text); }
+.footer-explore { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; padding-top: 16px; border-top: 1px solid var(--glass-border); font-size: 13px; color: var(--text-faint); }
+.footer-explore a:hover { color: var(--text); }
+.latest-posts-more { margin-top: 32px; text-align: center; }
 
 /* ---------- Language switch ---------- */
 .lang-toggle {

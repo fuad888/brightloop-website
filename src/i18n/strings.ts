@@ -187,6 +187,9 @@ const en: Dict = {
   "blog.empty": "New articles will appear here soon.",
   "blog.readMore": "Read more →",
   "blog.back": "← All articles",
+  "blog.latest": "From the blog",
+  "blog.all": "All articles →",
+  "footer.integrations": "Integrations",
 
   "status.planned": "Planned",
   "status.in_progress": "In progress",
@@ -379,6 +382,9 @@ const az: Dict = {
   "blog.empty": "Yeni məqalələr tezliklə burada görünəcək.",
   "blog.readMore": "Daha çox oxu →",
   "blog.back": "← Bütün məqalələr",
+  "blog.latest": "Bloqdan",
+  "blog.all": "Bütün məqalələr →",
+  "footer.integrations": "İnteqrasiyalar",
 
   "status.planned": "Planlaşdırılıb",
   "status.in_progress": "Davam edir",
@@ -570,6 +576,9 @@ const de: Dict = {
   "blog.empty": "Neue Artikel erscheinen hier in Kürze.",
   "blog.readMore": "Weiterlesen →",
   "blog.back": "← Alle Artikel",
+  "blog.latest": "Aus dem Blog",
+  "blog.all": "Alle Artikel →",
+  "footer.integrations": "Integrationen",
 
   "status.planned": "Geplant",
   "status.in_progress": "In Arbeit",

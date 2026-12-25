@@ -27,6 +27,40 @@ function coverAlt(p: Post, lang: Lang): string {
   return tr({ alt_en: p.cover_alt_en, alt_de: p.cover_alt_de, alt_az: p.cover_alt_az }, "alt", lang);
 }
 
+function PostGrid({ lang, posts }: { lang: Lang; posts: Post[] }) {
+  return (
+    <div class="project-grid">
+      {posts.map((p) => (
+        <a href={`/${lang}/blog/${p.slug}`} class="glass-card project-card reveal">
+          <div class="project-cover">
+            {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p, lang)} loading="lazy" decoding="async" /> : <span class="project-cover-empty" aria-hidden="true"></span>}
+          </div>
+          <div class="project-body">
+            <span class="lead-meta">{formatPostDate(p.published_at, lang)}</span>
+            <h3>{tr(p, "title", lang)}</h3>
+            <p>{tr(p, "excerpt", lang)}</p>
+            <span class="text-link">{t(lang, "blog.readMore")}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/** The home page's "from the blog" block: internal links to the newest posts. Renders nothing without posts. */
+export function LatestPosts({ lang, posts }: { lang: Lang; posts: Post[] }) {
+  if (!posts.length) return null;
+  return (
+    <section class="latest-posts" id="latest-posts">
+      <div class="container">
+        <h2 class="section-title reveal">{t(lang, "blog.latest")}</h2>
+        <PostGrid lang={lang} posts={posts} />
+        <p class="latest-posts-more reveal"><a href={`/${lang}/blog`} class="text-link">{t(lang, "blog.all")}</a></p>
+      </div>
+    </section>
+  );
+}
+
 export function BlogIndexPage({ lang, posts }: { lang: Lang; posts: Post[] }) {
   return (
     <main id="top">
@@ -36,21 +70,7 @@ export function BlogIndexPage({ lang, posts }: { lang: Lang; posts: Post[] }) {
           {posts.length === 0 ? (
             <p class="empty-note reveal">{t(lang, "blog.empty")}</p>
           ) : (
-            <div class="project-grid">
-              {posts.map((p) => (
-                <a href={`/${lang}/blog/${p.slug}`} class="glass-card project-card reveal">
-                  <div class="project-cover">
-                    {p.cover_key ? <img src={`/media/${p.cover_key}`} alt={coverAlt(p, lang)} loading="lazy" decoding="async" /> : <span class="project-cover-empty" aria-hidden="true"></span>}
-                  </div>
-                  <div class="project-body">
-                    <span class="lead-meta">{formatPostDate(p.published_at, lang)}</span>
-                    <h3>{tr(p, "title", lang)}</h3>
-                    <p>{tr(p, "excerpt", lang)}</p>
-                    <span class="text-link">{t(lang, "blog.readMore")}</span>
-                  </div>
-                </a>
-              ))}
-            </div>
+            <PostGrid lang={lang} posts={posts} />
           )}
         </div>
       </section>

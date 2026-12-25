@@ -9,6 +9,8 @@ import { PackageChips } from "../customer/views/shop";
 import { focusTags } from "../models/team";
 import { isEmail, linesOf } from "../lib/validate";
 import { palletoTarget } from "../lib/palleto";
+import { LatestPosts } from "../blog/views";
+import type { Post } from "../blog/model";
 import { AboutTeaser, Band, Contact, Cta, DifferentTeaser, FaqSection, Hero, Industries, Metrics, OwnerBadge, PageHero, Paragraphs, Pricing, PricingFaq, Process, Services, TeamAvatar, Why, comparisonsForService, compareLabel, industriesForService, industryLabel } from "./sections";
 import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
@@ -29,7 +31,7 @@ const LOADER: Record<Lang, { slogan: string; sub: string }> = {
   az: { slogan: "Məsafəni qısaldırıq.", sub: "ideyadan işə salınmaya" },
 };
 
-export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lang; c: Content; about?: AboutCopy; products?: Service[]; palleto?: string }) {
+export function HomePage({ lang, c, about, products = [], palleto, posts = [] }: { lang: Lang; c: Content; about?: AboutCopy; products?: Service[]; palleto?: string; posts?: Post[] }) {
   return (
     <main id="top" class="home-3d">
       <canvas id="gl" aria-hidden="true"></canvas>
@@ -57,6 +59,7 @@ export function HomePage({ lang, c, about, products = [], palleto }: { lang: Lan
       {about ? <AboutTeaser lang={lang} copy={about} /> : null}
       <Pricing lang={lang} prices={c.prices} onHome ownerNames={ownerNames(c)} />
       <DifferentTeaser lang={lang} />
+      <LatestPosts lang={lang} posts={posts} />
       <FaqSection lang={lang} faqs={c.faqs} home />
       <Cta lang={lang} contactHref="#contact" />
       <Contact lang={lang} content={c} />

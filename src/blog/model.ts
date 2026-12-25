@@ -25,9 +25,10 @@ const missingTable = (e: unknown) => /no such table: posts/.test(String(e));
 const POST_SELECT = `SELECT p.*, m.key AS cover_key, m.alt_en AS cover_alt_en, m.alt_de AS cover_alt_de, m.alt_az AS cover_alt_az
   FROM posts p LEFT JOIN media m ON m.id = p.cover_media_id`;
 
-export async function listPublishedPosts(db: D1Database): Promise<Post[]> {
+/** Newest first; `limit` -1 (SQLite: no limit) returns everything. */
+export async function listPublishedPosts(db: D1Database, limit = -1): Promise<Post[]> {
   try {
-    const { results } = await db.prepare(`${POST_SELECT} WHERE p.published = 1 ORDER BY p.published_at DESC, p.id DESC`).all<Post>();
+    const { results } = await db.prepare(`${POST_SELECT} WHERE p.published = 1 ORDER BY p.published_at DESC, p.id DESC LIMIT ?`).bind(limit).all<Post>();
     return results;
   } catch (e) {
     if (missingTable(e)) return [];
