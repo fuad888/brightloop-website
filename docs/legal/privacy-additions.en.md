@@ -27,6 +27,18 @@ If you open an account, we process:
 **Why (legal basis):** to create and run your account and perform your orders (contract), to keep the service
 secure and prevent fraud (legitimate interest), and to keep accounting records (legal obligation).
 
+## Gifts and promotional codes
+
+If you claim a gift, with or without an account, we process your email address, business name, language, the gift
+and its code, a random identifier for your device (kept in a cookie and in your browser's local storage) and a
+hashed form of your IP address. We use them to send you the code, to link it to your account, to give it to you, and
+to keep it to one gift per customer (contract and our legitimate interest in preventing abuse). We get an email
+about each gift claimed and used.
+
+Because gift codes have no expiry date, we keep the gift record until you ask us to delete your contact details. When
+you delete your account, we delete the email address and business name from the record. We keep the code, its status
+and the scrambled (hashed) identifiers, so that the same gift cannot be claimed a second time.
+
 ## Who else receives your data
 
 - **Team members:** if you order a service offered by a BrightLoop team member, that team member sees your name,

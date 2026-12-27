@@ -5,7 +5,7 @@ ENTWURF zur rechtlichen Prüfung — noch nicht veröffentlicht. Deutsche Übers
 
 # Rückerstattungsrichtlinie
 
-_Zuletzt aktualisiert: 23. Dezember 2026 · Version 1.2_
+_Zuletzt aktualisiert: 28. Dezember 2026 · Version 1.3_
 
 Diese Richtlinie erklärt, wann und wie Sie für Bestellungen in Ihrem BrightLoop-Konto Geld zurückerhalten. Sie ist Teil
 unserer [Nutzungsbedingungen](/[lang]/terms).
@@ -88,6 +88,12 @@ Plug-ins, Lizenzen, Stockbilder, bezahlte Werbung), können nach dem Kauf nicht 
 Bitte wenden Sie sich an uns, bevor Sie eine Abbuchung bei Ihrer Bank bestreiten — wir lösen Anliegen meist schneller. Eine
 Rückbuchung für eine wie vereinbart gelieferte Leistung kann zur Sperrung des Kontos bis zur Klärung führen.
 
-## 9. Kontakt
+## 9. Geschenke und Aktionscodes
+
+Ein Geschenkcode wird nie ausgezahlt. Eine Erstattung berechnet sich aus dem Betrag, den Sie tatsächlich bezahlt
+haben, nicht aus dem Preis vor dem Geschenk. Wann ein Code erneut eingelöst werden kann, steht in Abschnitt 17 der
+Bedingungen.
+
+## 10. Kontakt
 
 office@brightloop.live · +994 50 442 22 24 · Bereich „Support" in Ihrem Konto

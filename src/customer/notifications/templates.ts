@@ -6,15 +6,17 @@ import type { EmailMessage } from "./email";
 
 import { COMMERCE_T, ADMIN_KINDS, MEMBER_KINDS, type CommerceEmailKind } from "./templates-commerce";
 import { COLLAB_T, type CollabEmailKind } from "./templates-collab";
+import { GIFT_FOOTER, GIFT_T, type GiftEmailKind } from "./templates-gifts";
 
 export type Block =
   | { t: "p"; s: string } // paragraph; **bold** is supported
   | { t: "h"; s: string }
   | { t: "ol"; items: string[] }
-  | { t: "btns"; items: { label: string; url: string }[] };
+  | { t: "btns"; items: { label: string; url: string }[] }
+  | { t: "code"; s: string }; // a code to type in, large and centred
 
 export type BaseEmailKind = "welcome" | "code" | "reset" | "exists" | "pwChanged" | "mfaOn" | "mfaOff" | "mfaLocked" | "deleted" | "chat";
-export type EmailKind = BaseEmailKind | CommerceEmailKind | CollabEmailKind;
+export type EmailKind = BaseEmailKind | CommerceEmailKind | CollabEmailKind | GiftEmailKind;
 
 /**
  * Emails that carry a secret (a verification link/code or a reset link). They are sent once and NEVER stored in the retry
@@ -65,12 +67,16 @@ export interface EmailVars {
   refund?: string;
   /** Handover emails (#26, #27): the seller's https link (checked in buildEmail). */
   handoverLink?: string;
+  /** Gift emails: the redeem code and the gift's name (in the recipient's language). */
+  giftCode?: string;
+  gift?: string;
 }
 
 export interface Built { subject: string; blocks: Block[] }
 export type Builder = (v: EmailVars, u: Urls) => Built;
 export interface Urls {
   verify: string; reset: string; login: string; forgot: string; security: string; support: string; messages: string;
+  register: string; gifts: string;
   /** Link given in vars.link (or the orders list), the payments page, the receipt page, the admin order / payments pages. */
   open: string; payments: string; receipt: string; adminOrder: string; adminPayments: string; services: string;
   /** Seller-entered https link of the handover emails (validated, else the order page) and the member panel order page. */
@@ -442,7 +448,7 @@ const BASE_T: Record<BaseEmailKind, Record<Lang, Builder>> = {
   },
 };
 
-const T: Record<EmailKind, Record<Lang, Builder>> = { ...BASE_T, ...COMMERCE_T, ...COLLAB_T };
+const T: Record<EmailKind, Record<Lang, Builder>> = { ...BASE_T, ...COMMERCE_T, ...COLLAB_T, ...GIFT_T };
 
 // ---------- rendering ----------
 
@@ -470,6 +476,8 @@ function renderHtml(lang: Lang, blocks: Block[], footer: string): string {
           return `<p style="margin:0 0 20px">${b.items
             .map((i) => `<a href="${esc(i.url)}" style="display:inline-block;margin:0 10px 8px 0;padding:12px 22px;background:#22d3ee;color:#0b1120;font-weight:700;font-size:15px;border-radius:10px;text-decoration:none">${esc(i.label)}</a>`)
             .join("")}</p>`;
+        case "code":
+          return `<p style="margin:8px 0 24px;text-align:center"><span style="display:inline-block;padding:16px 26px;border:2px dashed #0e7490;border-radius:12px;font-family:'Courier New',monospace;font-size:26px;font-weight:700;letter-spacing:2px;color:#0b1120">${esc(b.s)}</span></p>`;
       }
     })
     .join("\n");
@@ -494,6 +502,7 @@ function renderText(footer: string, blocks: Block[]): string {
       case "h": out.push(b.s.toUpperCase()); break;
       case "ol": out.push(b.items.map((s, i) => `${i + 1}. ${inlineText(s)}`).join("\n")); break;
       case "btns": out.push(b.items.map((i) => `${i.label}: ${i.url}`).join("\n")); break;
+      case "code": out.push(`    ${b.s}`); break;
     }
   }
   out.push("--", footer);
@@ -531,6 +540,8 @@ export function buildEmail(kind: EmailKind, to: string, v: EmailVars): EmailMess
     verify: v.verifyToken ? `${o}/account/verify/confirm?token=${encodeURIComponent(v.verifyToken)}` : `${o}/account/verify`,
     reset: v.resetToken ? `${o}/account/reset?token=${encodeURIComponent(v.resetToken)}` : `${o}/account/forgot`,
     login: `${o}/account/login`,
+    register: `${o}/account/register`,
+    gifts: `${o}/account/gifts`,
     forgot: `${o}/account/forgot`,
     security: `${o}/account/security`,
     support: `${o}/account/support`,
@@ -546,6 +557,7 @@ export function buildEmail(kind: EmailKind, to: string, v: EmailVars): EmailMess
     adminLink: v.link && /^\/admin\/[A-Za-z0-9/_-]{1,60}$/.test(v.link) ? `${o}${v.link}` : `${o}/admin`,
   };
   const { subject, blocks } = T[kind][v.lang](v, urls);
-  const footer = (ADMIN_KINDS as readonly string[]).includes(kind) ? ADMIN_FOOTER : (MEMBER_KINDS as readonly string[]).includes(kind) ? MEMBER_FOOTER[v.lang] : FOOTER[v.lang];
+  // A gift code goes to people who may not have an account yet, so it has its own footer.
+  const footer = (ADMIN_KINDS as readonly string[]).includes(kind) ? ADMIN_FOOTER : (MEMBER_KINDS as readonly string[]).includes(kind) ? MEMBER_FOOTER[v.lang] : kind === "giftCode" ? GIFT_FOOTER[v.lang] : FOOTER[v.lang];
   return { to, subject, text: renderText(footer, blocks), html: renderHtml(v.lang, blocks, footer) };
 }

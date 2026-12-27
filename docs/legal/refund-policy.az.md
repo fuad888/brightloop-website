@@ -4,7 +4,7 @@ QARALAMA — hüquqi baxış üçün, hələ dərc olunmayıb. 2026-12-02. İngi
 
 # Geri qaytarma siyasəti
 
-_Son yenilənmə: 23 dekabr 2026 · Versiya 1.2_
+_Son yenilənmə: 28 dekabr 2026 · Versiya 1.3_
 
 Bu siyasət BrightLoop hesabınızda verdiyiniz sifarişlər üzrə pulun nə vaxt və necə qaytarıldığını izah edir. O, [İstifadə şərtlərimizin](/[lang]/terms) bir hissəsidir.
 
@@ -65,6 +65,11 @@ Sizin adınıza və razılığınızla üçüncü tərəflərə ödədiyimiz xə
 
 Ödənişə bankınız vasitəsilə etiraz etməzdən əvvəl bizimlə əlaqə saxlayın — məsələləri adətən daha tez həll edirik. Razılaşdırıldığı kimi təhvil verilmiş xidmət üçün chargeback açılması məsələ həll olunana qədər hesabın dayandırılmasına səbəb ola bilər.
 
-## 9. Əlaqə
+## 9. Hədiyyələr və promo kodlar
+
+Hədiyyə kodu heç vaxt pulla ödənilmir. Geri qaytarılan məbləğ hədiyyədən əvvəlki qiymətdən yox, faktiki ödədiyiniz
+puldan hesablanır. Koddan nə vaxt yenidən istifadə oluna biləcəyi Şərtlərin 17-ci bölməsində yazılıb.
+
+## 10. Əlaqə
 
 office@brightloop.live · +994 50 442 22 24 · hesabınızdakı Support bölməsi

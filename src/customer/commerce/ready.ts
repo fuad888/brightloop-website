@@ -29,3 +29,5 @@ export const collabReady = (db: D1Database) => tableReady(db, "collab", "support
 export const ordersExtReady = (db: D1Database) => tableReady(db, "orders-ext", "order_refunds");
 /** Migration 0016 (monthly technical-support subscriptions). Before it, the Subscription section and admin "Monthly" kind are hidden. */
 export const subscriptionsReady = (db: D1Database) => tableReady(db, "subscriptions", "subscriptions");
+/** Migration 0019 (gift codes). Before it there is no gift page and checkout applies nothing. */
+export const giftsReady = (db: D1Database) => tableReady(db, "gifts", "gift_codes");

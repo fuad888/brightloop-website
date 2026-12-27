@@ -5,7 +5,7 @@ ENTWURF zur rechtlichen Prüfung — noch nicht veröffentlicht. Deutsche Übers
 
 # Nutzungsbedingungen
 
-_Zuletzt aktualisiert: 23. Dezember 2026 · Version 1.2_
+_Zuletzt aktualisiert: 28. Dezember 2026 · Version 1.3_
 
 ## 1. Wer wir sind
 
@@ -149,6 +149,30 @@ vor dem Inkrafttreten per E-Mail an.
 3. Zuständig sind die Gerichte in Baku, Aserbaidschan, außer wenn Ihnen zwingendes Verbraucherrecht das Recht gibt, in
    Ihrem eigenen Land zu klagen.
 
-## 17. Kontakt
+## 17. Geschenke, Gutscheine und Aktionscodes
+
+1. Von Zeit zu Zeit vergeben wir Geschenke, Gutscheine oder Aktionscodes (**Geschenkcodes**). Was ein Geschenkcode
+   umfasst und welche Bedingungen gelten (etwa dass er nur zusammen mit einem bestimmten Paket gilt), wird bei der
+   Ausgabe und in Ihrem Konto angezeigt.
+2. Für den Erhalt eines Geschenkcodes ist kein Kauf nötig, sofern die Aktion nichts anderes vorsieht. Sofern die
+   Aktion nichts anderes vorsieht, erhält jede Person oder jedes Unternehmen einen Geschenkcode pro Aktion. Ein
+   Geschenkcode ist für die Person oder das Unternehmen bestimmt, das ihn angefordert hat, und darf nicht verkauft
+   werden.
+3. Zum Einlösen brauchen Sie ein Konto mit bestätigter E-Mail-Adresse. Ob Sie den Code einlösen, entscheiden Sie: An
+   der Kasse können Sie ihn anwenden oder für später aufheben. Pro Bestellvorgang kann ein Geschenkcode eingelöst
+   werden; er ist nicht mit anderen Rabatten kombinierbar.
+4. Ein Geschenkcode läuft nicht ab, sofern die Aktion, die ihn ausgegeben hat, nichts anderes vorsieht. Das Ende
+   einer Aktion berührt bereits ausgegebene Codes nicht.
+5. Ein Geschenkcode hat keinen Barwert, wird nicht ausgezahlt, und es gibt kein Restgeld. Er mindert den Preis oder
+   gewährt einen Vorteil nur für die Leistung, für die er ausgegeben wurde. Bieten wir diese Leistung nicht mehr an,
+   erbringen wir eine vergleichbare Leistung von mindestens gleichem Wert.
+6. Wird eine Bestellung mit Geschenkcode storniert, bevor etwas bezahlt wurde, kann der Code erneut eingelöst
+   werden. Nach einer Zahlung gilt der Code als eingelöst; soweit das Gesetz es verlangt (etwa nach dem Widerruf
+   eines Verbrauchers), machen wir ihn wieder einlösbar.
+7. Wir können einen missbräuchlich erlangten Geschenkcode ablehnen oder sperren, etwa bei mehrfachen Anforderungen
+   derselben Person oder desselben Unternehmens oder bei automatisierten Anforderungen. Ihre zwingenden
+   Verbraucherrechte bleiben unberührt.
+
+## 18. Kontakt
 
 office@brightloop.live · +994 50 442 22 24 · [Impressum](/[lang]/impressum)

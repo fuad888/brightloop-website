@@ -19,7 +19,9 @@ import { collabBlocks, registerCollabActions, registerFileDownload, registerForm
 import { registerOrderActions } from "./order-actions";
 import { getHandover, runHandoverReminders } from "../commerce/handover";
 import { currentRefund } from "../commerce/workflow";
-import { ordersExtReady, subscriptionsReady } from "../commerce/ready";
+import { giftsReady, ordersExtReady, subscriptionsReady } from "../commerce/ready";
+import { giftsOfOrders } from "../commerce/gifts";
+import { registerGiftAdmin } from "./gifts";
 import { createSubscription } from "../commerce/subscriptions";
 import { money } from "../views/ui";
 import { now } from "../../models/db";
@@ -167,6 +169,7 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
   const due = dueNow(order);
   const key = randomToken(16);
   const collab = await collabBlocks(c, order, { base: `/admin/orders/${order.publicNo}`, filesBase: "/admin/files", role: "admin", csrf });
+  const gift = (await giftsReady(db)) ? (await giftsOfOrders(db, [order.id])).get(order.id) ?? null : null;
   const canFinal = ["confirmed", "in_progress", "revision", "client_review"].includes(order.status) && order.cancelRequestedAt == null;
   return adminPage(c, `Order ${order.publicNo}`, "/admin/orders", (
     <>
@@ -180,6 +183,7 @@ async function orderPage(c: Parameters<typeof adminPage>[0], order: OrderView, o
           <dt>Items</dt><dd>{orderNames(order, "en")}</dd>
           <dt>Total / deposit / paid</dt><dd>{usd(order.totalCents)} / {usd(order.depositCents)} / {usd(order.paidCents)}</dd>
           <dt>Customer chose to pay up front</dt><dd>{usd(order.intendedCents)}</dd>
+          {gift ? <><dt>Gift</dt><dd>{gift.gift.name.en} · {gift.code}{gift.discountCents ? ` · −${usd(gift.discountCents)} already taken off the total` : " · apply the benefit by hand"}</dd></> : null}
           <dt>Ordered</dt><dd>{when(order.createdAt)}{order.startNow ? " · asked to start immediately" : ""}</dd>
         </dl>
       </section>
@@ -612,6 +616,8 @@ customerAdmin.post("/notifications/read", guard, async (c) => {
 registerOrderActions(customerAdmin, { prefix: "/orders/:no", guard: guardExt, role: "admin", page: (no) => `/admin/orders/${no}` });
 
 export { adminUnreadCount, orderTitle };
+
+registerGiftAdmin(customerAdmin, guard);
 
 // Stage G: chat posting, form review, file downloads, form builder and Support (all need migration 0014).
 registerCollabActions(customerAdmin, { prefix: "/orders/:no", guard: guardCollab, role: "admin", page: (no) => `/admin/orders/${no}`, filesBase: "/admin/files" });

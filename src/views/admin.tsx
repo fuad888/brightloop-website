@@ -111,6 +111,7 @@ const CUSTOMER_NAV = [
   { href: "/admin/payment-requests", label: "Payment requests" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/payouts", label: "Payouts" },
+  { href: "/admin/gifts", label: "Gift codes" },
   { href: "/admin/forms", label: "Forms" },
   { href: "/admin/support", label: "Support" },
 ];

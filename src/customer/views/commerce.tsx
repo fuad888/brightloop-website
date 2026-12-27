@@ -4,7 +4,8 @@
 import type { Child } from "hono/jsx";
 import type { Lang } from "../../i18n/strings";
 import { pick } from "../commerce/catalog";
-import type { CartLine, CartView } from "../commerce/cart";
+import type { CartLine, CartView, SellerGroup } from "../commerce/cart";
+import type { CheckoutGifts, OrderGift } from "../commerce/gifts";
 import { dueNow, plainAmount, splitDeposit } from "../commerce/money";
 import { customerStatus, fmtDate, orderTitle, unpaidDeadline, type HistoryRow, type OrderView, type Person } from "../commerce/orders";
 import { ChatSection, FilesSection, FormsSection, type ChatForm, type FileItem } from "./collab";
@@ -120,10 +121,34 @@ export function CartPage({ lang, csrf, path, panel, loggedIn, view, error }: Omi
 
 // ---------- checkout ----------
 
-export function CheckoutPage({ lang, csrf, path, panel, lines, person, min, max, idemKey, cartHash, error, chosen, termsUrl, refundUrl }: Base & { lines: CartLine[]; person: Person; min: number; max: number; idemKey: string; cartHash: string; error?: string; chosen?: string; termsUrl: string; refundUrl: string }) {
-  const groups = new Map<string, CartLine[]>();
-  for (const l of lines) groups.set(String(l.pkg.sellerUserId ?? 0), [...(groups.get(String(l.pkg.sellerUserId ?? 0)) ?? []), l]);
+/** The customer's gifts against this cart. Everything is a plain link: choosing or removing one reloads the page. */
+function CheckoutGiftCard({ lang, gifts, packageNames }: { lang: Lang; gifts: CheckoutGifts; packageNames: Record<string, string> }) {
+  const { applied, usable, waiting } = gifts;
+  if (!usable.length && !waiting.length) return null;
+  const others = usable.filter((u) => u.code !== applied?.code);
+  return (
+    <section class="glass-card cp-card">
+      <h2>{ct(lang, "gift.co.title")}</h2>
+      {applied ? (
+        <>
+          <p><strong>{applied.gift.name[lang]}</strong> <span class="muted">({applied.code})</span></p>
+          <p class="card-hint">{applied.discountCents ? ct(lang, "gift.co.off", { amount: $(lang, applied.discountCents) }) : ct(lang, "gift.co.benefit")}</p>
+          <p><a class="link" href="/cart/checkout?gift=none">{ct(lang, "gift.co.remove")}</a></p>
+        </>
+      ) : usable.length ? <p class="card-hint">{ct(lang, "gift.co.none")}</p> : null}
+      {others.map((u) => (
+        <p><a class="link" href={`/cart/checkout?gift=${encodeURIComponent(u.code)}`}>{ct(lang, "gift.co.use", { name: u.gift.name[lang] })}</a></p>
+      ))}
+      {waiting.map((w) => (
+        <p class="card-hint">{ct(lang, "gift.co.waiting", { name: w.gift.name[lang], items: w.missing.map((s) => packageNames[s] ?? s).join(", ") })}</p>
+      ))}
+    </section>
+  );
+}
+
+export function CheckoutPage({ lang, csrf, path, panel, groups, gifts, packageNames, person, min, max, idemKey, cartHash, error, chosen, termsUrl, refundUrl }: Base & { groups: SellerGroup[]; gifts: CheckoutGifts; packageNames: Record<string, string>; person: Person; min: number; max: number; idemKey: string; cartHash: string; error?: string; chosen?: string; termsUrl: string; refundUrl: string }) {
   const total = max;
+  const off = gifts.applied?.discountCents ?? 0;
   return (
     <Shell lang={lang} title={ct(lang, "co.title")} account={{ csrf }} path={path}>
       <PanelFrame lang={lang} active="orders" csrf={csrf} path={path} panel={panel}>
@@ -135,20 +160,18 @@ export function CheckoutPage({ lang, csrf, path, panel, lines, person, min, max,
             <section class="glass-card cp-card">
               <h2>{ct(lang, "co.orders")}</h2>
               <ul class="cp-list">
-                {[...groups.values()].map((g) => {
-                  const t = g.reduce((s, l) => s + l.pkg.amountCents, 0);
-                  return (
-                    <li class="cp-row">
-                      <span>
-                        <strong>{g.map((l) => pick(l.pkg.names, lang)).join(", ")}</strong>
-                        <small>{ct(lang, "co.rowSub", { seller: g[0].pkg.sellerName, total: $(lang, t), deposit: $(lang, splitDeposit(t).deposit) })}</small>
-                      </span>
-                      <span class="money">{$(lang, splitDeposit(t).deposit)}</span>
-                    </li>
-                  );
-                })}
+                {groups.map((g) => (
+                  <li class="cp-row">
+                    <span>
+                      <strong>{g.lines.map((l) => pick(l.pkg.names, lang)).join(", ")}</strong>
+                      <small>{ct(lang, "co.rowSub", { seller: g.sellerName, total: $(lang, g.totalCents), deposit: $(lang, g.depositCents) })}</small>
+                    </span>
+                    <span class="money">{$(lang, g.depositCents)}</span>
+                  </li>
+                ))}
               </ul>
             </section>
+            <CheckoutGiftCard lang={lang} gifts={gifts} packageNames={packageNames} />
             <section class="glass-card cp-card">
               <h2>{ct(lang, "co.invoice")}</h2>
               <dl class="kv">
@@ -169,6 +192,7 @@ export function CheckoutPage({ lang, csrf, path, panel, lines, person, min, max,
               <Csrf token={csrf} />
               <input type="hidden" name="key" value={idemKey} />
               <input type="hidden" name="cart_hash" value={cartHash} />
+              <input type="hidden" name="gift" value={gifts.applied?.code ?? "none"} />
               <fieldset class="amount-pick">
                 <legend><h2>{ct(lang, "co.howMuch")}</h2></legend>
                 <p class="card-hint">{ct(lang, "co.howMuchHint")}</p>
@@ -195,6 +219,7 @@ export function CheckoutPage({ lang, csrf, path, panel, lines, person, min, max,
             <h2>{ct(lang, "co.next")}</h2>
             <div class="sum-row"><span>{ct(lang, "cart.dueToday")}</span><span class="money">{$(lang, min)}</span></div>
             <div class="sum-row"><span>{ct(lang, "co.laterIfMin")}</span><span class="money">{$(lang, total - min)}</span></div>
+            {off ? <div class="sum-row"><span>{ct(lang, "gift.row")}</span><span class="money">−{$(lang, off)}</span></div> : null}
             <div class="sum-row sum-row--total"><span>{ct(lang, "cart.total")}</span><span class="money">{$(lang, total)}</span></div>
             <p class="muted is10">{ct(lang, "cart.vat")}</p>
             <div class="notice notice--info is11"><p>{fill(ct(lang, "co.noCard"), { contact: <strong>{ct(lang, "co.noCardContact")}</strong> })}</p></div>
@@ -372,7 +397,7 @@ function RefundCard({ lang, csrf, order, refund }: { lang: Lang; csrf: string; o
 
 export interface OrderCollab { messages: MessageView[]; refunds: RefundView[]; forms: ResponseView[]; files: FileItem[]; canPost: boolean; code: string | null }
 
-export function OrderPage({ lang, csrf, path, panel, order, history, receipts, reported, rejected, refund, handover, notice, collab }: Base & { collab: OrderCollab | null; order: OrderView; history: HistoryRow[]; receipts: string[]; reported: boolean; rejected: ReportView | null; refund: RefundView | null; handover: HandoverView | null; notice: "cancelled" | "requested" | "agreed" | "discussing" | "confirmed" | null }) {
+export function OrderPage({ lang, csrf, path, panel, order, history, receipts, reported, rejected, refund, handover, notice, collab, gift }: Base & { gift: OrderGift | null; collab: OrderCollab | null; order: OrderView; history: HistoryRow[]; receipts: string[]; reported: boolean; rejected: ReportView | null; refund: RefundView | null; handover: HandoverView | null; notice: "cancelled" | "requested" | "agreed" | "discussing" | "confirmed" | null }) {
   const status = customerStatus(order.status);
   const step = STEP_OF[status];
   const due = dueNow(order);
@@ -439,6 +464,7 @@ export function OrderPage({ lang, csrf, path, panel, order, history, receipts, r
               <h2>{ct(lang, "ord.payment")}</h2>
               <dl class="kv">
                 <dt>{ct(lang, "ord.orderTotal")}</dt><dd class="big">{$(lang, order.totalCents)}</dd>
+                {gift ? <><dt>{ct(lang, "gift.row")}</dt><dd>{gift.gift.name[lang]}{gift.discountCents ? ` · −${$(lang, gift.discountCents)}` : ""} ({gift.code})</dd></> : null}
                 <dt>{ct(lang, "ord.depositRow")}</dt><dd>{$(lang, order.depositCents)}{order.depositPaidAt ? ` · ${ct(lang, "ord.paidMark")}` : ""}</dd>
                 <dt>{ct(lang, "ord.paidSoFar")}</dt><dd>{$(lang, order.paidCents)}</dd>
                 <dt>{ct(lang, "ord.remainingRow")}</dt><dd>{$(lang, order.balanceCents)} · {ct(lang, "ord.remainingNote")}</dd>

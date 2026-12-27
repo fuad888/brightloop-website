@@ -13,7 +13,7 @@ export type CommerceEmailKind =
   | "orderCancelled" | "statusChanged" | "handover" | "handoverReminder" | "subscriptionPaused"
   | "memberNewOrder" | "adminNewOrder" | "adminPaymentReported" | "adminReportReminder";
 
-export const ADMIN_KINDS = ["adminNewOrder", "adminPaymentReported", "adminReportReminder", "adminNewTicket"] as const;
+export const ADMIN_KINDS = ["adminNewOrder", "adminPaymentReported", "adminReportReminder", "adminNewTicket", "adminGiftClaimed", "adminGiftUsed"] as const;
 export const MEMBER_KINDS = ["memberNewOrder", "memberChat", "memberForm"] as const;
 
 const p = (s: string): Block => ({ t: "p", s });
