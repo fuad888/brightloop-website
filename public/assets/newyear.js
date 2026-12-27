@@ -1,5 +1,6 @@
-// New Year 2027: flying Santa, falling snow and a gift wheel. Texts and prizes arrive in #ny-data
-// (src/content/new-year.ts). No inline styles or handlers, so the strict CSP stays as it is.
+// New Year 2027: flying Santa, falling snow and a gift wheel. Texts and gifts arrive in #ny-data
+// (src/content/new-year.ts); the spin and the claim go to /api/new-year (src/newyear.ts). No inline styles
+// or handlers, so the strict CSP stays as it is.
 (function () {
   "use strict";
 
@@ -8,12 +9,11 @@
   var data = JSON.parse(dataEl.textContent);
   if (Date.now() >= data.endsAt) return;
   var T = data.t;
-  var prizes = data.prizes;
-  var SEG = 360 / prizes.length;
+  var gifts = data.gifts;
+  var SEG = 360 / gifts.length;
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var OFF_KEY = "bl_ny_off";
-  var PRIZE_KEY = "bl_ny2027_prize";
   var memory = {};
   function load(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return memory[key] || null; }
@@ -26,13 +26,6 @@
   var off = load(OFF_KEY) === "1";
   /** Calm = nothing moves on its own: reduced motion, or the visitor pressed the stop button. */
   var calm = function () { return reduced || off; };
-
-  /** Index of the prize this visitor already won, or -1. A prize since removed counts as not won. */
-  function wonIndex() {
-    var id = load(PRIZE_KEY);
-    for (var i = 0; i < prizes.length; i++) if (prizes[i].id === id) return i;
-    return -1;
-  }
 
   var R = Math.random;
   function el(tag, cls, parent) {
@@ -158,12 +151,17 @@
 
   var canvas = null, g = null, W = 0, H = 0, flakes = [], parts = [], sprites = null;
 
+  function wrapSprite(inner) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">' + inner + "</svg>";
+  }
+  function dataUri(source) { return "data:image/svg+xml," + encodeURIComponent(source); }
+  function giftBox(a, b, c, r1, r2) {
+    return wrapSprite("<defs>" + gradient("f", 1, 1, [["0", a], ["1", b]]) + gradient("r", 1, 0, [["0", r2], [".45", r1], ["1", r2]]) + "</defs>" +
+      '<path d="M10 27 L32 34 V60 L10 51Z" fill="url(#f)"/><path d="M32 34 L54 27 V51 L32 60Z" fill="' + c + '"/><path d="M18 30 L24 32 V57 L18 54Z M40 32 L46 30 V54 L40 57Z" fill="url(#r)"/><path d="M7 20 L32 12 L57 20 L32 29Z" fill="' + a + '"/><path d="M7 20 L32 29 V37 L7 28Z" fill="' + b + '"/><path d="M32 29 L57 20 V28 L32 37Z" fill="' + c + '"/><path d="M17 23.5 L23 25.6 V33.6 L17 31.5Z M41 25.6 L47 23.5 V31.5 L41 33.6Z" fill="url(#r)"/><path d="M32 19 C20 4 8 11 16 17 C21 21 27 21 32 19 C44 4 56 11 48 17 C43 21 37 21 32 19Z" fill="url(#r)" stroke="' + r2 + '" stroke-width="1"/><ellipse cx="32" cy="18.5" rx="4" ry="3.5" fill="' + r1 + '"/>');
+  }
+
   function makeSprites() {
-    var wrap = function (inner) { return '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">' + inner + "</svg>"; };
-    var box = function (a, b, c, r1, r2) {
-      return wrap("<defs>" + gradient("f", 1, 1, [["0", a], ["1", b]]) + gradient("r", 1, 0, [["0", r2], [".45", r1], ["1", r2]]) + "</defs>" +
-        '<path d="M10 27 L32 34 V60 L10 51Z" fill="url(#f)"/><path d="M32 34 L54 27 V51 L32 60Z" fill="' + c + '"/><path d="M18 30 L24 32 V57 L18 54Z M40 32 L46 30 V54 L40 57Z" fill="url(#r)"/><path d="M7 20 L32 12 L57 20 L32 29Z" fill="' + a + '"/><path d="M7 20 L32 29 V37 L7 28Z" fill="' + b + '"/><path d="M32 29 L57 20 V28 L32 37Z" fill="' + c + '"/><path d="M17 23.5 L23 25.6 V33.6 L17 31.5Z M41 25.6 L47 23.5 V31.5 L41 33.6Z" fill="url(#r)"/><path d="M32 19 C20 4 8 11 16 17 C21 21 27 21 32 19 C44 4 56 11 48 17 C43 21 37 21 32 19Z" fill="url(#r)" stroke="' + r2 + '" stroke-width="1"/><ellipse cx="32" cy="18.5" rx="4" ry="3.5" fill="' + r1 + '"/>');
-    };
+    var wrap = wrapSprite, box = giftBox;
     var ball = function (a, b) {
       return wrap('<defs><radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></radialGradient></defs><rect x="26" y="7" width="12" height="9" rx="2" fill="#f0b143"/><circle cx="32" cy="8" r="4" fill="none" stroke="#ffe29a" stroke-width="2"/><circle cx="32" cy="37" r="23" fill="url(#g)"/><path d="M10 38 Q21 30 32 38 T54 38" fill="none" stroke="#ffe9ad" stroke-width="2.5" opacity=".85"/><ellipse cx="23" cy="27" rx="6" ry="4" transform="rotate(-35 23 27)" fill="#fff" opacity=".65"/>');
     };
@@ -174,7 +172,7 @@
       ball("#ff5f6d", "#7e0520"), ball("#59d9ff", "#0b4a86"), ball("#ffcf55", "#8a5200"), star,
     ].map(function (source) {
       var img = new Image();
-      img.src = "data:image/svg+xml," + encodeURIComponent(source);
+      img.src = dataUri(source);
       return img;
     });
   }
@@ -375,29 +373,49 @@
   /* ---------- Gift box and wheel ---------- */
 
   var ui = null, timers = [], opener = null, inerted = [];
+  /** What the server holds for this visitor: the won gift (index, -1 = none yet) and whether it is claimed. */
+  var mine = { i: -1, claimed: false };
+  /** Grows on every close, so late answers from an earlier opening are ignored. */
+  var visit = 0;
 
   function later(fn, ms) { timers.push(window.setTimeout(fn, ms)); }
+  function lang() { return document.documentElement.lang || "en"; }
+
+  function api(path, post, body) {
+    return window.fetch("/api/new-year" + path, {
+      method: post ? "POST" : "GET",
+      credentials: "same-origin",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(function (res) {
+      return res.json().then(function (json) { return { status: res.status, data: json }; });
+    }).catch(function () { return { status: 0, data: {} }; });
+  }
+  function giftIndex(id) {
+    for (var i = 0; i < gifts.length; i++) if (gifts[i].id === id) return i;
+    return -1;
+  }
 
   function boxArt() {
     var sat = 'fill="url(#ny-sat)"';
-    var bow = sat + ' stroke="#8a5207" stroke-width="1.5"';
+    var bow = sat + ' stroke="#8f4300" stroke-width="1.5"';
     return "<defs>" +
-      gradient("ny-bl", 1, 1, [["0", "#ee4357"], [".6", "#c0142f"], ["1", "#8a0a22"]]) +
-      gradient("ny-br", 1, 1, [["0", "#a80e29"], ["1", "#520414"]]) +
-      gradient("ny-bt", 1, 1, [["0", "#ff8b93"], ["1", "#d9203d"]]) +
-      gradient("ny-sat", 1, 0, [["0", "#a86a12"], [".3", "#ffd66b"], [".5", "#fff7d0"], [".7", "#f0ae35"], ["1", "#92590b"]]) +
-      '<radialGradient id="ny-glow"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffc84d" stop-opacity=".8"/><stop offset="1" stop-color="#ffc84d" stop-opacity="0"/></radialGradient></defs>' +
+      gradient("ny-bl", 1, 1, [["0", "#3b63d6"], [".6", "#213f9c"], ["1", "#14276b"]]) +
+      gradient("ny-br", 1, 1, [["0", "#1c2f70"], ["1", "#0a1234"]]) +
+      gradient("ny-bt", 1, 1, [["0", "#6f91f2"], ["1", "#2b4fbf"]]) +
+      gradient("ny-sat", 1, 0, [["0", "#b85a08"], [".3", "#ff9d2e"], [".5", "#ffe4b8"], [".7", "#f58a14"], ["1", "#8f4300"]]) +
+      '<radialGradient id="ny-glow"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ff9d2e" stop-opacity=".8"/><stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/></radialGradient></defs>' +
       '<ellipse cx="120" cy="236" rx="100" ry="13" fill="#000" opacity=".45"/>' +
       path("M36 112 L120 140 V236 L36 202Z", 'fill="url(#ny-bl)"') + path("M120 140 L204 112 V202 L120 236Z", 'fill="url(#ny-br)"') +
       path("M66 122 L90 130 V224 L66 214Z", sat) + path("M150 130 L174 122 V214 L150 224Z", sat + ' opacity=".85"') +
-      path("M36 112 L120 140 L204 112 L120 86Z", 'fill="#3d030f"') +
+      path("M36 112 L120 140 L204 112 L120 86Z", 'fill="#070d26"') +
       '<ellipse class="ny-glow" cx="120" cy="108" rx="96" ry="50" fill="url(#ny-glow)"/><g class="ny-lid">' +
       path("M24 90 L120 58 L216 90 L120 122Z", 'fill="url(#ny-bt)"') + path("M24 90 L120 122 V150 L24 118Z", 'fill="url(#ny-bl)"') + path("M120 122 L216 90 V118 L120 150Z", 'fill="url(#ny-br)"') +
-      path("M24 90 L120 122 L216 90", 'fill="none" stroke="#ffb3b9" stroke-width="2" opacity=".7"') +
+      path("M24 90 L120 122 L216 90", 'fill="none" stroke="#a9c0ff" stroke-width="2" opacity=".7"') +
       path("M60 102 L84 110 V138 L60 130Z M156 110 L180 102 V130 L156 138Z", sat) + path("M60 102 L156 70 L180 78 L84 110Z M156 102 L60 70 L84 62 L180 94Z", sat + ' opacity=".92"') +
       path("M118 84 C106 100 92 108 74 110 L82 96 C96 96 106 90 114 80Z M122 84 C134 100 148 108 166 110 L158 96 C144 96 134 90 126 80Z", bow) +
       path("M120 82 C92 30 40 34 48 62 C54 88 96 92 120 82Z M120 82 C148 30 200 34 192 62 C186 88 144 92 120 82Z", bow) +
-      path("M114 77 C94 48 64 46 64 62 C66 76 94 80 114 77Z M126 77 C146 48 176 46 176 62 C174 76 146 80 126 77Z", 'fill="#8a5207" opacity=".75"') +
+      path("M114 77 C94 48 64 46 64 62 C66 76 94 80 114 77Z M126 77 C146 48 176 46 176 62 C174 76 146 80 126 77Z", 'fill="#8f4300" opacity=".75"') +
       '<ellipse cx="120" cy="80" rx="17" ry="13" ' + bow + "/></g>";
   }
 
@@ -412,7 +430,7 @@
         out += path("M" + x0 + " " + y0 + " q" + (Math.cos(a) * 8 - 3) + " " + Math.sin(a) * 8 + " " + Math.cos(a) * 17 + " " + Math.sin(a) * 13, 'stroke="' + ["#1f6b4a", "#2f8a5c", "#16503a"][(i + k) % 3] + '" stroke-width="3.5" fill="none" stroke-linecap="round"');
       }
     }
-    [[30, "#e8465a", "#7e0520"], [84, "#ffcf55", "#8a5200"], [350, "#59c9ff", "#0b4a86"], [392, "#e8465a", "#7e0520"]].forEach(function (b, n) {
+    [[30, "#ff9d2e", "#8f4300"], [84, "#ffe08a", "#8a5200"], [350, "#6f91f2", "#14276b"], [392, "#ff9d2e", "#8f4300"]].forEach(function (b, n) {
       var by = height(b[0]);
       out += '<radialGradient id="ny-gb' + n + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="' + b[1] + '"/><stop offset="1" stop-color="' + b[2] + '"/></radialGradient>' +
         path("M" + b[0] + " " + by + " v14", 'stroke="#e8b84d" stroke-width="1.5"') +
@@ -421,45 +439,64 @@
     return out;
   }
 
+  // Snow lying along the bottom of the card.
+  function driftArt() {
+    return path("M0 40 V22 C40 6 82 34 132 22 C176 10 204 28 250 24 C300 20 322 6 368 18 C406 28 430 14 450 12 V40Z", 'fill="#dbe7ff" opacity=".16"') +
+      path("M0 40 V32 C50 22 96 40 150 33 C210 24 260 40 318 32 C372 24 416 36 450 28 V40Z", 'fill="#eef4ff" opacity=".3"');
+  }
+
   var ICONS = {
-    domain: "M-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M-9 0h18M0-9c-6 5-6 13 0 18M0-9c6 5 6 13 0 18",
-    "chatbot-care": "M-9-7h18v12h-10l-5 5v-5h-3zM-4-1h.1M0-1h.1M4-1h.1",
+    "chatbot-setup": "M-9-7h18v12h-10l-5 5v-5h-3zM-4-1h.1M0-1h.1M4-1h.1",
+    "starter-100": "M-9-1v-8h8l10 10-8 8zM-5-5h.1",
     homepage: "M-9-8h18v16h-18zM-9-3h18M-5 2h10",
-    interior: "M-8 6v-7a3 3 0 0 1 3 3h10a3 3 0 0 1 3-3v7zM-6-2v-5h12v5M-7 6v3M7 6v3",
-    automation: "M-1-10l-7 11h6l-1 9 8-12h-6z",
-    revision: "M-8 8l2-6 10-10 4 4-10 10zM2-6l4 4",
+    "site-check": "M-9-2a7 7 0 1 0 14 0a7 7 0 1 0-14 0M3 3l6 6M-5-2l2 2 4-4",
+    "care-2m": "M0 8C-14-2-7-12 0-5c7-7 14 3 0 13z",
     gift: "M-8-3h16v11h-16zM-10-7h20v4h-20zM0-7v15M0-7c-7 0-6-6 0 0c6-6 7 0 0 0",
   };
-  var COLOURS = [["#ff6473", "#8f0a24"], ["#fff6e2", "#e2c58f"], ["#3fd094", "#09593c"], ["#7693ff", "#1f2c80"], ["#fff6e2", "#e2c58f"], ["#cb75ff", "#4f1887"]];
+  // Segment colours (inner, outer, ink): orange, blue and cream, never the same side by side.
+  var ORANGE = ["#ffb04d", "#e06a05", "#3a1500"], BLUE = ["#4a72e8", "#172a6b", "#fff"], CREAM = ["#fff6e2", "#e8cd98", "#5a2c06"];
+  var COLOURS = [ORANGE, BLUE, CREAM, ORANGE, BLUE];
 
   function wheelArt() {
     var segments = "";
     var point = function (rad) { return [(200 + 166 * Math.cos(rad)).toFixed(1), (200 + 166 * Math.sin(rad)).toFixed(1)]; };
-    prizes.forEach(function (prize, i) {
+    gifts.forEach(function (gift, i) {
       var from = ((i * SEG - 90) * Math.PI) / 180;
       var start = point(from), end = point(from + (SEG * Math.PI) / 180);
       var colour = COLOURS[i % COLOURS.length];
-      var ink = colour[0] === "#fff6e2" ? "#63300a" : "#fff";
+      var ink = colour[2];
       segments += '<radialGradient id="ny-s' + i + '" gradientUnits="userSpaceOnUse" cx="200" cy="200" r="166"><stop offset=".15" stop-color="' + colour[0] + '"/><stop offset="1" stop-color="' + colour[1] + '"/></radialGradient>' +
         path("M200 200 L" + start.join(" ") + " A166 166 0 " + (SEG > 180 ? 1 : 0) + " 1 " + end.join(" ") + "Z", 'fill="url(#ny-s' + i + ')" stroke="#ffe29a" stroke-width="2.5"') +
         '<g transform="rotate(' + (i * SEG + SEG / 2 - 90) + ' 200 200)"><g transform="translate(254 200) rotate(90)" fill="none" stroke="' + ink + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-        path(ICONS[prize.id] || ICONS.gift, "") + '</g><g class="ny-label" fill="' + ink + '" text-anchor="middle"><text x="315" y="197"></text><text x="315" y="213"></text></g></g>' +
+        path(ICONS[gift.id] || ICONS.gift, "") + '</g><g class="ny-label" fill="' + ink + '" text-anchor="middle"><text x="315" y="197"></text><text x="315" y="213"></text></g></g>' +
         '<circle cx="' + start[0] + '" cy="' + start[1] + '" r="4" fill="#fff3bd"/>';
     });
     var bulbs = "";
-    for (var b = 0; b < 18; b++) {
-      var a = (b * 20 * Math.PI) / 180 + 0.17;
+    for (var b = 0; b < 20; b++) {
+      var a = (b * 18 * Math.PI) / 180 + 0.16;
       bulbs += '<circle class="ny-bulb" cx="' + (200 + 182 * Math.cos(a)).toFixed(1) + '" cy="' + (200 + 182 * Math.sin(a)).toFixed(1) + '" r="5.5"/>';
     }
     return "<defs>" + gradient("ny-wg", 1, 1, [["0", "#fff5c2"], [".35", "#eaac3a"], [".6", "#ffe493"], ["1", "#8d5a0f"]]) +
-      '<radialGradient id="ny-hub" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8b93"/><stop offset="1" stop-color="#7c0620"/></radialGradient></defs>' +
-      '<circle cx="200" cy="207" r="190" fill="#0006"/><circle cx="200" cy="200" r="192" fill="url(#ny-wg)"/><circle cx="200" cy="200" r="172" fill="#4a2905"/>' +
+      '<radialGradient id="ny-hub" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc27a"/><stop offset="1" stop-color="#b44f00"/></radialGradient></defs>' +
+      '<circle cx="200" cy="207" r="190" fill="#0006"/><circle cx="200" cy="200" r="192" fill="url(#ny-wg)"/><circle cx="200" cy="200" r="172" fill="#0b1438"/>' +
       '<g class="ny-rot">' + segments + "</g>" +
       '<circle cx="200" cy="200" r="164" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="8"/>' +
       path("M50 145 A160 160 0 0 1 350 145 Q200 200 50 145Z", 'fill="#fff" opacity=".1"') + "<g>" + bulbs + "</g>" +
       '<circle cx="200" cy="204" r="36" fill="#0006"/><circle cx="200" cy="200" r="36" fill="url(#ny-wg)"/><circle cx="200" cy="200" r="26" fill="url(#ny-hub)"/>' +
       path("M200 184 L204.5 195 L216 196 L207 203.5 L210 215 L200 208.5 L190 215 L193 203.5 L184 196 L195.5 195Z", 'fill="url(#ny-wg)"') +
       '<g class="ny-ptr">' + path("M176 8 Q200 -8 224 8 L200 48Z", 'fill="url(#ny-wg)" stroke="#6d430a" stroke-width="3" stroke-linejoin="round"') + '<circle cx="200" cy="16" r="9" fill="url(#ny-hub)"/></g>';
+  }
+
+  function field(form, name, type, label, autocomplete, max) {
+    var wrap = el("label", "ny-field", form);
+    text("span", "", wrap, label);
+    var input = el("input", "", wrap);
+    input.name = name;
+    input.type = type;
+    input.autocomplete = autocomplete;
+    input.maxLength = max;
+    input.required = true;
+    return input;
   }
 
   function build() {
@@ -473,40 +510,82 @@
     var box = el("div", "ny-box", overlay);
     svg("ny-box-art", "0 0 240 250", boxArt(), box);
     var card = el("div", "ny-card", overlay);
+    svg("ny-drift", "0 0 450 40", driftArt(), card).setAttribute("preserveAspectRatio", "none");
     svg("ny-garland", "0 0 480 90", garlandArt(), card);
     var close = text("button", "ny-close", card, "×");
     close.type = "button";
     close.setAttribute("aria-label", T.close);
-    var scroll = el("div", "ny-body", card);
-    text("span", "ny-ribbon", scroll, T.ribbon);
-    text("h2", "ny-title", scroll, T.title);
-    text("p", "ny-note", scroll, data.sample ? T.note + " · " + T.sample : T.note);
-    var wheel = svg("ny-wheel", "0 0 400 400", wheelArt(), scroll);
+    var body = el("div", "ny-body", card);
+    text("span", "ny-ribbon", body, T.ribbon);
+
+    // Before the spin.
+    var spinView = el("div", "ny-view", body);
+    text("h2", "ny-title", spinView, T.title);
+    text("p", "ny-intro", spinView, T.intro);
+    var wheel = svg("ny-wheel", "0 0 400 400", wheelArt(), spinView);
     wheel.removeAttribute("aria-hidden");
     wheel.setAttribute("role", "img");
-    wheel.setAttribute("aria-label", T.wheel + ": " + prizes.map(function (p) { return p.name; }).join(", "));
-    var spin = text("button", "ny-btn", scroll, T.spin);
+    wheel.setAttribute("aria-label", T.wheel + ": " + gifts.map(function (g) { return g.name; }).join(", "));
+    var spin = text("button", "ny-btn", spinView, T.spin);
     spin.type = "button";
-    var claim = text("a", "ny-btn ny-btn--wa", scroll, T.claim);
-    claim.target = "_blank";
-    claim.rel = "noopener";
-    var result = el("p", "ny-result", scroll);
-    result.setAttribute("aria-live", "polite");
-    if (data.terms) {
-      var terms = text("a", "ny-terms", scroll, T.terms);
-      terms.href = data.terms;
-    }
-    ui = { overlay: overlay, rays: rays, box: box, card: card, wheel: wheel, rot: wheel.querySelector(".ny-rot"), ptr: wheel.querySelector(".ny-ptr"), spin: spin, claim: claim, result: result };
+
+    // After the spin: the gift, then the claim form.
+    var winView = el("div", "ny-view", body);
+    var picture = el("img", "ny-win-gift", winView);
+    picture.alt = "";
+    picture.src = dataUri(giftBox("#5b82ee", "#1d3a8f", "#101f55", "#ffc27a", "#e06a05"));
+    text("h2", "ny-title", winView, T.won);
+    var name = text("p", "ny-name", winView, "");
+    var cond = text("p", "ny-cond", winView, "");
+    var claim = text("button", "ny-btn", winView, T.claim);
+    claim.type = "button";
+    var form = el("form", "ny-form", winView);
+    var business = field(form, "business", "text", T.business, "organization", 100);
+    var email = field(form, "email", "email", T.email, "email", 150);
+    var honey = el("input", "ny-honey", form);
+    honey.name = "_honey";
+    honey.tabIndex = -1;
+    honey.autocomplete = "off";
+    honey.setAttribute("aria-hidden", "true");
+    var send = text("button", "ny-btn", form, T.claim);
+    send.type = "submit";
+    var fine = text("p", "ny-fine", form, T.privacyNote + " ");
+    var privacy = text("a", "", fine, T.privacy);
+    privacy.href = data.privacy;
+    privacy.target = "_blank";
+    privacy.rel = "noopener";
+    var done = text("p", "ny-done", winView, T.done);
+    var wa = text("a", "ny-btn ny-btn--wa", winView, T.whatsapp);
+    wa.target = "_blank";
+    wa.rel = "noopener";
+
+    var status = el("p", "ny-status", body);
+    status.setAttribute("role", "alert");
+    var say = el("p", "ny-sr", body);
+    say.setAttribute("aria-live", "polite");
+    text("p", "ny-rules", body, T.rules);
+
+    ui = {
+      overlay: overlay, rays: rays, box: box, card: card, wheel: wheel, rot: wheel.querySelector(".ny-rot"), ptr: wheel.querySelector(".ny-ptr"),
+      spinView: spinView, spin: spin, winView: winView, name: name, cond: cond, claim: claim, form: form, business: business, email: email,
+      honey: honey, send: send, done: done, wa: wa, status: status, say: say, formOpen: false,
+    };
 
     var labels = wheel.querySelectorAll(".ny-label");
-    prizes.forEach(function (prize, i) {
+    gifts.forEach(function (gift, i) {
       var lines = labels[i].querySelectorAll("text");
-      lines[0].textContent = prize.lines[0];
-      lines[1].textContent = prize.lines[1];
+      lines[0].textContent = gift.lines[0];
+      lines[1].textContent = gift.lines[1];
     });
 
     close.addEventListener("click", shut);
     spin.addEventListener("click", play);
+    claim.addEventListener("click", function () {
+      ui.formOpen = true;
+      render();
+      ui.business.focus({ preventScroll: false });
+    });
+    form.addEventListener("submit", submit);
     overlay.addEventListener("click", function (e) { if (e.target === overlay) shut(); });
   }
 
@@ -523,18 +602,45 @@
   // Where the wheel stops so that segment i sits under the pointer.
   function restAngle(i) { return -(i * SEG + SEG / 2); }
 
-  function showResult(i) {
-    var prize = prizes[i];
-    ui.spin.hidden = true;
-    ui.claim.hidden = false;
-    ui.claim.href = data.wa + "?text=" + encodeURIComponent(T.message.replace("{prize}", prize.name));
-    ui.result.textContent = T.won + " " + prize.name;
+  /** Shows the wheel or the won gift, from `mine`. */
+  function render() {
+    var won = mine.i >= 0;
+    ui.spinView.hidden = won;
+    ui.winView.hidden = !won;
+    ui.status.textContent = "";
+    if (!won) {
+      ui.spin.disabled = false;
+      return;
+    }
+    var gift = gifts[mine.i];
+    ui.name.textContent = gift.name;
+    ui.cond.textContent = gift.terms;
+    ui.claim.hidden = mine.claimed || ui.formOpen;
+    ui.form.hidden = mine.claimed || !ui.formOpen;
+    ui.done.hidden = !mine.claimed;
+    ui.wa.hidden = !mine.claimed;
+    ui.wa.href = data.wa + "?text=" + encodeURIComponent(T.message.replace("{prize}", gift.name));
+  }
+
+  function primary() {
+    if (mine.i < 0) return ui.spin;
+    if (mine.claimed) return ui.wa;
+    return ui.formOpen ? ui.business : ui.claim;
+  }
+
+  /** An error line, with WhatsApp as the other way in. */
+  function fail(message) {
+    ui.status.textContent = message + " ";
+    var link = text("a", "", ui.status, T.whatsapp);
+    link.href = data.wa;
+    link.target = "_blank";
+    link.rel = "noopener";
   }
 
   function showCard() {
     ui.card.classList.add("on");
     fitLabels();
-    (ui.spin.hidden ? ui.claim : ui.spin).focus({ preventScroll: true });
+    primary().focus({ preventScroll: true });
   }
 
   function reset() {
@@ -544,15 +650,10 @@
     ui.ptr.classList.remove("tick");
     ui.rot.classList.add("still");
     ui.rot.style.transform = "";
-    ui.spin.hidden = false;
-    ui.spin.disabled = false;
-    ui.claim.hidden = true;
-    ui.result.textContent = "";
-    var won = wonIndex();
-    if (won >= 0) {
-      ui.rot.style.transform = "rotate(" + restAngle(won) + "deg)";
-      showResult(won);
-    }
+    ui.say.textContent = "";
+    ui.formOpen = false;
+    ui.send.disabled = false;
+    render();
   }
 
   function open(event) {
@@ -561,6 +662,14 @@
     opener = event && event.currentTarget;
     build();
     reset();
+    // Already spun (this visit or an earlier one)? The server says.
+    var current = visit;
+    api("", false).then(function (r) {
+      if (current !== visit || state !== "open" || r.status !== 200 || ui.formOpen) return;
+      mine = { i: giftIndex(r.data.gift), claimed: !!r.data.claimed };
+      render();
+      if (ui.card.classList.contains("on")) primary().focus({ preventScroll: true });
+    });
     if (art) art.pauseAnimations();
     // Everything behind the dialog is unreachable while it is open.
     Array.prototype.forEach.call(document.body.children, function (node) {
@@ -595,39 +704,79 @@
     }, 2850);
   }
 
-  function play() {
-    if (state !== "open" || wonIndex() >= 0) return;
-    state = "spin";
-    ui.spin.disabled = true;
-    var i = (R() * prizes.length) | 0;
-    // Saved before the wheel turns, so reloading mid-spin does not give a second go.
-    save(PRIZE_KEY, prizes[i].id);
-    var done = function () {
-      state = "open";
-      ui.ptr.classList.remove("tick");
-      showResult(i);
-      ui.claim.focus({ preventScroll: true });
-      if (!calm() && canvas) {
-        burst(window.innerWidth * 0.2, window.innerHeight * 0.55, 30, 10);
-        burst(window.innerWidth * 0.8, window.innerHeight * 0.55, 30, 10);
-      }
-    };
-    var jitter = (R() - 0.5) * SEG * 0.6;
-    if (reduced) {
-      ui.rot.style.transform = "rotate(" + (restAngle(i) + jitter) + "deg)";
-      done();
-      return;
+  function reveal() {
+    state = "open";
+    ui.ptr.classList.remove("tick");
+    render();
+    ui.say.textContent = T.won + ": " + gifts[mine.i].name;
+    primary().focus({ preventScroll: true });
+    if (!calm() && canvas) {
+      burst(window.innerWidth * 0.2, window.innerHeight * 0.55, 30, 10);
+      burst(window.innerWidth * 0.8, window.innerHeight * 0.55, 30, 10);
     }
-    ui.rot.classList.remove("still");
-    ui.ptr.classList.add("tick");
-    ui.rot.getBoundingClientRect();
-    ui.rot.style.transform = "rotate(" + (2160 + restAngle(i) + jitter) + "deg)";
-    later(function () { ui.ptr.classList.remove("tick"); }, 3900);
-    later(done, 4900);
+  }
+
+  function play() {
+    if (state !== "open" || mine.i >= 0) return;
+    state = "spin";
+    var current = visit;
+    ui.spin.disabled = true;
+    ui.status.textContent = "";
+    // The server draws the gift and records it before the wheel turns.
+    api("/spin?lang=" + encodeURIComponent(lang()), true).then(function (r) {
+      if (current !== visit) return;
+      var i = r.status === 200 ? giftIndex(r.data.gift) : -1;
+      if (i < 0) {
+        state = "open";
+        ui.spin.disabled = false;
+        fail(r.status === 429 ? T.limit : T.failed);
+        return;
+      }
+      mine = { i: i, claimed: !!r.data.claimed };
+      if (reduced) {
+        reveal();
+        return;
+      }
+      var jitter = (R() - 0.5) * SEG * 0.6;
+      ui.rot.classList.remove("still");
+      ui.ptr.classList.add("tick");
+      ui.rot.getBoundingClientRect();
+      ui.rot.style.transform = "rotate(" + (2160 + restAngle(i) + jitter) + "deg)";
+      later(function () { ui.ptr.classList.remove("tick"); }, 3900);
+      // A moment on the winning segment before the gift card replaces the wheel.
+      later(reveal, 5900);
+    });
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (state !== "open" || ui.send.disabled) return;
+    var current = visit;
+    ui.send.disabled = true;
+    ui.status.textContent = "";
+    api("/claim", true, { business: ui.business.value, email: ui.email.value, language: lang(), _honey: ui.honey.value }).then(function (r) {
+      if (r.status === 200) mine.claimed = true;
+      if (current !== visit) return;
+      ui.send.disabled = false;
+      if (r.status === 200) {
+        render();
+        ui.say.textContent = T.done;
+        primary().focus({ preventScroll: true });
+        return;
+      }
+      var code = r.data.error;
+      if (code === "no_spin") {
+        mine = { i: -1, claimed: false };
+        ui.formOpen = false;
+        render();
+      }
+      fail(code === "email_used" ? T.used : code === "invalid" ? T.invalid : r.status === 429 ? T.limit : T.failed);
+    });
   }
 
   function shut() {
     if (state === "idle") return;
+    visit++;
     timers.forEach(window.clearTimeout);
     timers = [];
     state = "idle";

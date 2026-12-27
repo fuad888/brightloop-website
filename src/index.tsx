@@ -12,7 +12,7 @@ import { oauth } from "./routes/oauth";
 import { media } from "./routes/media";
 import { payments } from "./payments";
 import { edgeCache, misc, notFound, pickLang, site } from "./routes/public";
-import { newYear } from "./newyear";
+import { newYear, newYearApi } from "./newyear";
 
 const app = new Hono<AppEnv>();
 
@@ -39,6 +39,7 @@ app.use("*", async (c, next) => {
 // Outside edgeCache, so the flag and end date apply to cached pages too.
 app.use("*", newYear);
 
+app.route("/api/new-year", newYearApi); // gift wheel spin and claim; 404 unless NEW_YEAR_LIVE="true"
 app.route("/api", api);
 app.route("/media", media);
 app.route("/mcp", mcp);
