@@ -23,6 +23,18 @@ Hesab açsanız, aşağıdakıları emal edirik:
 **Nə üçün (hüquqi əsas):** hesabınızı yaratmaq və idarə etmək, sifarişlərinizi yerinə yetirmək (müqavilə), xidmətin təhlükəsizliyini
 qorumaq və fırıldaqçılığın qarşısını almaq (qanuni maraq), mühasibat uçotunu aparmaq (hüquqi öhdəlik).
 
+## Hədiyyələr və promo kodlar
+
+Hesabla və ya hesabsız hədiyyə götürdükdə e-poçt ünvanınızı, biznesinizin adını, dili, hədiyyəni və onun kodunu,
+cihazınız üçün təsadüfi identifikatoru (kukidə və brauzerin lokal yaddaşında saxlanılır) və IP ünvanınızın heşlənmiş
+formasını emal edirik. Bunlardan kodu sizə göndərmək, hesabınıza bağlamaq, hədiyyəni təqdim etmək və hər müştəriyə
+bir hədiyyə qaydasını qorumaq üçün istifadə edirik (müqavilə və sui-istifadənin qarşısını almaqda qanuni
+marağımız). Hər götürülən və istifadə olunan hədiyyə barədə bizə e-poçt gəlir.
+
+Hədiyyə kodlarının son istifadə tarixi olmadığı üçün qeydi, siz əlaqə məlumatlarınızın silinməsini istəyənədək
+saxlayırıq. Hesabınızı sildikdə e-poçt ünvanını və biznes adını qeyddən silirik. Eyni hədiyyənin ikinci dəfə
+götürülməməsi üçün kodu, onun statusunu və heşlənmiş identifikatorları saxlayırıq.
+
 ## Məlumatlarınızı başqa kim alır
 
 - **Komanda üzvləri:** BrightLoop komanda üzvünün təklif etdiyi xidməti sifariş etsəniz, həmin komanda üzvü adınızı, hesab növünüzü və

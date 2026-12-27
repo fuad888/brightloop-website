@@ -7,7 +7,7 @@ publication. Placeholders: [ ... ].
 
 # Terms of Service
 
-_Last updated: 23 December 2026 · Version 1.2_
+_Last updated: 28 December 2026 · Version 1.3_
 
 ## 1. Who we are
 
@@ -150,6 +150,28 @@ notify you by email at least 30 days before changes that affect your account or 
 3. Courts of Baku, Azerbaijan, have jurisdiction, except where mandatory consumer law gives you the right to sue in
    your own country.
 
-## 17. Contact
+## 17. Gifts, vouchers and promotional codes
+
+1. From time to time we give gifts, vouchers or promotional codes (**Gift Codes**). What a Gift Code covers and
+   any condition attached to it (for example that it applies only together with a certain package) are shown when
+   it is issued and in your account.
+2. No purchase is needed to receive a Gift Code unless the promotion says so. Unless the promotion says otherwise,
+   each person or business receives one Gift Code per promotion. A Gift Code is meant for the person or business
+   that claimed it and may not be sold.
+3. To use a Gift Code you need an account with a verified email address. Using it is your choice: at checkout you
+   can apply it or keep it for later. One Gift Code can be used per checkout, and it cannot be combined with other
+   discounts.
+4. A Gift Code has no expiry date unless the promotion that issued it says otherwise. The end of a promotion does
+   not affect codes already issued.
+5. A Gift Code has no cash value, is not paid out and no change is given. It reduces the price or adds a benefit
+   only to the service it was issued for. If we no longer offer that service, we provide a comparable service of at
+   least the same value.
+6. If an order with a Gift Code is cancelled before anything has been paid, the code can be used again. After a
+   payment, the code counts as used; where the law requires it (for example after a consumer withdraws from the
+   contract), we make it usable again.
+7. We may refuse or cancel a Gift Code obtained by abuse, such as repeated claims by the same person or business or
+   automated claims. Your mandatory consumer rights are not affected.
+
+## 18. Contact
 
 office@brightloop.live · +994 50 442 22 24 · [Impressum](/[lang]/impressum)

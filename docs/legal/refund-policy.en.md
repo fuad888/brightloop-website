@@ -7,7 +7,7 @@ Placeholders: [ ... ].
 
 # Refund Policy
 
-_Last updated: 23 December 2026 · Version 1.2_
+_Last updated: 28 December 2026 · Version 1.3_
 
 This policy explains when and how you get money back for orders placed in your BrightLoop account. It is part of
 our [Terms of Service](/[lang]/terms).
@@ -92,6 +92,11 @@ Please contact us before disputing a charge with your bank — we usually resolv
 chargeback for a service that was delivered as agreed may lead to the suspension of the account until it is
 resolved.
 
-## 9. Contact
+## 9. Gifts and promotional codes
+
+A gift code is never paid out. A refund is calculated from the money you actually paid, not from the price before
+the gift. When a code can be used again is described in section 17 of the Terms.
+
+## 10. Contact
 
 office@brightloop.live · +994 50 442 22 24 · Support section in your account

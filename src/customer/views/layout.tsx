@@ -16,7 +16,7 @@ const LOGO = "/assets/logo.svg";
 const CSS_V = "20261208";
 const JS_V = "20261210";
 
-export type PanelKey = "overview" | "orders" | "messages" | "notifications" | "payments" | "subscription" | "support" | "profile" | "security";
+export type PanelKey = "overview" | "orders" | "gifts" | "messages" | "notifications" | "payments" | "subscription" | "support" | "profile" | "security";
 
 export interface ShellProps {
   lang: Lang;
@@ -141,6 +141,7 @@ export function PanelFrame({ lang, active, csrf, path, panel, children }: { lang
         <nav class="acct-nav" aria-label={ct(lang, "nav.aria")}>
           {item("overview", "/account", ct(lang, "nav.overview"))}
           {item("orders", "/account/orders", ct(lang, "nav.orders"))}
+          {item("gifts", "/account/gifts", ct(lang, "nav.gifts"))}
           {item("messages", "/account/messages", ct(lang, "nav.messages"), panel.msgUnread)}
           {item("notifications", "/account/notifications", ct(lang, "nav.notifications"), panel.unread)}
           {item("payments", "/account/payments", ct(lang, "nav.payments"))}

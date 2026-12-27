@@ -5,6 +5,8 @@
 import type { Env } from "../../env";
 import { getMfa, mfaEnabled } from "../model/mfa";
 import { orFallback } from "../notifications/store";
+import { exportGifts } from "../commerce/gifts";
+import { giftsReady } from "../commerce/ready";
 import { readProfile, type AccountRow } from "../model/accounts";
 import { listSessions } from "../model/sessions";
 
@@ -22,6 +24,7 @@ export async function buildExport(db: D1Database, env: Env, a: AccountRow, curre
     ),
   ]);
   const collab = await collabExport(db, a.id);
+  const gifts = (await giftsReady(db)) ? await exportGifts(env, { id: a.id, email: a.email, verified: a.email_verified_at != null }) : [];
   return {
     format: "brightloop-customer-export",
     version: 1,
@@ -48,6 +51,7 @@ export async function buildExport(db: D1Database, env: Env, a: AccountRow, curre
     twoStepVerification: { enabled: mfaEnabled(mfa) },
     sessions: sessions.map((s) => ({ device: s.ua, signedInAt: iso(s.createdAt), lastActiveAt: iso(s.lastSeenAt), thisDevice: s.current })),
     ...collab,
+    gifts,
     notifications: notifs.map((n) => {
       let params: unknown = {};
       try { params = JSON.parse(n.params); } catch { /* keep empty */ }

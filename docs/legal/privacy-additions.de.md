@@ -24,6 +24,19 @@ Wenn Sie ein Konto eröffnen, verarbeiten wir:
 **Warum (Rechtsgrundlage):** um Ihr Konto zu erstellen und zu betreiben und Ihre Bestellungen auszuführen (Vertrag), um den Dienst
 sicher zu halten und Betrug zu verhindern (berechtigtes Interesse) und um Buchhaltungsunterlagen zu führen (rechtliche Verpflichtung).
 
+## Geschenke und Aktionscodes
+
+Wenn Sie ein Geschenk anfordern, mit oder ohne Konto, verarbeiten wir Ihre E-Mail-Adresse, den Namen Ihres
+Unternehmens, die Sprache, das Geschenk und seinen Code, eine zufällige Kennung Ihres Geräts (in einem Cookie und im
+lokalen Speicher Ihres Browsers) und Ihre IP-Adresse in gehashter Form. Wir nutzen diese Angaben, um Ihnen den Code
+zu senden, ihn mit Ihrem Konto zu verknüpfen, das Geschenk zu erbringen und es bei einem Geschenk pro Kunde zu
+belassen (Vertrag und unser berechtigtes Interesse, Missbrauch zu verhindern). Über jede Anforderung und Einlösung
+erhalten wir eine E-Mail.
+
+Da Geschenkcodes nicht ablaufen, speichern wir den Eintrag, bis Sie uns bitten, Ihre Kontaktangaben zu löschen. Wenn
+Sie Ihr Konto löschen, entfernen wir E-Mail-Adresse und Unternehmensnamen aus dem Eintrag. Code, Status und die
+gehashten Kennungen behalten wir, damit dasselbe Geschenk nicht ein zweites Mal angefordert werden kann.
+
 ## Wer Ihre Daten außerdem erhält
 
 - **Teammitglieder:** Bestellen Sie eine Leistung, die ein BrightLoop-Teammitglied anbietet, sieht dieses Teammitglied Ihren Namen,

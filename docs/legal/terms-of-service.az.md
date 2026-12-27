@@ -4,7 +4,7 @@ QARALAMA — hüquqi baxış üçün, hələ dərc olunmayıb. 2026-12-02. İngi
 
 # İstifadə şərtləri
 
-_Son yenilənmə: 23 dekabr 2026 · Versiya 1.2_
+_Son yenilənmə: 28 dekabr 2026 · Versiya 1.3_
 
 ## 1. Biz kimik
 
@@ -108,6 +108,26 @@ Bu Şərtləri gələcək sifarişlər üçün yeniləyə bilərik. Mövcud sifa
 2. Zəhmət olmasa, əvvəlcə bizimlə əlaqə saxlayın — əksər məsələlər sifariş çatında və ya Support vasitəsilə tez həll olunur.
 3. Mübahisələrə Bakı məhkəmələri baxır; məcburi istehlakçı qanunu sizə öz ölkənizdə iddia qaldırmaq hüququ verdiyi hallar istisnadır.
 
-## 17. Əlaqə
+## 17. Hədiyyələr, vauçerlər və promo kodlar
+
+1. Vaxtaşırı hədiyyə, vauçer və ya promo kod (**Hədiyyə Kodu**) veririk. Kodun nəyi əhatə etdiyi və ona bağlı
+   şərtlər (məsələn, yalnız müəyyən paketlə birlikdə tətbiq olunması) kod verilərkən və hesabınızda göstərilir.
+2. Kampaniyada başqa şərt yoxdursa, Hədiyyə Kodu almaq üçün alış tələb olunmur və hər şəxs və ya biznes bir
+   kampaniyada bir kod alır. Kod onu götürən şəxs və ya biznes üçündür və satıla bilməz.
+3. Koddan istifadə üçün e-poçtu təsdiqlənmiş hesab lazımdır. İstifadə məcburi deyil: sifarişi rəsmiləşdirərkən
+   kodu tətbiq edə və ya sonraya saxlaya bilərsiniz. Bir rəsmiləşdirmədə bir Hədiyyə Kodu istifadə olunur və o,
+   başqa endirimlərlə birləşdirilmir.
+4. Onu verən kampaniyada başqa hal göstərilməyibsə, Hədiyyə Kodunun son istifadə tarixi yoxdur. Kampaniyanın
+   bitməsi artıq verilmiş kodlara təsir etmir.
+5. Hədiyyə Kodunun nağd dəyəri yoxdur, pulla ödənilmir və qalıq qaytarılmır. O, yalnız verildiyi xidmət üzrə
+   qiyməti azaldır və ya üstünlük əlavə edir. Həmin xidməti artıq təklif etmiriksə, ən azı eyni dəyərdə bənzər
+   xidmət göstəririk.
+6. Hədiyyə Kodu olan sifariş heç bir ödəniş edilmədən ləğv olunarsa, koddan yenidən istifadə etmək olar. Ödənişdən
+   sonra kod istifadə olunmuş sayılır; qanun tələb etdiyi hallarda (məsələn, istehlakçı müqavilədən imtina etdikdə)
+   onu yenidən istifadəyə açırıq.
+7. Sui-istifadə ilə alınmış kodu (məsələn, eyni şəxs və ya biznes tərəfindən təkrar və ya avtomatik götürülmüş)
+   qəbul etməyə və ya ləğv etməyə bilərik. İstehlakçı kimi məcburi hüquqlarınıza xələl gəlmir.
+
+## 18. Əlaqə
 
 office@brightloop.live · +994 50 442 22 24 · [Hüquqi məlumat](/[lang]/impressum)

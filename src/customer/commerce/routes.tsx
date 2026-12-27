@@ -17,18 +17,22 @@ import { panelState } from "../panel";
 import { SID, getBody, keyedHash, preCsrfOk, preToken, requireCustomer, requireVerified, safeNext, sessionCsrfOk, type CCtx, type CEnv } from "../security";
 import { errorPage } from "../views/errors";
 import { CartPage, CheckoutDonePage, CheckoutPage, CheckoutUnverifiedPage, OrdersPage, OrderPage, PayPage, PayReportedPage, PayRequestPage, PaymentsPage, ReceiptPage, SubscriptionPage, type OrderCollab, type ToPayRow } from "../views/commerce";
-import { addLine, loadCartView, lineCount, removeLine, resolveCart, setCountCookie } from "./cart";
-import { collabReady, commerceReady, ordersExtReady, subscriptionsReady } from "./ready";
+import { addLine, loadCartView, lineCount, removeLine, resolveCart, setCountCookie, type CartLine } from "./cart";
+import { loadPackages, pick } from "./catalog";
+import { addCode, checkoutGifts, dropServiceUse, giftsOfOrders, linkGifts, listGifts, reserveService, setServiceTicket, type CheckoutGifts } from "./gifts";
+import { GIFT_NOTICES, GiftsPage, type GiftNotice } from "../views/gifts";
+import { collabReady, commerceReady, giftsReady, ordersExtReady, subscriptionsReady } from "./ready";
 import { getSubscriptionByAccount, pauseSubscription } from "./subscriptions";
 import { ensureConversation, loadMessages, markRead } from "../collab/chat";
 import { responsesOfOrder } from "../collab/forms";
 import { getHandover } from "./handover";
 import { currentRefund, refundHistory } from "./workflow";
-import { cartHash, checkoutBounds, getOrder, listOrders, loadPerson, afterCheckout, orderHistory, orderTitle, ordersOfCheckout, placeOrder, unpaidDeadline } from "./orders";
+import { createTicket } from "../collab/support";
+import { cartHash, checkoutBounds, getOrder, listOrders, loadPerson, mailAdmin, afterCheckout, orderHistory, orderTitle, ordersOfCheckout, placeOrder, unpaidDeadline } from "./orders";
 import { dueNow, isPublicNo, parseMoney } from "./money";
 import { createReport, getReceipt, getReport, getRequest, listOpenRequests, listReports, loadHistory, lastRejected, markRequestViewed, openReportOf } from "./payments";
 
-const TERMS_VERSION = "2026-12-23";
+const TERMS_VERSION = "2026-12-28";
 const pathOf = (c: CCtx) => new URL(c.req.url).pathname;
 const unavailable = (c: CCtx) => errorPage(c, 503, "unavailable");
 
@@ -102,23 +106,41 @@ cartApp.post("/remove", async (c) => {
 const termsUrl = (lang: string) => `/${lang}/terms`;
 const refundUrl = (lang: string) => `/${lang}/refund-policy`;
 
+/** The account's unused gifts against this cart. `choice`: a code, "none" or "" (apply the first that fits). */
+async function giftsFor(c: CCtx, lines: CartLine[], choice: string): Promise<CheckoutGifts> {
+  if (!(await giftsReady(c.env.DB))) return { usable: [], waiting: [], applied: null };
+  const a = c.get("acct");
+  await linkGifts(c.env, a);
+  return checkoutGifts(await listGifts(c.env.DB, a.id), lines, choice);
+}
+
+/** Display names of the packages with these slugs, in the customer's language. */
+async function packageNamesFor(c: CCtx, slugs: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  if (slugs.length) for (const p of (await loadPackages(c.env.DB)).values()) if (slugs.includes(p.slug)) out[p.slug] = pick(p.names, c.get("acct").lang);
+  return out;
+}
+
 async function checkoutView(c: CCtx, error?: string, chosen?: string, status: 200 | 422 = 200) {
+  // A re-render after a failed submit keeps what the form said, so a removed gift never comes back by itself.
+  const choice = c.req.method === "POST" ? (await getBody(c)).gift || "none" : c.req.query("gift") ?? "";
   const a = c.get("acct");
   const { cart } = await resolveCart(c, false);
   const view = cart ? await loadCartView(c.env.DB, cart.id) : { lines: [], stale: [] };
   if (view.lines.length === 0) return c.redirect("/cart", 303);
-  const { min, max, groups } = checkoutBounds(view.lines);
+  const gifts = await giftsFor(c, view.lines, choice);
+  const { min, max, groups } = checkoutBounds(view.lines, gifts.applied);
   const panel = await panelState(c);
   if (!a.verified) {
     return page(c, <CheckoutUnverifiedPage lang={a.lang} csrf={c.get("cs").csrf} path="/cart/checkout" panel={panel} email={a.email} count={view.lines.length} total={max} deposit={min} />);
   }
-  void groups;
+  const packageNames = await packageNamesFor(c, gifts.waiting.flatMap((w) => w.missing));
   const person = await loadPerson(c.env.DB, c.env, a.id);
   if (!person) return errorPage(c, 404, "notfound");
   return page(c, (
     <CheckoutPage
-      lang={a.lang} csrf={c.get("cs").csrf} path="/cart/checkout" panel={panel} lines={view.lines} person={person} min={min} max={max}
-      idemKey={randomToken(16)} cartHash={await cartHash(view.lines)} error={error} chosen={chosen} termsUrl={termsUrl(a.lang)} refundUrl={refundUrl(a.lang)}
+      lang={a.lang} csrf={c.get("cs").csrf} path="/cart/checkout" panel={panel} groups={groups} gifts={gifts} packageNames={packageNames} person={person} min={min} max={max}
+      idemKey={randomToken(16)} cartHash={await cartHash(view.lines, gifts.applied)} error={error} chosen={chosen} termsUrl={termsUrl(a.lang)} refundUrl={refundUrl(a.lang)}
     />
   ), status);
 }
@@ -134,15 +156,16 @@ cartApp.post("/checkout", requireCustomer, requireVerified, async (c) => {
   if (!cart) return c.redirect("/cart", 303);
   const view = await loadCartView(c.env.DB, cart.id);
   const amount = parseMoney(body.amount);
+  const gifts = await giftsFor(c, view.lines, body.gift || "none");
   const outcome = await placeOrder(c.env, a.id, cart.id, view.lines, {
     key: body.key ?? "", amountCents: amount ?? -1, terms: body.terms === "1", refund: body.refund === "1", startNow: body.start_now === "1",
-    ipHash: await keyedHash(c.env, "ip", clientIp(c.req.raw)), termsVersion: TERMS_VERSION, cartHash: body.cart_hash ?? "",
+    ipHash: await keyedHash(c.env, "ip", clientIp(c.req.raw)), termsVersion: TERMS_VERSION, cartHash: body.cart_hash ?? "", gift: gifts.applied,
   });
   if (!outcome.ok) {
     if (outcome.error === "empty") return c.redirect("/cart", 303);
     // Prices or the cart changed since the page was shown: show the checkout again (new prices, new hash), order nothing.
-    if (outcome.error === "changed") return checkoutView(c, ct(lang, "co.changed"), body.amount, 422);
-    const b = checkoutBounds(view.lines);
+    if (outcome.error === "changed") return checkoutView(c, ct(lang, "co.changed"), undefined, 422);
+    const b = checkoutBounds(view.lines, gifts.applied);
     const f = (n: number) => (n / 100).toFixed(2);
     const msg = outcome.error === "consent" ? ct(lang, "co.consentMissing") : outcome.error === "amount" ? ct(lang, "co.amountBad", { min: f(b.min), max: f(b.max) }) : ct(lang, "form.invalid");
     return checkoutView(c, msg, body.amount, 422);
@@ -216,7 +239,63 @@ commerceAccountRoutes.get("/orders/:no", requireCustomer, async (c, next) => {
   }
   const n = c.req.query("n");
   const notice = n === "cancelled" || n === "requested" || n === "agreed" || n === "discussing" || n === "confirmed" ? n : null;
-  return page(c, <OrderPage lang={a.lang} csrf={c.get("cs").csrf} path={pathOf(c)} panel={panel} order={order} history={history} receipts={receipts.results.map((r) => r.r)} reported={!!report} rejected={order.status === "pending_payment" ? rejected : null} refund={refund} handover={handover} notice={notice} collab={collab} />);
+  const gift = (await giftsReady(c.env.DB)) ? (await giftsOfOrders(c.env.DB, [order.id])).get(order.id) ?? null : null;
+  return page(c, <OrderPage gift={gift} lang={a.lang} csrf={c.get("cs").csrf} path={pathOf(c)} panel={panel} order={order} history={history} receipts={receipts.results.map((r) => r.r)} reported={!!report} rejected={order.status === "pending_payment" ? rejected : null} refund={refund} handover={handover} notice={notice} collab={collab} />);
+});
+
+// ---------- gifts ----------
+
+commerceAccountRoutes.get("/gifts", requireCustomer, async (c) => {
+  const a = c.get("acct");
+  let gifts: Awaited<ReturnType<typeof listGifts>> = [];
+  // Before migration 0019 the page is simply empty: a link from an email must never end in a 404.
+  if (await giftsReady(c.env.DB)) {
+    await linkGifts(c.env, a);
+    gifts = await listGifts(c.env.DB, a.id);
+  }
+  const names = await packageNamesFor(c, gifts.flatMap((g) => (g.gift.rule.kind === "service" ? [] : g.gift.rule.requires)));
+  const m = c.req.query("m") as GiftNotice;
+  return page(c, <GiftsPage lang={a.lang} csrf={c.get("cs").csrf} path={pathOf(c)} panel={await panelState(c)} gifts={gifts} packageNames={names} verified={a.verified} notice={GIFT_NOTICES.includes(m) ? m : null} />);
+});
+
+commerceAccountRoutes.post("/gifts/add", requireCustomer, requireVerified, async (c) => {
+  const a = c.get("acct");
+  const back = (m: GiftNotice) => c.redirect(`/account/gifts?m=${m}`, 303);
+  if (!(await giftsReady(c.env.DB))) return back("failed");
+  // Codes are typed by hand here, so guessing is limited hard.
+  if ((await hit(c.env.DB, "c_gift_add", String(a.id), HOUR_MS)) > 10) return back("limit");
+  return back(await addCode(c.env.DB, a.id, (await getBody(c)).code));
+});
+
+commerceAccountRoutes.post("/gifts/:code/use", requireCustomer, requireVerified, async (c) => {
+  const a = c.get("acct");
+  const db = c.env.DB;
+  const back = (m: GiftNotice) => c.redirect(`/account/gifts?m=${m}`, 303);
+  if (!(await giftsReady(db)) || !(await collabReady(db))) return back("failed");
+  if ((await hit(db, "c_gift_use", String(a.id), HOUR_MS)) > 10) return back("limit");
+  const gift = (await listGifts(db, a.id)).find((g) => g.code === c.req.param("code"));
+  if (!gift || gift.state !== "active" || gift.gift.rule.kind !== "service") return back("failed");
+  // Reserve first: two clicks must not open two requests.
+  const useId = await reserveService(db, gift.id, a.id);
+  if (useId == null) return back("failed");
+  const details = ((await getBody(c)).details ?? "").slice(0, 1000).trim();
+  let ticket: Awaited<ReturnType<typeof createTicket>> | null = null;
+  try {
+    ticket = await createTicket(c, c.env, a.id, a.publicNo, {
+      category: "other", orderNo: "", subject: `${gift.code}: ${gift.gift.name[a.lang]}`,
+      body: `${gift.gift.name[a.lang]} (${gift.code})${details ? `\n\n${details}` : ""}`,
+    }, null);
+  } finally {
+    if (!ticket?.ok) await dropServiceUse(db, useId);
+  }
+  if (!ticket.ok) return back(ticket.error === "limit" ? "limit" : "failed");
+  await setServiceTicket(db, useId, ticket.no);
+  const person = await loadPerson(db, c.env, a.id);
+  mailAdmin(c, c.env, "adminGiftUsed", {
+    customer: person?.customer ?? "A customer", title: gift.gift.name.en, giftCode: gift.code,
+    note: `Support request ${ticket.no} (free service, no order)`, link: `/admin/support/${ticket.no}`,
+  }, `gift-ticket-${ticket.no}`, a.id);
+  return back("sent");
 });
 
 commerceAccountRoutes.get("/payments", requireCustomer, async (c, next) => {

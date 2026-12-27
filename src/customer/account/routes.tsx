@@ -28,7 +28,8 @@ import { loadSession } from "../model/sessions";
 import { getCookie } from "hono/cookie";
 import { buildExport } from "./export";
 import { deletionBlockers } from "./deletion";
-import { commerceReady } from "../commerce/ready";
+import { commerceReady, giftsReady } from "../commerce/ready";
+import { purgeGifts } from "../commerce/gifts";
 import { purgeOrderPersonalData } from "../commerce/workflow";
 import { purgeCollabData } from "../collab/support";
 
@@ -384,6 +385,7 @@ accountRoutes.post("/security/delete", requireCustomer, async (c) => {
     await purgeOrderPersonalData(db, a.id); // the text typed when cancelling, handover links
     await purgeCollabData(c.env, a.id); // chat messages, form answers, tickets and every uploaded file (R2 objects too)
   }
+  if (await giftsReady(db)) await purgeGifts(c.env, { id: a.id, email, verified: a.verified }); // claim address and business name; the code itself stays
   await customerAudit(db, a.publicNo, "customer.account_deleted");
   clearSessionCookie(c); // also clears the bl_li header hint
   // No account id: this confirmation must survive the purge above if the provider is down and it has to be retried.

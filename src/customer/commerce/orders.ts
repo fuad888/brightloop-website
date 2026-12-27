@@ -14,7 +14,8 @@ import { sendMail } from "../notifications/outbox";
 import { notify } from "../notifications/store";
 import { money } from "../views/ui";
 import { adminNotify } from "./admin-notify";
-import { ordersExtReady } from "./ready";
+import { giftsOfOrders, insertOrderUse, isGiftClash, releaseDeadUse, type Applied } from "./gifts";
+import { giftsReady, ordersExtReady } from "./ready";
 import { groupBySeller, type CartLine } from "./cart";
 import { pick, type Tri } from "./catalog";
 import { CURRENCY, DAY_MS, FINAL_DUE_DAYS, REMINDER_BEFORE_DAYS, UNPAID_CANCEL_DAYS, newPublicNo, splitDeposit } from "./money";
@@ -281,6 +282,8 @@ export interface CheckoutInput {
   termsVersion: string;
   /** Hash of the (package, price) pairs the customer saw on the checkout page (see cartHash). */
   cartHash: string;
+  /** The gift the customer saw applied (server-computed, see checkoutGifts); null or absent = none. */
+  gift?: Applied | null;
 }
 
 export type CheckoutOutcome =
@@ -292,14 +295,19 @@ async function sha256Short(s: string): Promise<string> {
   return [...new Uint8Array(d)].slice(0, 10).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Fingerprint of what the customer is looking at: the (package id, price in cents) pairs. Changes when the cart or a price changes. */
-export function cartHash(lines: CartLine[]): Promise<string> {
-  return sha256Short(lines.map((l) => `${l.priceId}:${l.pkg.amountCents}`).sort().join(","));
+/** Fingerprint of what the customer is looking at: the (package id, price in cents) pairs and the applied gift. */
+export function cartHash(lines: CartLine[], gift: Applied | null = null): Promise<string> {
+  const items = lines.map((l) => `${l.priceId}:${l.pkg.amountCents}`).sort().join(",");
+  return sha256Short(gift ? `${items}|${gift.code}:${gift.discountCents}` : items);
 }
 
-/** The smallest and largest amount a customer may enter at checkout: the sum of the deposits, up to the total. */
-export function checkoutBounds(lines: CartLine[]): { min: number; max: number; groups: ReturnType<typeof groupBySeller> } {
-  const groups = groupBySeller(lines, splitDeposit);
+/** The smallest and largest amount a customer may enter at checkout: the sum of the deposits, up to the total (after a gift). */
+export function checkoutBounds(lines: CartLine[], gift: Applied | null = null): { min: number; max: number; groups: ReturnType<typeof groupBySeller> } {
+  const groups = groupBySeller(lines, splitDeposit).map((g) => {
+    if (!gift?.discountCents || g.key !== gift.groupKey) return g;
+    const totalCents = g.totalCents - gift.discountCents;
+    return { ...g, totalCents, depositCents: splitDeposit(totalCents).deposit };
+  });
   return { min: groups.reduce((s, g) => s + g.depositCents, 0), max: groups.reduce((s, g) => s + g.totalCents, 0), groups };
 }
 
@@ -317,9 +325,10 @@ export async function placeOrder(env: Env, accountId: number, cartId: number, li
   if (existing.length) return { ok: true, ref, orders: existing, duplicate: true };
   if (lines.length === 0) return { ok: false, error: "empty" };
   // The page the customer confirmed must still match the current catalogue and cart; otherwise nothing is ordered.
-  if (input.cartHash !== (await cartHash(lines))) return { ok: false, error: "changed" };
+  const gift = input.gift ?? null;
+  if (input.cartHash !== (await cartHash(lines, gift))) return { ok: false, error: "changed" };
   if (!input.terms || !input.refund) return { ok: false, error: "consent" };
-  const { min, max, groups } = checkoutBounds(lines);
+  const { min, max, groups } = checkoutBounds(lines, gift);
   if (!Number.isSafeInteger(input.amountCents) || input.amountCents < min || input.amountCents > max) return { ok: false, error: "amount" };
 
   // Informational split of the chosen amount: every order gets its minimum deposit, extra goes to the oldest order first.
@@ -347,6 +356,8 @@ export async function placeOrder(env: Env, accountId: number, cartId: number, li
         )
         .bind(no, accountId, g.sellerUserId, g.sellerName.slice(0, 120), CURRENCY, g.totalCents, deposit, balance, intended.get(g.key) ?? deposit, input.startNow ? 1 : 0, ref, `${ref}:${g.key}`, t, t),
     );
+    // Order items keep the list price; the gift explains why the total is lower.
+    if (gift && g.key === gift.groupKey) stmts.push(releaseDeadUse(db, gift.codeId, t), insertOrderUse(db, gift.codeId, accountId, no, gift.discountCents, t));
     for (const l of g.lines) {
       stmts.push(
         db
@@ -372,6 +383,8 @@ export async function placeOrder(env: Env, accountId: number, cartId: number, li
   try {
     await db.batch(stmts);
   } catch (e) {
+    // The code was used or revoked between the page and the button: nothing was written.
+    if (isGiftClash(e)) return { ok: false, error: "changed" };
     if (e instanceof Error && /UNIQUE constraint failed: orders\.(idempotency_key|public_no)/i.test(e.message)) {
       // Two submits raced (or a public number collided): if the set exists now, it is the answer.
       const again = await ordersOfCheckout(db, accountId, ref);
@@ -407,6 +420,16 @@ export async function afterCheckout(rt: MailCtx, env: Env, accountId: number, re
       if (o.sellerUserId != null) {
         const m = await memberAddress(db, o.sellerUserId);
         if (m) sendMail(rt, env, "memberNewOrder", m.email, { lang: "en", origin: originOf(rt, env), name: m.name, order: o.publicNo, service: orderNames(o, "en"), customer: person.customer }, { dedupeKey: `member-order-${o.publicNo}` });
+      }
+    }
+    if (await giftsReady(db)) {
+      for (const [orderId, g] of await giftsOfOrders(db, orders.map((o) => o.id))) {
+        const o = orders.find((x) => x.id === orderId)!;
+        mailAdmin(rt, env, "adminGiftUsed", {
+          customer: person.customer + (person.companyName ? ` — ${person.companyName}` : ""), title: g.gift.name.en, giftCode: g.code,
+          note: `Order ${o.publicNo}: ${g.discountCents ? `discount ${money("en", g.discountCents, o.currency)}` : "no price change, apply the benefit by hand"}, order total ${money("en", o.totalCents, o.currency)}`,
+          link: `/admin/orders/${o.publicNo}`,
+        }, `gift-order-${o.publicNo}`, accountId);
       }
     }
     const list = orders.map((o) => `${o.publicNo} (${orderNames(o, "en")}, ${money("en", o.totalCents, o.currency)})`).join(" and ");
