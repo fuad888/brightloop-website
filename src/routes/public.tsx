@@ -50,10 +50,6 @@ export const edgeCache: MiddlewareHandler<AppEnv> = async (c, next) => {
   }
 };
 
-/** Country -> language for the GeoIP fallback below. Everything not listed here is "en" —
- * the site's audience is international, so AZ/DE/AT/CH are the only locally-meaningful signals. */
-const GEO_LANG: Record<string, Lang> = { AZ: "az", DE: "de", AT: "de", CH: "de" };
-
 function pickLangByAcceptLanguage(c: Context<AppEnv>): Lang {
   const header = c.req.header("Accept-Language") || "";
   const ranked = header
@@ -70,17 +66,13 @@ function pickLangByAcceptLanguage(c: Context<AppEnv>): Lang {
 }
 
 /**
- * Picks a language: the bl_lang cookie first (set by i18n.js — a manual language-menu choice
- * sticks, and is never overridden by GeoIP on a later visit), then Cloudflare's GeoIP country
- * (request.cf.country) via GEO_LANG, then Accept-Language as a last resort for the rare request
- * that carries no cf.country (local dev, some previews). i18n.js writes whatever language actually
- * rendered back into the cookie, so a GeoIP pick on a first visit "sticks" the same way a manual one does.
+ * Picks a language: the bl_lang cookie first (set by i18n.js; a manual language-menu choice sticks), then the
+ * browser's Accept-Language, otherwise "en". The visitor's country is deliberately not used: a crawler or a
+ * browser that names no language we have must land on /en, since the audience is international (SEO, 2026-12-28).
  */
 export function pickLang(c: Context<AppEnv>): Lang {
   const cookie = getCookie(c, "bl_lang");
   if (isLang(cookie)) return cookie;
-  const country = (c.req.raw.cf as IncomingRequestCfProperties | undefined)?.country;
-  if (country) return GEO_LANG[country.toUpperCase()] ?? "en";
   return pickLangByAcceptLanguage(c);
 }
 
@@ -463,7 +455,7 @@ page("/impressum", async (c, lang) => {
 export const misc = new Hono<AppEnv>();
 misc.use("*", pingIndexNowOnce);
 
-// "/" sends the visitor to the home page in the negotiated (cookie/GeoIP/Accept-Language) language.
+// "/" sends the visitor to the home page in the negotiated (cookie/Accept-Language, else en) language.
 // It used to render that page itself, and Google treated "/" and /en as duplicates and picked "/"
 // (SEO, 2026-12-25). 302, never cached: the target depends on the visitor. The query string is kept
 // so campaign parameters (utm_*, gclid, fbclid) survive. "/" stays the home pages' x-default.

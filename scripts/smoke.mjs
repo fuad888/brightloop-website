@@ -97,6 +97,8 @@ async function main() {
   check("root redirect by Accept-Language", (await anon.get("/", { headers: { "Accept-Language": "az,en;q=0.5" } })).location.endsWith("/az"));
   check("root redirect DE", (await anon.get("/", { headers: { "Accept-Language": "de-AT,de;q=0.9" } })).location.endsWith("/de"));
   check("root redirect default", (await anon.get("/", { headers: { "Accept-Language": "fr" } })).location.endsWith("/en"));
+  check("root redirect without a language", (await anon.get("/")).location.endsWith("/en"));
+  check("root redirect keeps the query", (await anon.get("/?utm_source=x", { headers: { "Accept-Language": "az" } })).location.endsWith("/az?utm_source=x"));
   check("legacy /privacy redirect", (await anon.get("/privacy")).status === 301);
   check("sitemap", (await anon.get("/sitemap.xml")).text.includes("/de/services/ai-chatbots"));
   check("robots", (await anon.get("/robots.txt")).text.includes("User-agent"));
