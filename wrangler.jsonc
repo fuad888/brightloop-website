@@ -41,9 +41,9 @@
     // Own products (Palleto card, footer link, 3D planet). Links open the /<lang>/palleto coming-soon page
     // until PALLETO_SITE_LIVE (src/lib/palleto.ts) is flipped for palleto.guru.
     "PRODUCTS_LIVE": "true",
-    // New Year Santa, snow and gift wheel (src/newyear.ts). Stays "false" until the owner has reviewed it;
-    // apply migrations 0018 and 0019 first. It switches itself off after 10 January 2027.
-    "NEW_YEAR_LIVE": "false",
+    // New Year Santa, snow and gift wheel (src/newyear.ts). Needs migrations 0018 and 0019; "false" switches it
+    // off. It also switches itself off after 10 January 2027.
+    "NEW_YEAR_LIVE": "true",
     // Customer panel (/account/*). "false" = every /account route is 404. Set to "true" only when the whole
     // release is ready (migration 0009 applied + CUSTOMER_DATA_KEY secret set). Local dev: .dev.vars.
     "CUSTOMER_LIVE": "true",
