@@ -13,7 +13,7 @@
   var SEG = 360 / gifts.length;
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var OFF_KEY = "bl_ny_off";
+  var OFF_KEY = "bl_ny_off", DEVICE_KEY = "bl_ny_dev", CODE_KEY = "bl_ny_code";
   var memory = {};
   function load(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return memory[key] || null; }
@@ -554,7 +554,13 @@
     privacy.href = data.privacy;
     privacy.target = "_blank";
     privacy.rel = "noopener";
+    var codeBox = el("div", "ny-code", winView);
+    text("span", "", codeBox, T.yourCode);
+    var code = text("strong", "", codeBox, "");
     var done = text("p", "ny-done", winView, T.done);
+    var how = text("p", "ny-cond", winView, T.howToUse);
+    var gifts_ = text("a", "ny-btn", winView, T.openGifts);
+    gifts_.href = data.account;
     var wa = text("a", "ny-btn ny-btn--wa", winView, T.whatsapp);
     wa.target = "_blank";
     wa.rel = "noopener";
@@ -568,7 +574,7 @@
     ui = {
       overlay: overlay, rays: rays, box: box, card: card, wheel: wheel, rot: wheel.querySelector(".ny-rot"), ptr: wheel.querySelector(".ny-ptr"),
       spinView: spinView, spin: spin, winView: winView, name: name, cond: cond, claim: claim, form: form, business: business, email: email,
-      honey: honey, send: send, done: done, wa: wa, status: status, say: say, formOpen: false,
+      honey: honey, send: send, codeBox: codeBox, code: code, done: done, how: how, mine: gifts_, wa: wa, status: status, say: say, formOpen: false,
     };
 
     var labels = wheel.querySelectorAll(".ny-label");
@@ -617,14 +623,20 @@
     ui.cond.textContent = gift.terms;
     ui.claim.hidden = mine.claimed || ui.formOpen;
     ui.form.hidden = mine.claimed || !ui.formOpen;
+    // The code is kept in this browser so it is still on the card after a reload.
+    var code = mine.claimed ? load(CODE_KEY) : null;
+    ui.codeBox.hidden = !code;
+    ui.code.textContent = code || "";
     ui.done.hidden = !mine.claimed;
+    ui.how.hidden = !mine.claimed;
+    ui.mine.hidden = !mine.claimed;
     ui.wa.hidden = !mine.claimed;
     ui.wa.href = data.wa + "?text=" + encodeURIComponent(T.message.replace("{prize}", gift.name));
   }
 
   function primary() {
     if (mine.i < 0) return ui.spin;
-    if (mine.claimed) return ui.wa;
+    if (mine.claimed) return ui.mine;
     return ui.formOpen ? ui.business : ui.claim;
   }
 
@@ -723,13 +735,13 @@
     ui.spin.disabled = true;
     ui.status.textContent = "";
     // The server draws the gift and records it before the wheel turns.
-    api("/spin?lang=" + encodeURIComponent(lang()), true).then(function (r) {
+    api("/spin?lang=" + encodeURIComponent(lang()), true, { device: load(DEVICE_KEY) || "" }).then(function (r) {
       if (current !== visit) return;
       var i = r.status === 200 ? giftIndex(r.data.gift) : -1;
       if (i < 0) {
         state = "open";
         ui.spin.disabled = false;
-        fail(r.status === 429 ? T.limit : T.failed);
+        fail(r.data.error === "device_used" ? T.deviceUsed : r.status === 429 ? T.limit : T.failed);
         return;
       }
       mine = { i: i, claimed: !!r.data.claimed };
@@ -754,13 +766,19 @@
     var current = visit;
     ui.send.disabled = true;
     ui.status.textContent = "";
-    api("/claim", true, { business: ui.business.value, email: ui.email.value, language: lang(), _honey: ui.honey.value }).then(function (r) {
-      if (r.status === 200) mine.claimed = true;
+    api("/claim", true, { business: ui.business.value, email: ui.email.value, language: lang(), device: load(DEVICE_KEY) || "", _honey: ui.honey.value }).then(function (r) {
+      if (r.status === 200) {
+        mine.claimed = true;
+        if (r.data.code) {
+          save(CODE_KEY, r.data.code);
+          save(DEVICE_KEY, r.data.device);
+        }
+      }
       if (current !== visit) return;
       ui.send.disabled = false;
       if (r.status === 200) {
         render();
-        ui.say.textContent = T.done;
+        ui.say.textContent = ui.done.textContent + (r.data.code ? " " + T.yourCode + ": " + r.data.code : "");
         primary().focus({ preventScroll: true });
         return;
       }
@@ -770,7 +788,7 @@
         ui.formOpen = false;
         render();
       }
-      fail(code === "email_used" ? T.used : code === "invalid" ? T.invalid : r.status === 429 ? T.limit : T.failed);
+      fail(code === "email_used" ? T.used : code === "device_used" ? T.deviceUsed : code === "invalid" ? T.invalid : code === "busy" ? T.busy : r.status === 429 ? T.limit : T.failed);
     });
   }
 

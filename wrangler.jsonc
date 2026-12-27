@@ -42,7 +42,7 @@
     // until PALLETO_SITE_LIVE (src/lib/palleto.ts) is flipped for palleto.guru.
     "PRODUCTS_LIVE": "true",
     // New Year Santa, snow and gift wheel (src/newyear.ts). Stays "false" until the owner has reviewed it;
-    // apply migration 0018 first. It switches itself off after 10 January 2027.
+    // apply migrations 0018 and 0019 first. It switches itself off after 10 January 2027.
     "NEW_YEAR_LIVE": "false",
     // Customer panel (/account/*). "false" = every /account route is 404. Set to "true" only when the whole
     // release is ready (migration 0009 applied + CUSTOMER_DATA_KEY secret set). Local dev: .dev.vars.
@@ -73,7 +73,9 @@
       "ABOUT_LIVE": "true",
       "PRODUCTS_LIVE": "true",
       "CUSTOMER_LIVE": "false",
-      "NEW_YEAR_LIVE": "true",
+      // Previews share the production database, so the wheel stays off there: a test spin would use up real
+      // one-per-mailbox claims and send real emails.
+      "NEW_YEAR_LIVE": "false",
       "ADMIN_NOTIFY_EMAIL": "office@brightloop.live",
       "PREVIEW_HOST": "brightloop.fuad-888.workers.dev",
       "PAYMENTS_LIVE": "false"
