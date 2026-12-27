@@ -539,7 +539,8 @@ const WA_TEXT: Record<Lang, string> = {
   de: "Hallo BrightLoop, ich möchte über ein Projekt sprechen.",
   az: "Salam BrightLoop, bir layihə barədə danışmaq istəyirəm.",
 };
-const waHref = (lang: Lang) => `https://wa.me/994504422224?text=${encodeURIComponent(WA_TEXT[lang])}`;
+export const WHATSAPP_URL = "https://wa.me/994504422224";
+const waHref = (lang: Lang) => `${WHATSAPP_URL}?text=${encodeURIComponent(WA_TEXT[lang])}`;
 
 export function Contact({ lang, content, withTitle = true, sent = false, plan }: { lang: Lang; content: Content; withTitle?: boolean; sent?: boolean; plan?: string }) {
   const options = serviceOptions(lang);

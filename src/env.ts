@@ -17,6 +17,8 @@ export interface Env {
   PRODUCTS_LIVE?: string;
   /** Customer module switch: "true" opens /account/*, anything else = 404. */
   CUSTOMER_LIVE?: string;
+  /** "true" = New Year Santa, snow and gift wheel (src/newyear.ts); they also switch off after 10 January 2027. */
+  NEW_YEAR_LIVE?: string;
   /** Sender address for customer emails, e.g. "BrightLoop <noreply@brightloop.live>" (Resend). */
   EMAIL_FROM?: string;
   /** Secret: Resend API key. Without it (and without EMAIL_DEV_LOG) customer emails are not sent. */

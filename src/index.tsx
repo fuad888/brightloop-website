@@ -12,6 +12,7 @@ import { oauth } from "./routes/oauth";
 import { media } from "./routes/media";
 import { payments } from "./payments";
 import { edgeCache, misc, notFound, pickLang, site } from "./routes/public";
+import { newYear } from "./newyear";
 
 const app = new Hono<AppEnv>();
 
@@ -33,6 +34,10 @@ app.use("*", async (c, next) => {
   // Keep the workers.dev preview (and any other non-canonical host) out of search engines.
   if (url.host !== canonical.host) c.res.headers.set("X-Robots-Tag", "noindex, nofollow");
 });
+
+// Seasonal: adds Santa, snow and the gift wheel to page HTML (no-op unless NEW_YEAR_LIVE="true").
+// Outside edgeCache, so the flag and end date apply to cached pages too.
+app.use("*", newYear);
 
 app.route("/api", api);
 app.route("/media", media);
