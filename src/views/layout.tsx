@@ -53,11 +53,23 @@ const LOGO = "/assets/logo.svg";
 
 export const orgId = (siteUrl: string) => `${siteUrl}/#organization`;
 
-function organization(siteUrl: string) {
+// Who the company is, for search engines: there are unrelated firms with near-identical names (SEO, 2026-12-28).
+// sameAs lists only profiles that were opened and confirmed to be ours.
+const ORG_DESCRIPTION: Record<Lang, string> = {
+  en: "BrightLoop (brightloop.live) builds fixed-price websites, AI chatbots and automation for small businesses worldwide.",
+  de: "BrightLoop (brightloop.live) baut Websites, KI-Chatbots und Automatisierungen zum Festpreis für kleine Unternehmen weltweit.",
+  az: "BrightLoop (brightloop.live) dünya üzrə kiçik bizneslər üçün sabit qiymətə saytlar, AI chatbotlar və avtomatlaşdırma qurur.",
+};
+
+function organization(siteUrl: string, lang: Lang) {
   return {
     "@type": "Organization",
     "@id": orgId(siteUrl),
     name: "BrightLoop",
+    alternateName: "Brightloop Digital",
+    description: ORG_DESCRIPTION[lang],
+    foundingDate: "2026",
+    address: { "@type": "PostalAddress", addressLocality: "Baku", addressCountry: "AZ" },
     url: siteUrl,
     logo: `${siteUrl}${LOGO}`,
     email: "office@brightloop.live",
@@ -66,7 +78,12 @@ function organization(siteUrl: string) {
     // this Organization is emitted on every page, not just /about or /team, so a cross-reference
     // would point at a node that isn't in that page's own JSON-LD graph (SEO review, 2026-12-23).
     founder: { "@type": "Person", name: "Fuad Tanirverdiyev" },
-    sameAs: ["https://instagram.com/brightloop.live"],
+    sameAs: [
+      "https://instagram.com/brightloop.live",
+      "https://www.facebook.com/people/Brightloop-Digital/61596584425203/",
+      "https://www.goodfirms.co/company/brightloop",
+      "https://clutch.co/profile/brightloop",
+    ],
   };
 }
 
@@ -167,7 +184,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         <noscript><link rel="stylesheet" href="/assets/no-js.css?v=20261204" /></noscript>
         <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
         {/* Structured data: a data block, never executed, so the strict CSP is unaffected. scriptJson escapes "<" so DB text can't close the tag. */}
-        <script type="application/ld+json">{raw(scriptJson({ "@context": "https://schema.org", "@graph": [organization(siteUrl), ...(props.jsonLd ?? [])] }))}</script>
+        <script type="application/ld+json">{raw(scriptJson({ "@context": "https://schema.org", "@graph": [organization(siteUrl, lang), ...(props.jsonLd ?? [])] }))}</script>
         {/* defer: style.css no longer needs .js to be set before paint (see no-js.css above), so this
             no longer has to block HTML parsing — it can download/run in parallel and still finishes
             well before script.js/chat.js/consent.js at the end of body need window.BL. */}
