@@ -1052,6 +1052,55 @@ async function stageD1() {
   r = await adm.get("/admin/notifications");
   check("D1: the admin list shows 'Deleted account' for the deleted customer and no name (M1)", r.status === 200 && r.text.includes("Deleted account") && !r.text.includes("Zeta Works") && !r.text.includes("7654321098"));
 
+  // ---------- a report is settled once: stale or parallel tabs record nothing more ----------
+  /** A customer with two unpaid orders who reported the first one's deposit; `tab()` is the form as one admin tab holds it. */
+  const reportedPair = async (tag) => {
+    const T = await makeAccount(tag);
+    const row = accountRow(T.email);
+    const [first] = await placeOrders(T.client, row.id, [1], "225.00");
+    const [second] = await placeOrders(T.client, row.id, [1], "225.00");
+    const csrf = csrfOf((await T.client.get(`/account/payments/order/${first}`)).text);
+    await T.client.post("/account/payments/report", { form: { _csrf: csrf, order: first, amount: "225.00", reference: tag } });
+    const tab = async () => {
+      const pg = await adm.get(`/admin/orders/${first}?amount=225.00`);
+      return {
+        _csrf: csrfOf(pg.text), key: (pg.text.match(/name="key" value="([^"]+)"/) || [])[1], amount: "225.00", method: "bank_transfer",
+        reference: tag, date: isoDay(), report: (pg.text.match(/name="report" value="([^"]+)"/) || [])[1],
+      };
+    };
+    const payments = () => dbq(`SELECT COUNT(*) AS n FROM payments WHERE account_id = ${row.id}`)[0].n;
+    const paid = (no) => dbq(`SELECT paid_cents FROM orders WHERE public_no = '${no}'`)[0].paid_cents;
+    return { T, row, first, second, tab, payments, paid };
+  };
+
+  const S = await reportedPair("d1stale");
+  const tab1 = await S.tab(), tab2 = await S.tab();
+  r = await adm.post(`/admin/orders/${S.first}/payment`, { form: { ...tab1, method: "bitcoin" } });
+  check("D1: a refused report form comes back without a ready Record button", r.status === 422 && !r.text.includes("Record payment of") && S.payments() === 0, String(r.status));
+  await adm.post(`/admin/orders/${S.first}/payment`, { form: tab1 });
+  r = await adm.post(`/admin/orders/${S.first}/payment`, { form: tab2 });
+  check("D1: a stale tab cannot record an already recorded report again", S.payments() === 1 && r.status === 422 && r.text.includes("no longer waiting"), `${r.status} ${r.location} payments=${S.payments()}`);
+  check("D1: ...and the customer's other order gets none of that money", S.paid(S.second) === 0, String(S.paid(S.second)));
+
+  const P = await reportedPair("d1parallel");
+  const par = [await P.tab(), await P.tab()];
+  const answers = await Promise.all(par.map((form) => adm.post(`/admin/orders/${P.first}/payment`, { form })));
+  check("D1: ...and neither answer offers to record that money again", answers.every((x) => !x.text.includes("Record payment of")), answers.map((x) => x.status).join(","));
+  check("D1: two tabs submitted at the same moment record ONE payment", P.payments() === 1 && P.paid(P.first) === 22500 && P.paid(P.second) === 0, `payments=${P.payments()} first=${P.paid(P.first)}`);
+
+  // ---------- recording a payment request settles the customer's report ----------
+  const nq = await adm.get("/admin/payment-requests/new");
+  await adm.post("/admin/payment-requests", { form: { _csrf: csrfOf(nq.text), email: S.T.email, title: "Extra hosting", note: "", amount: "20", due: "", order: "", send: "1" } });
+  const hostReq = dbq(`SELECT id, public_no FROM payment_requests WHERE account_id = ${S.row.id} ORDER BY id DESC LIMIT 1`)[0];
+  const rqCsrf = csrfOf((await S.T.client.get(`/account/payments/request/${hostReq.public_no}`)).text);
+  await S.T.client.post("/account/payments/report", { form: { _csrf: rqCsrf, request: hostReq.public_no, reference: "REQ-R" } });
+  const reqReport = () => dbq(`SELECT status, payment_id FROM payment_reports WHERE payment_request_id = ${hostReq.id}`)[0];
+  check("D1: (setup) the request has an open report", reqReport()?.status === "reported", JSON.stringify(reqReport()));
+  const rqPg = await adm.get(`/admin/payment-requests/${hostReq.public_no}`);
+  await adm.post(`/admin/payment-requests/${hostReq.public_no}/record`, { form: { _csrf: csrfOf(rqPg.text), key: (rqPg.text.match(/name="key" value="([^"]+)"/) || [])[1], method: "bank_transfer", reference: "REQ-R", date: isoDay() } });
+  const reqPay = dbq(`SELECT id, report_id FROM payments WHERE payment_request_id = ${hostReq.id}`)[0];
+  check("D1: recording the request confirms its report and links the payment", !!reqPay && reqReport().status === "confirmed" && reqReport().payment_id === reqPay.id && reqPay.report_id != null, JSON.stringify([reqPay, reqReport()]));
+
   // ---------- languages ----------
   const ad = await makeAccount("d1de");
   await ad.client.post("/account/lang", { form: { _csrf: csrfOf((await ad.client.get("/account/profile")).text), l: "de", next: "/account/payments" } });

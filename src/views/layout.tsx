@@ -164,7 +164,7 @@ export function Layout(props: PageMeta & { children: Child }) {
         {props.customerLive ? <link rel="stylesheet" href={`/assets/customer-nav.css?v=${NAV_CSS_V}`} /> : null}
         {(props.styles ?? []).map((href) => <link rel="stylesheet" href={href} />)}
         {/* Without JS, .reveal (hidden by default in style.css) is never revealed by script.js — restore it. */}
-        <noscript><link rel="stylesheet" href="/assets/no-js.css?v=20261204" /></noscript>
+        <noscript><link rel="stylesheet" href="/assets/no-js.css?v=20261230" /></noscript>
         <script type="application/json" id="bl-data">{raw(scriptJson(props.data))}</script>
         {/* Structured data: a data block, never executed, so the strict CSP is unaffected. scriptJson escapes "<" so DB text can't close the tag. */}
         <script type="application/ld+json">{raw(scriptJson({ "@context": "https://schema.org", "@graph": [organization(siteUrl), ...(props.jsonLd ?? [])] }))}</script>

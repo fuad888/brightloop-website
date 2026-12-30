@@ -36,6 +36,14 @@
   transition: opacity .5s ease;
 }
 #loader.done { opacity: 0; pointer-events: none; }
+/* Last resort, independent of JavaScript: if nothing has closed the loading screen after 12 s (a script that never
+   arrived, a scene that never became ready), it lets the visitor through. */
+#loader { animation: loader-failsafe .5s ease 12s forwards; }
+@keyframes loader-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+/* style.css switches every animation off under reduced motion, failsafe included; no 3D runs there, so no loader. */
+@media (prefers-reduced-motion: reduce) { #loader { display: none; } }
+/* Until loaderBootstrap.js has chosen a 3D mode, the empty canvas must not swallow clicks on the page under it. */
+.home-3d:not(.is-desktop3d):not(.is-lite3d) #gl { pointer-events: none; }
 #loaderCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #loaderTop { position: relative; text-align: center; color: #fff; margin-bottom: 18px; }
 #loaderSlogan { font: 600 22px/1.3 "Space Grotesk", sans-serif; margin: 0 0 6px; }

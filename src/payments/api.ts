@@ -401,16 +401,18 @@ export async function recordManualPayment(env: Env, input: ManualPaymentInput, r
   ];
   for (const a of input.allocations) {
     stmts.push(
-      // The LEFT JOIN yields order_id NULL when the order is not this customer's or is already closed: the NOT NULL constraint
-      // then rolls the whole batch back, so a payment can never be recorded against an order that cannot take it.
+      // The LEFT JOIN yields order_id NULL when the order is not this customer's or is already closed, or when the report
+      // being recorded is no longer waiting (two tabs submitted at once): the NOT NULL constraint then rolls the whole batch
+      // back, so a payment can never be recorded against an order that cannot take it, or twice for one report.
       db
         .prepare(
           `INSERT INTO payment_allocations (payment_id, order_id, amount_cents, kind, created_at)
            SELECT p.id, o.id, ?2, ?3, ?4 FROM payments p
              LEFT JOIN orders o ON o.id = ?5 AND o.account_id = p.account_id AND o.status NOT IN ('cancelled', 'completed')
+              AND (?6 IS NULL OR EXISTS (SELECT 1 FROM payment_reports r WHERE r.id = ?6 AND r.account_id = p.account_id AND r.status = 'reported'))
             WHERE p.public_no = ?1`,
         )
-        .bind(no, a.amountCents, a.kind, t, a.orderId),
+        .bind(no, a.amountCents, a.kind, t, a.orderId, input.reportId ?? null),
     );
   }
   stmts.push(...(events.paidStatements?.(db, base) ?? []));

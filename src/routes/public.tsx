@@ -196,7 +196,7 @@ function page(path: string, h: (c: Context<AppEnv>, lang: Lang) => Response | Pr
 
 async function renderHome(c: Context<AppEnv>, lang: Lang) {
   const [content, posts] = await Promise.all([loadContent(c.env.DB), listPublishedPosts(c.env.DB, 3)]);
-  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", styles: ["/assets/hero3d.css?v=16"], scripts: ["/assets/home-interactive.js?v=2"], moduleScripts: ["/assets/three/loaderBootstrap.js?v=6"], jsonLd: [faqSchema(content, lang), ...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <HomePage lang={lang} c={content} posts={posts} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} products={liveProducts(c.env, content)} palleto={productsLive(c.env) ? productHref(content.products[0] ?? ({} as Service), lang) : undefined} />);
+  return render(c, lang, content, { path: "", title: t(lang, "meta.title"), description: t(lang, "meta.desc"), nav: "home", styles: ["/assets/hero3d.css?v=17"], scripts: ["/assets/home-interactive.js?v=2"], moduleScripts: ["/assets/three/loaderBootstrap.js?v=7"], jsonLd: [faqSchema(content, lang), ...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <HomePage lang={lang} c={content} posts={posts} about={aboutLive(c) ? resolveAbout(content.about, lang) : undefined} products={liveProducts(c.env, content)} palleto={productsLive(c.env) ? productHref(content.products[0] ?? ({} as Service), lang) : undefined} />);
 }
 
 page("", async (c, lang) => renderHome(c, lang));

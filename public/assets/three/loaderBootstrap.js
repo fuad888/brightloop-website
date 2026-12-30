@@ -17,6 +17,16 @@ window.__3dMode = mode;
 
 if (homeEl) homeEl.classList.add(mode === 'full' ? 'is-desktop3d' : mode === 'lite' ? 'is-lite3d' : 'is-mobile3d');
 
+// The 3D could not start (no WebGL, or one of its files did not arrive): show the flat page, exactly as if 3D
+// had been skipped. Without this the visitor stays behind the loading screen.
+function fallback(err) {
+  console.warn('3D layer off:', err);
+  window.__3dMode = 'off';
+  window.__ready = true;
+  if (homeEl) { homeEl.classList.remove('is-desktop3d', 'is-lite3d'); homeEl.classList.add('is-mobile3d'); }
+  if (loaderEl) loaderEl.remove();
+}
+
 if (mode === 'full') {
   import('./loaderScene.js').then(({ startLoaderScene }) => {
     startLoaderScene({
@@ -24,8 +34,8 @@ if (mode === 'full') {
       distEl: document.getElementById('loaderDistance'),
       onDone: () => loaderEl && loaderEl.classList.add('done'),
     });
-  });
-  import('./index.js');
+  }).catch(() => loaderEl && loaderEl.remove()); // the loading screen is decoration: without it, keep the 3D
+  import('./index.js').catch(fallback);
 } else {
   // lite and off: no loader screen, the first screen must not wait for anything
   if (loaderEl) loaderEl.remove();
@@ -36,7 +46,7 @@ if (mode === 'full') {
     window.__ready = true;
     const start = () => {
       for (const ev of EVENTS) removeEventListener(ev, start);
-      import('./index.js');
+      import('./index.js').catch(fallback);
     };
     const EVENTS = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
     for (const ev of EVENTS) addEventListener(ev, start, { once: true, passive: true });

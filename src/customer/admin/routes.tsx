@@ -12,7 +12,7 @@ import { adminPage, back, formOf } from "../../routes/admin/auth";
 import { adminUnreadCount, listAdminNotifs, markAdminRead } from "../commerce/admin-notify";
 import { allocateOldestFirst, dueNow, isPublicNo, parseMoney, plainAmount, type OpenOrder } from "../commerce/money";
 import { fmtDate, getOrderAdmin, loadPerson, mailCustomer, personLabelByNo, orderHistory, orderNames, orderTitle, requestFinalPayment, runUnpaidSweep, type OrderView } from "../commerce/orders";
-import { announceRequest, createCustomRequest, getReportAdmin, getRequestAdmin, listOpenReportsAdmin, listRequestsAdmin, openReportsOfAccountAdmin, rejectReport, runReportReminders } from "../commerce/payments";
+import { announceRequest, createCustomRequest, getReportAdmin, getRequestAdmin, listOpenReportsAdmin, listRequestsAdmin, openReportOf, openReportsOfAccountAdmin, rejectReport, runReportReminders } from "../commerce/payments";
 import { guard, guardCollab, guardExt, Msg, STATUS_BADGE, usd, when } from "./shared";
 import { CancellationBlock, HandoverBlock, WorkStatusBlock } from "./order-manage";
 import { collabBlocks, registerCollabActions, registerFileDownload, registerFormBuilder, registerSupportAdmin } from "./collab";
@@ -290,24 +290,31 @@ customerAdmin.post("/orders/:no/payment", guard, async (c) => {
   const received = parseDay(form.get("date"));
   const key = String(form.get("key") ?? "");
   const reference = String(form.get("reference") ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80);
-  const fail = (error: string) => orderPage(c, order, { error, previewRaw: String(form.get("amount") ?? "") });
+  const reportNo = String(form.get("report") ?? "");
+  // A form for a reported payment never comes back with a ready "Record" button: if the report was settled meanwhile, a
+  // fresh preview is no longer limited to that order, and one click would record money that never arrived.
+  const fail = (error: string) => orderPage(c, order, { error, previewRaw: reportNo ? undefined : String(form.get("amount") ?? "") });
   if (!isManualMethod(method) || amount == null || received == null) return fail("Check the method, amount and date.");
   // A repeated submit: the first one already settled the orders, so they no longer take an allocation. Answer "duplicate".
   if (await paymentKeyUsed(c.env.DB, order.accountId, key)) return back(c, `/admin/orders/${order.publicNo}`, "duplicate");
   let open = await openOrdersOf(c.env.DB, order.accountId);
   let reportId: number | null = null;
   let requestId: number | null = null;
-  const reportNo = String(form.get("report") ?? "");
   if (reportNo) {
     const r = await getReportAdmin(c.env.DB, reportNo);
-    if (r && r.accountId === order.accountId && r.status === "reported") {
-      reportId = r.id;
-      requestId = r.requestId;
-      // A report tied to a specific order (the final/50%-balance flow) must land on THAT order, never pooled FIFO
-      // across the customer's other open orders (2026-12 misallocation incident: the report looked resolved while
-      // an unrelated older order silently absorbed the actual payment).
-      if (r.orderId != null) open = open.filter((o) => o.id === r.orderId);
+    // The form was opened while this report was waiting. If it has been recorded or rejected since (another tab), stop:
+    // carrying on would split the money over the customer's other open orders as a payment that never happened.
+    if (!r || r.accountId !== order.accountId || r.status !== "reported") {
+      // A double click: the first of the two identical submits may have recorded it a moment ago.
+      if (await paymentKeyUsed(c.env.DB, order.accountId, key)) return back(c, `/admin/orders/${order.publicNo}`, "duplicate");
+      return fail("That reported payment is no longer waiting: it was already recorded or rejected. Nothing was recorded now.");
     }
+    reportId = r.id;
+    requestId = r.requestId;
+    // A report tied to a specific order (the final/50%-balance flow) must land on THAT order, never pooled FIFO
+    // across the customer's other open orders (2026-12 misallocation incident: the report looked resolved while
+    // an unrelated older order silently absorbed the actual payment).
+    if (r.orderId != null) open = open.filter((o) => o.id === r.orderId);
   }
   const plan = allocateOldestFirst(open, amount);
   if (!plan) return fail("That amount cannot be allocated to the customer's open orders.");
@@ -547,9 +554,11 @@ customerAdmin.post("/payment-requests/:no/record", guard, async (c) => {
   const dest = `/admin/payment-requests/${r.publicNo}`;
   if (!isManualMethod(method) || received == null || !["sent", "viewed"].includes(r.status) || (r.kind !== "custom" && r.kind !== "monthly")) return back(c, dest, undefined);
   const u = c.get("user");
+  // If the customer reported this payment, recording it settles that report too; otherwise it stays "waiting".
+  const report = await openReportOf(c.env.DB, r.accountId, { requestId: r.id });
   const res = await recordManualPayment(c.env, {
     accountId: r.accountId, adminUserId: u.id, adminUsername: u.username, method, amountCents: r.amountCents, currency: r.currency,
-    reference: String(form.get("reference") ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80), receivedAt: received, allocations: [], requestId: r.id, idempotencyKey: String(form.get("key") ?? ""),
+    reference: String(form.get("reference") ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80), receivedAt: received, allocations: [], requestId: r.id, reportId: report?.id ?? null, idempotencyKey: String(form.get("key") ?? ""),
   }, c);
   if (!res.ok) return c.redirect(`${dest}?err=1`, 303);
   return back(c, dest, res.duplicate ? "duplicate" : "paid");
