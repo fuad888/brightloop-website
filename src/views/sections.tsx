@@ -469,13 +469,13 @@ function FaqTeaserList({ lang, faqs }: { lang: Lang; faqs: Faq[] }) {
  * affects what's visible by default. Used on /pricing for the 14-item general FAQ; /faq itself and
  * the industry pages' FAQs pass no limit and show everything, as before. */
 export function FaqSection(
-  { lang, faqs, withTitle = true, home = false, collapseAfter }:
-  { lang: Lang; faqs: Faq[]; withTitle?: boolean; home?: boolean; collapseAfter?: number },
+  { lang, faqs, withTitle = true, home = false, collapseAfter, title }:
+  { lang: Lang; faqs: Faq[]; withTitle?: boolean; home?: boolean; collapseAfter?: number; title?: string },
 ) {
   return (
     <section class="faq" id="faq">
       <div class="container faq-inner">
-        {withTitle ? <h2 class="section-title reveal">{t(lang, "faq.title")}</h2> : null}
+        {withTitle ? <h2 class="section-title reveal">{title ?? t(lang, "faq.title")}</h2> : null}
         {home ? (
           <>
             <FaqTeaserList lang={lang} faqs={faqs} />

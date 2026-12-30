@@ -12,6 +12,83 @@ export interface SeoPage {
 }
 
 export const SEO_PAGES: Record<string, SeoPage> = {
+  "/industries/hospitality": {
+    "title": "Bistro Website Design + Table Booking Chatbot",
+    "meta": "Bistro website design with a table booking chatbot, for restaurants, cafes, pubs and hotels too. Fixed price from $450, chatbot setup $230.",
+    "h1": "Bistro website design, with chatbots for restaurants and hotels",
+    "intro": [
+      "Bistro website design with a booking button that works, plus a chatbot that answers table requests in the guest's language. Fixed price, from $450 for the site and $230 for the chatbot setup.",
+      "Guests write during service, when nobody can pick up, and late at night, when they are choosing where to eat tomorrow. A slow reply sends them to the next place on the list."
+    ],
+    "sections": [
+      {
+        "h2": "A table booking chatbot for your bistro",
+        "paras": [
+          "It asks for the date, time, number of people and name, then passes the request to you. You confirm the table. Questions about the menu or the terrace are answered from your own information."
+        ]
+      },
+      {
+        "h2": "Table booking chatbot for restaurants",
+        "paras": [
+          "For a larger room, the useful part is filtering: opening hours, parking and dietary options are answered without staff, while groups and private dinners go to a person. If you use a booking system, tell us which and we check together whether it can be connected."
+        ]
+      },
+      {
+        "h2": "AI chatbot for a pub",
+        "paras": [
+          "Is the kitchen open? Is the match on? Can we bring the dog? A pub chatbot answers those from the list you give it and takes down function room enquiries."
+        ]
+      },
+      {
+        "h2": "AI chatbot for a cafe or coffee shop",
+        "paras": [
+          "Cafe questions are short and frequent: hours, plant milk, seats for laptops, cake orders. The bot handles them on Instagram, WhatsApp and your site, so you are not typing behind the machine."
+        ]
+      },
+      {
+        "h2": "Booking chatbot for boutique hotels and B&Bs",
+        "paras": [
+          "Guests ask about room types, check-in time, breakfast and late arrival, often in another language. The chatbot replies in the language they write in and collects the stay request. Availability is confirmed by you unless a booking system connection is agreed."
+        ]
+      },
+      {
+        "h2": "Price",
+        "paras": [
+          "Website from $450, chatbot setup $230, or $1,350 for a multi-page site with chatbot and core automations. The usage fee is separate and estimated with you first. See [fixed prices](/en/pricing), [website design](/en/services/web-development) and our [done-for-you AI chatbot](/en/services/ai-chatbots)."
+        ]
+      }
+    ],
+    "faqTitle": "Questions",
+    "faq": [
+      {
+        "q": "What languages can the chatbot answer in?",
+        "a": "The language the guest writes in."
+      },
+      {
+        "q": "Can it connect to Booking.com or Airbnb?",
+        "a": "It is often possible. Tell us which system you use and we check together."
+      },
+      {
+        "q": "How does it know our menu and prices?",
+        "a": "You give us the menu and price list; you can update what it knows later without touching code."
+      },
+      {
+        "q": "Does the bot confirm bookings by itself?",
+        "a": "By default it collects the request and your team confirms."
+      }
+    ],
+    "cta": "Tell us what your guests ask most. Contact form or WhatsApp.",
+    "also": [
+      {
+        "label": "WhatsApp booking chatbot",
+        "path": "/en/blog/whatsapp-chatbot-for-appointment-booking"
+      },
+      {
+        "label": "caterers and takeaways",
+        "path": "/en/industries/caterers"
+      }
+    ]
+  },
   "/services/ai-chatbots": {
     "title": "Done for You AI Chatbot, $230 Setup — BrightLoop",
     "meta": "A done for you AI chatbot for website, WhatsApp and Instagram, trained on your menu, prices or FAQ. $230 one-time setup, human handover.",

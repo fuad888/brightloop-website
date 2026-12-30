@@ -1,7 +1,54 @@
-# English page copy: AI chatbots and pricing
+# English page copy: hospitality, AI chatbots and pricing
 
 Copy by the BrightLoop copywriter (30 Dec 2026). `node scripts/gen-seo-pages.mjs` turns this file into src/content/seo-pages.ts;
 the text is used verbatim. A `## ` line inside a page is an H2. Links to pages that are not live yet are shown as plain text.
+
+## P5 `/en/industries/hospitality` (replaces the current EN copy)
+
+**Title:** Bistro Website Design + Table Booking Chatbot
+**Meta:** Bistro website design with a table booking chatbot, for restaurants, cafes, pubs and hotels too. Fixed price from $450, chatbot setup $230.
+**H1:** Bistro website design, with chatbots for restaurants and hotels
+
+Bistro website design with a booking button that works, plus a chatbot that answers table requests in the guest's language. Fixed price, from $450 for the site and $230 for the chatbot setup.
+
+Guests write during service, when nobody can pick up, and late at night, when they are choosing where to eat tomorrow. A slow reply sends them to the next place on the list.
+
+## A table booking chatbot for your bistro
+
+It asks for the date, time, number of people and name, then passes the request to you. You confirm the table. Questions about the menu or the terrace are answered from your own information.
+
+## Table booking chatbot for restaurants
+
+For a larger room, the useful part is filtering: opening hours, parking and dietary options are answered without staff, while groups and private dinners go to a person. If you use a booking system, tell us which and we check together whether it can be connected.
+
+## AI chatbot for a pub
+
+Is the kitchen open? Is the match on? Can we bring the dog? A pub chatbot answers those from the list you give it and takes down function room enquiries.
+
+## AI chatbot for a cafe or coffee shop
+
+Cafe questions are short and frequent: hours, plant milk, seats for laptops, cake orders. The bot handles them on Instagram, WhatsApp and your site, so you are not typing behind the machine.
+
+## Booking chatbot for boutique hotels and B&Bs
+
+Guests ask about room types, check-in time, breakfast and late arrival, often in another language. The chatbot replies in the language they write in and collects the stay request. Availability is confirmed by you unless a booking system connection is agreed.
+
+## Price
+
+Website from $450, chatbot setup $230, or $1,350 for a multi-page site with chatbot and core automations. The usage fee is separate and estimated with you first. See [fixed prices](/en/pricing), [website design](/en/services/web-development) and our [done-for-you AI chatbot](/en/services/ai-chatbots).
+
+## Questions
+
+**Q: What languages can the chatbot answer in?** A: The language the guest writes in.
+**Q: Can it connect to Booking.com or Airbnb?** A: It is often possible. Tell us which system you use and we check together.
+**Q: How does it know our menu and prices?** A: You give us the menu and price list; you can update what it knows later without touching code.
+**Q: Does the bot confirm bookings by itself?** A: By default it collects the request and your team confirms.
+
+**CTA:** Tell us what your guests ask most. Contact form or WhatsApp.
+
+**Also link:** [WhatsApp booking chatbot](/en/blog/whatsapp-chatbot-for-appointment-booking) · [caterers and takeaways](/en/industries/caterers)
+
+---
 
 ## P7 `/en/services/ai-chatbots`
 

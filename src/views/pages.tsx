@@ -430,6 +430,20 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
   );
 }
 
+/** An industry page with its own English text, from content/seo-pages.ts. */
+export function SeoIndustryPage({ c, copy, isLive }: { c: Content; copy: SeoPage; isLive: IsLive }) {
+  const faqs = copy.faq.map((f, i) => ({ id: i, sort: i, active: 1, question_en: f.q, answer_en: f.a })) as unknown as Faq[];
+  return (
+    <main id="top">
+      <PageHero title={copy.h1} />
+      <SeoCopy page={copy} isLive={isLive} />
+      <FaqSection lang="en" faqs={faqs} title={copy.faqTitle} />
+      <Pricing lang="en" prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} />
+      <Cta lang="en" contactHref="/en/contact" whatsapp />
+    </main>
+  );
+}
+
 export function ComparePage({ lang, slug, aboutLive, links: given }: { lang: Lang; slug: CompareSlug; aboutLive: boolean; links: { label: string; path: string }[] }) {
   const copy = COMPARE[slug][lang];
   const links = given.filter((l) => l.path !== "/about" || aboutLive);

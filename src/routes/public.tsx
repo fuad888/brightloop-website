@@ -16,7 +16,7 @@ import { UkPage } from "../views/uk-page";
 import { USA_PAGE } from "../content/usa-page";
 import { UsaPage } from "../views/usa-page";
 import { SERVICE_EN_HEADING, SERVICE_META_EXTRA } from "../content/service-meta-extra";
-import { SEO_PAGES } from "../content/seo-pages";
+import { SEO_PAGES, type SeoPage } from "../content/seo-pages";
 import type { IsLive } from "../views/seo-copy";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
@@ -29,7 +29,7 @@ import { Layout, orgId, type PageMeta } from "../views/layout";
 import { IMPRESSUM_DESC, IMPRESSUM_TITLE, PRIVACY_DESC, PRIVACY_TITLE, REFUND_DESC, REFUND_TITLE, SUBSCRIPTION_DESC, SUBSCRIPTION_TITLE, TERMS_DESC, TERMS_TITLE } from "../views/legal";
 import {
   ContactPage, FaqPage, HomePage, LegalDocPage, LegalPage, NotFoundPage, PricingPage, ProcessPage, ProjectDetailPage,
-  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, TeamPage, ComparePage, IntegrationsPage,
+  ProjectsPage, ServiceDetailPage, ServicesPage, IndustryPage, SeoIndustryPage, TeamPage, ComparePage, IntegrationsPage,
 } from "../views/pages";
 import type { Child } from "hono/jsx";
 
@@ -228,6 +228,20 @@ async function liveEnPaths(c: Context<AppEnv>, content: Content): Promise<IsLive
   return (path) => known.has(path.replace(/^\/en/, ""));
 }
 
+/** An industry page whose English text comes from content/seo-pages.ts. */
+async function renderSeoIndustry(c: Context<AppEnv>, content: Content, path: string, copy: SeoPage) {
+  const faq = {
+    "@type": "FAQPage",
+    inLanguage: "en",
+    mainEntity: copy.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+  return render(
+    c, "en", content,
+    { path, title: copy.title, description: copy.meta, nav: "services", jsonLd: [faq] },
+    <SeoIndustryPage c={content} copy={copy} isLive={await liveEnPaths(c, content)} />,
+  );
+}
+
 page("/services/:slug", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   const s = content.services.find((x) => x.slug === (c.req.param("slug") ?? ""));
@@ -250,6 +264,8 @@ page("/industries/:slug", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   const slug = c.req.param("slug") ?? "";
   if (!(INDUSTRY_SLUGS as readonly string[]).includes(slug)) return notFound(c, lang, content);
+  const seo = lang === "en" ? SEO_PAGES[`/industries/${slug}`] : undefined;
+  if (seo) return renderSeoIndustry(c, content, `/industries/${slug}`, seo);
   const copy = INDUSTRIES[slug as IndustrySlug][lang];
   const faq = {
     "@type": "FAQPage",
