@@ -205,9 +205,11 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
       footerNote: FOOTER_NOTE.en,
     },
     de: {
-      h1: "BrightLoop vs. ManyChat: für Sie gebaut oder von Ihnen gebaut?",
-      meta: "ManyChat ist ein Werkzeug, um Chat-Automatisierung selbst zu bauen. BrightLoop baut Ihren Chatbot zum Festpreis für Sie. Beide Ansätze im Vergleich.",
+      title: "ManyChat Alternative auf Deutsch — BrightLoop",
+      h1: "ManyChat-Alternative auf Deutsch: für Sie gebaut",
+      meta: "Die ManyChat-Alternative für kleine Betriebe: Wir bauen den Chatbot für Sie, zum Einmalpreis von 230 $.",
       sections: [
+        { lead: "Sie suchen eine ManyChat Alternative auf Deutsch, bei der Sie nichts selbst bauen müssen?", text: "BrightLoop richtet den Chatbot für Sie ein, auf Basis Ihrer Preise, Ihrer Speisekarte oder Ihrer FAQ. Die Einrichtung kostet einmalig 230 $; die Nutzungsgebühr kommt separat, und wir schätzen sie vor dem Start gemeinsam mit Ihnen." },
         { lead: "Kurzfassung.", text: "ManyChat ist ein Selbstbedienungs-Werkzeug für Chat-Automatisierung, beliebt für Social-Messaging. Sie bauen und verwalten die Abläufe selbst. BrightLoop baut den Chatbot für Sie, trainiert auf Ihren echten Preisen, Ihrer Speisekarte oder FAQ, und übergibt ihn zum Festpreis." },
         { lead: "Wo der Bot läuft.", text: "Unsere Chatbots laufen auf Ihrer Website, in WhatsApp und in Instagram-DMs, alle aus derselben Quelle, sodass Kunden auf jedem Weg dieselbe Antwort bekommen." },
         { lead: "Einrichtung.", text: "Bei einem Selbstbedienungs-Werkzeug starten Sie mit leerer Fläche und Vorlagen. Bei BrightLoop dauert die Einrichtung eines typischen Bots etwa eine Woche: Wir nehmen Ihre tatsächlichen Preise, Speisekarte oder Leistungsliste, testen die Antworten an echten Fragen, verbinden Ihre Kanäle und schalten ihn scharf." },

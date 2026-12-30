@@ -16,6 +16,8 @@ import { INDUSTRIES, type IndustrySlug } from "../content/industries";
 import { COMPARE, type CompareSlug } from "../content/compare";
 import { INTEGRATIONS } from "../content/integrations";
 import { SERVICE_EXTRA } from "../content/services-extra";
+import type { SeoPage } from "../content/seo-pages";
+import { SeoAlso, SeoCopy, SeoProse, type IsLive } from "./seo-copy";
 import { PRICING_DEPOSIT, PRICING_INTRO } from "../content/pricing-extra";
 import { MEMBER_PRICING_EXTRA } from "../content/member-pricing-extra";
 import type { AboutCopy } from "../content/about";
@@ -83,14 +85,14 @@ export function ServicesPage({ lang, c, shop, products = [] }: { lang: Lang; c: 
   );
 }
 
-export function ServiceDetailPage({ lang, c, s, shop }: { lang: Lang; c: Content; s: Service; shop?: Shop | null }) {
+export function ServiceDetailPage({ lang, c, s, shop, seo, heading, isLive }: { lang: Lang; c: Content; s: Service; shop?: Shop | null; seo?: SeoPage; heading?: string; isLive?: IsLive }) {
   const body = tr(s, "body", lang);
   const extra = (SERVICE_EXTRA as Record<string, Record<Lang, string>>)[s.slug]?.[lang];
-  const hasProse = Boolean(body || extra);
+  const hasProse = Boolean(seo || body || extra);
   const ownRates = s.owner_user_id != null ? c.prices.filter((p) => p.owner_user_id === s.owner_user_id) : [];
   return (
     <main id="top">
-      <PageHero title={tr(s, "title", lang)} sub={tr(s, "summary", lang)}>
+      <PageHero title={heading ?? tr(s, "title", lang)} sub={tr(s, "summary", lang)}>
         <div class="page-hero-icon icon-tile icon-tile--strong" aria-hidden="true">{s.icon}</div>
       </PageHero>
       <section class="service-detail">
@@ -106,12 +108,17 @@ export function ServiceDetailPage({ lang, c, s, shop }: { lang: Lang; c: Content
           </article>
           {hasProse ? (
             <div class="prose reveal">
-              {body ? <Paragraphs text={body} /> : null}
-              {extra ? <p>{extra}</p> : null}
+              {seo && isLive ? <SeoProse page={seo} isLive={isLive} /> : (
+                <>
+                  {body ? <Paragraphs text={body} /> : null}
+                  {extra ? <p>{extra}</p> : null}
+                </>
+              )}
             </div>
           ) : null}
         </div>
         <div class="container">
+          {seo && isLive ? <SeoAlso page={seo} isLive={isLive} /> : null}
           {industriesForService(s.slug).length ? (
             <div class="related-links reveal">
               <h3>{t(lang, "industries.title")}</h3>
@@ -175,14 +182,15 @@ export function ProcessPage({ lang }: { lang: Lang }) {
   );
 }
 
-export function PricingPage({ lang, c, shop }: { lang: Lang; c: Content; shop?: Shop | null }) {
+export function PricingPage({ lang, c, shop, seo, isLive }: { lang: Lang; c: Content; shop?: Shop | null; seo?: SeoPage; isLive?: IsLive }) {
   return (
     <main id="top">
-      <PageHero title={t(lang, "pricing.title")} sub={t(lang, "pricing.sub")}>
+      <PageHero title={seo?.h1 ?? t(lang, "pricing.title")} sub={t(lang, "pricing.sub")}>
         <p class="hero-sub">{PRICING_INTRO[lang]}</p>
         {shop ? <p class="hero-sub">{PRICING_DEPOSIT[lang]}</p> : null}
       </PageHero>
       <Pricing lang={lang} prices={c.prices.filter((p) => p.owner_user_id == null)} onHome={false} withTitle={false} full shop={shop} />
+      {seo && isLive ? <SeoCopy page={seo} isLive={isLive} /> : null}
       <div class="container">
         <p class="pricing-blog-link reveal"><a href={`/${lang}/blog/small-business-website-cost-2026`} class="text-link">{t(lang, "pricing.blogLink")}</a></p>
       </div>
@@ -422,9 +430,9 @@ export function IndustryPage({ lang, c, slug }: { lang: Lang; c: Content; slug: 
   );
 }
 
-export function ComparePage({ lang, slug, aboutLive }: { lang: Lang; slug: CompareSlug; aboutLive: boolean }) {
+export function ComparePage({ lang, slug, aboutLive, links: given }: { lang: Lang; slug: CompareSlug; aboutLive: boolean; links: { label: string; path: string }[] }) {
   const copy = COMPARE[slug][lang];
-  const links = copy.links.filter((l) => l.path !== "/about" || aboutLive);
+  const links = given.filter((l) => l.path !== "/about" || aboutLive);
   // Rendered from the same copy.faq the FAQPage JSON-LD is built from (routes/public.tsx), so the
   // visible text and the structured data match word for word by construction, not by discipline.
   const faqs = copy.faq?.map((f, i) => ({ id: i, sort: i, active: 1, [`question_${lang}`]: f.q, [`answer_${lang}`]: f.a })) as unknown as Faq[] | undefined;

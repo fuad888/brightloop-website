@@ -15,7 +15,9 @@ import { UK_PAGE } from "../content/uk-page";
 import { UkPage } from "../views/uk-page";
 import { USA_PAGE } from "../content/usa-page";
 import { UsaPage } from "../views/usa-page";
-import { SERVICE_META_EXTRA } from "../content/service-meta-extra";
+import { SERVICE_EN_HEADING, SERVICE_META_EXTRA } from "../content/service-meta-extra";
+import { SEO_PAGES } from "../content/seo-pages";
+import type { IsLive } from "../views/seo-copy";
 import { pickAboutField, resolveAbout } from "../models/about";
 import { tr } from "../models/db";
 import { loadShop } from "../customer/shop";
@@ -214,18 +216,33 @@ page("/services", async (c, lang) => {
   return render(c, lang, content, { path: "/services", title: siteTitle(lang, t(lang, "services.metaTitle")), description: t(lang, "services.intro"), nav: "services", jsonLd: [...content.services.filter((s) => s.owner_user_id == null).map((s) => serviceSchema(c, s, lang)), ...liveProducts(c.env, content).map((s) => productSchema(c, s, lang))] }, <ServicesPage lang={lang} c={content} shop={await loadShop(c.env)} products={liveProducts(c.env, content)} />);
 });
 
+/** Which English paths exist right now, so page texts only link to pages that are live. */
+async function liveEnPaths(c: Context<AppEnv>, content: Content): Promise<IsLive> {
+  const known = new Set([
+    "/pricing", "/uk", "/usa", "/integrations", "/contact",
+    ...content.services.map((s) => `/services/${s.slug}`),
+    ...INDUSTRY_SLUGS.map((s) => `/industries/${s}`),
+    ...COMPARE_SLUGS.map((s) => `/compare/${s}`),
+    ...(await blogSitePaths(c.env.DB)),
+  ]);
+  return (path) => known.has(path.replace(/^\/en/, ""));
+}
+
 page("/services/:slug", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   const s = content.services.find((x) => x.slug === (c.req.param("slug") ?? ""));
   if (!s) return notFound(c, lang, content);
   const meta = SERVICE_META_EXTRA[s.slug];
   // A team member's own service is theirs, not a BrightLoop offering — no "— BrightLoop" suffix.
-  const title = meta ? meta.title[lang] : s.owner_user_id != null && s.owner_name ? `${tr(s, "title", lang)} — ${s.owner_name}` : siteTitle(lang, tr(s, "title", lang));
-  const description = meta ? meta.description[lang] : tr(s, "summary", lang);
+  // English-only overrides of the generic title and text (SEO plan, 2026-12-30).
+  const seo = lang === "en" ? SEO_PAGES[`/services/${s.slug}`] : undefined;
+  const heading = lang === "en" ? SERVICE_EN_HEADING[s.slug] : undefined;
+  const title = seo?.title ?? heading ?? (meta ? meta.title[lang] : s.owner_user_id != null && s.owner_name ? `${tr(s, "title", lang)} — ${s.owner_name}` : siteTitle(lang, tr(s, "title", lang)));
+  const description = seo?.meta ?? (meta ? meta.description[lang] : tr(s, "summary", lang));
   return render(
     c, lang, content,
     { path: `/services/${s.slug}`, title, description, nav: "services", jsonLd: [serviceSchema(c, s, lang)] },
-    <ServiceDetailPage lang={lang} c={content} s={s} shop={await loadShop(c.env)} />,
+    <ServiceDetailPage lang={lang} c={content} s={s} shop={await loadShop(c.env)} seo={seo} heading={seo?.h1 ?? heading} isLive={seo ? await liveEnPaths(c, content) : undefined} />,
   );
 });
 
@@ -255,10 +272,13 @@ page("/compare/:slug", async (c, lang) => {
     ? { "@type": "FAQPage", inLanguage: lang, mainEntity: copy.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }
     : undefined;
   const itemList = compareItemListSchema(c, copy, lang);
+  // A comparison may link a blog post that is not published yet: such a link is left out.
+  const blog = await blogSitePaths(c.env.DB);
+  const links = copy.links.filter((l) => !l.path.startsWith("/blog/") || blog.includes(l.path));
   return render(
     c, lang, content,
     { path: `/compare/${slug}`, title: copy.title ?? copy.h1, description: copy.meta, nav: "services", jsonLd: [itemList, ...(faq ? [faq] : [])] },
-    <ComparePage lang={lang} slug={slug as CompareSlug} aboutLive={aboutLive(c)} />,
+    <ComparePage lang={lang} slug={slug as CompareSlug} aboutLive={aboutLive(c)} links={links} />,
   );
 });
 
@@ -380,7 +400,8 @@ page("/pricing", async (c, lang) => {
   const content = await loadContent(c.env.DB);
   // PricingPage also renders the general FAQ block (collapsed after 5, still in the HTML — see
   // FaqSection), so it gets the same FAQPage schema as /faq and home (SEO review, 2026-11-30).
-  return render(c, lang, content, { path: "/pricing", title: siteTitle(lang, t(lang, "pricing.metaTitle")), description: t(lang, "pricing.metaDescription"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} shop={await loadShop(c.env)} />);
+  const seo = lang === "en" ? SEO_PAGES["/pricing"] : undefined;
+  return render(c, lang, content, { path: "/pricing", title: seo?.title ?? siteTitle(lang, t(lang, "pricing.metaTitle")), description: seo?.meta ?? t(lang, "pricing.metaDescription"), nav: "pricing", jsonLd: [faqSchema(content, lang)] }, <PricingPage lang={lang} c={content} shop={await loadShop(c.env)} seo={seo} isLive={seo ? await liveEnPaths(c, content) : undefined} />);
 });
 
 page("/faq", async (c, lang) => {

@@ -4,6 +4,11 @@
 // manager's keyword research, written by the copywriter).
 import type { Lang } from "../i18n/strings";
 
+/** English H1 and <title> where they differ from the service's name in the admin panel (which stays in menus and cards). */
+export const SERVICE_EN_HEADING: Record<string, string> = {
+  "web-development": "Small Business Website Design, Built From Scratch",
+};
+
 export const SERVICE_META_EXTRA: Record<string, { title: Record<Lang, string>; description: Record<Lang, string> }> = {
   naminahuseynli: {
     title: {
