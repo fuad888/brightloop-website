@@ -309,7 +309,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Tidio is cheaper.", a: "Per month, usually yes, especially on the free or Starter plan. Compare the total: subscription plus add-ons plus the hours you spend on setup and upkeep. For a very small business with time to spare, Tidio's entry price is hard to beat." },
         { q: "What do I own if I leave?", a: "With BrightLoop the bot is handed over as something you own outright: your content, your flows and your accounts. On Tidio you rent a platform: if you stop paying, the setup stops with it." },
         { q: "What if the bot cannot answer?", a: "In both cases it should hand over to a person. We design and test that path during the build." },
-        { q: "Do I need a custom bot at all?", a: "Maybe not. If you get only a few messages a week, a clear FAQ page may be enough. Our chatbot ROI guide, linked below, shows how to check in 30 minutes." },
+        { q: "Do I need a custom bot at all?", a: "Maybe not. If you get only a few messages a week, a clear FAQ page may be enough." },
       ],
       lastUpdated: "2026-12-15",
       faq: [
@@ -350,7 +350,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Tidio ist günstiger.", a: "Pro Monat meist ja, besonders im Free- oder Starter-Plan. Vergleichen Sie die Gesamtkosten: Abo plus Add-ons plus die Stunden für Einrichtung und Pflege. Für ein sehr kleines Unternehmen mit Zeit ist der Einstiegspreis von Tidio schwer zu schlagen." },
         { q: "Was gehört mir, wenn ich wechsle?", a: "Bei BrightLoop wird der Bot als etwas übergeben, das Ihnen vollständig gehört: Ihre Inhalte, Ihre Flows, Ihre Konten. Bei Tidio mieten Sie eine Plattform: Wenn Sie nicht mehr zahlen, endet auch das Setup." },
         { q: "Und wenn der Bot nicht antworten kann?", a: "In beiden Fällen sollte er an einen Menschen übergeben. Diesen Weg gestalten und testen wir beim Bau." },
-        { q: "Brauche ich überhaupt einen eigenen Bot?", a: "Vielleicht nicht. Bei nur wenigen Nachrichten pro Woche reicht oft eine klare FAQ-Seite. Unser Chatbot-ROI-Leitfaden, unten verlinkt, zeigt, wie Sie das in 30 Minuten prüfen." },
+        { q: "Brauche ich überhaupt einen eigenen Bot?", a: "Vielleicht nicht. Bei nur wenigen Nachrichten pro Woche reicht oft eine klare FAQ-Seite." },
       ],
       lastUpdated: "2026-12-15",
       faq: [
@@ -391,7 +391,7 @@ export const COMPARE: Record<CompareSlug, Record<Lang, CompareCopy>> = {
         { q: "Tidio daha ucuzdur.", a: "Aylıq bəli, xüsusilə Free və ya Starter planda. Ümumi xərci müqayisə edin: abunə + əlavələr + qurulma və baxışa sərf etdiyiniz saatlar. Vaxtı olan çox kiçik biznes üçün Tidio-nun başlanğıc qiymətini keçmək çətindir." },
         { q: "Ayrılsam, nə mənə məxsus qalır?", a: "BrightLoop-da bot sizə tam məxsus olan şəkildə təhvil verilir: məzmununuz, axınlarınız və hesablarınız. Tidio-da platformanı icarəyə götürürsünüz: ödəməyi dayandırsanız, quruluş da dayanır." },
         { q: "Bot cavab verə bilməsə?", a: "Hər iki halda söhbəti insana ötürməlidir. Bu yolu qurulma zamanı layihələndirib test edirik." },
-        { q: "Fərdi bot mənə ümumiyyətlə lazımdırmı?", a: "Bəlkə yox. Həftədə cəmi bir neçə mesaj alırsınızsa, aydın FAQ səhifəsi kifayət edə bilər. Aşağıda keçid verilən ROI bələdçimiz bunu 30 dəqiqədə yoxlamağı göstərir." },
+        { q: "Fərdi bot mənə ümumiyyətlə lazımdırmı?", a: "Bəlkə yox. Həftədə cəmi bir neçə mesaj alırsınızsa, aydın FAQ səhifəsi kifayət edə bilər." },
       ],
       lastUpdated: "2026-12-15",
       faq: [
