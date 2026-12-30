@@ -70,7 +70,7 @@ export const PRICING_DETAILS: Record<PriceSlug, Record<Lang, PricingDetail>> = {
         "Zwei Korrekturrunden pro Phase.",
         "Launch auf Ihrer eigenen Domain. Nach der Schlusszahlung gehören Ihnen Website, Code, Domain und Inhalte.",
       ],
-      notIncluded: "Online-Buchung oder -Bestellung (separates Angebot), Chatbot, Automatisierungs-Workflows oder eine vollständige mehrseitige Website. Die letzten drei sind in Growth.",
+      notIncluded: "Online-Buchung oder -Bestellung (separates Angebot), Chatbot, Automatisierungs-Workflows oder eine vollständige mehrseitige Website. Die letzten drei sind im Growth-Paket enthalten.",
       footLabel: "Separate Kosten:",
       footText: "eine Domain (etwa 10–20 $ pro Jahr) und Hosting, das für die meisten Websites kostenlos oder günstig ist.",
     },
@@ -171,7 +171,7 @@ export const PRICING_FAQ: Record<Lang, PricingFaqItem[]> = {
     },
     {
       q: "Can I order just a chatbot or just an automation, without a website?",
-      a: "Yes. Chatbots and automations can be scoped on their own. Tell us what you need, for example a Telegram bot for bookings or a workflow that moves new leads into your CRM, and we'll quote it as a fixed-price project.",
+      a: "Yes. The AI chatbot setup is $230, one time. Automation only, without a website, starts from $230. You get a written quote first.",
     },
   ],
   de: [
@@ -185,7 +185,7 @@ export const PRICING_FAQ: Record<Lang, PricingFaqItem[]> = {
     },
     {
       q: "Kann ich nur einen Chatbot oder nur eine Automatisierung bestellen, ohne Website?",
-      a: "Ja. Chatbots und Automatisierungen lassen sich einzeln kalkulieren. Sagen Sie uns, was Sie brauchen, etwa einen Telegram-Bot für Buchungen oder einen Workflow, der neue Leads in Ihr CRM überträgt, und wir bieten es als Festpreis-Projekt an.",
+      a: "Ja. Die KI-Chatbot-Einrichtung kostet einmalig 230 $. Nur Automatisierung, ohne Website, gibt es ab 230 $. Sie erhalten vorab ein schriftliches Angebot.",
     },
   ],
   az: [
@@ -199,7 +199,7 @@ export const PRICING_FAQ: Record<Lang, PricingFaqItem[]> = {
     },
     {
       q: "Saytsız yalnız chatbot və ya yalnız avtomatlaşdırma sifariş edə bilərəm?",
-      a: "Bəli. Chatbot və avtomatlaşdırmalar ayrıca qiymətləndirilə bilər. Nə lazım olduğunu deyin, məsələn rezervasiya üçün Telegram bot və ya yeni müraciətləri CRM-ə köçürən proses, biz bunu sabit qiymətli layihə kimi təklif edək.",
+      a: "Bəli. AI chatbot qurulması birdəfəlik $230-dur. Saytsız yalnız avtomatlaşdırma $230-dan başlayır. Əvvəlcədən yazılı təklif alırsınız.",
     },
   ],
 };

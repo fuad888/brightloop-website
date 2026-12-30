@@ -62,9 +62,10 @@ export function OwnerBadge({ name, lang }: { name: string | null | undefined; la
 export function comparisonsForService(serviceSlug: string): CompareSlug[] {
   return COMPARE_SLUGS.filter((s) => COMPARE[s].en.links.some((l) => l.path === `/services/${serviceSlug}`));
 }
+const TIDIO_LABEL: Record<Lang, string> = { en: "BrightLoop vs Tidio →", de: "BrightLoop vs. Tidio →", az: "BrightLoop və Tidio →" };
 /** Short approved label for a compare-page link, reusing the homepage "How we're different" copy. */
 export const compareLabel = (slug: CompareSlug, lang: Lang) =>
-  DIFFERENT_LINKS[lang].find((l) => l.path === `/compare/${slug}`)?.label ?? slug;
+  DIFFERENT_LINKS[lang].find((l) => l.path === `/compare/${slug}`)?.label ?? (slug === "tidio" ? TIDIO_LABEL[lang] : slug);
 
 /** Industries whose approved copy links to the given service. */
 export function industriesForService(serviceSlug: string): IndustrySlug[] {
@@ -410,7 +411,7 @@ function PricingPills({ lang, prices, ownerNames }: { lang: Lang; prices: Price[
         {prices.map((p) => (
           <span class="pricing-pill">
             <span class="pricing-pill-name">{tr(p, "name", lang)}</span>
-            <span class="pricing-pill-price">{fromPriceLabel(lang, priceText(p, lang))}</span>
+            <span class="pricing-pill-price">{p.amount == null ? priceText(p, lang) : fromPriceLabel(lang, priceText(p, lang))}</span>
             {p.owner_user_id != null ? <OwnerBadge name={ownerNames.get(p.owner_user_id)} lang={lang} /> : null}
           </span>
         ))}

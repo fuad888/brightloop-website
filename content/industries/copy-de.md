@@ -18,7 +18,7 @@ Die Hochsaison wartet nicht, bis Sie nachgekommen sind — und die Fragen auch n
 
 Wir bauen drei Dinge zusammen: eine schnelle Website, bei der der Buchungsbutton wirklich funktioniert, einen Chatbot, der dem Gast in der Sprache antwortet, in der er geschrieben hat — Russisch, Englisch, Türkisch, was auch immer — und eine Automatisierung, die Ihre Buchungskanäle an einem Ort zusammenführt.
 
-Wir bauen das für Restaurants, die es leid sind, den ganzen Tag dieselbe Reservierungsfrage zu beantworten, für Hotels, bei denen der Buchungsbutton genau im falschen Moment ausfällt, und für Pensionen, die Zimmer von Hand verfolgen. Der Chatbot antwortet anhand Ihrer tatsächlichen Speisekarte und Preise, markiert jeden, der buchen möchte, und gibt alles Kompliziertere an Sie weiter.
+Wir bauen das für Restaurants, die es leid sind, den ganzen Tag dieselbe Reservierungsfrage zu beantworten, für Hotels, bei denen der Buchungsbutton genau im falschen Moment ausfällt, und für Pensionen, die ihre Zimmer von Hand verwalten. Der Chatbot antwortet anhand Ihrer tatsächlichen Speisekarte und Preise, markiert jeden, der buchen möchte, und gibt alles Kompliziertere an Sie weiter.
 
 Websites dauern in der Regel 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website, womit Ihr Hotel oder Restaurant tatsächlich zu tun hat.
 
@@ -95,9 +95,9 @@ Websites dauern 1–2 Wochen, der Bot 1–3 Wochen. Festpreis-Projekte, ab 450 $
 
 **Body:**
 
-Sie haben ein Ladengeschäft, aber Bestellungen kommen auch über Instagram und Ihre Website — jeden Kanal getrennt im Blick zu halten wird schwieriger, und "ist das noch vorrätig" kommt den ganzen Tag über.
+Sie haben ein Ladengeschäft, aber Bestellungen kommen auch über Instagram und Ihre Website — den Überblick über alle Kanäle zu behalten wird schwieriger, und den ganzen Tag kommt die Frage „Ist das noch vorrätig?“.
 
-Wir bauen einen Chatbot, der Fragen zu Lagerbestand und Preisen sofort anhand Ihres tatsächlichen Warenbestands beantwortet, und richten ein System ein, das Bestellungen über Ihre Kanäle an einem Ort verfolgt.
+Wir bauen einen Chatbot, der Fragen zu Lagerbestand und Preisen anhand Ihrer Bestands- und Preisliste sofort beantwortet, und richten ein System ein, das Bestellungen über Ihre Kanäle an einem Ort verfolgt.
 
 Wir bauen das für Geschäfte, die ständig "ist das noch vorrätig"-Nachrichten bekommen, und für Geschäfte, die Bestellungen über mehrere Kanäle jonglieren müssen.
 

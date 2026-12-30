@@ -97,7 +97,7 @@ Websites take 1–2 weeks, the bot 1–3 weeks. Fixed-price projects, from $450.
 
 You have a physical shop, but orders also come in from Instagram and your website — keeping each channel straight gets harder, and "is this in stock" comes up all day long.
 
-We build a chatbot that answers stock and price questions instantly based on your actual inventory, and set up a system that tracks orders across your channels in one place.
+We build a chatbot that answers stock and price questions instantly from your stock and price list, and set up a system that tracks orders across your channels in one place.
 
 We build this for shops that get nonstop "is this in stock" messages, and shops juggling orders across several channels.
 

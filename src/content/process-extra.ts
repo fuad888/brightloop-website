@@ -50,13 +50,13 @@ export const PROCESS_DETAILS: Record<Lang, [ProcessStepDetail, ProcessStepDetail
       time: "Wir antworten auf Ihre erste Nachricht innerhalb von 24 Stunden.",
     },
     {
-      happens: "Wir gestalten und bauen in Etappen, die Sie laufend sehen, nicht in einem großen Reveal nach Wochen. Websites werden von Grund auf um Ihr Geschäft herum gebaut; Chatbots werden geschrieben und an den echten Fragen Ihrer Kunden getestet.",
+      happens: "Wir gestalten und bauen in Etappen, die Sie laufend sehen, nicht erst nach Wochen in einer großen Enthüllung. Websites werden von Grund auf um Ihr Geschäft herum gebaut; Chatbots werden geschrieben und an den echten Fragen Ihrer Kunden getestet.",
       receive: "lauffähige Zwischenstände zum Ansehen und Kommentieren. Sie haben zwei Korrekturrunden pro Phase.",
       need: "Ihr Feedback in jeder Phase und Antworten auf Rückfragen. Schnelle Antworten halten den Zeitplan kurz.",
       time: "Das ist der Großteil des Projekts. Websites dauern meist 1–2 Wochen insgesamt, Chatbots und Automatisierungen 1–3 Wochen, je nach Komplexität.",
     },
     {
-      happens: "Wir testen, deployen und gehen auf Ihrer eigenen Domain live, meist innerhalb weniger Tage nach Ihrer Freigabe. Automatisierungen werden an echten Daten getestet, bevor sie unbeaufsichtigt laufen.",
+      happens: "Wir testen, veröffentlichen und gehen auf Ihrer eigenen Domain live, meist innerhalb weniger Tage nach Ihrer Freigabe. Automatisierungen werden an echten Daten getestet, bevor sie unbeaufsichtigt laufen.",
       receive: "die fertige Website, den Bot oder Workflow, live. Nach der Schlusszahlung gehören Ihnen Website, Code, Domain und alle Inhalte.",
       need: "Ihre finale Freigabe. Sie zahlen mindestens 50 % zum Start und den Rest bei Übergabe.",
     },

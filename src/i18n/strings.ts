@@ -119,7 +119,7 @@ const en: Dict = {
   "process.3.t": "Launch",
   "process.3.d": "We test, deploy, and go live, usually within days.",
   "process.4.t": "Grow & Support",
-  "process.4.d": "We monitor, support, and keep improving after launch.",
+  "process.4.d": "After launch we are still there for you: first in the included support period, then with optional care.",
 
   "pricing.title": "Simple, transparent pricing",
   "pricing.sub": "Fixed-price projects. No hidden fees.",
@@ -314,7 +314,7 @@ const az: Dict = {
   "process.3.t": "İşə salma",
   "process.3.d": "Test edir, yerləşdirir və adətən bir neçə gün ərzində canlıya çıxarırıq.",
   "process.4.t": "Böyümə və dəstək",
-  "process.4.d": "İşə düşdükdən sonra izləyir, dəstək verir və təkmilləşdiririk.",
+  "process.4.d": "İşə düşdükdən sonra da yanınızdayıq: əvvəlcə daxil olan dəstək müddətində, sonra istəyə görə texniki qulluqla.",
 
   "pricing.title": "Sadə və şəffaf qiymətlər",
   "pricing.sub": "Sabit qiymətli layihələr. Gizli ödəniş yoxdur.",
@@ -508,7 +508,7 @@ const de: Dict = {
   "process.3.t": "Launch",
   "process.3.d": "Wir testen, veröffentlichen und gehen live, meist innerhalb weniger Tage.",
   "process.4.t": "Wachstum & Betreuung",
-  "process.4.d": "Nach dem Launch überwachen, betreuen und verbessern wir laufend.",
+  "process.4.d": "Nach dem Launch sind wir weiter für Sie da: erst im enthaltenen Supportzeitraum, danach mit optionaler Wartung.",
 
   "pricing.title": "Einfache, transparente Preise",
   "pricing.sub": "Projekte zum Festpreis. Keine versteckten Kosten.",
@@ -518,7 +518,7 @@ const de: Dict = {
   "pricing.popular": "Am beliebtesten",
   "pricing.seeFull": "Alle Preise ansehen →",
   "pricing.fullDetails": "Alle Details",
-  "pricing.blogLink": "Was hinter diesen Zahlen steckt? Lesen Sie unseren Preis-Ratgeber →",
+  "pricing.blogLink": "Was steckt hinter diesen Zahlen? Lesen Sie unseren Preis-Ratgeber →",
 
   "faq.title": "Fragen und Antworten",
   "faq.metaDescription": "Antworten zu Dauer, Eigentum, Zahlung, laufenden Kosten, KI-Chatbot-Preisen und Datenspeicherung, bevor Sie Website oder Bot bestellen.",

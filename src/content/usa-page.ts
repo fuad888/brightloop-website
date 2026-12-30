@@ -42,7 +42,7 @@ export const USA_PAGE = {
   ],
   cta: {
     heading: "Tell us what you need",
-    text: "Share a few details about your business and we will reply within 24 hours with a fixed quote.",
+    text: "Share a few details about your business and we will reply within 24 hours. You get a written fixed-price quote before work starts.",
     button: "Get a fixed quote",
   },
 };

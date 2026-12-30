@@ -58,7 +58,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
       "body": [
         "Die Hochsaison wartet nicht, bis Sie nachgekommen sind — und die Fragen auch nicht. Die meisten Nachrichten, die ein Hotel oder Restaurant täglich bekommt, sind dieselben: Ist ein Zimmer frei, bis wann kann ich einen Tisch reservieren, was steht auf der Speisekarte, in welcher Sprache soll ich überhaupt schreiben. Das von Hand zu beantworten, besonders spätabends oder in der Hochsaison, zehrt an Ihrem Team — und eine langsame Antwort schickt den Gast zum nächsten Anbieter auf seiner Liste.",
         "Wir bauen drei Dinge zusammen: eine schnelle Website, bei der der Buchungsbutton wirklich funktioniert, einen Chatbot, der dem Gast in der Sprache antwortet, in der er geschrieben hat — Russisch, Englisch, Türkisch, was auch immer — und eine Automatisierung, die Ihre Buchungskanäle an einem Ort zusammenführt.",
-        "Wir bauen das für Restaurants, die es leid sind, den ganzen Tag dieselbe Reservierungsfrage zu beantworten, für Hotels, bei denen der Buchungsbutton genau im falschen Moment ausfällt, und für Pensionen, die Zimmer von Hand verfolgen. Der Chatbot antwortet anhand Ihrer tatsächlichen Speisekarte und Preise, markiert jeden, der buchen möchte, und gibt alles Kompliziertere an Sie weiter.",
+        "Wir bauen das für Restaurants, die es leid sind, den ganzen Tag dieselbe Reservierungsfrage zu beantworten, für Hotels, bei denen der Buchungsbutton genau im falschen Moment ausfällt, und für Pensionen, die ihre Zimmer von Hand verwalten. Der Chatbot antwortet anhand Ihrer tatsächlichen Speisekarte und Preise, markiert jeden, der buchen möchte, und gibt alles Kompliziertere an Sie weiter.",
         "Websites dauern in der Regel 1–2 Wochen, Chatbot/Automatisierung 1–3 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns über das Kontaktformular oder den WhatsApp-Button der Website, womit Ihr Hotel oder Restaurant tatsächlich zu tun hat."
       ],
       "links": [
@@ -367,7 +367,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
       "meta": "Websites, chatbot and order management for shops. Track orders across Instagram, your website and the counter in one place.",
       "body": [
         "You have a physical shop, but orders also come in from Instagram and your website — keeping each channel straight gets harder, and \"is this in stock\" comes up all day long.",
-        "We build a chatbot that answers stock and price questions instantly based on your actual inventory, and set up a system that tracks orders across your channels in one place.",
+        "We build a chatbot that answers stock and price questions instantly from your stock and price list, and set up a system that tracks orders across your channels in one place.",
         "We build this for shops that get nonstop \"is this in stock\" messages, and shops juggling orders across several channels.",
         "The chatbot takes 1–3 weeks, a website 1–2 weeks. Fixed-price projects, from $450. Every project is quoted in writing before work starts. Tell us your shop's situation via the site's contact form or WhatsApp button."
       ],
@@ -404,8 +404,8 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
       "h1": "Website, Chatbot & Bestellverwaltung für Geschäfte",
       "meta": "Website, Chatbot und Bestellverwaltung für Geschäfte. Verfolgen Sie Bestellungen über Instagram, Website und Ladentheke an einem Ort.",
       "body": [
-        "Sie haben ein Ladengeschäft, aber Bestellungen kommen auch über Instagram und Ihre Website — jeden Kanal getrennt im Blick zu halten wird schwieriger, und \"ist das noch vorrätig\" kommt den ganzen Tag über.",
-        "Wir bauen einen Chatbot, der Fragen zu Lagerbestand und Preisen sofort anhand Ihres tatsächlichen Warenbestands beantwortet, und richten ein System ein, das Bestellungen über Ihre Kanäle an einem Ort verfolgt.",
+        "Sie haben ein Ladengeschäft, aber Bestellungen kommen auch über Instagram und Ihre Website — den Überblick über alle Kanäle zu behalten wird schwieriger, und den ganzen Tag kommt die Frage „Ist das noch vorrätig?“.",
+        "Wir bauen einen Chatbot, der Fragen zu Lagerbestand und Preisen anhand Ihrer Bestands- und Preisliste sofort beantwortet, und richten ein System ein, das Bestellungen über Ihre Kanäle an einem Ort verfolgt.",
         "Wir bauen das für Geschäfte, die ständig \"ist das noch vorrätig\"-Nachrichten bekommen, und für Geschäfte, die Bestellungen über mehrere Kanäle jonglieren müssen.",
         "Der Chatbot dauert 1–3 Wochen, eine Website 1–2 Wochen. Festpreis-Projekte, ab 450 $. Jedes Projekt wird schriftlich angeboten, bevor die Arbeit beginnt. Schreiben Sie uns Ihre Situation über das Kontaktformular oder den WhatsApp-Button der Website."
       ],
@@ -443,7 +443,7 @@ export const INDUSTRIES: Record<IndustrySlug, Record<Lang, IndustryCopy>> = {
       "meta": "Mağazalar üçün sayt, chatbot və sifariş idarəetməsi. Instagram, sayt və vitrin arasında sifarişləri bir yerdə izləyin.",
       "body": [
         "Fiziki mağazanız var, amma Instagram-dan da, saytdan da sifariş gəlir — hər kanalı ayrıca izləmək çətinləşir, \"stokda varmı\" sualı isə gün boyu təkrarlanır.",
-        "Biz stokunuza və qiymətlərinizə əsaslanan, \"stokda varmı\" sualına dərhal cavab verən chatbot qururuq, Instagram, sayt və fiziki vitrin arasında sifarişləri bir yerdə izləyən sistem quraşdırırıq.",
+        "Biz stok və qiymət siyahınıza əsaslanan, \"stokda varmı\" sualına dərhal cavab verən chatbot qururuq, Instagram, sayt və fiziki vitrin arasında sifarişləri bir yerdə izləyən sistem quraşdırırıq.",
         "Daim \"stokda varmı\" yazışması alan mağazalar və bir neçə kanaldan sifarişləri idarə edən mağazalar üçün qururuq.",
         "Chatbot 1–3 həftəyə, sayt 1–2 həftəyə hazır olur. Sabit qiymətli layihələr, $450-dən. Hər layihə iş başlamazdan əvvəl yazılı qiymətləndirilir. Mağazanızın konkret vəziyyətini saytdakı əlaqə formasından və ya WhatsApp düyməsindən yazın."
       ],

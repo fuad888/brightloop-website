@@ -97,7 +97,7 @@ Saytlar 1–2 həftəyə, bot 1–3 həftəyə hazır olur. Sabit qiymətli layi
 
 Fiziki mağazanız var, amma Instagram-dan da, saytdan da sifariş gəlir — hər kanalı ayrıca izləmək çətinləşir, "stokda varmı" sualı isə gün boyu təkrarlanır.
 
-Biz stokunuza və qiymətlərinizə əsaslanan, "stokda varmı" sualına dərhal cavab verən chatbot qururuq, Instagram, sayt və fiziki vitrin arasında sifarişləri bir yerdə izləyən sistem quraşdırırıq.
+Biz stok və qiymət siyahınıza əsaslanan, "stokda varmı" sualına dərhal cavab verən chatbot qururuq, Instagram, sayt və fiziki vitrin arasında sifarişləri bir yerdə izləyən sistem quraşdırırıq.
 
 Daim "stokda varmı" yazışması alan mağazalar və bir neçə kanaldan sifarişləri idarə edən mağazalar üçün qururuq.
 
