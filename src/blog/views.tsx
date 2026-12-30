@@ -81,14 +81,16 @@ export function BlogIndexPage({ lang, posts }: { lang: Lang; posts: Post[] }) {
 
 const NUM_RE = /^\d+\.\s+/;
 
-// "[text](url)" — url must be an internal path ("/..." but not the protocol-relative "//...")
-// or an absolute https link on our own domain. Anything else is left as literal text.
+// "[text](url)" — url must be an internal path ("/..." but not the protocol-relative "//...") or an
+// absolute https link (sources we cite open in a new tab). Anything else is left as literal text.
 const LINK_RE = /\[([^\]]+)\]\(([^\s()]+)\)/g;
 
 function isSafeLink(url: string): boolean {
   if (url.startsWith("/") && !url.startsWith("//")) return true;
-  return /^https:\/\/(www\.)?brightloop\.live\//.test(url);
+  return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}([/?#]|$)/i.test(url);
 }
+
+const isExternal = (url: string) => url.startsWith("https:") && !/^https:\/\/(www\.)?brightloop\.live([/?#]|$)/i.test(url);
 
 /** Renders "[text](url)" as a link within a block of text; everything else passes through as plain
  * (auto-escaped) text, including bracket/paren text that isn't a recognised, safe link. */
@@ -101,7 +103,7 @@ function renderInline(text: string): Child[] {
     const [full, label, url] = m;
     if (!isSafeLink(url)) continue;
     if (m.index > last) nodes.push(text.slice(last, m.index));
-    nodes.push(<a href={url}>{label}</a>);
+    nodes.push(isExternal(url) ? <a href={url} target="_blank" rel="noopener">{label}</a> : <a href={url}>{label}</a>);
     last = m.index + full.length;
   }
   if (last < text.length) nodes.push(text.slice(last));
